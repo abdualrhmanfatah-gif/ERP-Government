@@ -11,9 +11,9 @@ public class AssetDepreciationRunTests
     [Test]
     public void Calculate_CapturesGroupMethodRateAndOpeningClosingValues()
     {
-        var asset = CreateAsset(originalValue: 1_200m, accumulatedDepreciation: 100m, rate: 0.1m);
+        var asset = CreateAsset(originalValue: 1_200m, rate: 0.1m);
 
-        var schedule = DepreciationCalculator.Calculate(asset, ratePerPeriod: 0.1m, periodNumber: 3, totalPeriods: 120);
+        var schedule = DepreciationCalculator.Calculate(asset, accumulatedDepreciation: 100m, ratePerPeriod: 0.1m, periodNumber: 3, totalPeriods: 120);
 
         schedule.Method.ShouldBe("StraightLine");
         schedule.Rate.ShouldBe(0.1m);
@@ -27,10 +27,10 @@ public class AssetDepreciationRunTests
     [Test]
     public void Calculate_DoesNotDepreciateBelowResidualValue()
     {
-        var asset = CreateAsset(originalValue: 1_000m, accumulatedDepreciation: 890m, rate: 0.2m);
+        var asset = CreateAsset(originalValue: 1_000m, rate: 0.2m);
         asset.AssetGroup!.ResidualValuePercentage = 10m;
 
-        var schedule = DepreciationCalculator.Calculate(asset, ratePerPeriod: 0.2m, periodNumber: 12, totalPeriods: 120);
+        var schedule = DepreciationCalculator.Calculate(asset, accumulatedDepreciation: 890m, ratePerPeriod: 0.2m, periodNumber: 12, totalPeriods: 120);
 
         schedule.ResidualValue.ShouldBe(100m);
         schedule.Amount.ShouldBe(10m);
@@ -38,12 +38,11 @@ public class AssetDepreciationRunTests
         schedule.ClosingBookValue.ShouldBe(100m);
     }
 
-    private static Asset CreateAsset(decimal originalValue, decimal accumulatedDepreciation, decimal rate) =>
+    private static Asset CreateAsset(decimal originalValue, decimal rate) =>
         new()
         {
             Id = 1,
             OriginalValue = originalValue,
-            AccumulatedDepreciation = accumulatedDepreciation,
             UsefulLifeYears = 10,
             AssetGroup = new AssetGroup
             {

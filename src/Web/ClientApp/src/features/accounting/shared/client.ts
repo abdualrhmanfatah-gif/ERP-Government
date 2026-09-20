@@ -1,13 +1,6 @@
-import { JournalEntriesClient, JournalsClient, TemplatesClient, AccountGroupsClient } from '../../../web-api-client';
+import { JournalEntriesClient, TemplatesClient, AccountGroupsClient } from '../../../web-api-client';
+import { apiFetchFn } from '@/shared/api/http';
 
-export const journalEntriesClient = new JournalEntriesClient();
-export const journalsClient = new JournalsClient();
-export const templatesClient = new TemplatesClient();
-export const accountGroupsClient = new AccountGroupsClient();
-
-export interface JournalEntryListFilters {
-  entryStatus?: string;
-  journalId?: number;
-  fromDate?: string;
-  toDate?: string;
-}
+export const journalEntriesClient = new JournalEntriesClient(undefined, apiFetchFn);
+export const templatesClient = new TemplatesClient(undefined, apiFetchFn);
+export const accountGroupsClient = new AccountGroupsClient(undefined, apiFetchFn);

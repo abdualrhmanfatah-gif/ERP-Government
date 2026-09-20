@@ -1,19 +1,23 @@
 import { useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useBudgetDetail, useSubmitBudget, useApproveBudget, useActivateBudget, useSuspendBudget, useCloseBudget, useCancelBudget } from '../../hooks/useBudgets';
+import { useBudgetDetail, useUpdateBudget, useSubmitBudget, useApproveBudget, useActivateBudget, useSuspendBudget, useCloseBudget, useCancelBudget } from '../../hooks/useBudgets';
 import { useBudgetItemsTree, useCreateBudgetItem, useUpdateBudgetItem } from '../../hooks/useBudgetItems';
 import { useBudgetItemAllocationsList, useCreateBudgetItemAllocation, useUpdateBudgetItemAllocation } from '../../hooks/useBudgetItemAllocations';
 import { useBudgetItemFormFields } from '../../hooks/useBudgetItemFormFields';
 import { budgetStatusLabels, BudgetStatus } from '../../shared/types';
 import { BUDGET_PERMISSIONS } from '@/shared/constants/permissions';
-import { usePermission } from '@/shared/hooks/usePermission';
 import { BudgetItemTree } from '@/components/BudgetingBudgetItemTree';
 import { ApprovalHistoryPanel } from '@/components/BudgetingApprovalHistoryPanel';
 import { MonthlyPlanEditor } from '@/components/BudgetingMonthlyPlanEditor';
+import { BudgetForm } from '../components/BudgetForm';
+import { useBudgetTypesList } from '../../budget-types/hooks/useBudgetTypes';
+import { useFiscalYearsList } from '../../../financial-settings/hooks/useFiscalYears';
+import { useFundsList } from '../../funds/hooks/useFunds';
 
-import { Page, Button, Badge, Card, Grid, Stack, Label, ConfirmDialog, Switch, Input, Select, Textarea } from '@/components/ui';
+import { Page, Button, Badge, Card, Stack, Label, ConfirmDialog, Switch, Input, Select, Textarea } from '@/components/ui';
 import { ArrowRight, Plus, Calendar, Pencil, X, Check } from 'lucide-react';
 import { notify } from '@/features/notifications/notify';
+import { handleLifecycleError } from '@/shared/api/result-to-ui';
 import type { BudgetItemDto } from '@/web-api-client';
 
 interface LifecycleAction {
@@ -75,10 +79,15 @@ export default function BudgetDetailPage() {
   const createItem = useCreateBudgetItem();
   const createAllocation = useCreateBudgetItemAllocation();
   const updateAllocation = useUpdateBudgetItemAllocation();
+  const updateBudget = useUpdateBudget();
   const { costCenterOptions, accountOptions, classificationOptions } = useBudgetItemFormFields();
+  const { data: budgetTypes = [] } = useBudgetTypesList();
+  const { data: fiscalYears = [] } = useFiscalYearsList(true);
+  const { data: funds = [] } = useFundsList();
 
   const [pendingAction, setPendingAction] = useState<string | null>(null);
   const [confirmingAction, setConfirmingAction] = useState<LifecycleAction | null>(null);
+  const [isEditingBudget, setIsEditingBudget] = useState(false);
   const [showAddItem, setShowAddItem] = useState(false);
   const [newItemCode, setNewItemCode] = useState('');
   const [newItemName, setNewItemName] = useState('');
@@ -110,8 +119,10 @@ export default function BudgetDetailPage() {
     return allocations.find((a) => a.budgetItemId === selectedItemId);
   }, [selectedItemId, allocations]);
 
-  const isDraft = budget?.status === BudgetStatus.Draft;
-  const canAddItems = isDraft;
+  const isEditable = budget?.status === BudgetStatus.Draft
+    || budget?.status === BudgetStatus.Active
+    || budget?.status === BudgetStatus.Suspended;
+  const canAddItems = isEditable;
   const isTerminal = budget?.status === BudgetStatus.Closed || budget?.status === BudgetStatus.Cancelled;
 
   async function handleLifecycleAction(actionKey: string) {
@@ -136,32 +147,36 @@ export default function BudgetDetailPage() {
 
   async function handleAddItem() {
     if (!newItemCode.trim() || !newItemName.trim()) return;
-    const newItemId = await createItem.mutateAsync({
-      budgetId,
-      itemCode: newItemCode,
-      itemName: newItemName,
-      accountId: newAccountId || undefined,
-      costCenterId: newCostCenterId || undefined,
-      budgetClassificationId: newClassificationId || undefined,
-      remarks: newRemarks || undefined,
-      allowOverrun: newAllowOverrun || undefined,
-    });
-    if (newProposedAmount > 0 && newItemId) {
-      await createAllocation.mutateAsync({
+    try {
+      const newItemId = await createItem.mutateAsync({
         budgetId,
-        budgetItemId: Number(newItemId),
-        proposedAmount: newProposedAmount,
+        itemCode: newItemCode,
+        itemName: newItemName,
+        accountId: newAccountId || undefined,
+        costCenterId: newCostCenterId || undefined,
+        budgetClassificationId: newClassificationId || undefined,
+        remarks: newRemarks || undefined,
+        allowOverrun: newAllowOverrun || undefined,
       });
+      if (newProposedAmount > 0 && newItemId) {
+        await createAllocation.mutateAsync({
+          budgetId,
+          budgetItemId: Number(newItemId),
+          proposedAmount: newProposedAmount,
+        });
+      }
+      setNewItemCode('');
+      setNewItemName('');
+      setNewAccountId(0);
+      setNewCostCenterId(0);
+      setNewClassificationId(0);
+      setNewRemarks('');
+      setNewAllowOverrun(false);
+      setNewProposedAmount(0);
+      setShowAddItem(false);
+    } catch (err) {
+      handleLifecycleError(err);
     }
-    setNewItemCode('');
-    setNewItemName('');
-    setNewAccountId(0);
-    setNewCostCenterId(0);
-    setNewClassificationId(0);
-    setNewRemarks('');
-    setNewAllowOverrun(false);
-    setNewProposedAmount(0);
-    setShowAddItem(false);
   }
 
   function startEditItem() {
@@ -182,32 +197,36 @@ export default function BudgetDetailPage() {
 
   async function handleSaveItem() {
     if (!itemDetail || !editItemName.trim() || !itemDetail.rowVersion) return;
-    await updateItem.mutateAsync({
-      budgetId,
-      itemId: itemDetail.id!,
-      itemName: editItemName,
-      accountId: editAccountId || undefined,
-      costCenterId: editCostCenterId || undefined,
-      budgetClassificationId: editClassificationId || undefined,
-      allowOverrun: editAllowOverrun,
-      remarks: editRemarks || undefined,
-      rowVersion: itemDetail.rowVersion ?? '',
-    });
-    if (selectedItemAllocation && editProposedAmount !== selectedItemAllocation.proposedAmount && selectedItemAllocation.rowVersion) {
-      await updateAllocation.mutateAsync({
-        id: selectedItemAllocation.id!,
+    try {
+      await updateItem.mutateAsync({
         budgetId,
-        proposedAmount: editProposedAmount,
-        rowVersion: selectedItemAllocation.rowVersion ?? '',
+        itemId: itemDetail.id!,
+        itemName: editItemName,
+        accountId: editAccountId || undefined,
+        costCenterId: editCostCenterId || undefined,
+        budgetClassificationId: editClassificationId || undefined,
+        allowOverrun: editAllowOverrun,
+        remarks: editRemarks || undefined,
+        rowVersion: itemDetail.rowVersion ?? '',
       });
-    } else if (!selectedItemAllocation && editProposedAmount > 0) {
-      await createAllocation.mutateAsync({
-        budgetId,
-        budgetItemId: itemDetail.id!,
-        proposedAmount: editProposedAmount,
-      });
+      if (selectedItemAllocation && editProposedAmount !== selectedItemAllocation.proposedAmount && selectedItemAllocation.rowVersion) {
+        await updateAllocation.mutateAsync({
+          id: selectedItemAllocation.id!,
+          budgetId,
+          proposedAmount: editProposedAmount,
+          rowVersion: selectedItemAllocation.rowVersion ?? '',
+        });
+      } else if (!selectedItemAllocation && editProposedAmount > 0) {
+        await createAllocation.mutateAsync({
+          budgetId,
+          budgetItemId: itemDetail.id!,
+          proposedAmount: editProposedAmount,
+        });
+      }
+      setIsEditingItem(false);
+    } catch (err) {
+      handleLifecycleError(err);
     }
-    setIsEditingItem(false);
   }
 
   return (
@@ -276,12 +295,41 @@ export default function BudgetDetailPage() {
               />
             </>
           )}
+          {isEditable && budget && (
+            <Button variant="ghost" size="icon" onClick={() => setIsEditingBudget(true)} aria-label="تعديل الموازنة">
+              <Pencil size={18} />
+            </Button>
+          )}
           <Button variant="ghost" size="icon" onClick={() => navigate('/budgeting/budgets')} aria-label="العودة">
             <ArrowRight size={18} />
           </Button>
         </Stack>
       }
     >
+      {isEditingBudget && budget && (
+        <div className="mb-6">
+          <BudgetForm
+            readOnly={false}
+            initialData={{
+              budgetName: budget.budgetName ?? '',
+              budgetTypeId: budget.budgetTypeId ?? 0,
+              fiscalYearId: budget.fiscalYearId ?? 0,
+              fundId: budget.fundId ?? 0,
+              description: budget.description ?? '',
+            }}
+            budgetTypeOptions={budgetTypes.map((bt) => ({ value: String(bt.id), label: bt.name }))}
+            fiscalYearOptions={fiscalYears.map((fy) => ({ value: String(fy.id), label: String(fy.yearNumber) }))}
+            fundOptions={funds.map((f) => ({ value: String(f.id), label: f.fundName }))}
+            onSubmit={async (data) => {
+              await updateBudget.mutateAsync({ id: budgetId, budgetNumber: budget.budgetNumber, ...data, rowVersion: budget.rowVersion });
+              setIsEditingBudget(false);
+              notify({ type: 'success', title: 'تم تعديل الموازنة' });
+            }}
+            onCancel={() => setIsEditingBudget(false)}
+            isPending={updateBudget.isPending}
+          />
+        </div>
+      )}
       <Card variant="flat" padding="sm">
         <Stack direction="row" justify="between" align="center" className="mb-4">
           <Label>بنود الموازنة</Label>
@@ -295,30 +343,37 @@ export default function BudgetDetailPage() {
 
         {showAddItem && (
           <Card variant="flat" className="mb-4">
-            <Stack gap="sm">
-              <Stack direction="row" gap="sm">
+            <Stack gap="md">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Input
+                  label="كود البند *"
                   type="text"
-                  placeholder="كود البند"
                   value={newItemCode}
                   onChange={(e) => setNewItemCode(e.target.value)}
-                  className="w-24"
                 />
                 <Input
+                  label="اسم البند *"
                   type="text"
-                  placeholder="اسم البند"
                   value={newItemName}
                   onChange={(e) => setNewItemName(e.target.value)}
-                  className="flex-1"
                 />
-              </Stack>
-              <Grid columns={3} gap="sm">
+                <Input
+                  label="المبلغ المقترح"
+                  type="number"
+                  value={newProposedAmount || ''}
+                  onChange={(e) => setNewProposedAmount(Number(e.target.value))}
+                  min="0"
+                  step="0.01"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Select
                   value={String(newAccountId)}
                   onChange={(e) => setNewAccountId(Number(e.target.value))}
                   label="الحساب"
                   options={[
-                    { value: '0', label: 'الحساب...' },
+                    { value: '0', label: 'اختر الحساب...' },
                     ...accountOptions.map((a) => ({ value: String(a.id), label: a.label })),
                   ]}
                 />
@@ -327,7 +382,7 @@ export default function BudgetDetailPage() {
                   onChange={(e) => setNewCostCenterId(Number(e.target.value))}
                   label="مركز التكلفة"
                   options={[
-                    { value: '0', label: 'مركز التكلفة...' },
+                    { value: '0', label: 'اختر مركز التكلفة...' },
                     ...costCenterOptions.map((cc) => ({ value: String(cc.id), label: cc.label })),
                   ]}
                 />
@@ -336,42 +391,37 @@ export default function BudgetDetailPage() {
                   onChange={(e) => setNewClassificationId(Number(e.target.value))}
                   label="التصنيف"
                   options={[
-                    { value: '0', label: 'التصنيف...' },
+                    { value: '0', label: 'اختر التصنيف...' },
                     ...classificationOptions.map((c) => ({ value: String(c.id), label: c.label })),
                   ]}
                 />
-              </Grid>
-              <Textarea
-                placeholder="ملاحظات"
-                value={newRemarks}
-                onChange={(e) => setNewRemarks(e.target.value)}
-                rows={2}
-              />
-              <Input
-                label="المبلغ المقترح"
-                type="number"
-                value={newProposedAmount || ''}
-                onChange={(e) => setNewProposedAmount(Number(e.target.value))}
-                min="0"
-                step="0.01"
-              />
-              <Stack direction="row" justify="between" align="center">
-                <Switch
-                  checked={newAllowOverrun}
-                  onChange={setNewAllowOverrun}
-                  label="السماح بالتجاوز"
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Textarea
+                  label="الملاحظات"
+                  value={newRemarks}
+                  onChange={(e) => setNewRemarks(e.target.value)}
+                  rows={2}
                 />
-              </Stack>
-              <Stack direction="row" gap="sm" justify="end">
-                <Button variant="primary" size="sm" onClick={handleAddItem}>
-                  <Check size={14} className="ms-1" />
-                  حفظ
-                </Button>
-                <Button variant="ghost" size="sm" onClick={() => setShowAddItem(false)}>
-                  <X size={14} className="ms-1" />
-                  إلغاء
-                </Button>
-              </Stack>
+                <div className="flex items-center h-11 mt-5">
+                  <Switch
+                    checked={newAllowOverrun}
+                    onChange={setNewAllowOverrun}
+                    label="السماح بالتجاوز"
+                  />
+                </div>
+                <div className="flex items-end justify-end gap-2 mt-5">
+                  <Button variant="ghost" size="sm" onClick={() => setShowAddItem(false)}>
+                    <X size={14} className="ms-1" />
+                    إلغاء
+                  </Button>
+                  <Button variant="primary" size="sm" onClick={handleAddItem}>
+                    <Check size={14} className="ms-1" />
+                    إضافة البند
+                  </Button>
+                </div>
+              </div>
             </Stack>
           </Card>
         )}
@@ -387,20 +437,25 @@ export default function BudgetDetailPage() {
             selectedItemId && itemDetail ? (
               <>
                 <Card variant="outlined">
-                  <Stack direction="row" justify="between" align="center" className="mb-3 pb-2 border-b border-[var(--color-outline-variant)]">
+                  <Stack direction="row" justify="between" align="center" className="mb-4 pb-3 border-b border-[var(--color-outline-variant)]">
                     <Stack direction="row" gap="sm" align="center">
-                      <span className="font-bold text-base text-[var(--color-primary)]">
+                      <span className="inline-flex items-center justify-center size-8 rounded-md bg-[var(--color-primary-container)] text-[var(--color-on-primary-container)] font-bold text-sm">
                         {itemDetail.itemCode}
                       </span>
-                      <h3 className="font-semibold text-sm text-[var(--color-on-surface)]">
-                        {itemDetail.itemName}
-                      </h3>
+                      <div>
+                        <h3 className="font-semibold text-sm text-[var(--color-on-surface)]">
+                          {itemDetail.itemName}
+                        </h3>
+                        {itemDetail.accountName && (
+                          <span className="text-xs text-[var(--color-on-surface-variant)]">{itemDetail.accountName}</span>
+                        )}
+                      </div>
                     </Stack>
                     <Stack direction="row" gap="sm" align="center">
                       <Badge variant={itemDetail.isActive !== false ? 'success' : 'secondary'}>
                         {itemDetail.isActive !== false ? 'نشط' : 'معطل'}
                       </Badge>
-                      {!isEditingItem && (
+                      {!isEditingItem && canAddItems && (
                         <Button variant="ghost" size="icon-xs" onClick={startEditItem} aria-label="تعديل البند">
                           <Pencil className="size-3.5" />
                         </Button>
@@ -408,83 +463,21 @@ export default function BudgetDetailPage() {
                     </Stack>
                   </Stack>
 
-                  <Stack gap="sm">
-                    <Grid columns={4} gap="sm">
+                  <Stack gap="md">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <Input
                         label="كود البند"
                         value={itemDetail.itemCode ?? ''}
                         readOnly
                         disabled
                       />
-                      <div className="md:col-span-3">
-                        <Input
-                          label="اسم البند"
-                          value={isEditingItem ? editItemName : (itemDetail.itemName ?? '')}
-                          readOnly={!isEditingItem}
-                          disabled={!isEditingItem}
-                          onChange={(e) => setEditItemName(e.target.value)}
-                        />
-                      </div>
-                    </Grid>
-
-                    <Grid columns={3} gap="sm">
-                      <Select
-                        label="الحساب"
-                        value={isEditingItem ? String(editAccountId) : String(itemDetail.accountId ?? 0)}
+                      <Input
+                        label="اسم البند"
+                        value={isEditingItem ? editItemName : (itemDetail.itemName ?? '')}
+                        readOnly={!isEditingItem}
                         disabled={!isEditingItem}
-                        onChange={isEditingItem ? (e) => setEditAccountId(Number(e.target.value)) : undefined}
-                        options={
-                          isEditingItem
-                            ? [{ value: '0', label: 'الحساب...' }, ...accountOptions.map((a) => ({ value: String(a.id), label: a.label }))]
-                            : [{ value: String(itemDetail.accountId ?? 0), label: itemDetail.accountName || 'غير محدد' }]
-                        }
+                        onChange={(e) => setEditItemName(e.target.value)}
                       />
-                      <Select
-                        label="مركز التكلفة"
-                        value={isEditingItem ? String(editCostCenterId) : String(itemDetail.costCenterId ?? 0)}
-                        disabled={!isEditingItem}
-                        onChange={isEditingItem ? (e) => setEditCostCenterId(Number(e.target.value)) : undefined}
-                        options={
-                          isEditingItem
-                            ? [{ value: '0', label: 'مركز التكلفة...' }, ...costCenterOptions.map((cc) => ({ value: String(cc.id), label: cc.label }))]
-                            : [{ value: String(itemDetail.costCenterId ?? 0), label: itemDetail.costCenterName || 'غير محدد' }]
-                        }
-                      />
-                      <Select
-                        label="التصنيف"
-                        value={isEditingItem ? String(editClassificationId) : String(itemDetail.budgetClassificationId ?? 0)}
-                        disabled={!isEditingItem}
-                        onChange={isEditingItem ? (e) => setEditClassificationId(Number(e.target.value)) : undefined}
-                        options={
-                          isEditingItem
-                            ? [{ value: '0', label: 'التصنيف...' }, ...classificationOptions.map((c) => ({ value: String(c.id), label: c.label }))]
-                            : [{ value: String(itemDetail.budgetClassificationId ?? 0), label: itemDetail.budgetClassificationName || 'غير محدد' }]
-                        }
-                      />
-                    </Grid>
-
-                    <Grid columns={4} gap="sm">
-                      <div className="flex items-center h-11">
-                        <Switch
-                          checked={isEditingItem ? editAllowOverrun : (itemDetail.allowOverrunEffective ?? false)}
-                          disabled={!isEditingItem}
-                          onChange={isEditingItem ? setEditAllowOverrun : undefined}
-                          label="السماح بالتجاوز"
-                        />
-                      </div>
-                      <div className="md:col-span-3">
-                        <Textarea
-                          label="الملاحظات"
-                          value={isEditingItem ? editRemarks : (itemDetail.remarks ?? '')}
-                          readOnly={!isEditingItem}
-                          disabled={!isEditingItem}
-                          onChange={(e) => setEditRemarks(e.target.value)}
-                          rows={2}
-                        />
-                      </div>
-                    </Grid>
-
-                    <Grid columns={2} gap="sm">
                       <Input
                         label="المبلغ المقترح"
                         type="number"
@@ -495,27 +488,85 @@ export default function BudgetDetailPage() {
                         min="0"
                         step="0.01"
                       />
-                      {selectedItemAllocation?.approvedAmount != null && (
-                        <Input
-                          label="المبلغ المعتمد"
-                          type="number"
-                          value={selectedItemAllocation.approvedAmount}
-                          readOnly
-                          disabled
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <Select
+                        label="الحساب"
+                        value={isEditingItem ? String(editAccountId) : String(itemDetail.accountId ?? 0)}
+                        disabled={!isEditingItem}
+                        onChange={isEditingItem ? (e) => setEditAccountId(Number(e.target.value)) : undefined}
+                        options={
+                          isEditingItem
+                            ? [{ value: '0', label: 'اختر الحساب...' }, ...accountOptions.map((a) => ({ value: String(a.id), label: a.label }))]
+                            : [{ value: String(itemDetail.accountId ?? 0), label: itemDetail.accountName || 'غير محدد' }]
+                        }
+                      />
+                      <Select
+                        label="مركز التكلفة"
+                        value={isEditingItem ? String(editCostCenterId) : String(itemDetail.costCenterId ?? 0)}
+                        disabled={!isEditingItem}
+                        onChange={isEditingItem ? (e) => setEditCostCenterId(Number(e.target.value)) : undefined}
+                        options={
+                          isEditingItem
+                            ? [{ value: '0', label: 'اختر مركز التكلفة...' }, ...costCenterOptions.map((cc) => ({ value: String(cc.id), label: cc.label }))]
+                            : [{ value: String(itemDetail.costCenterId ?? 0), label: itemDetail.costCenterName || 'غير محدد' }]
+                        }
+                      />
+                      <Select
+                        label="التصنيف"
+                        value={isEditingItem ? String(editClassificationId) : String(itemDetail.budgetClassificationId ?? 0)}
+                        disabled={!isEditingItem}
+                        onChange={isEditingItem ? (e) => setEditClassificationId(Number(e.target.value)) : undefined}
+                        options={
+                          isEditingItem
+                            ? [{ value: '0', label: 'اختر التصنيف...' }, ...classificationOptions.map((c) => ({ value: String(c.id), label: c.label }))]
+                            : [{ value: String(itemDetail.budgetClassificationId ?? 0), label: itemDetail.budgetClassificationName || 'غير محدد' }]
+                        }
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <Textarea
+                        label="الملاحظات"
+                        value={isEditingItem ? editRemarks : (itemDetail.remarks ?? '')}
+                        readOnly={!isEditingItem}
+                        disabled={!isEditingItem}
+                        onChange={(e) => setEditRemarks(e.target.value)}
+                        rows={2}
+                      />
+                      <div className="flex items-center h-11 mt-5">
+                        <Switch
+                          checked={isEditingItem ? editAllowOverrun : (itemDetail.allowOverrunEffective ?? false)}
+                          disabled={!isEditingItem}
+                          onChange={isEditingItem ? setEditAllowOverrun : undefined}
+                          label="السماح بالتجاوز"
                         />
-                      )}
-                    </Grid>
+                      </div>
+                      <div>
+                        {selectedItemAllocation?.approvedAmount != null && (
+                          <Input
+                            label="المبلغ المعتمد"
+                            type="number"
+                            value={selectedItemAllocation.approvedAmount}
+                            readOnly
+                            disabled
+                          />
+                        )}
+                      </div>
+                    </div>
+
                     {isEditingItem && (
-                      <Stack direction="row" gap="sm" justify="end">
-                        <Button variant="primary" size="sm" onClick={handleSaveItem}>
-                          <Check size={14} className="ms-1" />
-                          حفظ
-                        </Button>
+                      <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--color-outline-variant)]">
                         <Button variant="ghost" size="sm" onClick={cancelEditItem}>
                           <X size={14} className="ms-1" />
                           إلغاء
                         </Button>
-                      </Stack>
+                        <Button variant="primary" size="sm" onClick={handleSaveItem}>
+                          <Check size={14} className="ms-1" />
+                          حفظ التعديلات
+                        </Button>
+                      </div>
                     )}
                   </Stack>
                 </Card>

@@ -1,17 +1,17 @@
 import { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Page, Skeleton } from '@/components/ui';
-import { handleLifecycleError } from '@/shared/api/result-to-ui';
+import { Page, Button, EmptyState } from '@/components/ui';
 import { usePurchaseRequestDetail, useUpdatePurchaseRequest } from '../hooks/usePurchaseRequests';
 import { useItemsList, useUnitsList, useDepartmentsList, useCostCentersList } from '../shared/catalog-hooks';
 import { PurchaseRequestForm } from '../components/PurchaseRequestForm';
 import type { CreatePurchaseRequestFormData } from '../shared/schemas';
+import { getQueryErrorMessage } from '@/shared/api/query-error';
 
 export default function PurchaseRequestEditPage() {
   const { id } = useParams<{ id: string }>();
   const numericId = Number(id);
   const navigate = useNavigate();
-  const { data: detail, isLoading: detailLoading, error } = usePurchaseRequestDetail(numericId);
+  const { data: detail, isLoading: detailLoading, error, refetch } = usePurchaseRequestDetail(numericId);
   const updateMutation = useUpdatePurchaseRequest();
 
   const { data: items, isLoading: itemsLoading } = useItemsList();
@@ -27,51 +27,55 @@ export default function PurchaseRequestEditPage() {
     }
   }, [detail, navigate, numericId]);
 
-  function onSubmit(data: CreatePurchaseRequestFormData) {
-    updateMutation.mutate(
-      { id: numericId, data },
-      {
-        onSuccess: () => navigate(`/procurement/purchase-requests/${numericId}`),
-        onError: (err) => handleLifecycleError(err),
-      }
-    );
+  async function onSubmit(data: CreatePurchaseRequestFormData) {
+    await updateMutation.mutateAsync({ id: numericId, data });
+    navigate(`/procurement/purchase-requests/${numericId}`);
   }
 
   if (isLoading) {
+    return <Page title="" loading>{null}</Page>;
+  }
+
+  if (error) {
     return (
-      <Page title="جاري التحميل...">
-        <Skeleton className="h-96" />
+      <Page title="" error={getQueryErrorMessage(error)} onRetry={() => refetch()}>
+        {null}
       </Page>
     );
   }
 
-  if (error || !detail) {
+  if (!detail) {
     return (
-      <Page title="تعديل طلب شراء">
-        <p className="text-[var(--color-error)]">فشل تحميل طلب الشراء</p>
+      <Page title="" onBack={() => navigate('/procurement/purchase-requests')}>
+        <EmptyState message="طلب الشراء غير موجود" />
       </Page>
     );
   }
 
   if (detail.status !== 'Draft') {
-    return null;
+    return <Page title="" loading>{null}</Page>;
   }
 
   return (
     <Page
       title={`تعديل طلب شراء ${detail.requestNumber}`}
-      maxWidth="xl"
+      description="تحديث بيانات طلب الشراء وبنوده"
+      maxWidth="lg"
+      onBack={() => navigate(`/procurement/purchase-requests/${numericId}`)}
       actions={
-        <button
-          type="button"
-          onClick={() => navigate(`/procurement/purchase-requests/${numericId}`)}
-          className="text-sm text-[var(--color-primary)] hover:underline"
-        >
-          رجوع
-        </button>
+        <div className="flex gap-2">
+          <Button variant="ghost" type="button" onClick={() => navigate(`/procurement/purchase-requests/${numericId}`)}>
+            إلغاء
+          </Button>
+          <Button variant="primary" type="submit" form="purchase-request-form" loading={updateMutation.isPending}>
+            حفظ
+          </Button>
+        </div>
       }
     >
       <PurchaseRequestForm
+        formId="purchase-request-form"
+        showActions={false}
         initialData={detail}
         onSubmit={onSubmit}
         onCancel={() => navigate(`/procurement/purchase-requests/${numericId}`)}

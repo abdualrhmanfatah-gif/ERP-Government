@@ -44,6 +44,9 @@ public class OutboxProcessorService : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        // Yield immediately so StartAsync completes without blocking the host startup thread.
+        await Task.Yield();
+
         _logger.LogInformation("OutboxProcessorService starting. PollInterval={Interval}ms, BatchSize={Batch}, MaxRetries={Retries}",
             _options.PollIntervalMs, _options.BatchSize, _options.MaxRetries);
 

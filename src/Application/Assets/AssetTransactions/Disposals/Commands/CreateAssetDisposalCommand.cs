@@ -22,7 +22,8 @@ public record CreateAssetDisposalCommand(
 
 public class CreateAssetDisposalCommandHandler(
     IApplicationDbContext context,
-    IDocumentSequenceService sequenceService) : IRequestHandler<CreateAssetDisposalCommand, Result<int>>
+    IDocumentSequenceService sequenceService,
+    IAssetValuationService valuationService) : IRequestHandler<CreateAssetDisposalCommand, Result<int>>
 {
     public async Task<Result<int>> Handle(CreateAssetDisposalCommand request, CancellationToken ct)
     {
@@ -51,7 +52,8 @@ public class CreateAssetDisposalCommandHandler(
             return Result<int>.Failure(ErrorCodes.Request.InternalError, ErrorCategory.Internal, "فشل في توليد رقم التخلص");
         }
 
-        var bookValueAtDisposal = asset.CurrentValue ?? asset.OriginalValue - asset.AccumulatedDepreciation;
+        var valuation = await valuationService.GetValueAsync(asset.Id, asOfDate: request.TransactionDate, ct);
+        var bookValueAtDisposal = valuation.CurrentValue;
         var netProceeds = (request.SalePrice ?? 0) - (request.DisposalCost ?? 0);
         var gainOrLoss = netProceeds - bookValueAtDisposal;
 
@@ -76,7 +78,7 @@ public class CreateAssetDisposalCommandHandler(
             AssetTransactionId = transaction.Id,
             DisposalMethod = "Sale",
             BookValueAtDisposal = bookValueAtDisposal,
-            AccumulatedDepreciationAtDisposal = asset.AccumulatedDepreciation,
+            AccumulatedDepreciationAtDisposal = valuation.AccumulatedDepreciation,
             SaleProceeds = request.SalePrice,
             DisposalCost = request.DisposalCost,
             NetProceeds = netProceeds,

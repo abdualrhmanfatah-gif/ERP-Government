@@ -4,35 +4,33 @@ namespace ERP_Government.Domain.Assets.Services;
 
 public static class DepreciationCalculator
 {
-    public static DepreciationScheduleLine Calculate(
+    public static DepreciationCalculationResult Calculate(
         Asset asset,
+        decimal accumulatedDepreciation,
         decimal ratePerPeriod,
         int periodNumber,
         int? totalPeriods)
     {
         var residualValue = CalculateResidualValue(asset);
         var baseValue = asset.OriginalValue - residualValue;
-        var remainingDepreciableAmount = Math.Max(0, baseValue - asset.AccumulatedDepreciation);
+        var remainingDepreciableAmount = Math.Max(0, baseValue - accumulatedDepreciation);
         var amount = Math.Min(Math.Round(baseValue * ratePerPeriod, 2), remainingDepreciableAmount);
 
-        var accumulatedAfter = asset.AccumulatedDepreciation + amount;
+        var accumulatedAfter = accumulatedDepreciation + amount;
         var netBookValue = asset.OriginalValue - accumulatedAfter;
 
-        return new DepreciationScheduleLine
-        {
-            AssetId = asset.Id,
-            Method = asset.AssetGroup?.DepreciationMethod ?? string.Empty,
-            Rate = ratePerPeriod,
-            PeriodNumber = periodNumber,
-            TotalPeriods = totalPeriods,
-            DepreciationBase = baseValue,
-            ResidualValue = residualValue,
-            OpeningBookValue = asset.OriginalValue - asset.AccumulatedDepreciation,
-            OpeningAccumulatedDepreciation = asset.AccumulatedDepreciation,
-            Amount = amount,
-            ClosingAccumulatedDepreciation = accumulatedAfter,
-            ClosingBookValue = netBookValue
-        };
+        return new DepreciationCalculationResult(
+            Method: asset.AssetGroup?.DepreciationMethod ?? string.Empty,
+            Rate: ratePerPeriod,
+            PeriodNumber: periodNumber,
+            TotalPeriods: totalPeriods,
+            DepreciationBase: baseValue,
+            ResidualValue: residualValue,
+            OpeningBookValue: asset.OriginalValue - accumulatedDepreciation,
+            OpeningAccumulatedDepreciation: accumulatedDepreciation,
+            Amount: amount,
+            ClosingAccumulatedDepreciation: accumulatedAfter,
+            ClosingBookValue: netBookValue);
     }
 
     public static decimal CalculateRatePerPeriod(Asset asset, DateOnly from, DateOnly to)
@@ -48,11 +46,6 @@ public static class DepreciationCalculator
     {
         var residualValue = CalculateResidualValue(asset);
         return accumulatedDepreciation >= (asset.OriginalValue - residualValue);
-    }
-
-    public static decimal CalculateAccumulatedDepreciation(Asset asset, DateOnly asOfDate)
-    {
-        return asset.AccumulatedDepreciation;
     }
 
     private static decimal CalculateResidualValue(Asset asset)

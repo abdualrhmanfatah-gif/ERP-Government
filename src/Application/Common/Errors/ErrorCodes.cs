@@ -188,6 +188,9 @@ public static class ErrorCodes
         public const string TransferNotFound = "Assets.TransferNotFound";
         public const string InvalidTransferDestination = "Assets.InvalidTransferDestination";
         public const string TransferSourceChanged = "Assets.TransferSourceChanged";
+        public const string DuplicateOpeningBalance = "Assets.DuplicateOpeningBalance";
+        public const string InvalidOpeningBalance = "Assets.InvalidOpeningBalance";
+        public const string OpeningEquityAccountNotConfigured = "Assets.OpeningEquityAccountNotConfigured";
     }
 
     public static class FinancialSettings

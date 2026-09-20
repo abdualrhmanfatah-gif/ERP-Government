@@ -1,4 +1,4 @@
-﻿
+
 using ERP_Government.Application.Accounting.Reports.Common;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -73,27 +73,79 @@ public class PdfReportExporter : IReportExporter
 
                 page.Content().PaddingVertical(10).Column(content =>
                 {
-                    foreach (var section in result.Sections)
+                    if (result.IsTwoColumnLayout)
                     {
-                        content.Item().PaddingBottom(6).Text(section.Title)
-                            .Bold().FontSize(12).FontColor(Colors.Black);
-
-                        if (!string.IsNullOrWhiteSpace(section.Description))
+                        content.Item().Row(row =>
                         {
-                            content.Item().PaddingBottom(4).Text(section.Description)
-                                .FontSize(10).FontColor(Colors.Grey.Darken1);
-                        }
+                            row.Spacing(15);
 
-                        if (section.ColumnHeaders is not null)
-                        {
-                            WriteExtendedSection(content, section);
-                        }
-                        else
-                        {
-                            WriteLegacySection(content, section);
-                        }
+                            // Right Column (Assets)
+                            row.RelativeItem().Column(col1 =>
+                            {
+                                foreach (var section in result.Column1Sections)
+                                {
+                                    WriteSideSectionPdf(col1, section);
+                                }
+                                if (!string.IsNullOrWhiteSpace(result.Column1TotalTitle))
+                                {
+                                    WriteSideTotalPdf(col1, result.Column1TotalTitle, result.Column1Total);
+                                }
+                            });
 
-                        content.Item().PaddingBottom(16);
+                            // Left Column (Liabilities & Equity)
+                            row.RelativeItem().Column(col2 =>
+                            {
+                                foreach (var section in result.Column2Sections)
+                                {
+                                    WriteSideSectionPdf(col2, section);
+                                }
+                                if (!string.IsNullOrWhiteSpace(result.Column2TotalTitle))
+                                {
+                                    WriteSideTotalPdf(col2, result.Column2TotalTitle, result.Column2Total);
+                                }
+                            });
+                        });
+
+                        if (result.IsBalanced.HasValue)
+                        {
+                            content.Item().PaddingTop(12).AlignCenter().Element(container =>
+                            {
+                                container
+                                    .Background(result.IsBalanced.Value ? "#ECFDF5" : "#FEF2F2")
+                                    .Border(1)
+                                    .BorderColor(result.IsBalanced.Value ? "#A7F3D0" : "#FCA5A5")
+                                    .PaddingHorizontal(16)
+                                    .PaddingVertical(6)
+                                    .Text(result.IsBalanced.Value ? "✔ الميزانية متوازنة" : "⚠ الميزانية غير متوازنة")
+                                    .Bold()
+                                    .FontColor(result.IsBalanced.Value ? "#065F46" : "#991B1B");
+                            });
+                        }
+                    }
+                    else
+                    {
+                        foreach (var section in result.Sections)
+                        {
+                            content.Item().PaddingBottom(6).Text(section.Title)
+                                .Bold().FontSize(12).FontColor(Colors.Black);
+
+                            if (!string.IsNullOrWhiteSpace(section.Description))
+                            {
+                                content.Item().PaddingBottom(4).Text(section.Description)
+                                    .FontSize(10).FontColor(Colors.Grey.Darken1);
+                            }
+
+                            if (section.ColumnHeaders is not null)
+                            {
+                                WriteExtendedSection(content, section);
+                            }
+                            else
+                            {
+                                WriteLegacySection(content, section);
+                            }
+
+                            content.Item().PaddingBottom(16);
+                        }
                     }
                 });
 
@@ -199,6 +251,56 @@ public class PdfReportExporter : IReportExporter
                 footer.Cell().Element(OfficialPdfTemplate.FooterCellStyle).Text(totalBalance.ToString("N2")).Bold();
             });
         });
+    }
+
+    private static void WriteSideSectionPdf(ColumnDescriptor col, ReportSection section)
+    {
+        col.Item().PaddingBottom(4).Text(section.Title)
+            .Bold().FontSize(11).FontColor(Colors.Black);
+
+        col.Item().PaddingBottom(10).Table(table =>
+        {
+            table.ColumnsDefinition(columns =>
+            {
+                columns.RelativeColumn(1.5f);
+                columns.RelativeColumn(3.5f);
+                columns.RelativeColumn(2.5f);
+            });
+
+            table.Header(header =>
+            {
+                header.Cell().Element(OfficialPdfTemplate.HeaderCellStyle).Text("رقم الحساب").Bold();
+                header.Cell().Element(OfficialPdfTemplate.HeaderCellStyle).Text("اسم الحساب").Bold();
+                header.Cell().Element(OfficialPdfTemplate.HeaderCellStyle).Text("الرصيد").Bold();
+            });
+
+            foreach (var line in section.Lines)
+            {
+                table.Cell().Element(OfficialPdfTemplate.CellStyle).Text(line.AccountCode);
+                table.Cell().Element(OfficialPdfTemplate.CellStyle).Text(line.AccountName);
+                table.Cell().Element(OfficialPdfTemplate.NumberCellStyle).Text(line.Balance.ToString("N2"));
+            }
+
+            table.Footer(footer =>
+            {
+                footer.Cell().ColumnSpan(2).Element(OfficialPdfTemplate.FooterCellStyle).Text($"إجمالي {section.Title}").Bold();
+                footer.Cell().Element(OfficialPdfTemplate.FooterCellStyle).Text(section.Total.ToString("N2")).Bold();
+            });
+        });
+    }
+
+    private static void WriteSideTotalPdf(ColumnDescriptor col, string title, decimal total)
+    {
+        col.Item().PaddingBottom(12).Container()
+            .Background(Colors.Grey.Lighten3)
+            .Border(1)
+            .BorderColor(Colors.Grey.Medium)
+            .Padding(6)
+            .Row(row =>
+            {
+                row.RelativeItem().Text(title).Bold().FontSize(10);
+                row.AutoItem().Text(total.ToString("N2")).Bold().FontSize(10);
+            });
     }
 
     private static PageSize ResolvePageSize(string? pageSizeName, bool isLandscape)

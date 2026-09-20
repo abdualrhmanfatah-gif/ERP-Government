@@ -15,19 +15,19 @@ public class GoodsReceiptNotes : IEndpointGroup
     public static void Map(RouteGroupBuilder group)
     {
         group.MapGet("/", HandleGetAll)
-            .RequireAuthorization(PermissionCodes.GoodsReceiptsView)
+            .RequireAuthorization(PermissionCodes.GoodsReceiptNotesView)
             .Produces<object>();
         group.MapGet("/{id:int}", HandleGetById)
-            .RequireAuthorization(PermissionCodes.GoodsReceiptsView)
+            .RequireAuthorization(PermissionCodes.GoodsReceiptNotesView)
             .Produces<GRNDetailResponse>();
         group.MapPost("/", HandleCreate)
-            .RequireAuthorization(PermissionCodes.GoodsReceiptsCreate)
+            .RequireAuthorization(PermissionCodes.GoodsReceiptNotesCreate)
             .Produces<int>();
         group.MapPatch("/{id:int}/confirm", HandleConfirm)
-            .RequireAuthorization(PermissionCodes.GoodsReceiptsConfirm)
+            .RequireAuthorization(PermissionCodes.GoodsReceiptNotesApprove)
             .Produces<Result>();
         group.MapPatch("/{id:int}/reject", HandleReject)
-            .RequireAuthorization(PermissionCodes.GoodsReceiptsReject)
+            .RequireAuthorization(PermissionCodes.GoodsReceiptNotesReject)
             .Produces<Result>();
     }
 
@@ -46,7 +46,7 @@ public class GoodsReceiptNotes : IEndpointGroup
     private static async Task<IResult> HandleGetById(ISender sender, int id)
     {
         var result = await sender.Send(new GetGRNByIdQuery(id));
-        return result.ToProblemDetails();
+        return result.Succeeded ? Results.Ok(result.Value) : result.ToProblemDetails();
     }
 
     private static async Task<IResult> HandleCreate(ISender sender, CreateGRNCommand command)

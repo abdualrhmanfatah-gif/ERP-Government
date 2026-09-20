@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState, useRef } from 'react';
 import { Button, Card, ConfirmDialog, Input, Switch, Combobox } from '@/components/ui';
 import { Save, Trash2, Plus } from 'lucide-react';
 import { useSaveGroupAttributeBindings } from '../hooks/useAssetGroups';
@@ -42,9 +42,12 @@ export function AssetGroupAttributesTab({ groupId, initialBindings }: AssetGroup
   const [removeTarget, setRemoveTarget] = useState<BindingRow | null>(null);
   const [addDefId, setAddDefId] = useState<string>('');
 
-  useEffect(() => {
-    if (!dirty) setRows(toRows(initialBindings));
-  }, [initialBindings, dirty]);
+  const prevInitialBindingsRef = useRef(initialBindings);
+
+  if (prevInitialBindingsRef.current !== initialBindings && !dirty) {
+    prevInitialBindingsRef.current = initialBindings;
+    setRows(toRows(initialBindings));
+  }
 
   const boundDefIds = useMemo(() => new Set(rows.map(b => b.assetAttributeDefinitionId)), [rows]);
   const unboundDefs = useMemo(

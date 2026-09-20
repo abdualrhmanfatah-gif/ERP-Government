@@ -6,7 +6,7 @@ export { Alert } from './Alert';
 export { Badge } from './Badge';
 export { Breadcrumb } from './Breadcrumb';
 export { ButtonBar } from './ButtonBar';
-export { Card, CardHeader, CardTitle, CardContent, type CardProps, type CardVariant, type CardPadding } from './Card';
+export { Card, CardHeader, CardTitle, CardContent } from './Card';
 export { Combobox } from './Combobox';
 export { ConfirmDialog } from './ConfirmDialog';
 export { DataGrid } from './DataGrid';
@@ -34,5 +34,10 @@ export { StatusBadge } from './StatusBadge';
 export { Switch } from './Switch';
 export { Tabs } from './Tabs';
 export { Textarea } from './Textarea';
-export * from './dropdown-menu';
+export {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from './dropdown-menu';
 

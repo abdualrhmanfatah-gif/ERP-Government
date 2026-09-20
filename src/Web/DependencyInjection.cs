@@ -1,5 +1,4 @@
 using System.Text.Json.Serialization;
-using Azure.Identity;
 using ERP_Government.Application.Common.Interfaces;
 using ERP_Government.Application.Common.Security;
 using ERP_Government.Infrastructure.Data;
@@ -58,14 +57,5 @@ public static class DependencyInjection
         builder.Services.AddSingleton<IAuthorizationHandler, PermissionAuthorizationHandler>();
     }
 
-    public static void AddKeyVaultIfConfigured(this IHostApplicationBuilder builder)
-    {
-        var keyVaultUri = builder.Configuration["AZURE_KEY_VAULT_ENDPOINT"];
-        if (!string.IsNullOrWhiteSpace(keyVaultUri))
-        {
-            builder.Configuration.AddAzureKeyVault(
-                new Uri(keyVaultUri),
-                new DefaultAzureCredential());
-        }
-    }
+
 }

@@ -200,41 +200,44 @@ export function JournalEntryDetailPage() {
         </Card>
       )}
 
-      <div className="space-y-6">
-        <AccountingJournalEntryForm
-          key={`${entry.rowVersion ?? entry.id}-${editState.isEditing ? 'edit' : 'view'}`}
-          mode={editState.isEditing ? 'edit' : 'detail'}
-          entry={entry}
-          onStateChange={handleStateChange}
-          onSaved={() => {
-            setEditState((prev) => ({ ...prev, isEditing: false }));
-            refetch();
-          }}
-        />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* العمود الرئيسي: النموذج + ربط العكس + الموافقات */}
+        <div className="lg:col-span-8 space-y-6">
+          <AccountingJournalEntryForm
+            key={`${entry.rowVersion ?? entry.id}-${editState.isEditing ? 'edit' : 'view'}`}
+            mode={editState.isEditing ? 'edit' : 'detail'}
+            entry={entry}
+            onStateChange={handleStateChange}
+            onSaved={() => {
+              setEditState((prev) => ({ ...prev, isEditing: false }));
+              refetch();
+            }}
+          />
 
-        {/* ربط العكس */}
-        {entry.reversalOfId && (
-          <Card variant="default">
-            <div className="p-6">
-              <p className="text-sm text-[var(--color-on-surface)]">
-                هذا القيد عكس لـ <a href={`/accounting/journal-entries/${entry.reversalOfId}`} className="font-bold underline cursor-pointer text-[var(--color-link)]">القيد رقم {entry.reversalOfId}</a>
-              </p>
-              {entry.reversalReason && <p className="mt-2 text-sm text-[var(--color-on-surface-variant)]">السبب: {entry.reversalReason}</p>}
-            </div>
-          </Card>
-        )}
+          {/* ربط العكس */}
+          {entry.reversalOfId && (
+            <Card variant="default">
+              <div className="p-6">
+                <p className="text-sm text-[var(--color-on-surface)]">
+                  هذا القيد عكس لـ <a href={`/accounting/journal-entries/${entry.reversalOfId}`} className="font-bold underline cursor-pointer text-[var(--color-link)]">القيد رقم {entry.reversalOfId}</a>
+                </p>
+                {entry.reversalReason && <p className="mt-2 text-sm text-[var(--color-on-surface-variant)]">السبب: {entry.reversalReason}</p>}
+              </div>
+            </Card>
+          )}
 
-        {/* الموافقات */}
-        {(entry.entryStatus === 'Submitted' || entry.entryStatus === 'Approved') && (
-          <Card variant="default">
-            <div className="p-6"><ApprovalsPanel documentType="JournalEntry" documentId={entry.id} /></div>
-          </Card>
-        )}
+          {/* الموافقات */}
+          {(entry.entryStatus === 'Submitted' || entry.entryStatus === 'Approved') && (
+            <Card variant="default">
+              <div className="p-6"><ApprovalsPanel documentType="JournalEntry" documentId={entry.id} /></div>
+            </Card>
+          )}
+        </div>
 
-        {/* المرفقات */}
-        <Card variant="default">
-          <div className="p-6"><AttachmentsPanel documentType="JournalEntry" documentId={entry.id} /></div>
-        </Card>
+        {/* العمود الجانبي: المرفقات */}
+        <div className="lg:col-span-4 space-y-6">
+          <AttachmentsPanel documentType="JournalEntry" documentId={entry.id} />
+        </div>
       </div>
 
       <ReverseDialog open={showReverseDialog} entryId={entry.id} entryNumber={entry.entryNumber} lines={entry.lines}

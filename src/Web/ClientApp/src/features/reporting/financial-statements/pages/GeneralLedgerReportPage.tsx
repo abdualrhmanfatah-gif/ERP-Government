@@ -32,7 +32,7 @@ export default function GeneralLedgerReportPage() {
   }, [defaultYear?.id, filters.fiscalYearId]);
 
   // For GL we need to derive fiscalYearId for the period filter
-  const fiscalYearForPeriods = (filters as any).fiscalYearId;
+  const fiscalYearForPeriods = filters.fiscalYearId as number | undefined;
   const { data: periods } = useFinancialStatementPeriods(fiscalYearForPeriods);
 
   const parsed = generalLedgerFilterSchema.safeParse(filters);
@@ -80,7 +80,7 @@ export default function GeneralLedgerReportPage() {
     { header: 'دائن', align: 'right', cell: (row) => <MoneyDisplay value={row.credit ?? 0} /> },
   ];
 
-  const periodOptions = (periods ?? []).map((p: any) => ({
+  const periodOptions = (periods ?? []).map((p) => ({
     value: String(p.id),
     label: p.name ?? `فترة ${p.periodNumber}`,
   }));

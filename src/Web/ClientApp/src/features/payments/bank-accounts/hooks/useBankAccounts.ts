@@ -19,7 +19,7 @@ export function useBankAccountDetail(id: number) {
 export function useCreateBankAccount() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (cmd: any) => bankAccountsClient.create(cmd),
+    mutationFn: (cmd: Record<string, unknown>) => bankAccountsClient.create(cmd),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['bank-accounts'] }),
   });
 }
@@ -27,7 +27,7 @@ export function useCreateBankAccount() {
 export function useUpdateBankAccount() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, cmd }: { id: number; cmd: any }) => bankAccountsClient.update(id, cmd),
+    mutationFn: ({ id, cmd }: { id: number; cmd: Record<string, unknown> }) => bankAccountsClient.update(id, cmd),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['bank-accounts'] }),
   });
 }
@@ -35,7 +35,7 @@ export function useUpdateBankAccount() {
 export function useActivateBankAccount() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, cmd }: { id: number; cmd: any }) => bankAccountsClient.activate(id, cmd),
+    mutationFn: ({ id, cmd }: { id: number; cmd: Record<string, unknown> }) => bankAccountsClient.activate(id, cmd),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['bank-accounts'] }),
   });
 }
@@ -43,7 +43,7 @@ export function useActivateBankAccount() {
 export function useDeactivateBankAccount() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, cmd }: { id: number; cmd: any }) => bankAccountsClient.deactivate(id, cmd),
+    mutationFn: ({ id, cmd }: { id: number; cmd: Record<string, unknown> }) => bankAccountsClient.deactivate(id, cmd),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['bank-accounts'] }),
   });
 }

@@ -1,6 +1,7 @@
 import { Routes, Route } from 'react-router-dom';
 import { AppLayout } from './layouts/AppLayout';
 import { ProtectedRoute } from './features/auth/ProtectedRoute';
+import { PermissionRoute } from './features/auth/PermissionRoute';
 import { AppRoutes } from './app/routes';
 
 export function App() {
@@ -16,6 +17,14 @@ export function App() {
 
         if (route.protected) {
           element = <ProtectedRoute>{element}</ProtectedRoute>;
+        }
+
+        if (route.requiredPermission) {
+          element = (
+            <PermissionRoute permission={route.requiredPermission}>
+              {element}
+            </PermissionRoute>
+          );
         }
 
         return (

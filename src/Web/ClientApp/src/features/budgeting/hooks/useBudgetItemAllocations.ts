@@ -4,8 +4,9 @@ import {
   CreateBudgetItemAllocationRequest,
   UpdateBudgetItemAllocationRequest,
 } from '../../../web-api-client';
+import { apiFetchFn } from '@/shared/api/http';
 
-const client = new BudgetItemAllocationsClient();
+const client = new BudgetItemAllocationsClient(undefined, apiFetchFn);
 
 export function useBudgetItemAllocationsList(budgetId: number) {
   return useQuery({
@@ -51,7 +52,7 @@ export function useCreateBudgetItemAllocation() {
 export function useUpdateBudgetItemAllocation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, budgetId, ...data }: { id: number; budgetId: number; proposedAmount: number; remarks?: string; rowVersion: string }) =>
+    mutationFn: ({ id, ...data }: { id: number; budgetId: number; proposedAmount: number; remarks?: string; rowVersion: string }) =>
       client.budgetItemAllocationsPUT(
         id,
         new UpdateBudgetItemAllocationRequest({

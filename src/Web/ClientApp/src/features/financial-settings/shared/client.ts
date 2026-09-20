@@ -1,6 +1,17 @@
-// Financial Settings Shared Client — typed API functions + cache key factory
-// Mirrors backend endpoints from contracts/financial-settings-api.md
+// Financial Settings Shared Client — generated NSwag clients on the canonical
+// apiFetchFn transport, plus the shared API wrapper for date-format-sensitive
+// query endpoints (ExchangeRates list/lookup).
 
+import {
+  ClosingEntriesClient,
+  CurrenciesClient,
+  DocumentSequencesClient,
+  ExchangeRatesClient,
+  FiscalPeriodsClient,
+  FiscalYearsClient,
+} from '../../../web-api-client';
+import { apiFetchFn } from '@/shared/api/http';
+import { api } from '@/shared/api';
 import type {
   FiscalYearDto,
   FiscalPeriodDto,
@@ -23,39 +34,46 @@ import type {
   GenerateYearEndClosingCommand,
   ReverseClosingEntryCommand,
   ActivateDeactivateCommand,
-  ProblemDetails,
 } from './types';
 
-// ─── Error Handling ───────────────────────────────────────────────────────────
+const fiscalYears = new FiscalYearsClient(undefined, apiFetchFn);
+const fiscalPeriods = new FiscalPeriodsClient(undefined, apiFetchFn);
+const documentSequences = new DocumentSequencesClient(undefined, apiFetchFn);
+const currencies = new CurrenciesClient(undefined, apiFetchFn);
+const exchangeRates = new ExchangeRatesClient(undefined, apiFetchFn);
+const closingEntries = new ClosingEntriesClient(undefined, apiFetchFn);
 
-export class ApiError extends Error {
-  constructor(
-    public readonly status: number,
-    public readonly problemDetails: ProblemDetails,
-  ) {
-    super(problemDetails.detail ?? problemDetails.title ?? `HTTP ${status}`);
-    this.name = 'ApiError';
-  }
+// Command objects are plain feature types; the generated processors serialize the
+// runtime shape, so extra/renamed optional fields (e.g. rowVersion) are preserved.
+function asRequest<T>(value: unknown): T {
+  return value as T;
 }
 
-async function handleResponse<T>(response: Response): Promise<T> {
-  if (!response.ok) {
-    let problemDetails: ProblemDetails;
-    try {
-      problemDetails = await response.json();
-    } catch {
-      problemDetails = { status: response.status, detail: response.statusText };
-    }
-    throw new ApiError(response.status, problemDetails);
-  }
-  if (response.status === 204) return undefined as T;
-  return response.json();
+// Generated processors convert date-only wire fields to Date objects; the feature
+// contract exposes them as "yyyy-MM-dd" strings, so normalize at this boundary.
+function dateOnly(value: unknown): string {
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  return value === undefined || value === null ? (value as unknown as string) : String(value).slice(0, 10);
 }
 
-function buildQuery(params: Record<string, unknown>): string {
-  const entries = Object.entries(params).filter(([, v]) => v !== undefined && v !== null);
-  if (entries.length === 0) return '';
-  return '?' + new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString();
+function asFiscalYear(dto: unknown): FiscalYearDto {
+  const data = dto as Record<string, unknown>;
+  return { ...data, startDate: dateOnly(data.startDate), endDate: dateOnly(data.endDate) } as unknown as FiscalYearDto;
+}
+
+function asFiscalPeriod(dto: unknown): FiscalPeriodDto {
+  const data = dto as Record<string, unknown>;
+  return { ...data, startDate: dateOnly(data.startDate), endDate: dateOnly(data.endDate) } as unknown as FiscalPeriodDto;
+}
+
+function asExchangeRate(dto: unknown): ExchangeRateDto {
+  const data = dto as Record<string, unknown>;
+  return { ...data, rateDate: dateOnly(data.rateDate) } as unknown as ExchangeRateDto;
+}
+
+function asClosingEntry(dto: unknown): ClosingEntryDto {
+  const data = dto as Record<string, unknown>;
+  return { ...data, closingDate: dateOnly(data.closingDate) } as unknown as ClosingEntryDto;
 }
 
 // ─── Cache Key Factory ────────────────────────────────────────────────────────
@@ -108,59 +126,37 @@ export const financialSettingsKeys = {
 
 export const fiscalYearsClient = {
   async list(isActive?: boolean): Promise<FiscalYearDto[]> {
-    return handleResponse(
-      await fetch(`/api/FiscalYears${buildQuery({ isActive })}`),
-    );
+    return (await fiscalYears.fiscalYearsAll(isActive)).map(asFiscalYear);
   },
 
   async getById(id: number): Promise<FiscalYearDto> {
-    return handleResponse(await fetch(`/api/FiscalYears/${id}`));
+    return asFiscalYear(await fiscalYears.fiscalYearsGET(id));
   },
 
   async create(data: CreateFiscalYearCommand): Promise<void> {
-    return handleResponse(
-      await fetch('/api/FiscalYears', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      }),
-    );
+    await fiscalYears.fiscalYearsPOST(asRequest(data));
   },
 
   async update(id: number, data: UpdateFiscalYearCommand): Promise<void> {
-    return handleResponse(
-      await fetch(`/api/FiscalYears/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, id }),
-      }),
-    );
+    await fiscalYears.fiscalYearsPUT(id, asRequest(data));
   },
 
   async open(id: number): Promise<void> {
-    return handleResponse(
-      await fetch(`/api/FiscalYears/${id}/open`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-      }),
-    );
+    await fiscalYears.open(id);
   },
 
   async close(id: number): Promise<void> {
-    return handleResponse(
-      await fetch(`/api/FiscalYears/${id}/close`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-      }),
-    );
+    await fiscalYears.closePOST(id);
   },
 
   async byDate(date: string): Promise<{ fiscalYearId: number; fiscalYearCode?: string; fiscalYearName?: string; fiscalPeriodId: number; fiscalPeriodName?: string }> {
-    return handleResponse(
-      await fetch(`/api/FiscalYears/by-date?date=${encodeURIComponent(date)}`, {
-        headers: { Accept: 'application/json' },
-      }),
-    );
+    return (await fiscalYears.byDate(new Date(date))) as unknown as {
+      fiscalYearId: number;
+      fiscalYearCode?: string;
+      fiscalYearName?: string;
+      fiscalPeriodId: number;
+      fiscalPeriodName?: string;
+    };
   },
 };
 
@@ -168,51 +164,27 @@ export const fiscalYearsClient = {
 
 export const fiscalPeriodsClient = {
   async list(fiscalYearId: number): Promise<FiscalPeriodDto[]> {
-    return handleResponse(
-      await fetch(`/api/FiscalPeriods${buildQuery({ fiscalYearId })}`),
-    );
+    return (await fiscalPeriods.fiscalPeriodsAll(fiscalYearId)).map(asFiscalPeriod);
   },
 
   async getById(id: number): Promise<FiscalPeriodDto> {
-    return handleResponse(await fetch(`/api/FiscalPeriods/${id}`));
+    return asFiscalPeriod(await fiscalPeriods.fiscalPeriodsGET(id));
   },
 
   async create(data: CreateFiscalPeriodCommand): Promise<void> {
-    return handleResponse(
-      await fetch('/api/FiscalPeriods', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      }),
-    );
+    await fiscalPeriods.fiscalPeriodsPOST(asRequest(data));
   },
 
   async lock(id: number): Promise<void> {
-    return handleResponse(
-      await fetch(`/api/FiscalPeriods/${id}/lock`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-      }),
-    );
+    await fiscalPeriods.lock(id);
   },
 
   async unlock(id: number): Promise<void> {
-    return handleResponse(
-      await fetch(`/api/FiscalPeriods/${id}/unlock`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-      }),
-    );
+    await fiscalPeriods.unlock(id);
   },
 
   async bulkGenerate(data: BulkGeneratePeriodsCommand): Promise<void> {
-    return handleResponse(
-      await fetch('/api/FiscalPeriods/bulk-generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      }),
-    );
+    await fiscalPeriods.bulkGenerate(asRequest(data));
   },
 };
 
@@ -220,43 +192,25 @@ export const fiscalPeriodsClient = {
 
 export const documentSequencesClient = {
   async list(isActive?: boolean): Promise<DocumentSequenceDto[]> {
-    return handleResponse(
-      await fetch(`/api/DocumentSequences${buildQuery({ isActive })}`),
-    );
+    return (await documentSequences.documentSequencesAll(isActive)) as unknown as DocumentSequenceDto[];
   },
 
   async getById(id: number): Promise<DocumentSequenceDto> {
-    return handleResponse(await fetch(`/api/DocumentSequences/${id}`));
+    return (await documentSequences.documentSequencesGET(id)) as unknown as DocumentSequenceDto;
   },
 
   async create(data: CreateDocumentSequenceCommand): Promise<void> {
-    return handleResponse(
-      await fetch('/api/DocumentSequences', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      }),
-    );
+    await documentSequences.documentSequencesPOST(asRequest(data));
   },
 
   async update(id: number, data: UpdateDocumentSequenceCommand): Promise<void> {
-    return handleResponse(
-      await fetch(`/api/DocumentSequences/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, id }),
-      }),
-    );
+    await documentSequences.documentSequencesPUT(id, asRequest(data));
   },
 
-  async deactivate(id: number, rowVersion: string): Promise<void> {
-    return handleResponse(
-      await fetch(`/api/DocumentSequences/${id}/deactivate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, rowVersion }),
-      }),
-    );
+  // Backend endpoint accepts the id only; rowVersion was never bound (kept in the
+  // signature for API compatibility with existing hook consumers).
+  async deactivate(id: number, _rowVersion: string): Promise<void> {
+    await documentSequences.deactivatePOST3(id);
   },
 };
 
@@ -264,63 +218,38 @@ export const documentSequencesClient = {
 
 export const currenciesClient = {
   async list(isActive?: boolean): Promise<CurrencyDto[]> {
-    return handleResponse(
-      await fetch(`/api/Currencies${buildQuery({ isActive })}`),
-    );
+    return (await currencies.currenciesAll(isActive)) as unknown as CurrencyDto[];
   },
 
   async getById(id: number): Promise<CurrencyDto> {
-    return handleResponse(await fetch(`/api/Currencies/${id}`));
+    return (await currencies.currenciesGET(id)) as unknown as CurrencyDto;
   },
 
   async getIso4217(query?: string): Promise<Iso4217CodeDto[]> {
-    return handleResponse(
-      await fetch(`/api/Currencies/iso4217${buildQuery({ query })}`),
-    );
+    return (await currencies.iso4217(query)) as unknown as Iso4217CodeDto[];
   },
 
   async create(data: CreateCurrencyCommand): Promise<void> {
-    return handleResponse(
-      await fetch('/api/Currencies', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      }),
-    );
+    await currencies.currenciesPOST(asRequest(data));
   },
 
   async update(id: number, data: UpdateCurrencyCommand): Promise<void> {
-    return handleResponse(
-      await fetch(`/api/Currencies/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, id }),
-      }),
-    );
+    await currencies.currenciesPUT(id, asRequest(data));
   },
 
   async activate(data: ActivateDeactivateCommand): Promise<void> {
-    return handleResponse(
-      await fetch(`/api/Currencies/${data.id}/activate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      }),
-    );
+    await currencies.activatePOST(data.id, asRequest(data));
   },
 
   async deactivate(data: ActivateDeactivateCommand): Promise<void> {
-    return handleResponse(
-      await fetch(`/api/Currencies/${data.id}/deactivate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      }),
-    );
+    await currencies.deactivatePOST2(data.id, asRequest(data));
   },
 };
 
 // ─── Exchange Rates Client ───────────────────────────────────────────────────
+// list/lookup stay on the shared API wrapper: the generated client requires Date
+// objects for the DateOnly query parameters and serializes them as ISO date-time,
+// changing the wire format the backend has accepted so far.
 
 export const exchangeRatesClient = {
   async list(filters?: {
@@ -330,13 +259,11 @@ export const exchangeRatesClient = {
     toDate?: string;
     isActive?: boolean;
   }): Promise<ExchangeRateDto[]> {
-    return handleResponse(
-      await fetch(`/api/ExchangeRates${buildQuery(filters ?? {})}`),
-    );
+    return api.get<ExchangeRateDto[]>('/api/ExchangeRates', { params: filters });
   },
 
   async getById(id: number): Promise<ExchangeRateDto> {
-    return handleResponse(await fetch(`/api/ExchangeRates/${id}`));
+    return asExchangeRate(await exchangeRates.exchangeRatesGET(id));
   },
 
   async lookup(params: {
@@ -344,49 +271,23 @@ export const exchangeRatesClient = {
     currencyId: number;
     date: string;
   }): Promise<ExchangeRateLookupDto> {
-    return handleResponse(
-      await fetch(`/api/ExchangeRates/lookup${buildQuery(params)}`),
-    );
+    return api.get<ExchangeRateLookupDto>('/api/ExchangeRates/lookup', { params });
   },
 
   async create(data: CreateExchangeRateCommand): Promise<void> {
-    return handleResponse(
-      await fetch('/api/ExchangeRates', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      }),
-    );
+    await exchangeRates.exchangeRatesPOST(asRequest(data));
   },
 
   async update(id: number, data: UpdateExchangeRateCommand): Promise<void> {
-    return handleResponse(
-      await fetch(`/api/ExchangeRates/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, id }),
-      }),
-    );
+    await exchangeRates.exchangeRatesPUT(id, asRequest(data));
   },
 
   async activate(data: ActivateDeactivateCommand): Promise<void> {
-    return handleResponse(
-      await fetch(`/api/ExchangeRates/${data.id}/activate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      }),
-    );
+    await exchangeRates.activatePOST2(data.id, asRequest(data));
   },
 
   async deactivate(data: ActivateDeactivateCommand): Promise<void> {
-    return handleResponse(
-      await fetch(`/api/ExchangeRates/${data.id}/deactivate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      }),
-    );
+    await exchangeRates.deactivatePOST4(data.id, asRequest(data));
   },
 };
 
@@ -394,41 +295,22 @@ export const exchangeRatesClient = {
 
 export const closingEntriesClient = {
   async listByFiscalYear(fiscalYearId: number): Promise<ClosingEntryDto[]> {
-    return handleResponse(
-      await fetch(`/api/ClosingEntries/by-fiscal-year/${fiscalYearId}`),
-    );
+    return (await closingEntries.byFiscalYear(fiscalYearId)).map(asClosingEntry);
   },
 
   async getById(id: number): Promise<ClosingEntryDto> {
-    return handleResponse(await fetch(`/api/ClosingEntries/${id}`));
+    return asClosingEntry(await closingEntries.closingEntries(id));
   },
 
   async generate(data: GenerateYearEndClosingCommand): Promise<number> {
-    return handleResponse(
-      await fetch('/api/ClosingEntries/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      }),
-    );
+    return closingEntries.generate(asRequest(data));
   },
 
   async approve(id: number): Promise<void> {
-    return handleResponse(
-      await fetch(`/api/ClosingEntries/${id}/approve`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-      }),
-    );
+    await closingEntries.approvePOST(id);
   },
 
   async reverse(id: number, data: ReverseClosingEntryCommand): Promise<number> {
-    return handleResponse(
-      await fetch(`/api/ClosingEntries/${id}/reverse`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, id }),
-      }),
-    );
+    return closingEntries.reversePOST(id, asRequest(data));
   },
 };

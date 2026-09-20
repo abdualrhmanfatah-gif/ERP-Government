@@ -25,5 +25,4 @@ export const updateAssetSchema = createAssetSchema.extend({
   rowVersion: z.string().min(1, 'إصدار السطر مطلوب'),
 });
 
-export type CreateAssetInput = z.infer<typeof createAssetSchema>;
 export type UpdateAssetInput = z.infer<typeof updateAssetSchema>;

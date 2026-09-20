@@ -41,37 +41,6 @@ export interface DisbursementRequestListItem {
   rowVersion: string ;
 }
 
-export interface DisbursementRequestDetail {
-  id: number;
-  requestNumber: string;
-  requestedById: number;
-  requestedByName: string;
-  beneficiaryName: string;
-  beneficiaryPartyId: number | null;
-  requestedAmount: number;
-  currencyId: number;
-  purpose: string;
-  financialYearId: number;
-  requestDate: string;
-  status: string;
-  notes: string | null;
-  paymentDate: string | null;
-  paymentOrderId: number | null;
-  paymentOrderNumber: string | null;
-  accrualJournalEntryId: number | null;
-  accrualEntryNumber: string | null;
-  approvals: ApprovalStep[];
-  statusLog: StatusLogEntry[];
-  rowVersion: string ;
-}
-
-export interface StatusLogEntry {
-  action: string;
-  performedBy: string;
-  performedAt: string;
-  reason: string | null;
-}
-
 export const approvalDecisionLabels: Record<string, string> = {
   Approved: 'موافق',
   Rejected: 'مرفوض',

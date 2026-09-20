@@ -6,8 +6,9 @@ import {
   UpdateBudgetRequest,
   BudgetActionRequest,
 } from '../../../web-api-client';
+import { apiFetchFn } from '@/shared/api/http';
 
-const client = new BudgetsClient();
+const client = new BudgetsClient(undefined, apiFetchFn);
 
 export function useBudgetsList(filters?: {
   fiscalYearId?: number;
@@ -43,7 +44,7 @@ export function useCreateBudget() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (data: Record<string, unknown>) =>
-      client.budgetsPOST(new CreateBudgetRequest(data as any)),
+      client.budgetsPOST(new CreateBudgetRequest(data)),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['budgets'] }),
   });
 }
@@ -52,7 +53,7 @@ export function useUpdateBudget() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, ...data }: Record<string, unknown> & { id: number }) =>
-      client.budgetsPUT(id, new UpdateBudgetRequest({ id, ...data } as any)),
+      client.budgetsPUT(id, new UpdateBudgetRequest({ id, ...data })),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['budgets'] }),
   });
 }

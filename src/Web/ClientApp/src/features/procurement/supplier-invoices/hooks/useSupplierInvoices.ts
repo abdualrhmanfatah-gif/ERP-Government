@@ -36,7 +36,6 @@ export function useCreateSupplierInvoice() {
   return useMutation({
     mutationFn: (data: CreateSupplierInvoiceFormData) => api.post<number>('/api/SupplierInvoices', data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.all }),
-    onError: handleLifecycleError,
   });
 }
 

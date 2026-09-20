@@ -113,108 +113,6 @@ export const PERMISSIONS = {
   },
 } as const;
 
-// ─── Assets ────────────────────────────────────────────────────────
-
-export const ASSET_PERMISSIONS = {
-  Assets: {
-    View: 'Assets.View',
-    Create: 'Assets.Create',
-    Update: 'Assets.Update',
-  },
-  AssetGroups: {
-    View: 'AssetGroups.View',
-    Create: 'AssetGroups.Create',
-    Update: 'AssetGroups.Update',
-  },
-  AssetMovements: {
-    View: 'AssetMovements.View',
-    Create: 'AssetMovements.Create',
-    Approve: 'AssetMovements.Approve',
-  },
-  AssetDisposals: {
-    View: 'AssetDisposals.View',
-    Create: 'AssetDisposals.Create',
-    Approve: 'AssetDisposals.Approve',
-    Post: 'AssetDisposals.Post',
-  },
-  AssetRevaluations: {
-    View: 'AssetRevaluations.View',
-    Create: 'AssetRevaluations.Create',
-    Approve: 'AssetRevaluations.Approve',
-    Post: 'AssetRevaluations.Post',
-  },
-  AssetImpairments: {
-    View: 'AssetImpairments.View',
-    Create: 'AssetImpairments.Create',
-    Approve: 'AssetImpairments.Approve',
-    Post: 'AssetImpairments.Post',
-  },
-  Depreciation: {
-    View: 'Depreciation.View',
-    Post: 'Depreciation.Post',
-    Reverse: 'Depreciation.Reverse',
-  },
-} as const;
-
-// ─── Inventory ─────────────────────────────────────────────────────
-
-export const INVENTORY_PERMISSIONS = {
-  Items: {
-    View: 'Items.View',
-    Create: 'Items.Create',
-    Update: 'Items.Update',
-  },
-  ItemCategories: {
-    View: 'ItemCategories.View',
-    Create: 'ItemCategories.Create',
-    Update: 'ItemCategories.Update',
-  },
-  Units: {
-    View: 'Units.View',
-    Create: 'Units.Create',
-    Update: 'Units.Update',
-  },
-  Warehouses: {
-    View: 'Warehouses.View',
-    Create: 'Warehouses.Create',
-    Update: 'Warehouses.Update',
-  },
-  Locations: {
-    View: 'Locations.View',
-    Create: 'Locations.Create',
-    Update: 'Locations.Update',
-  },
-
-  StockTakes: {
-    View: 'StockTakes.View',
-    Create: 'StockTakes.Create',
-    Start: 'StockTakes.Start',
-    Complete: 'StockTakes.Complete',
-    Approve: 'StockTakes.Approve',
-  },
-  StockTransactions: {
-    View: 'StockTransactions.View',
-  },
-} as const;
-
-export type AssetPermission =
-  | typeof ASSET_PERMISSIONS.Assets[keyof typeof ASSET_PERMISSIONS.Assets]
-  | typeof ASSET_PERMISSIONS.AssetGroups[keyof typeof ASSET_PERMISSIONS.AssetGroups]
-  | typeof ASSET_PERMISSIONS.AssetMovements[keyof typeof ASSET_PERMISSIONS.AssetMovements]
-  | typeof ASSET_PERMISSIONS.AssetDisposals[keyof typeof ASSET_PERMISSIONS.AssetDisposals]
-  | typeof ASSET_PERMISSIONS.AssetRevaluations[keyof typeof ASSET_PERMISSIONS.AssetRevaluations]
-  | typeof ASSET_PERMISSIONS.AssetImpairments[keyof typeof ASSET_PERMISSIONS.AssetImpairments]
-  | typeof ASSET_PERMISSIONS.Depreciation[keyof typeof ASSET_PERMISSIONS.Depreciation];
-
-// ─── Reporting (RPT-01) ─────────────────────────────────────────────
-
-export const REPORTING_PERMISSIONS = {
-  ViewBudgetExecution: 'Reporting.ViewBudgetExecution',
-  ExportReports: 'Reporting.ExportReports',
-} as const;
-
-// ─── Budgeting ─────────────────────────────────────────────────────
-
 export const BUDGET_PERMISSIONS = {
   BudgetTypes: {
     View: 'BudgetTypes.View',
@@ -286,22 +184,6 @@ export const BUDGET_PERMISSIONS = {
   },
 } as const;
 
-// ─── Revenue / Treasury (TRE-01) ───────────────────────────────────
-
-export const RECEIPT_VOUCHER_PERMISSIONS = {
-  ReceiptVouchers: {
-    View: 'ReceiptVouchers.View',
-    Create: 'ReceiptVouchers.Create',
-    Update: 'ReceiptVouchers.Update',
-    Submit: 'ReceiptVouchers.Submit',
-    Approve: 'ReceiptVouchers.Approve',
-    Cancel: 'ReceiptVouchers.Cancel',
-  },
-} as const;
-
-export type TreasuryPermission =
-  | typeof RECEIPT_VOUCHER_PERMISSIONS.ReceiptVouchers[keyof typeof RECEIPT_VOUCHER_PERMISSIONS.ReceiptVouchers];
-
 // ─── Procurement (PROC) ─────────────────────────────────────────────
 
 export const PROCUREMENT_PERMISSIONS = {
@@ -314,10 +196,10 @@ export const PROCUREMENT_PERMISSIONS = {
     Cancel: 'PurchaseRequests.Cancel',
   },
   GoodsReceipts: {
-    View: 'GoodsReceipts.View',
-    Create: 'GoodsReceipts.Create',
-    Confirm: 'GoodsReceipts.Confirm',
-    Reject: 'GoodsReceipts.Reject',
+    View: 'GoodsReceiptNotes.View',
+    Create: 'GoodsReceiptNotes.Create',
+    Confirm: 'GoodsReceiptNotes.Approve',
+    Reject: 'GoodsReceiptNotes.Reject',
   },
   SupplierInvoices: {
     View: 'SupplierInvoices.View',
@@ -327,27 +209,3 @@ export const PROCUREMENT_PERMISSIONS = {
     Cancel: 'SupplierInvoices.Cancel',
   },
 } as const;
-
-export type ProcurementPermission =
-  | typeof PROCUREMENT_PERMISSIONS.PurchaseRequests[keyof typeof PROCUREMENT_PERMISSIONS.PurchaseRequests]
-  | typeof PROCUREMENT_PERMISSIONS.GoodsReceipts[keyof typeof PROCUREMENT_PERMISSIONS.GoodsReceipts]
-  | typeof PROCUREMENT_PERMISSIONS.SupplierInvoices[keyof typeof PROCUREMENT_PERMISSIONS.SupplierInvoices];
-
-export type BudgetPermission =
-  | typeof BUDGET_PERMISSIONS.BudgetTypes[keyof typeof BUDGET_PERMISSIONS.BudgetTypes]
-  | typeof BUDGET_PERMISSIONS.Funds[keyof typeof BUDGET_PERMISSIONS.Funds]
-  | typeof BUDGET_PERMISSIONS.BudgetClassifications[keyof typeof BUDGET_PERMISSIONS.BudgetClassifications]
-  | typeof BUDGET_PERMISSIONS.Budgets[keyof typeof BUDGET_PERMISSIONS.Budgets]
-  | typeof BUDGET_PERMISSIONS.BudgetItems[keyof typeof BUDGET_PERMISSIONS.BudgetItems]
-  | typeof BUDGET_PERMISSIONS.Appropriations[keyof typeof BUDGET_PERMISSIONS.Appropriations]
-  | typeof BUDGET_PERMISSIONS.Encumbrances[keyof typeof BUDGET_PERMISSIONS.Encumbrances]
-  | typeof BUDGET_PERMISSIONS.BudgetTransactions[keyof typeof BUDGET_PERMISSIONS.BudgetTransactions];
-
-export type InventoryPermission =
-  | typeof INVENTORY_PERMISSIONS.Items[keyof typeof INVENTORY_PERMISSIONS.Items]
-  | typeof INVENTORY_PERMISSIONS.ItemCategories[keyof typeof INVENTORY_PERMISSIONS.ItemCategories]
-  | typeof INVENTORY_PERMISSIONS.Units[keyof typeof INVENTORY_PERMISSIONS.Units]
-  | typeof INVENTORY_PERMISSIONS.Warehouses[keyof typeof INVENTORY_PERMISSIONS.Warehouses]
-  | typeof INVENTORY_PERMISSIONS.Locations[keyof typeof INVENTORY_PERMISSIONS.Locations]
-  | typeof INVENTORY_PERMISSIONS.StockTakes[keyof typeof INVENTORY_PERMISSIONS.StockTakes]
-  | typeof INVENTORY_PERMISSIONS.StockTransactions[keyof typeof INVENTORY_PERMISSIONS.StockTransactions];

@@ -1,4 +1,3 @@
-import './shared/utils/patch-fetch'; // must be first — monkey-patches window.fetch for JWT auth
 import './styles.scss';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';

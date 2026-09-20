@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { Page } from '@/components/ui';
 import { useCreateBudget } from '../../hooks/useBudgets';
-import { useBudgetTypesList } from '../../hooks/useBudgetTypes';
+import { useBudgetTypesList } from '../../budget-types/hooks/useBudgetTypes';
 import { useFundsList } from '../../funds/hooks/useFunds';
 import { useFiscalYearsList } from '../../../financial-settings/hooks/useFiscalYears';
 import { BudgetForm } from '../components/BudgetForm';

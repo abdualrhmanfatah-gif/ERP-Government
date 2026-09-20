@@ -58,7 +58,7 @@ function CardHeader({ className, children, ...rest }: HTMLAttributes<HTMLDivElem
 
 function CardTitle({ className, children, ...rest }: HTMLAttributes<HTMLHeadingElement>) {
   return (
-    <h3 className={cn('text-2xl font-semibold leading-none tracking-tight', className)} {...rest}>
+    <h3 className={cn('text-2xl font-semibold leading-tight', className)} {...rest}>
       {children}
     </h3>
   );

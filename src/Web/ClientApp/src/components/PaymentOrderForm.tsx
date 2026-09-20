@@ -13,6 +13,7 @@ import { useCurrenciesList } from '../features/accounting/hooks/useCurrenciesLis
 import { useBudgetsList } from '../features/budgeting/hooks/useBudgets';
 import { useBudgetItemAllocationsList } from '../features/budgeting/hooks/useBudgetItemAllocations';
 import { BudgetItemAllocationsClient } from '../web-api-client';
+import { apiFetchFn } from '../shared/api/http';
 import { useQuery } from '@tanstack/react-query';
 import { useBankAccountsList } from '../features/payments/bank-accounts/hooks/useBankAccounts';
 import { PaymentMethod, paymentMethodLabels } from '../features/payments/shared/types';
@@ -170,7 +171,7 @@ export function PaymentOrderForm({
   });
 
   const allocationDetailId = isDetail && initialData?.budgetItemAllocationId ? initialData.budgetItemAllocationId : 0;
-  const allocationClient = useMemo(() => new BudgetItemAllocationsClient(), []);
+  const allocationClient = useMemo(() => new BudgetItemAllocationsClient(undefined, apiFetchFn), []);
   const { data: allocationDetail } = useQuery({
     queryKey: ['payment-order-allocation-detail', allocationDetailId],
     queryFn: () => allocationClient.budgetItemAllocationsGET(allocationDetailId),
@@ -287,7 +288,7 @@ export function PaymentOrderForm({
               isTaxDeduction: d.isTaxDeduction,
               description: d.description,
             })),
-          } as any,
+          } as Record<string, unknown>,
         });
         notify({ type: 'success', title: 'تم حفظ التعديلات' });
         onToggleEditing?.(false);
@@ -324,7 +325,7 @@ export function PaymentOrderForm({
             isTaxDeduction: d.isTaxDeduction,
             description: d.description,
           })),
-        } as any);
+        } as Record<string, unknown>);
         notify({ type: 'success', title: 'تم إنشاء أمر الدفع بنجاح' });
         onSaved?.();
       }
@@ -554,7 +555,7 @@ export function PaymentOrderForm({
                       label="الحساب البنكي"
                       value={field.value ? String(field.value) : ''}
                       onChange={(val) => field.onChange(val ? Number(val) : undefined)}
-                      options={bankAccounts.map((ba: any) => ({ value: String(ba.id), label: `${ba.bankName} - ${ba.name}` }))}
+                      options={bankAccounts.map((ba) => ({ value: String(ba.id), label: `${ba.bankName} - ${ba.name}` }))}
                       placeholder="اختر الحساب البنكي..."
                       searchPlaceholder="بحث بالاسم..."
                       emptyMessage="لا توجد حسابات بنكية"

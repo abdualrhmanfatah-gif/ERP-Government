@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useDisbursementRequestDetail, useSubmitDisbursementRequest, useApproveDisbursementRequest, useRejectDisbursementRequest, useCancelDisbursementRequest, useGetAccrualEntry, useCreateAccrualEntry } from '../hooks/useDisbursementRequests';
 import { approvalDecisionLabels, getFinalApprovedAmount } from '../shared/types';
@@ -55,19 +55,13 @@ export default function DisbursementRequestDetailPage() {
     return btoa(binary);
   }
 
-  useEffect(() => {
-    if (currentUser) {
-      setApproveAuthorityName(currentUser.login ?? '');
-      setApproveAuthorityCapacity(currentUser.role?.name ?? '');
-    }
-  }, [currentUser]);
 
   if (isLoading) return <Page title="طلب صرف" loading />;
   if (isError || !request) return <Page title="طلب صرف"><ErrorState message="فشل تحميل تفاصيل الطلب" onRetry={() => refetch()} /></Page>;
 
   const status = request.status as string;
-  const approvals = (request as any).approvals ?? [];
-  const validApprovals = approvals.filter((a: any) => a.decision === 'Approved');
+  const approvals = request.approvals ?? [];
+  const validApprovals = approvals.filter((a) => a.decision === 'Approved');
   const firstApproval = validApprovals[0] ?? null;
   const secondApproval = validApprovals[1] ?? null;
   const currentStep = validApprovals.length + 1;
@@ -77,11 +71,11 @@ export default function DisbursementRequestDetailPage() {
   const canSubmit = status === 'Draft';
   const canEdit = status === 'Draft' || status === 'PendingApproval';
   const canApprove = status === 'PendingApproval' && currentStep <= 2;
-  const canRetryFinalize = status === 'PendingApproval' && isFinalApproved && !(request as any).paymentOrderId;
+  const canRetryFinalize = status === 'PendingApproval' && isFinalApproved && !request.paymentOrderId;
   const canReject = status === 'PendingApproval';
   const canCancel = status === 'Draft' || status === 'PendingApproval';
   const canCreateAccrual = status === 'Approved' && !accrualEntry && !isLoadingAccrual;
-  const canCreatePaymentOrder = status === 'Approved' && accrualEntry && !(request as any).paymentOrderId;
+  const canCreatePaymentOrder = status === 'Approved' && accrualEntry && !request.paymentOrderId;
 
   const handleSubmit = async () => {
     try {
@@ -106,7 +100,7 @@ export default function DisbursementRequestDetailPage() {
           approvedAmount: approveAmount,
           issuingAuthorityName: approveAuthorityName.trim(),
           issuingAuthorityCapacity: approveAuthorityCapacity.trim(),
-          rowVersion: toBase64((request as any).rowVersion ?? []),
+          rowVersion: toBase64(request.rowVersion ?? []),
         },
       });
       notify({ type: 'success', title: currentStep === 2 ? 'تم التوقيع الثاني والاعتماد النهائي' : 'تم التوقيع الأول' });
@@ -128,7 +122,7 @@ export default function DisbursementRequestDetailPage() {
     try {
       await rejectMutation.mutateAsync({
         id: requestId,
-        cmd: { reason: rejectReason.trim(), rowVersion: toBase64((request as any).rowVersion ?? []) },
+        cmd: { reason: rejectReason.trim(), rowVersion: toBase64(request.rowVersion ?? []) },
       });
       notify({ type: 'success', title: 'تم رفض طلب الصرف' });
       refetch();
@@ -147,7 +141,7 @@ export default function DisbursementRequestDetailPage() {
     try {
       await cancelMutation.mutateAsync({
         id: requestId,
-        cmd: { reason: cancelReason.trim(), rowVersion: toBase64((request as any).rowVersion ?? []) },
+        cmd: { reason: cancelReason.trim(), rowVersion: toBase64(request.rowVersion ?? []) },
       });
       notify({ type: 'success', title: 'تم إلغاء طلب الصرف' });
       refetch();
@@ -334,7 +328,7 @@ export default function DisbursementRequestDetailPage() {
             <Card>
               <h2 className="text-sm font-semibold mb-4">تفاصيل التوقيعات</h2>
               <div className="space-y-3">
-                {approvals.map((a: any, i: number) => (
+                {approvals.map((a, i: number) => (
                   <div key={i} className="p-3 rounded-md bg-[var(--color-surface-container-low)] text-sm">
                     <div className="flex items-center gap-3 mb-2">
                       <span className="text-xs text-[var(--color-on-surface-variant)]">التوقيع {a.step}</span>
@@ -373,7 +367,7 @@ export default function DisbursementRequestDetailPage() {
             {/* خط التقدم */}
             <div className="flex items-center gap-2 mb-4">
               {[1, 2].map(step => {
-                const isDone = validApprovals.some((a: any) => a.step === step && a.decision === 'Approved');
+                const isDone = validApprovals.some((a) => a.step === step && a.decision === 'Approved');
                 const isCurrentStep = step === currentStep && status === 'PendingApproval' && !isDone;
                 return (
                   <div key={step} className="flex items-center gap-2">
@@ -436,13 +430,13 @@ export default function DisbursementRequestDetailPage() {
         {status === 'Rejected' && (
           <Card>
             <h2 className="text-sm font-semibold mb-2">سبب الرفض</h2>
-            <p className="text-sm">{approvals.find((a: any) => a.decision === 'Rejected')?.reason ?? 'غير متوفر'}</p>
+            <p className="text-sm">{approvals.find((a) => a.decision === 'Rejected')?.reason ?? 'غير متوفر'}</p>
           </Card>
         )}
         {(status === 'Cancelled' || status === 'Invalidated') && (
           <Card>
             <h2 className="text-sm font-semibold mb-2">تفاصيل الإلغاء</h2>
-            <p className="text-sm">{approvals.find((a: any) => a.decision === 'Cancelled')?.reason ?? 'غير متوفر'}</p>
+            <p className="text-sm">{approvals.find((a) => a.decision === 'Cancelled')?.reason ?? 'غير متوفر'}</p>
           </Card>
         )}
 
@@ -450,12 +444,12 @@ export default function DisbursementRequestDetailPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Card>
             <h2 className="text-sm font-semibold mb-4">أمر الصرف الناتج</h2>
-            {(request as any).paymentOrderId ? (
+            {request.paymentOrderId ? (
               <Link
-                to={`/payments/payment-orders/${(request as any).paymentOrderId}`}
+                to={`/payments/payment-orders/${request.paymentOrderId}`}
                 className="text-[var(--color-primary)] hover:underline font-mono"
               >
-                {(request as any).paymentOrderNumber ?? (request as any).paymentOrderId}
+                {request.paymentOrderNumber ?? request.paymentOrderId}
               </Link>
             ) : (
               <p className="text-sm text-[var(--color-on-surface-variant)]">لم يتم إنشاء أمر بعد</p>
@@ -630,7 +624,7 @@ export default function DisbursementRequestDetailPage() {
               label="حساب المصروف"
               value={accrualExpenseAccountId ? String(accrualExpenseAccountId) : ''}
               onChange={(val) => setAccrualExpenseAccountId(val ? Number(val) : 0)}
-              options={accounts.map((a: any) => ({ value: String(a.id), label: `${a.code} - ${a.name}` }))}
+              options={accounts.map((a) => ({ value: String(a.id), label: `${a.code} - ${a.name}` }))}
               placeholder="اختر حساب المصروف..."
               searchPlaceholder="بحث بالرمز أو الاسم..."
               emptyMessage="لا توجد حسابات"
@@ -642,7 +636,7 @@ export default function DisbursementRequestDetailPage() {
               label="حساب الخصم (الدائن)"
               value={accrualLiabilityAccountId ? String(accrualLiabilityAccountId) : ''}
               onChange={(val) => setAccrualLiabilityAccountId(val ? Number(val) : 0)}
-              options={accounts.map((a: any) => ({ value: String(a.id), label: `${a.code} - ${a.name}` }))}
+              options={accounts.map((a) => ({ value: String(a.id), label: `${a.code} - ${a.name}` }))}
               placeholder="اختر حساب الخصم..."
               searchPlaceholder="بحث بالرمز أو الاسم..."
               emptyMessage="لا توجد حسابات"
@@ -668,7 +662,7 @@ export default function DisbursementRequestDetailPage() {
               label="العملة"
               value={accrualCurrencyId ? String(accrualCurrencyId) : ''}
               onChange={(val) => setAccrualCurrencyId(val ? Number(val) : 0)}
-              options={(currencies as any[]).map((c) => ({ value: String(c.id), label: `${c.code} - ${c.name}` }))}
+              options={currencies.map((c) => ({ value: String(c.id), label: `${c.code} - ${c.name}` }))}
               placeholder="اختر العملة..."
               searchPlaceholder="بحث بالرمز أو الاسم..."
               emptyMessage="لا توجد عملات"

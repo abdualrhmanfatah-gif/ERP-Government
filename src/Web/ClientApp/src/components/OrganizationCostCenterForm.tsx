@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { useOrganizationalUnits } from '@/features/organization/hooks';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
@@ -23,16 +23,14 @@ export function CostCenterForm({ initialData, isEdit, onSubmit, serverError, id 
 
   const { data: orgUnits = [], isLoading: orgUnitsLoading } = useOrganizationalUnits();
 
-  useEffect(() => {
-    if (prevInitialDataRef.current !== initialData) {
-      prevInitialDataRef.current = initialData;
-      setCode(initialData?.code ?? '');
-      setName(initialData?.name ?? '');
-      setOrganizationUnitId(initialData?.organizationUnitId?.toString() ?? '');
-      setBudgetLimit(initialData?.budgetLimit?.toString() ?? '');
-      setErrors({});
-    }
-  }, [initialData]);
+  if (prevInitialDataRef.current !== initialData) {
+    prevInitialDataRef.current = initialData;
+    setCode(initialData?.code ?? '');
+    setName(initialData?.name ?? '');
+    setOrganizationUnitId(initialData?.organizationUnitId?.toString() ?? '');
+    setBudgetLimit(initialData?.budgetLimit?.toString() ?? '');
+    setErrors({});
+  }
 
   const validate = () => {
     const newErrors: { code?: string; name?: string } = {};

@@ -28,7 +28,7 @@ export interface GRNDetail extends GRN {
   locationName?: string;
   receivedBy?: number;
   receivedByName?: string;
-  details: GRNDetailLine[];
+  lines: GRNDetailLine[];
 }
 
 export interface GRNDetailLine {

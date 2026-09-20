@@ -6,6 +6,6 @@ public enum BudgetTransactionStatus
     Submitted = 1,
     Approved = 2,
     Posted = 3,
-    Reversed = 4,
+    Cancelled = 4,
     Rejected = 5
 }

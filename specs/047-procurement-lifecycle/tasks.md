@@ -106,6 +106,7 @@ Shared application layer components used across all user stories.
 
 - [X] T059 [US5] Create GoodsReceiptNote command handler: src/Application/Procurement/Commands/GoodsReceiptNotes/CreateGRN/CreateGRNCommand.cs — linked to PO, generate GRN-{D6}, copy OrderedQuantity from PO lines, create lines with PurchaseOrderDetailId
 - [X] T060 [US5] Create ConfirmGRN command handler: src/Application/Procurement/Commands/GoodsReceiptNotes/ConfirmGRN/ConfirmGRNCommand.cs — Draft→Confirmed, validate ReceivedQuantity ≤ RemainingQuantity, create StockTransaction for AcceptedQuantity, update PO line ReceivedQuantity/RemainingQuantity, liquidate encumbrance proportionally, transition PO status
+  > **تصحيح (2026-09-20)**: لم يكن منفَّذًا فعليًا عند التعليم (لا فحص زائد، لا StockTransaction، لا تحرير التزام، والاحتساب بالمستلم). أُغلق النقص في `specs/062-goods-receipt-note` و`DEP-031`.
 - [X] T061 [US5] Create RejectGRN command handler: src/Application/Procurement/Commands/GoodsReceiptNotes/RejectGRN/RejectGRNCommand.cs — Draft→Rejected
 - [X] T062 [US5] Create GetGRNs query: src/Application/Procurement/Queries/GoodsReceiptNotes/GetGRNs/GetGRNsQuery.cs — list with filters
 - [X] T063 [US5] Create GetGRNById query: src/Application/Procurement/Queries/GoodsReceiptNotes/GetGRNById/GetGRNByIdQuery.cs — detail with lines
@@ -182,8 +183,11 @@ Shared application layer components used across all user stories.
 - [X] T160 [US5] Create GRNCreatePage.tsx: require ?purchaseOrderId= query param (show error if absent), load PO details with remaining quantities, render header fields (receipt date, warehouse, location derived from warehouse, received by via useUserDetail(getAuthUser()?.userId), notes), render line items table with read-only PO data and user-input fields (received/accepted/rejected/batch/expiry/notes), validate with Zod schema, on success navigate to detail page, 4xx inline errors / 5xx toast — file: src/Web/ClientApp/src/features/procurement/goods-receipt-notes/pages/GRNCreatePage.tsx
 - [X] T161 [US5] Create GRNDetailPage.tsx: display GRN summary (number, date, status badge, PO link, warehouse, location, received by, notes), line items table (item, unit, ordered/received/accepted/rejected/remaining quantities, unit cost, total cost, batch, expiry, notes), confirm/reject buttons for Draft status only, confirm dialog (explicit confirmation required), reject dialog (optional notes textarea), disable buttons during mutation, back-to-PO link, Arabic RTL — file: src/Web/ClientApp/src/features/procurement/goods-receipt-notes/pages/GRNDetailPage.tsx
 - [X] T162 [US5] Register GRN routes in src/app/routes.tsx: /procurement/goods-receipt-notes (list), /procurement/goods-receipt-notes/create (create), /procurement/goods-receipt-notes/:id (detail) — with permission guards — file: src/Web/ClientApp/src/app/routes.tsx
+  > **تصحيح (2026-09-20)**: المسارات كانت بلا `requiredPermission`؛ أُضيفت في `specs/062`.
 - [X] T163 [US5] Add "Create Goods Receipt Note" button to PO detail page: show only when PO status is Issued or PartiallyReceived AND user has GoodsReceipts.Create permission, navigate to /procurement/goods-receipt-notes/create?purchaseOrderId=<poId> — file: src/Web/ClientApp/src/features/procurement/purchase-orders/pages/PurchaseOrderDetailPage.tsx
+  > **تصحيح (2026-09-20)**: الزر لم يكن موجودًا؛ أُضيف في `specs/062`.
 - [X] T164 [P] [US5] Run frontend lint: cd src/Web/ClientApp && npm run lint — zero errors
+  > **ملاحظة (2026-09-20)**: `npm run lint` ما زال يفشل بأخطاء سابقة خارج نطاق المشتريات؛ التحقق الجاري يتم عبر eslint على الملفات المعدلة + `design:check` + `vite build`.
 - [X] T165 [US5] Run frontend build: cd src/Web/ClientApp && npm run build — zero errors
 
 ## Phase 15: Frontend — Supplier Invoices

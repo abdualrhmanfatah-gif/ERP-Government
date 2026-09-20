@@ -8,10 +8,11 @@ import {
 } from '@/web-api-client';
 import { reportingKeys } from '@/shared/api/query-keys';
 import type { TrialBalanceFilters } from '../shared/types';
+import { apiFetchFn } from '@/shared/api/http';
 
-const reportsClient = new TrialBalanceReportsClient();
-const fiscalYearsClient = new FiscalYearsClient();
-const fiscalPeriodsClient = new FiscalPeriodsClient();
+const reportsClient = new TrialBalanceReportsClient(undefined, apiFetchFn);
+const fiscalYearsClient = new FiscalYearsClient(undefined, apiFetchFn);
+const fiscalPeriodsClient = new FiscalPeriodsClient(undefined, apiFetchFn);
 
 export function useTrialBalanceReport(filters: TrialBalanceFilters | null) {
   return useQuery({

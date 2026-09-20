@@ -12,12 +12,15 @@ public class DepreciationPostedHandler(
 {
     public async Task Handle(DepreciationPosted notification, CancellationToken ct)
     {
-        var run = await context.DepreciationRuns
-            .Include(r => r.ScheduleLines)
-                .ThenInclude(s => s.Asset)
-                    .ThenInclude(a => a!.AssetGroup)
+        var run = await context.AssetDepreciationRuns
             .FirstOrDefaultAsync(r => r.Id == notification.SourceEntityId, ct);
-        if (run is null || run.Status == DepreciationRunStatus.Posted) return;
+        if (run is null || run.Status == AssetDepreciationRunStatus.Posted) return;
+
+        var scheduleLines = await context.DepreciationScheduleLines
+            .Include(s => s.Asset)
+                .ThenInclude(a => a!.AssetGroup)
+            .Where(s => s.DepreciationRunId == run.Id)
+            .ToListAsync(ct);
 
         var entry = await FindExistingEntryAsync(run.Id, run.JournalEntryId, ct);
         if (entry is not null) return;
@@ -40,7 +43,7 @@ public class DepreciationPostedHandler(
         await context.SaveChangesAsync(ct);
 
         var sequence = 1;
-        foreach (var schedule in run.ScheduleLines.Where(s => s.Amount > 0))
+        foreach (var schedule in scheduleLines.Where(s => s.Amount > 0))
         {
             var debitAccountId = schedule.Asset!.AssetGroup!.DepreciationExpenseAccountId;
             var creditAccountId = schedule.Asset!.AssetGroup!.AccumulatedDepreciationAccountId;

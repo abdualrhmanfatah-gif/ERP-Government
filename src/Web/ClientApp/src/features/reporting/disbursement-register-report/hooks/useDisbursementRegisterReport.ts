@@ -7,9 +7,10 @@ import {
 } from '@/web-api-client';
 import { reportingKeys } from '@/shared/api/query-keys';
 import type { DisbursementRegisterFilters } from '../shared/types';
+import { apiFetchFn } from '@/shared/api/http';
 
-const reportsClient = new DisbursementRegisterReportsClient();
-const fiscalYearsClient = new FiscalYearsClient();
+const reportsClient = new DisbursementRegisterReportsClient(undefined, apiFetchFn);
+const fiscalYearsClient = new FiscalYearsClient(undefined, apiFetchFn);
 
 export function useDisbursementRegisterReport(filters: DisbursementRegisterFilters | null) {
   return useQuery({
@@ -30,7 +31,7 @@ export function useDisbursementRegisterDetail(paymentOrderId: number | null) {
   return useQuery({
     queryKey: reportingKeys.disbursementRegisterDetail(paymentOrderId ?? 0),
     queryFn: (): Promise<DisbursementRegisterDetailDto> =>
-      reportsClient.detail3(paymentOrderId!),
+      reportsClient.detail2(paymentOrderId!),
     enabled: paymentOrderId !== null && Number.isFinite(paymentOrderId),
   });
 }

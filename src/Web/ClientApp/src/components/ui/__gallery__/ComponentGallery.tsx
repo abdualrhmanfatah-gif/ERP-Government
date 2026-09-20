@@ -95,7 +95,7 @@ const galleryColumns: DataGridColumn<GalleryRow>[] = [
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-3">
-      <h2 className="text-headline-sm font-bold text-[var(--color-on-surface)] border-b border-[var(--color-outline-variant)] pb-2">
+      <h2 className="text-headline-sm text-[var(--color-on-surface)] border-b border-[var(--color-outline-variant)] pb-2">
         {title}
       </h2>
       {children}
@@ -141,7 +141,7 @@ export function ComponentGallery() {
   return (
     <div className="flex flex-col gap-8 p-6 min-h-[calc(100vh-64px)] max-w-5xl">
       <header>
-        <h1 className="text-headline-md font-bold text-[var(--color-on-surface)]">مكتبة المكونات</h1>
+        <h1 className="text-headline-md text-[var(--color-on-surface)]">مكتبة المكونات</h1>
         <p className="text-sm text-[var(--color-on-surface-variant)] mt-1">
           المرجع البصري الموحد للمكونات الأساسية — النسخ والحالات والأدوار وأنظمة الكثافة. غير متاح في بيئة الإنتاج.
         </p>
@@ -289,15 +289,15 @@ export function ComponentGallery() {
       <Section title="Card — الأنواع / Alert — الحالات">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Card variant="default">
-            <h3 className="text-label-md font-semibold mb-2">افتراضي</h3>
+            <h3 className="text-label-md mb-2">افتراضي</h3>
             <p className="text-sm text-[var(--color-on-surface-variant)]">سطح افتراضي للنموذج أو الملخص</p>
           </Card>
           <Card variant="flat">
-            <h3 className="text-label-md font-semibold mb-2">مسطّح</h3>
+            <h3 className="text-label-md mb-2">مسطّح</h3>
             <p className="text-sm text-[var(--color-on-surface-variant)]">دون حدود</p>
           </Card>
           <Card variant="outlined">
-            <h3 className="text-label-md font-semibold mb-2">محاط</h3>
+            <h3 className="text-label-md mb-2">محاط</h3>
             <p className="text-sm text-[var(--color-on-surface-variant)]">خلفية شفافة</p>
           </Card>
         </div>

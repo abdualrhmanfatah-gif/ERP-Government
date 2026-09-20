@@ -5,17 +5,17 @@ import { Plus, Trash2 } from 'lucide-react';
 import {
   Button,
   Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
   Input,
   Textarea,
   Select,
-  MoneyDisplay,
-  FormField,
+  Combobox,
+  Alert,
+  EmptyState,
 } from '@/components/ui';
 import { createQuotationSchema, type CreateQuotationFormData } from '../shared/schemas';
 import type { QuotationDetail } from '../shared/types';
+import { handleApiError } from '@/shared/api/result-to-ui';
+import { DetailField } from '@/components/DetailField';
 
 interface SelectOption {
   value: string;
@@ -25,10 +25,11 @@ interface SelectOption {
 interface QuotationFormProps {
   initialData?: QuotationDetail;
   readOnly?: boolean;
-  onSubmit?: (data: CreateQuotationFormData) => void;
+  onSubmit?: (data: CreateQuotationFormData) => Promise<unknown>;
   onCancel?: () => void;
-  onEdit?: () => void;
   isPending?: boolean;
+  formId?: string;
+  showActions?: boolean;
   supplierOptions: SelectOption[];
   currencyOptions: SelectOption[];
   itemOptions: SelectOption[];
@@ -40,8 +41,9 @@ export function QuotationForm({
   readOnly = false,
   onSubmit,
   onCancel,
-  onEdit,
   isPending = false,
+  formId = 'quotation-form',
+  showActions = true,
   supplierOptions,
   currencyOptions,
   itemOptions,
@@ -53,6 +55,9 @@ export function QuotationForm({
     control,
     watch,
     reset,
+    setValue,
+    setError,
+    clearErrors,
     formState: { errors },
   } = useForm<CreateQuotationFormData>({
     resolver: zodResolver(createQuotationSchema),
@@ -160,260 +165,350 @@ export function QuotationForm({
   );
   const grandTotal = computedTotals.subTotal - computedTotals.discountAmount + computedTotals.taxAmount;
 
-  return (
-    <form onSubmit={handleSubmit(onSubmit ?? (() => {}))} className="space-y-4">
-      <Card>
-        <CardHeader className="pb-4">
-          <CardTitle className="text-base">بيانات العرض والبنود</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {/* Header Fields */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <FormField label="المورد" required error={errors.supplierPartyId?.message}>
-              <Select
-                label=""
-                options={supplierOptions}
-                disabled={readOnly}
-                {...register('supplierPartyId', { valueAsNumber: true })}
+  const submit = handleSubmit(async (data) => {
+    if (!onSubmit) return;
+    clearErrors('root');
+    try {
+      await onSubmit(data);
+    } catch (error) {
+      handleApiError(error, setError);
+    }
+  });
+
+  if (readOnly) {
+    const supplierLabel =
+      supplierOptions.find((o) => o.value === String(initialData!.supplierPartyId))?.label ??
+      `#${initialData!.supplierPartyId}`;
+    const currencyLabel =
+      currencyOptions.find((o) => o.value === initialData!.currencyCode)?.label ??
+      initialData!.currencyCode;
+    const quotationLines = initialData!.lines ?? [];
+
+    return (
+      <div className="space-y-4">
+        <Card>
+          <h2 className="text-label-md mb-4 text-[var(--color-on-surface)]">بيانات عرض السعر</h2>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+            <DetailField label="المورد" value={supplierLabel} className="sm:col-span-6" />
+            <DetailField
+              label="تاريخ العرض"
+              value={new Date(initialData!.quotationDate).toLocaleDateString('ar-YE')}
+              className="sm:col-span-6"
+            />
+            {initialData!.validUntil ? (
+              <DetailField
+                label="صالح حتى"
+                value={new Date(initialData!.validUntil).toLocaleDateString('ar-YE')}
+                className="sm:col-span-6"
               />
-            </FormField>
-
-            <FormField label="تاريخ العرض" required error={errors.quotationDate?.message}>
-              <Input type="date" disabled={readOnly} {...register('quotationDate')} />
-            </FormField>
-
-            <FormField label="صالح حتى">
-              <Input type="date" disabled={readOnly} {...register('validUntil')} />
-            </FormField>
+            ) : null}
+            {initialData!.currencyCode ? (
+              <DetailField label="العملة" value={currencyLabel} className="sm:col-span-6" />
+            ) : null}
+            {initialData!.paymentTerms ? (
+              <DetailField label="شروط الدفع" value={initialData!.paymentTerms} className="sm:col-span-6" />
+            ) : null}
+            {initialData!.deliveryTerms ? (
+              <DetailField label="شروط التسليم" value={initialData!.deliveryTerms} className="sm:col-span-6" />
+            ) : null}
+            {initialData!.leadTimeDays != null ? (
+              <DetailField label="مدة التوريد (يوم)" value={initialData!.leadTimeDays} className="sm:col-span-6" />
+            ) : null}
+            {initialData!.notes ? (
+              <DetailField label="ملاحظات" value={initialData!.notes} className="sm:col-span-12" />
+            ) : null}
           </div>
+        </Card>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <FormField label="العملة" error={errors.currencyCode?.message}>
-              <Select
-                label=""
-                options={currencyOptions}
-                disabled={readOnly}
-                {...register('currencyCode')}
-              />
-            </FormField>
-
-            <FormField label="شروط الدفع">
-              <Input disabled={readOnly} {...register('paymentTerms')} />
-            </FormField>
-
-            <FormField label="شروط التسليم">
-              <Input disabled={readOnly} {...register('deliveryTerms')} />
-            </FormField>
-
-            <FormField label="مدة التوريد (يوم)">
-              <Input type="number" disabled={readOnly} {...register('leadTimeDays', { valueAsNumber: true })} />
-            </FormField>
+        <Card>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-label-md text-[var(--color-on-surface)]">بنود العرض</h2>
+            <span className="text-sm text-[var(--color-on-surface-variant)]">{quotationLines.length} بند</span>
           </div>
-
-          {/* Lines Table */}
-          <div className="border-t pt-4">
-            <div className="flex items-center justify-between mb-3">
-              <h4 className="text-sm font-medium">بنود العرض</h4>
-              {!readOnly && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() =>
-                    append({
-                      purchaseRequestDetailId: 0,
-                      itemId: 0,
-                      unitId: 0,
-                      quantity: 1,
-                      unitPrice: 0,
-                      discountPercent: undefined,
-                      taxPercent: undefined,
-                      notes: '',
-                    })
-                  }
-                >
-                  <Plus className="h-4 w-4 ms-1" />
-                  إضافة بند
-                </Button>
-              )}
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+          {quotationLines.length === 0 ? (
+            <EmptyState message="لا توجد بنود" />
+          ) : (
+            <div className="overflow-x-auto border border-[var(--color-outline-variant)] rounded-xl">
+              <table className="w-full text-sm border-collapse">
                 <thead>
-                  <tr className="border-b border-[var(--color-border-container)]">
-                    <th className="p-2 text-start text-[var(--color-on-surface-variant)] font-medium">الصنف</th>
-                    <th className="p-2 text-start text-[var(--color-on-surface-variant)] font-medium">الوحدة</th>
-                    <th className="p-2 text-start text-[var(--color-on-surface-variant)] font-medium">الكمية</th>
-                    <th className="p-2 text-start text-[var(--color-on-surface-variant)] font-medium">سعر الوحدة</th>
-                    <th className="p-2 text-start text-[var(--color-on-surface-variant)] font-medium">خصم %</th>
-                    <th className="p-2 text-start text-[var(--color-on-surface-variant)] font-medium">ضريبة %</th>
-                    <th className="p-2 text-start text-[var(--color-on-surface-variant)] font-medium">الإجمالي</th>
-                    {!readOnly && <th className="p-2"></th>}
+                  <tr className="border-b-2 border-[var(--color-outline-variant)] bg-[var(--color-surface-container-low)]">
+                    <th className="text-start px-4 py-3 font-semibold w-10">#</th>
+                    <th className="text-start px-4 py-3 font-semibold">الصنف</th>
+                    <th className="text-start px-4 py-3 font-semibold">الوحدة</th>
+                    <th className="text-start px-4 py-3 font-semibold">الكمية</th>
+                    <th className="text-start px-4 py-3 font-semibold">سعر الوحدة</th>
+                    <th className="text-start px-4 py-3 font-semibold">خصم %</th>
+                    <th className="text-start px-4 py-3 font-semibold">ضريبة %</th>
+                    <th className="text-start px-4 py-3 font-semibold">الإجمالي</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {fields.map((field, index) => {
-                    const line = lines?.[index];
-                    const qty = line?.quantity || 0;
-                    const price = line?.unitPrice || 0;
-                    const disc = line?.discountPercent ? (qty * price * line.discountPercent) / 100 : 0;
+                  {quotationLines.map((line, idx) => {
+                    const qty = line.quantity || 0;
+                    const price = line.unitPrice || 0;
+                    const disc = line.discountPercent ? (qty * price * line.discountPercent) / 100 : 0;
                     const net = qty * price - disc;
-                    const tax = line?.taxPercent ? (net * line.taxPercent) / 100 : 0;
-                    const total = net + tax;
-
+                    const tax = line.taxPercent ? (net * line.taxPercent) / 100 : 0;
                     return (
-                      <tr key={field.id} className="border-b border-[var(--color-border-container)]">
-                        <td className="p-1.5">
-                          {readOnly ? (
-                            <span className="text-sm">{itemOptions.find((o) => o.value === String(line?.itemId))?.label ?? '-'}</span>
-                          ) : (
-                            <select
-                              className="w-full px-2 py-1.5 text-sm border border-[var(--color-border-input)] rounded-md bg-[var(--color-surface-container-lowest)]"
-                              {...register(`lines.${index}.itemId`, { valueAsNumber: true })}
-                            >
-                              <option value="0">اختر...</option>
-                              {itemOptions.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                  {opt.label}
-                                </option>
-                              ))}
-                            </select>
-                          )}
+                      <tr key={idx} className="border-b border-[var(--color-outline-variant)] last:border-b-0">
+                        <td className="px-4 py-3 text-[var(--color-on-surface-variant)]">{idx + 1}</td>
+                        <td className="px-4 py-3">
+                          {itemOptions.find((o) => o.value === String(line.itemId))?.label ?? `بند #${line.itemId}`}
                         </td>
-                        <td className="p-1.5">
-                          {readOnly ? (
-                            <span className="text-sm">{unitOptions.find((o) => o.value === String(line?.unitId))?.label ?? '-'}</span>
-                          ) : (
-                            <select
-                              className="w-full px-2 py-1.5 text-sm border border-[var(--color-border-input)] rounded-md bg-[var(--color-surface-container-lowest)]"
-                              {...register(`lines.${index}.unitId`, { valueAsNumber: true })}
-                            >
-                              <option value="0">اختر...</option>
-                              {unitOptions.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                  {opt.label}
-                                </option>
-                              ))}
-                            </select>
-                          )}
+                        <td className="px-4 py-3">
+                          {unitOptions.find((o) => o.value === String(line.unitId))?.label ?? `وحدة #${line.unitId}`}
                         </td>
-                        <td className="p-1.5">
-                          {readOnly ? (
-                            <span className="text-sm">{line?.quantity}</span>
-                          ) : (
-                            <Input
-                              type="number"
-                              step="0.01"
-                              className="w-20"
-                              {...register(`lines.${index}.quantity`, { valueAsNumber: true })}
-                            />
-                          )}
-                        </td>
-                        <td className="p-1.5">
-                          {readOnly ? (
-                            <MoneyDisplay value={line?.unitPrice ?? 0} />
-                          ) : (
-                            <Input
-                              type="number"
-                              step="0.01"
-                              className="w-24"
-                              {...register(`lines.${index}.unitPrice`, { valueAsNumber: true })}
-                            />
-                          )}
-                        </td>
-                        <td className="p-1.5">
-                          {readOnly ? (
-                            <span className="text-sm">{line?.discountPercent ?? '-'}</span>
-                          ) : (
-                            <Input
-                              type="number"
-                              step="0.01"
-                              className="w-16"
-                              {...register(`lines.${index}.discountPercent`, { valueAsNumber: true })}
-                            />
-                          )}
-                        </td>
-                        <td className="p-1.5">
-                          {readOnly ? (
-                            <span className="text-sm">{line?.taxPercent ?? '-'}</span>
-                          ) : (
-                            <Input
-                              type="number"
-                              step="0.01"
-                              className="w-16"
-                              {...register(`lines.${index}.taxPercent`, { valueAsNumber: true })}
-                            />
-                          )}
-                        </td>
-                        <td className="p-1.5">
-                          <MoneyDisplay value={total} className="font-medium" />
-                        </td>
-                        {!readOnly && (
-                          <td className="p-1.5">
-                            {fields.length > 1 && (
-                              <Button type="button" size="sm" variant="ghost" onClick={() => remove(index)}>
-                                <Trash2 className="h-4 w-4 text-[var(--color-error)]" />
-                              </Button>
-                            )}
-                          </td>
-                        )}
+                        <td className="px-4 py-3 tabular-nums">{line.quantity}</td>
+                        <td className="px-4 py-3 tabular-nums font-mono">{(line.unitPrice ?? 0).toLocaleString('ar-YE')}</td>
+                        <td className="px-4 py-3 tabular-nums">{line.discountPercent ?? '-'}</td>
+                        <td className="px-4 py-3 tabular-nums">{line.taxPercent ?? '-'}</td>
+                        <td className="px-4 py-3 tabular-nums font-mono">{(net + tax).toLocaleString('ar-YE')}</td>
                       </tr>
                     );
                   })}
                 </tbody>
+                <tfoot>
+                  <tr className="bg-[var(--color-surface-container-low)] font-semibold border-t-2 border-[var(--color-outline-variant)]">
+                    <td colSpan={7} className="px-4 py-3 text-start">الإجمالي</td>
+                    <td className="px-4 py-3 tabular-nums font-mono font-bold">{grandTotal.toLocaleString('ar-YE')}</td>
+                  </tr>
+                </tfoot>
               </table>
             </div>
+          )}
+        </Card>
+      </div>
+    );
+  }
 
-            {errors.lines && (
-              <p className="text-[var(--color-error)] text-xs mt-2">{errors.lines.message}</p>
-            )}
+  return (
+    <form id={formId} onSubmit={submit} aria-label="عرض سعر">
+      <Card className="mb-6">
+        <h2 className="text-label-md mb-4 text-[var(--color-on-surface)]">بيانات عرض السعر</h2>
+        <div className="grid grid-cols-2 md:grid-cols-10 gap-2">
+          <div className="col-span-2 md:col-span-2">
+            <Select
+              label="المورد"
+              required
+              options={supplierOptions}
+              error={errors.supplierPartyId?.message}
+              {...register('supplierPartyId', { valueAsNumber: true })}
+            />
           </div>
-
-          {/* Totals */}
-          <div className="border-t pt-4 grid grid-cols-2 md:grid-cols-4 gap-3">
-            <div>
-              <span className="text-xs text-[var(--color-on-surface-variant)]">المجموع الفرعي</span>
-              <MoneyDisplay value={computedTotals.subTotal} className="block text-sm font-medium" />
-            </div>
-            <div>
-              <span className="text-xs text-[var(--color-on-surface-variant)]">الخصم</span>
-              <MoneyDisplay value={computedTotals.discountAmount} className="block text-sm font-medium" />
-            </div>
-            <div>
-              <span className="text-xs text-[var(--color-on-surface-variant)]">الضريبة</span>
-              <MoneyDisplay value={computedTotals.taxAmount} className="block text-sm font-medium" />
-            </div>
-            <div>
-              <span className="text-xs text-[var(--color-on-surface-variant)]">الإجمالي شامل الضريبة</span>
-              <MoneyDisplay value={grandTotal} className="block text-sm font-bold text-[var(--color-primary)]" />
-            </div>
+          <Input
+            size="compact"
+            className="col-span-2 md:col-span-2"
+            label="تاريخ العرض"
+            required
+            type="date"
+            error={errors.quotationDate?.message}
+            {...register('quotationDate')}
+          />
+          <Input
+            size="compact"
+            className="col-span-2 md:col-span-2"
+            label="صالح حتى"
+            type="date"
+            error={errors.validUntil?.message}
+            {...register('validUntil')}
+          />
+          <div className="col-span-2 md:col-span-2">
+            <Select
+              label="العملة"
+              options={currencyOptions}
+              error={errors.currencyCode?.message}
+              {...register('currencyCode')}
+            />
           </div>
-
-          {/* Notes */}
-          <FormField label="ملاحظات">
-            <Textarea rows={2} disabled={readOnly} {...register('notes')} />
-          </FormField>
-        </CardContent>
+          <Input
+            size="compact"
+            className="col-span-2 md:col-span-2"
+            label="مدة التوريد (يوم)"
+            type="number"
+            error={errors.leadTimeDays?.message}
+            {...register('leadTimeDays', { valueAsNumber: true })}
+          />
+          <Input
+            size="compact"
+            className="col-span-2 md:col-span-5"
+            label="شروط الدفع"
+            error={errors.paymentTerms?.message}
+            {...register('paymentTerms')}
+          />
+          <Input
+            size="compact"
+            className="col-span-2 md:col-span-5"
+            label="شروط التسليم"
+            error={errors.deliveryTerms?.message}
+            {...register('deliveryTerms')}
+          />
+          <Textarea
+            size="compact"
+            className="col-span-2 md:col-span-10"
+            label="ملاحظات"
+            rows={1}
+            error={errors.notes?.message}
+            {...register('notes')}
+          />
+        </div>
       </Card>
 
-      {/* Actions */}
-      <div className="flex justify-end gap-2">
-        {readOnly ? (
-          <Button type="button" variant="outline" onClick={onEdit}>
-            تعديل
+      <Card className="mb-6">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-label-md text-[var(--color-on-surface)]">بنود العرض</h2>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() =>
+              append({
+                purchaseRequestDetailId: 0,
+                itemId: 0,
+                unitId: 0,
+                quantity: 1,
+                unitPrice: 0,
+                discountPercent: undefined,
+                taxPercent: undefined,
+                notes: '',
+              })
+            }
+          >
+            <Plus className="h-4 w-4 ms-1" />
+            إضافة بند
           </Button>
-        ) : (
-          <>
-            <Button type="button" variant="outline" onClick={onCancel}>
-              إلغاء
-            </Button>
-            <Button type="submit" disabled={isPending} loading={isPending}>
-              حفظ
-            </Button>
-          </>
+        </div>
+
+        {errors.lines && (
+          <p className="text-body-sm text-[var(--color-error)] mb-4" role="alert">{errors.lines.message}</p>
         )}
-      </div>
+
+        {fields.length === 0 ? (
+          <EmptyState message="لا توجد بنود. اضغط &quot;إضافة بند&quot; لإضافة بند أول." />
+        ) : (
+          <div className="overflow-x-auto border border-[var(--color-outline-variant)] rounded-xl">
+            <table className="w-full text-sm border-collapse">
+              <thead>
+                <tr className="border-b-2 border-[var(--color-outline-variant)] bg-[var(--color-surface-container-low)]">
+                  <th className="text-start px-3 py-3 font-semibold w-[24%]">الصنف</th>
+                  <th className="text-start px-3 py-3 font-semibold w-[16%]">الوحدة</th>
+                  <th className="text-start px-3 py-3 font-semibold w-[10%]">الكمية</th>
+                  <th className="text-start px-3 py-3 font-semibold w-[12%]">سعر الوحدة</th>
+                  <th className="text-start px-3 py-3 font-semibold w-[9%]">خصم %</th>
+                  <th className="text-start px-3 py-3 font-semibold w-[9%]">ضريبة %</th>
+                  <th className="text-start px-3 py-3 font-semibold w-[12%]">الإجمالي</th>
+                  <th className="w-10" />
+                </tr>
+              </thead>
+              <tbody>
+                {fields.map((field, index) => {
+                  const line = lines?.[index];
+                  const qty = line?.quantity || 0;
+                  const price = line?.unitPrice || 0;
+                  const disc = line?.discountPercent ? (qty * price * line.discountPercent) / 100 : 0;
+                  const net = qty * price - disc;
+                  const tax = line?.taxPercent ? (net * line.taxPercent) / 100 : 0;
+                  const total = net + tax;
+
+                  return (
+                    <tr key={field.id} className="border-b border-[var(--color-outline-variant)] last:border-b-0 hover:bg-[color-mix(in_srgb,var(--color-primary-container)_3%,transparent)]">
+                      <td className="px-3 py-3">
+                        <Combobox
+                          options={itemOptions}
+                          value={String(line?.itemId || '')}
+                          onChange={(val) => setValue(`lines.${index}.itemId`, Number(val), { shouldValidate: true })}
+                          placeholder="اختر..."
+                          searchPlaceholder="بحث..."
+                          error={errors.lines?.[index]?.itemId?.message}
+                        />
+                      </td>
+                      <td className="px-3 py-3">
+                        <Combobox
+                          options={unitOptions}
+                          value={String(line?.unitId || '')}
+                          onChange={(val) => setValue(`lines.${index}.unitId`, Number(val), { shouldValidate: true })}
+                          placeholder="اختر..."
+                          searchPlaceholder="بحث..."
+                          error={errors.lines?.[index]?.unitId?.message}
+                        />
+                      </td>
+                      <td className="px-3 py-3">
+                        <Input
+                          type="number"
+                          step="0.01"
+                          error={errors.lines?.[index]?.quantity?.message}
+                          {...register(`lines.${index}.quantity`, { valueAsNumber: true })}
+                        />
+                      </td>
+                      <td className="px-3 py-3">
+                        <Input
+                          type="number"
+                          step="0.01"
+                          error={errors.lines?.[index]?.unitPrice?.message}
+                          {...register(`lines.${index}.unitPrice`, { valueAsNumber: true })}
+                        />
+                      </td>
+                      <td className="px-3 py-3">
+                        <Input
+                          type="number"
+                          step="0.01"
+                          error={errors.lines?.[index]?.discountPercent?.message}
+                          {...register(`lines.${index}.discountPercent`, { valueAsNumber: true })}
+                        />
+                      </td>
+                      <td className="px-3 py-3">
+                        <Input
+                          type="number"
+                          step="0.01"
+                          error={errors.lines?.[index]?.taxPercent?.message}
+                          {...register(`lines.${index}.taxPercent`, { valueAsNumber: true })}
+                        />
+                      </td>
+                      <td className="px-3 py-3 tabular-nums font-mono text-[var(--color-on-surface-variant)]">
+                        {total.toLocaleString('ar-YE')}
+                      </td>
+                      <td className="px-3 py-3">
+                        {fields.length > 1 && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => remove(index)}
+                            aria-label="حذف البند"
+                          >
+                            <Trash2 className="h-4 w-4 text-[var(--color-error)]" />
+                          </Button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+              <tfoot>
+                <tr className="bg-[var(--color-surface-container-low)] font-semibold border-t-2 border-[var(--color-outline-variant)]">
+                  <td colSpan={6} className="px-3 py-3 text-start">الإجمالي</td>
+                  <td className="px-3 py-3 tabular-nums font-mono font-bold">{grandTotal.toLocaleString('ar-YE')}</td>
+                  <td />
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        )}
+      </Card>
+
+      {errors.root?.message && (
+        <Alert variant="error" role="alert" className="mb-4">{errors.root.message}</Alert>
+      )}
+
+      {showActions && (
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="ghost" onClick={onCancel}>
+            إلغاء
+          </Button>
+          <Button type="submit" variant="primary" loading={isPending}>
+            حفظ
+          </Button>
+        </div>
+      )}
     </form>
   );
 }

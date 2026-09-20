@@ -9,6 +9,7 @@ import { useBudgetExecutionDetail } from '@/features/reporting/budget-execution-
 
 interface ReportingBudgetExecutionDetailProps {
   budgetItemId: number | null;
+  fiscalYearId: number | null;
   onClose: () => void;
 }
 
@@ -27,9 +28,10 @@ const paymentStatusLabels: Record<string, string> = {
 
 export function ReportingBudgetExecutionDetail({
   budgetItemId,
+  fiscalYearId,
   onClose,
 }: ReportingBudgetExecutionDetailProps) {
-  const { data: detail, isLoading, isError, refetch } = useBudgetExecutionDetail(budgetItemId);
+  const { data: detail, isLoading, isError, refetch } = useBudgetExecutionDetail(budgetItemId, fiscalYearId);
 
   if (budgetItemId === null) return null;
 

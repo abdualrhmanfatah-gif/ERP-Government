@@ -53,7 +53,7 @@
   border: none;
   box-shadow: none;
   padding: 0;
-  line-height: 1;
+  line-height: var(--line-height-none);
   color: var(--color-on-surface-variant);
   cursor: pointer;
 
@@ -75,7 +75,7 @@
   padding: 0;
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
-  line-height: 1;
+  line-height: var(--line-height-none);
   flex-shrink: 0;
   background: transparent;
   border-color: transparent;
@@ -115,9 +115,9 @@
 }
 
 .money-display {
-  font-family: var(--font-family-money);
-  font-size: var(--font-size-money);
-  font-weight: var(--font-weight-money);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
 }
 

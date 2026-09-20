@@ -19,8 +19,14 @@ interface ComboboxProps {
   disabled?: boolean;
   loading?: boolean;
   emptyMessage?: string;
+  size?: 'default' | 'compact';
   className?: string;
 }
+
+const triggerSizeClasses = {
+  default: 'h-[var(--density-comfortable-control-height)] py-2',
+  compact: 'h-[var(--density-compact-control-height)] py-1.5',
+} as const;
 
 export function Combobox({
   options,
@@ -33,6 +39,7 @@ export function Combobox({
   disabled = false,
   loading = false,
   emptyMessage = 'لا توجد نتائج',
+  size = 'default',
   className,
 }: ComboboxProps) {
   const [open, setOpen] = useState(false);
@@ -174,7 +181,8 @@ export function Combobox({
             }
           }}
           className={cn(
-            'flex items-center justify-between w-full h-[var(--density-comfortable-control-height)] px-3 py-2 text-sm rounded-lg border bg-[var(--color-surface-container-lowest)] text-[var(--color-on-surface)] cursor-pointer transition-colors duration-150',
+            'flex items-center justify-between w-full px-3 text-sm rounded-lg border-2 bg-[var(--color-surface-container-lowest)] text-[var(--color-on-surface)] cursor-pointer transition-colors duration-150',
+            triggerSizeClasses[size],
             'focus:outline-2 focus:outline-[var(--color-focus-ring)] focus:outline-offset-2 focus:shadow-[0_0_0_4px_var(--color-focus-halo)]',
             'disabled:bg-[var(--color-disabled-bg)] disabled:text-[var(--color-disabled-fg)] disabled:cursor-not-allowed',
             error
@@ -273,7 +281,7 @@ export function Combobox({
         )}
       </div>
       {error && (
-        <p id={errorId} role="alert" className="text-xs text-[var(--color-error)]">
+        <p id={errorId} role="alert" className="text-body-sm text-[var(--color-error)]">
           {error}
         </p>
       )}

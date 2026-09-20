@@ -5,10 +5,12 @@ import { Button } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Badge } from '@/components/ui/Badge';
 import { FileUploadZone } from '@/components/FileUploadZone';
-import { Trash2, FileText, Download, ChevronDown, ChevronUp } from 'lucide-react';
+import { Trash2, FileText, Download, Eye, ChevronDown, ChevronUp } from 'lucide-react';
 import { notify } from '@/features/notifications/notify';
 import { getFileIcon } from '@/shared/utils/file-icons';
 import { formatFileSize } from '@/shared/utils/file-utils';
+import { FilePreviewDialog } from '@/components/FilePreviewDialog';
+import type { AttachmentRecord } from '@/features/documents/shared/types';
 
 export function AttachmentsPanel({ documentType, documentId, showGate = false, onGateChange }: AttachmentsPanelProps) {
   const { data: attachments, isLoading, isError, refetch } = useAttachments(documentType, documentId);
@@ -19,6 +21,7 @@ export function AttachmentsPanel({ documentType, documentId, showGate = false, o
 
   const [isExpanded, setIsExpanded] = useState(true);
   const [deleteId, setDeleteId] = useState<number | null>(null);
+  const [previewAttachment, setPreviewAttachment] = useState<AttachmentRecord | null>(null);
 
   const missingTypes = gateCheck ?? [];
   const gateMet = showGate && missingTypes.length === 0;
@@ -126,6 +129,9 @@ export function AttachmentsPanel({ documentType, documentId, showGate = false, o
                     </p>
                   </div>
                   <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                    <Button variant="ghost" size="icon" onClick={() => setPreviewAttachment(att)} title="استعراض">
+                      <Eye size={14} />
+                    </Button>
                     <Button variant="ghost" size="icon" onClick={() => handleDownload(att)} title="تحميل">
                       <Download size={14} />
                     </Button>
@@ -149,6 +155,12 @@ export function AttachmentsPanel({ documentType, documentId, showGate = false, o
               loading={deleteMutation.isPending}
             />
           )}
+
+          <FilePreviewDialog
+            open={previewAttachment !== null}
+            onClose={() => setPreviewAttachment(null)}
+            attachment={previewAttachment}
+          />
         </div>
       )}
     </div>

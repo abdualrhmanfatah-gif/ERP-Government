@@ -19,7 +19,7 @@ export function usePaymentDetail(id: number) {
 export function useRecordPayment() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (cmd: any) => paymentsClient.record(cmd),
+    mutationFn: (cmd: Record<string, unknown>) => paymentsClient.record(cmd as Parameters<typeof paymentsClient.record>[0]),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['payments'] }),
   });
 }

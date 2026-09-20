@@ -182,56 +182,56 @@
     "headline-lg": [
       "var(--font-size-headline-lg)",
       {
-        "lineHeight": "2.5rem",
+        "lineHeight": "var(--line-height-headline-lg)",
         "fontWeight": "var(--font-weight-bold)"
       }
     ],
     "headline-md": [
       "var(--font-size-headline-md)",
       {
-        "lineHeight": "2.125rem",
+        "lineHeight": "var(--line-height-headline-md)",
         "fontWeight": "var(--font-weight-bold)"
       }
     ],
     "headline-sm": [
       "var(--font-size-headline-sm)",
       {
-        "lineHeight": "1.875rem",
+        "lineHeight": "var(--line-height-headline-sm)",
         "fontWeight": "var(--font-weight-bold)"
       }
     ],
     "body-lg": [
       "var(--font-size-body-lg)",
       {
-        "lineHeight": "1.75rem",
+        "lineHeight": "var(--line-height-body-lg)",
         "fontWeight": "var(--font-weight-medium)"
       }
     ],
     "body-md": [
       "var(--font-size-body-md)",
       {
-        "lineHeight": "1.5rem",
+        "lineHeight": "var(--line-height-body-md)",
         "fontWeight": "var(--font-weight-medium)"
       }
     ],
     "body-sm": [
       "var(--font-size-body-sm)",
       {
-        "lineHeight": "1.25rem",
+        "lineHeight": "var(--line-height-body-sm)",
         "fontWeight": "var(--font-weight-medium)"
       }
     ],
     "label-md": [
       "var(--font-size-label-md)",
       {
-        "lineHeight": "1.25rem",
+        "lineHeight": "var(--line-height-label-md)",
         "fontWeight": "var(--font-weight-semibold)"
       }
     ],
     "label-sm": [
       "var(--font-size-label-sm)",
       {
-        "lineHeight": "1.125rem",
+        "lineHeight": "var(--line-height-label-sm)",
         "fontWeight": "var(--font-weight-bold)"
       }
     ]

@@ -20,13 +20,3 @@ export const booleanLabels = {
 export function getActiveStatusLabel(isActive: boolean): string {
   return isActive ? activeStatusLabels.active : activeStatusLabels.inactive;
 }
-
-/** Get disabled status label from boolean */
-export function getDisabledStatusLabel(isActive: boolean): string {
-  return isActive ? activeStatusLabels.active : activeStatusLabels.disabled;
-}
-
-/** Get boolean label */
-export function getBooleanLabel(value: boolean): string {
-  return booleanLabels[String(value) as keyof typeof booleanLabels];
-}

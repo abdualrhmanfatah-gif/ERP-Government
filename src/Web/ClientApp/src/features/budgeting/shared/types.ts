@@ -2,23 +2,16 @@
 // Matches backend DTOs from specs/046-budget-ledger-redesign
 
 // ─── Enums ───────────────────────────────────────────────────────────────────
+// Wire representation is string (backend JsonStringEnumConverter); use the
+// generated enums directly instead of a divergent local numeric copy.
 
-export enum BudgetControlMethod {
-  None = 0,
-  Warning = 1,
-  Blocking = 2,
-}
+import {
+  BudgetControlMethod,
+  FundCategory,
+  FundType,
+} from '../../../web-api-client';
 
-export enum FundType {
-  General = 0,
-  Special = 1,
-  Project = 2,
-}
-
-export enum FundCategory {
-  Operating = 0,
-  Capital = 1,
-}
+export { BudgetControlMethod, FundCategory, FundType };
 
 export enum BudgetStatus {
   Draft = 'Draft',
@@ -59,15 +52,15 @@ export const budgetControlMethodLabels: Record<BudgetControlMethod, string> = {
   [BudgetControlMethod.Blocking]: 'حجب',
 };
 
-export const fundTypeLabels: Record<string, string> = {
-  General: 'عام',
-  Special: 'خاص',
-  Project: 'مشروع',
+export const fundTypeLabels: Record<FundType, string> = {
+  [FundType.General]: 'عام',
+  [FundType.Special]: 'خاص',
+  [FundType.Project]: 'مشروع',
 };
 
-export const fundCategoryLabels: Record<string, string> = {
-  Operating: 'تشغيلي',
-  Capital: 'رأسمالي',
+export const fundCategoryLabels: Record<FundCategory, string> = {
+  [FundCategory.Operating]: 'تشغيلي',
+  [FundCategory.Capital]: 'رأسمالي',
 };
 
 export const budgetStatusLabels: Record<BudgetStatus, string> = {
@@ -228,18 +221,6 @@ export interface EncumbranceDetailDto extends EncumbranceDto {
   lines: EncumbranceLineDto[];
 }
 
-// ─── Availability DTOs ────────────────────────────────────────────────────────
-
-export interface BudgetAvailabilitySummaryDto {
-  budgetItemId: number;
-  revisedBudget: number;
-  actualExpenditure: number;
-  outstandingEncumbrance: number;
-  available: number;
-  effectiveAllowOverrun: boolean;
-  controlMethod: BudgetControlMethod;
-}
-
 // ─── Command Types ────────────────────────────────────────────────────────────
 
 export interface CreateBudgetTypeCommand {
@@ -300,29 +281,9 @@ export interface ProblemDetails {
 
 // ─── Filter Types ─────────────────────────────────────────────────────────────
 
-export interface BudgetTypeFilters {
-  search?: string;
-  controlMethod?: BudgetControlMethod;
-  isActive?: boolean;
-}
-
-export interface FundFilters {
-  search?: string;
-  fundType?: FundType;
-  fundCategory?: FundCategory;
-  isActive?: boolean;
-}
-
 export interface BudgetFilters {
   search?: string;
   status?: BudgetStatus;
   fiscalYearId?: number;
   fundId?: number;
-}
-
-export interface EncumbranceFilters {
-  search?: string;
-  encumbranceType?: EncumbranceType;
-  status?: EncumbranceStatus;
-  budgetId?: number;
 }

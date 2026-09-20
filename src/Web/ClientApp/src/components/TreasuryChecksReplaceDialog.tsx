@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { Dialog } from '@/components/ui/Dialog';
 import { Button } from '@/components/ui/Button';
@@ -36,16 +36,21 @@ export function TreasuryChecksReplaceDialog({
     enabled: open && checkId > 0,
   });
 
-  useEffect(() => {
+  const prevCheckRef = useRef(check);
+  const prevOpenRef = useRef(open);
+
+  if (prevCheckRef.current !== check || prevOpenRef.current !== open) {
+    prevCheckRef.current = check;
+    prevOpenRef.current = open;
     if (check && open) {
       setCheckAmount(check.amount ?? 0);
     }
-  }, [check, open]);
+  }
 
   const mutation = useMutation({
     mutationFn: async () => {
       if (!check) throw new Error('Check not loaded');
-      const rowVersion = (check as any).rowVersion ?? '';
+      const rowVersion = (check as unknown as { rowVersion?: string }).rowVersion ?? '';
       await replaceCheck(checkId, {
         paymentMethod,
         voucherDate,

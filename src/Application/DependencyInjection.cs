@@ -3,9 +3,10 @@ using ERP_Government.Application.Accounting.Common.Interfaces;
 using ERP_Government.Application.Accounting.Common.Services;
 
 using ERP_Government.Application.Common.Behaviours;
+using ERP_Government.Application.Common.Interfaces;
+using ERP_Government.Application.Common.Services;
 using ERP_Government.Application.Budgeting.Common;
 using ERP_Government.Application.FinancialSettings.Common.Services;
-using ERP_Government.Application.Security;
 using Microsoft.Extensions.Hosting;
 
 namespace Microsoft.Extensions.DependencyInjection;
@@ -29,13 +30,11 @@ public static class DependencyInjection
             
         });
 
-        // Authorization services
-        builder.Services.AddScoped<IPermissionService, PermissionService>();
-
         builder.Services.AddScoped<IDocumentSequenceService, DocumentSequenceService>();
         builder.Services.AddScoped<IExchangeRateResolver, ExchangeRateResolver>();
         builder.Services.AddScoped<ICurrencyConversionService, CurrencyConversionService>();
         builder.Services.AddScoped<IBudgetAvailabilityService, BudgetAvailabilityService>();
         builder.Services.AddScoped<ERP_Government.Application.Revenue.Common.Services.RevenueJournalEntryService>();
+        builder.Services.AddScoped<IAssetValuationService, AssetValuationService>();
     }
 }

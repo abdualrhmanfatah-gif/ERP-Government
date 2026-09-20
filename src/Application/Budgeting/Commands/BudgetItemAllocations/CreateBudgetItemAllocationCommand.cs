@@ -1,4 +1,6 @@
 using ERP_Government.Application.Common.Security;
+using ERP_Government.Application.FinancialSettings.Common.Services;
+using ERP_Government.Application.Parties.Common;
 using ERP_Government.Domain.Budgeting.Entities;
 using ERP_Government.Domain.Budgeting.Enums;
 
@@ -12,20 +14,28 @@ public record CreateBudgetItemAllocationCommand(
     string? Remarks) : IRequest<Result<int>>;
 
 public class CreateBudgetItemAllocationCommandHandler(
-    IApplicationDbContext context) : IRequestHandler<CreateBudgetItemAllocationCommand, Result<int>>
+    IApplicationDbContext context,
+    IDocumentSequenceService sequenceService,
+    IDocumentStatusLogger statusLogger,
+    IUser user) : IRequestHandler<CreateBudgetItemAllocationCommand, Result<int>>
 {
     public async Task<Result<int>> Handle(
         CreateBudgetItemAllocationCommand request,
         CancellationToken cancellationToken)
     {
+        if (user.Id is not int userId)
+            return Result<int>.Failure(["User identity is required for this operation."]);
+
         var budget = await context.Budgets
             .FirstOrDefaultAsync(x => x.Id == request.BudgetId, cancellationToken);
 
         if (budget is null)
             return Result<int>.Failure(["الموازنة غير موجودة"]);
 
-        if (budget.Status != BudgetStatus.Draft)
-            return Result<int>.Failure(["لا يمكن إضافة مخصصات إلا في الموازنة المسودة"]);
+        if (budget.Status != BudgetStatus.Draft
+            && budget.Status != BudgetStatus.Active
+            && budget.Status != BudgetStatus.Suspended)
+            return Result<int>.Failure(["لا يمكن إضافة مخصصات إلا في الموازنة المسودة أو النشطة أو المعلقة"]);
 
         var budgetItem = await context.BudgetItems
             .FirstOrDefaultAsync(x => x.Id == request.BudgetItemId && x.BudgetId == request.BudgetId, cancellationToken);
@@ -60,11 +70,44 @@ public class CreateBudgetItemAllocationCommandHandler(
             BudgetId = request.BudgetId,
             BudgetItemId = request.BudgetItemId,
             ProposedAmount = request.ProposedAmount,
+            ApprovedAmount = request.ProposedAmount,
             Remarks = request.Remarks,
         };
 
         context.BudgetItemAllocations.Add(entity);
         await context.SaveChangesAsync(cancellationToken);
+
+        if (request.ProposedAmount > 0)
+        {
+            var transactionNumber = await sequenceService.GenerateNextNumberAsync("BudgetTransaction", cancellationToken);
+
+            var transaction = new BudgetTransaction
+            {
+                TransactionNumber = transactionNumber,
+                BudgetId = request.BudgetId,
+                BudgetItemAllocationId = entity.Id,
+                TransactionType = BudgetTransactionType.InitialAppropriation,
+                TransactionDate = DateOnly.FromDateTime(DateTime.UtcNow),
+                Amount = request.ProposedAmount,
+                Direction = TransactionDirection.Increase,
+                Description = "التخصيص الأولي للبند",
+                Status = BudgetTransactionStatus.Posted,
+                PostedAt = DateTimeOffset.UtcNow,
+                PostedBy = userId.ToString()
+            };
+
+            context.BudgetTransactions.Add(transaction);
+            await context.SaveChangesAsync(cancellationToken);
+
+            await statusLogger.LogAsync(
+                "budgettransactions",
+                transaction.Id,
+                "",
+                BudgetTransactionStatus.Posted.ToString(),
+                userId,
+                null,
+                cancellationToken);
+        }
 
         return Result<int>.Success(entity.Id);
     }

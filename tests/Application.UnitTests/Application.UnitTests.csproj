@@ -12,10 +12,11 @@
         <Compile Remove="FinancialSettings\**\*.cs" />
         <Compile Remove="Procurement\PurchaseRequestTests.cs" />
         <Compile Remove="Budgeting\**\*.cs" />
+        <!-- B1-F0.5: new Encumbrances list query tests compile cleanly; re-include this file only. -->
+        <Compile Include="Budgeting\GetEncumbrancesListQueryTests.cs" />
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Azure.Identity" />
         <PackageReference Include="MediatR" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" />

@@ -1,4 +1,4 @@
-import { authFetch } from '@/shared/utils/auth-fetch';
+import { apiFetch } from '@/shared/api/http';
 
 interface ApiOptions {
   params?: Record<string, unknown>;
@@ -36,7 +36,7 @@ async function request<T>(method: string, url: string, data?: unknown, options?:
     init.body = JSON.stringify(data);
   }
 
-  const response = await authFetch(fullUrl, init);
+  const response = await apiFetch(fullUrl, init);
   if (!response.ok) {
     const text = await response.text();
     let body: unknown;

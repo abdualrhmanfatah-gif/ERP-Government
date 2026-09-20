@@ -1,12 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  ApprovePaymentOrderCommand,
+  CancelPaymentOrderCommand,
+  CreatePaymentOrderCommand,
   PaymentOrdersClient,
   PaymentOrderStatus,
-  CreatePaymentOrderCommand,
+  RejectPaymentOrderCommand,
+  SendToTreasuryCommand,
+  SubmitPaymentOrderCommand,
   UpdatePaymentOrderCommand,
+  VoidPaymentOrderCommand,
 } from '../../../../web-api-client';
+import { apiFetchFn } from '@/shared/api/http';
 
-const client = new PaymentOrdersClient();
+const client = new PaymentOrdersClient(undefined, apiFetchFn);
 
 export function useCreatePaymentOrder() {
   const qc = useQueryClient();
@@ -39,8 +46,8 @@ export function usePaymentOrdersList(filters?: {
     queryFn: () =>
       client.paymentOrdersAll(
         filters?.status ?? undefined,
-        undefined,
         filters?.fundId ?? undefined,
+        undefined,
       ),
   });
 }
@@ -65,7 +72,13 @@ export function useSubmitPaymentOrder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (cmd: { id: number; fundId: number; budgetItemAllocationId: number; accountId?: number; rowVersion: string }) =>
-      client.submitPOST2(cmd.id, { id: cmd.id, fundId: cmd.fundId, budgetItemAllocationId: cmd.budgetItemAllocationId, accountId: cmd.accountId, rowVersion: cmd.rowVersion }),
+      client.submitPOST(cmd.id, new SubmitPaymentOrderCommand({
+        id: cmd.id,
+        fundId: cmd.fundId,
+        budgetItemAllocationId: cmd.budgetItemAllocationId,
+        accountId: cmd.accountId,
+        rowVersion: cmd.rowVersion,
+      })),
     onSuccess: (_data, variables) => {
       qc.invalidateQueries({ queryKey: ['payment-orders'] });
       qc.invalidateQueries({ queryKey: ['payment-orders', variables.id] });
@@ -77,7 +90,7 @@ export function useApprovePaymentOrder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (cmd: { id: number; rowVersion: string }) =>
-      client.approvePOST6(cmd.id, { id: cmd.id, rowVersion: cmd.rowVersion }),
+      client.approvePOST9(cmd.id, new ApprovePaymentOrderCommand({ id: cmd.id, rowVersion: cmd.rowVersion })),
     onSuccess: (_data, variables) => {
       qc.invalidateQueries({ queryKey: ['payment-orders'] });
       qc.invalidateQueries({ queryKey: ['payment-orders', variables.id] });
@@ -89,7 +102,7 @@ export function useRejectPaymentOrder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (cmd: { id: number; rejectionReason: string; rowVersion: string }) =>
-      client.rejectPOST3(cmd.id, { id: cmd.id, rejectionReason: cmd.rejectionReason, rowVersion: cmd.rowVersion }),
+      client.rejectPOST3(cmd.id, new RejectPaymentOrderCommand({ id: cmd.id, rejectionReason: cmd.rejectionReason, rowVersion: cmd.rowVersion })),
     onSuccess: (_data, variables) => {
       qc.invalidateQueries({ queryKey: ['payment-orders'] });
       qc.invalidateQueries({ queryKey: ['payment-orders', variables.id] });
@@ -101,7 +114,7 @@ export function useCancelPaymentOrder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (cmd: { id: number; cancellationReason: string; rowVersion: string }) =>
-      client.cancelPOST5(cmd.id, { id: cmd.id, cancellationReason: cmd.cancellationReason, rowVersion: cmd.rowVersion }),
+      client.cancelPOST5(cmd.id, new CancelPaymentOrderCommand({ id: cmd.id, cancellationReason: cmd.cancellationReason, rowVersion: cmd.rowVersion })),
     onSuccess: (_data, variables) => {
       qc.invalidateQueries({ queryKey: ['payment-orders'] });
       qc.invalidateQueries({ queryKey: ['payment-orders', variables.id] });
@@ -113,7 +126,7 @@ export function useSendToTreasuryPaymentOrder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (cmd: { id: number; rowVersion: string }) =>
-      client.sendToTreasury(cmd.id, { id: cmd.id, rowVersion: cmd.rowVersion }),
+      client.sendToTreasury(cmd.id, new SendToTreasuryCommand({ id: cmd.id, rowVersion: cmd.rowVersion })),
     onSuccess: (_data, variables) => {
       qc.invalidateQueries({ queryKey: ['payment-orders'] });
       qc.invalidateQueries({ queryKey: ['payment-orders', variables.id] });
@@ -125,7 +138,7 @@ export function useVoidPaymentOrder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (cmd: { id: number; voidReason: string; rowVersion: string }) =>
-      client.void(cmd.id, { id: cmd.id, voidReason: cmd.voidReason, rowVersion: cmd.rowVersion }),
+      client.void(cmd.id, new VoidPaymentOrderCommand({ id: cmd.id, voidReason: cmd.voidReason, rowVersion: cmd.rowVersion })),
     onSuccess: (_data, variables) => {
       qc.invalidateQueries({ queryKey: ['payment-orders'] });
       qc.invalidateQueries({ queryKey: ['payment-orders', variables.id] });

@@ -20,7 +20,7 @@ export function Loading({ text = 'جاري التحميل…', fullPage = false 
         aria-hidden="true"
         className="inline-block w-8 h-8 border-[3px] border-[var(--color-container-border)] border-t-[var(--color-primary)] rounded-full animate-spin"
       />
-      <span className="text-sm text-[var(--color-on-surface-variant)]">{text}</span>
+      <span className="text-body-sm text-[var(--color-on-surface-variant)]">{text}</span>
     </div>
   );
 }

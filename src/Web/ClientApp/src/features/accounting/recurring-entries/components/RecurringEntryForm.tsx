@@ -60,7 +60,7 @@ export function RecurringEntryForm({
       <div className="space-y-4">
         <Input label="اسم الجدول *" value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} required />
         <Input label="رقم الدفتر *" type="number" value={form.journalId || ''} onChange={(e) => setForm((p) => ({ ...p, journalId: Number(e.target.value) }))} required />
-        <Select label="الدورية *" value={form.frequency} onChange={(e) => setForm((p) => ({ ...p, frequency: e.target.value as any }))} options={Object.entries(FREQUENCY_LABELS).map(([key, label]) => ({ value: key, label }))} />
+        <Select label="الدورية *" value={form.frequency} onChange={(e) => setForm((p) => ({ ...p, frequency: e.target.value as string }))} options={Object.entries(FREQUENCY_LABELS).map(([key, label]) => ({ value: key, label }))} />
         <DatePicker label="تاريخ البداية *" value={form.startDate instanceof Date ? form.startDate.toISOString().split('T')[0] : ''} onChange={(v) => setForm((p) => ({ ...p, startDate: new Date(v) }))} required />
         <DatePicker label="تاريخ النهاية" value={form.endDate instanceof Date ? form.endDate.toISOString().split('T')[0] : ''} onChange={(v) => setForm((p) => ({ ...p, endDate: v ? new Date(v) : undefined }))} />
         <Input label="المبلغ" type="number" value={form.amount || ''} onChange={(e) => setForm((p) => ({ ...p, amount: e.target.value ? Number(e.target.value) : undefined }))} />

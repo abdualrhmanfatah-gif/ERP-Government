@@ -5,8 +5,9 @@ import { Button, Input, Select, DatePicker, Page } from '@/components/ui';
 import { notify } from '@/features/notifications/notify';
 import { useCreateCollectionOrder } from '../../hooks/useCollectionOrders';
 import { RevenueClaimsClient, CreateCollectionOrderCommand } from '@/web-api-client';
+import { apiFetchFn } from '@/shared/api/http';
 
-const revenueClaimsClient = new RevenueClaimsClient();
+const revenueClaimsClient = new RevenueClaimsClient(undefined, apiFetchFn);
 
 export default function CreateCollectionOrderPage() {
   const navigate = useNavigate();

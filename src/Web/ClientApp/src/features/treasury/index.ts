@@ -13,5 +13,3 @@ export { default as RevenueClaimDetailPage } from './claims/pages/RevenueClaimDe
 export { default as CollectionOrdersListPage } from './orders/pages/CollectionOrdersListPage';
 export { default as CreateCollectionOrderPage } from './orders/pages/CreateCollectionOrderPage';
 export { default as CollectionOrderDetailPage } from './orders/pages/CollectionOrderDetailPage';
-export { ChecksSection } from '@/components/TreasuryChecksSection';
-export { VoucherLinesEditor } from '@/components/TreasuryVoucherLinesEditor';

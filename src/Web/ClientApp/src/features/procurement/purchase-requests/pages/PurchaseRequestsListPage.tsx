@@ -1,6 +1,6 @@
 import { useMemo, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Page, Button, FilterBar, FilterSearch, FilterSelect, StatusBadge, Badge, Skeleton, ErrorState, ConfirmDialog, Textarea } from '@/components/ui';
+import { Page, Button, FilterBar, FilterSearch, FilterSelect, StatusBadge, Badge, ConfirmDialog, Textarea } from '@/components/ui';
 import { DataGrid, type DataGridColumn } from '@/components/ui/DataGrid';
 import { Plus, Eye, Send, CheckCircle, XCircle, Ban } from 'lucide-react';
 import {
@@ -17,7 +17,7 @@ import {
   useRejectPurchaseRequest,
   useCancelPurchaseRequest,
 } from '../hooks/usePurchaseRequests';
-import { handleLifecycleError } from '@/shared/api/result-to-ui';
+import { getQueryErrorMessage } from '@/shared/api/query-error';
 
 const PAGE_SIZE = 20;
 
@@ -39,7 +39,7 @@ export default function PurchaseRequestsListPage() {
     pageSize: PAGE_SIZE,
   }), [search, statusFilter, priorityFilter, page]);
 
-  const { data: response, isLoading, error, refetch } = usePurchaseRequestsList(queryParams);
+  const { data: response, isLoading, isFetching, error, refetch } = usePurchaseRequestsList(queryParams);
 
   const submitMutation = useSubmitPurchaseRequest();
   const approveMutation = useApprovePurchaseRequest();
@@ -48,6 +48,7 @@ export default function PurchaseRequestsListPage() {
 
   const items = response?.items ?? [];
   const totalCount = response?.totalCount ?? 0;
+  const isInitialLoading = isLoading && !response;
 
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectTargetId, setRejectTargetId] = useState<number | null>(null);
@@ -87,7 +88,6 @@ export default function PurchaseRequestsListPage() {
       { id: rejectTargetId, reason: rejectReason },
       {
         onSuccess: () => { setRejectOpen(false); setRejectTargetId(null); setRejectReason(''); },
-        onError: handleLifecycleError,
       },
     );
   }
@@ -98,7 +98,6 @@ export default function PurchaseRequestsListPage() {
       { id: cancelTargetId, reason: cancelReason || undefined },
       {
         onSuccess: () => { setCancelOpen(false); setCancelTargetId(null); setCancelReason(''); },
-        onError: handleLifecycleError,
       },
     );
   }
@@ -182,7 +181,7 @@ export default function PurchaseRequestsListPage() {
             <Button
               size="sm"
               variant="ghost"
-              onClick={() => submitMutation.mutate(row.id, { onError: handleLifecycleError })}
+              onClick={() => submitMutation.mutate(row.id)}
               loading={submitMutation.isPending}
               aria-label="تقديم الطلب"
             >
@@ -194,7 +193,7 @@ export default function PurchaseRequestsListPage() {
               <Button
                 size="sm"
                 variant="ghost"
-                onClick={() => approveMutation.mutate(row.id, { onError: handleLifecycleError })}
+                onClick={() => approveMutation.mutate(row.id)}
                 loading={approveMutation.isPending}
                 aria-label="اعتماد الطلب"
               >
@@ -215,45 +214,43 @@ export default function PurchaseRequestsListPage() {
     },
   ], [navigate, submitMutation, approveMutation]);
 
-  if (error) {
-    return (
-      <Page title="طلبات الشراء" actions={<Button onClick={() => navigate('/procurement/purchase-requests/create')}><Plus className="h-4 w-4 ms-1" />طلب جديد</Button>}>
-        <ErrorState message="فشل تحميل طلبات الشراء" onRetry={() => refetch()} />
-      </Page>
-    );
-  }
-
   return (
     <Page
       title="طلبات الشراء"
+      description="عرض ومتابعة طلبات الشراء ودورة اعتمادها"
+      maxWidth="full"
+      loading={isInitialLoading}
       actions={
-        <Button onClick={() => navigate('/procurement/purchase-requests/create')}>
-          <Plus className="h-4 w-4 ms-1" />طلب جديد
+        <Button
+          variant="primary"
+          size="sm"
+          icon={<Plus size={16} />}
+          onClick={() => navigate('/procurement/purchase-requests/create')}
+        >
+          طلب جديد
         </Button>
       }
+      toolbar={
+        <FilterBar onClear={handleClearFilters} hasFilters={hasFilters}>
+          <FilterSearch value={search} onChange={handleSearchChange} placeholder="بحث برقم الطلب أو الملاحظات..." className="flex-1 min-w-48" />
+          <FilterSelect label="الحالة" value={statusFilter} onChange={handleStatusChange} options={statusOptions} placeholder="الحالة" />
+          <FilterSelect label="الأولوية" value={priorityFilter} onChange={handlePriorityChange} options={priorityOptions} placeholder="الأولوية" />
+        </FilterBar>
+      }
     >
-      <FilterBar onClear={handleClearFilters} hasFilters={hasFilters}>
-        <FilterSearch value={search} onChange={handleSearchChange} placeholder="بحث برقم الطلب أو الملاحظات..." />
-        <FilterSelect label="الحالة" value={statusFilter} onChange={handleStatusChange} options={statusOptions} placeholder="الحالة" />
-        <FilterSelect label="الأولوية" value={priorityFilter} onChange={handlePriorityChange} options={priorityOptions} placeholder="الأولوية" />
-      </FilterBar>
-
-      <div className="mt-4">
-        {isLoading ? (
-          <Skeleton variant="table" lines={8} />
-        ) : (
-          <DataGrid
-            data={items}
-            columns={columns}
-            loading={false}
-            emptyMessage="لا توجد طلبات شراء"
-            rowKey={(row) => row.id}
-            pagination={{ pageIndex: page, pageSize: PAGE_SIZE }}
-            totalItems={totalCount}
-            onPageChange={setPage}
-          />
-        )}
-      </div>
+      <DataGrid<PurchaseRequest>
+        data={items}
+        columns={columns}
+        rowKey={(row) => row.id}
+        onRowClick={(row) => navigate(`/procurement/purchase-requests/${row.id}`)}
+        loading={isFetching && !isInitialLoading}
+        error={error ? getQueryErrorMessage(error) : undefined}
+        onRetry={() => refetch()}
+        emptyMessage={hasFilters ? 'لا توجد نتائج مطابقة لمعايير البحث' : 'لا توجد طلبات شراء'}
+        pagination={{ pageIndex: page, pageSize: PAGE_SIZE }}
+        totalItems={totalCount}
+        onPageChange={setPage}
+      />
 
       <ConfirmDialog
         open={rejectOpen}
@@ -267,7 +264,8 @@ export default function PurchaseRequestsListPage() {
           <div className="space-y-2">
             <p>هل أنت متأكد من رفض هذا الطلب؟</p>
             <Textarea
-              label="سبب الرفض *"
+              label="سبب الرفض"
+              required
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               rows={3}

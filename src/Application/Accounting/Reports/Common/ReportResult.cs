@@ -26,4 +26,23 @@ public class ReportResult
     public bool IsLandscape { get; init; } = true;
 
     public List<ReportSection> Sections { get; init; } = [];
+
+    /// <summary>
+    /// Indicates whether the report should be rendered in a side-by-side two-column layout (e.g. Balance Sheet).
+    /// </summary>
+    public bool IsTwoColumnLayout { get; init; }
+
+    public List<ReportSection> Column1Sections { get; init; } = [];
+
+    public List<ReportSection> Column2Sections { get; init; } = [];
+
+    public string? Column1TotalTitle { get; init; }
+
+    public decimal Column1Total { get; init; }
+
+    public string? Column2TotalTitle { get; init; }
+
+    public decimal Column2Total { get; init; }
+
+    public bool? IsBalanced { get; init; }
 }

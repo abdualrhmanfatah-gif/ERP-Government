@@ -21,6 +21,7 @@ public static class DocumentSequenceSeedData
         new() { Name="تسلسل سندات القبض", DocumentType="ReceiptVoucher", FiscalYearId=2, CurrentNumber=1, ResetPolicy=ResetPolicy.Yearly },
         new() { Name="تسلسل الإيصالات البنكية", DocumentType="DepositSlip", FiscalYearId=2, CurrentNumber=1, ResetPolicy=ResetPolicy.Yearly },
         new() { Name="تسلسل سندات الاستلام", DocumentType="GoodsReceiptNote", FiscalYearId=2, CurrentNumber=1, ResetPolicy=ResetPolicy.Yearly },
+        new() { Name="تسلسل حركات المخزون", DocumentType="StockTransaction", FiscalYearId=2, CurrentNumber=1, ResetPolicy=ResetPolicy.Yearly },
         new() { Name="تسلسل جرد المخزون", DocumentType="StockTake", FiscalYearId=2, CurrentNumber=1, ResetPolicy=ResetPolicy.Yearly },
         new() { Name="تسلسل الموازنات", DocumentType="Budget", FiscalYearId=2, CurrentNumber=1, ResetPolicy=ResetPolicy.Yearly },
         new() { Name="تسلسل المعاملات المالية", DocumentType="BudgetTransaction", FiscalYearId=2, CurrentNumber=1, ResetPolicy=ResetPolicy.Yearly },
@@ -41,7 +42,7 @@ public static class DocumentSequenceSeedData
         new() { Name="تسلسل تخلص الأصول", DocumentType="AssetDisposal", FiscalYearId=2, CurrentNumber=50, ResetPolicy=ResetPolicy.Yearly },
         new() { Name="تسلسل إعادة تقييم الأصول", DocumentType="AssetRevaluation", FiscalYearId=2, CurrentNumber=50, ResetPolicy=ResetPolicy.Yearly },
         new() { Name="تسلسل هبوط قيمة الأصول", DocumentType="AssetImpairment", FiscalYearId=2, CurrentNumber=50, ResetPolicy=ResetPolicy.Yearly },
-        new() { Name="تسلسل عمليات إهلاك الأصول", DocumentType="DepreciationRun", FiscalYearId=2, CurrentNumber=50, ResetPolicy=ResetPolicy.Yearly },
         new() { Name="تسلسل جرد الأصول الفعلي", DocumentType="AssetPhysicalCount", FiscalYearId=2, CurrentNumber=50, ResetPolicy=ResetPolicy.Yearly },
+        new() { Name="تسلسل جولات الإهلاك", DocumentType="AssetDepreciationRun", FiscalYearId=2, CurrentNumber=1, ResetPolicy=ResetPolicy.Yearly },
     ];
 }

@@ -13,16 +13,8 @@ public record DepreciationRunScheduleResponse(
     string AssetCode,
     string AssetName,
     string Method,
-    decimal Rate,
-    int? PeriodNumber,
-    int? TotalPeriods,
-    decimal DepreciationBase,
-    decimal ResidualValue,
-    decimal OpeningBookValue,
     decimal OpeningAccumulatedDepreciation,
-    decimal Amount,
-    decimal ClosingAccumulatedDepreciation,
-    decimal ClosingBookValue);
+    decimal Amount);
 
 public record DepreciationRunDetailResponse(
     int Id,
@@ -36,7 +28,6 @@ public record DepreciationRunDetailResponse(
     decimal TotalDepreciation,
     string? Notes,
     int? JournalEntryId,
-    string? MissedPeriodsPolicy,
     string RowVersion,
     IReadOnlyList<DepreciationRunScheduleResponse> ScheduleLines);
 
@@ -45,26 +36,29 @@ public class GetDepreciationRunByIdQueryHandler(IApplicationDbContext context)
 {
     public async Task<Result<DepreciationRunDetailResponse>> Handle(GetDepreciationRunByIdQuery request, CancellationToken ct)
     {
-        var run = await context.DepreciationRuns
+        var run = await context.AssetDepreciationRuns
             .Include(r => r.FiscalYear)
             .Include(r => r.FiscalPeriod)
-            .Include(r => r.ScheduleLines)
-                .ThenInclude(s => s.Asset)
             .FirstOrDefaultAsync(r => r.Id == request.Id, ct);
         if (run is null)
             return Result<DepreciationRunDetailResponse>.Failure(
                 ErrorCodes.Assets.DepreciationRunNotFound, ErrorCategory.NotFound, "عملية الإهلاك غير موجودة");
 
-        var scheduleLines = run.ScheduleLines.OrderBy(s => s.Asset!.Code).Select(s => new DepreciationRunScheduleResponse(
-            s.Id, s.AssetId, s.Asset!.Code, s.Asset.Name, s.Method, s.Rate, s.PeriodNumber, s.TotalPeriods,
-            s.DepreciationBase, s.ResidualValue, s.OpeningBookValue, s.OpeningAccumulatedDepreciation,
-            s.Amount, s.ClosingAccumulatedDepreciation, s.ClosingBookValue)).ToList();
+        var scheduleLines = await context.DepreciationScheduleLines
+            .Include(s => s.Asset)
+            .Where(s => s.DepreciationRunId == run.Id)
+            .OrderBy(s => s.Asset!.Code)
+            .Select(s => new DepreciationRunScheduleResponse(
+                s.Id, s.AssetId, s.Asset!.Code, s.Asset.Name, s.Method,
+                s.OpeningAccumulatedDepreciation, s.Amount))
+            .ToListAsync(ct);
+
+        var totalDepreciation = scheduleLines.Sum(s => s.Amount);
 
         return Result<DepreciationRunDetailResponse>.Success(new DepreciationRunDetailResponse(
             run.Id, run.RunNumber, run.FiscalYearId, run.FiscalYear!.Name,
             run.FiscalPeriodId, run.FiscalPeriod!.PeriodNumber, run.DepreciationDate,
-            run.Status.ToString(), run.TotalDepreciation, run.Notes, run.JournalEntryId,
-            run.MissedPeriodsPolicy,
+            run.Status.ToString(), totalDepreciation, run.Notes, run.JournalEntryId,
             Convert.ToBase64String(run.RowVersion), scheduleLines));
     }
 }

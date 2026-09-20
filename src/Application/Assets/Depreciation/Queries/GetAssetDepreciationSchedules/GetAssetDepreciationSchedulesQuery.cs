@@ -11,7 +11,6 @@ public record AssetDepreciationScheduleResponse(
     int Id,
     DateOnly DepreciationDate,
     string FiscalYear,
-    int PeriodNumber,
     decimal Amount,
     decimal AccumulatedDepreciation,
     string Status,
@@ -33,9 +32,8 @@ public class GetAssetDepreciationSchedulesQueryHandler(IApplicationDbContext con
                 s.Id,
                 s.DepreciationRun!.DepreciationDate,
                 s.DepreciationRun!.FiscalYear!.Name,
-                s.PeriodNumber,
                 s.Amount,
-                s.ClosingAccumulatedDepreciation,
+                s.OpeningAccumulatedDepreciation + s.Amount,
                 s.DepreciationRun!.Status.ToString(),
                 s.DepreciationRun!.JournalEntryId))
             .ToListAsync(ct);

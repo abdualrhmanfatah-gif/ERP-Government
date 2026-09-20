@@ -4,11 +4,12 @@ import { useQuery } from '@tanstack/react-query';
 import { Button, DatePicker, Page, EmptyState, MoneyDisplay } from '@/components/ui';
 import { DataGrid, type DataGridColumn } from '@/components/ui/DataGrid';
 import { notify } from '@/features/notifications/notify';
-import { ChecksClient, DepositSlipsClient, CheckStatus, CreateDepositSlip48Command } from '@/web-api-client';
+import { DepositSlipsClient, CreateDepositSlip48Command } from '@/web-api-client';
+import { getChecks } from '@/features/treasury/checks/shared/client';
 import { formatDate } from '@/shared/utils/formatters';
+import { apiFetchFn } from '@/shared/api/http';
 
-const checksClient = new ChecksClient();
-const depositClient = new DepositSlipsClient();
+const depositClient = new DepositSlipsClient(undefined, apiFetchFn);
 
 export default function CreateDepositSlip48Page() {
   const navigate = useNavigate();
@@ -18,9 +19,15 @@ export default function CreateDepositSlip48Page() {
   const today = new Date();
   const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
 
-  const { data: checks = [], isLoading } = useQuery({
+  // BLOCKED (B1-F0.7): the backend has no checks list endpoint; getChecks fails
+  // explicitly so the page shows an unavailable state instead of fake data.
+  const { data: checks = [], isLoading, isError } = useQuery({
     queryKey: ['checks', 'received'],
-    queryFn: () => checksClient.checksAll(firstDay, today, CheckStatus.Received),
+    queryFn: () => getChecks({
+      from: firstDay.toISOString().slice(0, 10),
+      to: today.toISOString().slice(0, 10),
+      status: 'Received',
+    }),
   });
 
   const totalSelected = useMemo(
@@ -123,6 +130,8 @@ export default function CreateDepositSlip48Page() {
 
         {isLoading ? (
           <div className="p-4 text-center text-sm text-[var(--color-on-surface-variant)]">جاري التحميل...</div>
+        ) : isError ? (
+          <EmptyState message="قائمة الشيكات غير متوفرة: نقطة النهاية غير مطبقة في الخادم" />
         ) : checks.length === 0 ? (
           <EmptyState message="لا توجد شيكات مستلمة متاحة للإرسال للتحصيل" />
         ) : (

@@ -84,7 +84,8 @@ public class ApproveAssetDisposalCommandHandler(
 public record PostAssetDisposalCommand(int Id) : IRequest<Result<int>>;
 
 public class PostAssetDisposalCommandHandler(
-    IApplicationDbContext context) : IRequestHandler<PostAssetDisposalCommand, Result<int>>
+    IApplicationDbContext context,
+    IAssetValuationService valuationService) : IRequestHandler<PostAssetDisposalCommand, Result<int>>
 {
     public async Task<Result<int>> Handle(PostAssetDisposalCommand request, CancellationToken ct)
     {
@@ -112,8 +113,9 @@ public class PostAssetDisposalCommandHandler(
         if (!periodResult.Succeeded)
             return Result<int>.Failure(periodResult.Code!, periodResult.Category!.Value, periodResult.Message!);
 
+        var valuation = await valuationService.GetValueAsync(asset.Id, asOfDate: transaction.TransactionDate, ct);
         var accountIds = new List<int> { group.DisposalAccountId.Value, group.AssetAccountId.Value };
-        if (asset.AccumulatedDepreciation > 0 && group.AccumulatedDepreciationAccountId.HasValue)
+        if (valuation.AccumulatedDepreciation > 0 && group.AccumulatedDepreciationAccountId.HasValue)
             accountIds.Add(group.AccumulatedDepreciationAccountId.Value);
 
         if (!await AssetPostingGuards.AreAccountsPostableAsync(context, accountIds, ct))

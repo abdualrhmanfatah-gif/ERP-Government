@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, ChevronRight } from 'lucide-react';
-import { moduleGroups } from './navigation';
+import { useVisibleNavigation } from './useVisibleNavigation';
 import { Button } from '@/components/ui';
 
 const STORAGE_KEY = 'erpSidebarCollapsed';
@@ -31,6 +31,7 @@ interface SidebarProps {
 export function Sidebar({ open, onClose }: SidebarProps) {
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>(getStoredCollapsed);
   const location = useLocation();
+  const { groups } = useVisibleNavigation();
 
   useEffect(() => {
     storeCollapsed(collapsed);
@@ -63,7 +64,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
       >
         {/* Brand */}
         <div className="h-16 flex items-center justify-between px-6 border-b border-white/10 shrink-0">
-          <Link to="/" onClick={onClose} className="text-white no-underline text-headline-md font-bold min-h-11 inline-flex items-center gap-2 cursor-pointer">
+          <Link to="/" onClick={onClose} className="text-white no-underline text-headline-md min-h-11 inline-flex items-center gap-2 cursor-pointer">
             <span className="w-1 h-5 rounded-full bg-[var(--color-secondary)] shrink-0" aria-hidden="true" />
             ERP Government
           </Link>
@@ -80,13 +81,13 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         {/* Module groups */}
         <nav className="flex-1 overflow-y-auto py-3">
           <ul className="list-none m-0 p-0" role="tree">
-            {moduleGroups.map((group) => {
+            {groups.map((group) => {
               const expanded = isGroupExpanded(group.label);
               return (
                 <li key={group.label} role="treeitem" aria-expanded={expanded}>
                   <Button
                     variant="header"
-                    className="w-full flex items-center justify-between px-6 py-3 min-h-11 text-body-md font-semibold uppercase"
+                    className="w-full flex items-center justify-between px-6 py-3 min-h-11 text-label-md"
                     onClick={() => toggleGroup(group.label)}
                     aria-label={` ${group.label}`}
                   >
@@ -108,7 +109,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                               aria-current={active ? 'page' : undefined}
                               className={`flex items-center gap-3 px-6 py-3 min-h-11 pe-10 no-underline text-body-md transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-inset ${
                                 active
-                                  ? 'text-white bg-white/10 font-semibold border-e-[3px] border-e-[var(--color-secondary)]'
+                                  ? 'text-white bg-white/10 border-e-[3px] border-e-[var(--color-secondary)]'
                                   : 'text-white/70 border-e-[3px] border-e-transparent hover:text-white hover:bg-white/[0.06]'
                               }`}
                             >

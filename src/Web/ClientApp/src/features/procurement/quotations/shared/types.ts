@@ -65,14 +65,3 @@ export const quotationStatusLabels: Record<QuotationStatus, string> = {
   Rejected: 'مرفوضة',
   Expired: 'منتهية',
 };
-
-export const quotationStatusVariants: Record<QuotationStatus, string> = {
-  Draft: 'secondary',
-  Submitted: 'default',
-  UnderEvaluation: 'default',
-  Evaluated: 'outline',
-  Selected: 'default',
-  Awarded: 'default',
-  Rejected: 'destructive',
-  Expired: 'destructive',
-};

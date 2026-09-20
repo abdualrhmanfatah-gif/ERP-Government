@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { TemplatesClient, CreateTemplateCommand } from '../../../web-api-client';
+import { apiFetchFn } from '@/shared/api/http';
 
-const client = new TemplatesClient();
+const client = new TemplatesClient(undefined, apiFetchFn);
 
 export function useCreateTemplate() {
   const qc = useQueryClient();

@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { AccountsClient } from '../../../web-api-client';
+import { apiFetchFn } from '@/shared/api/http';
 
-const client = new AccountsClient();
+const client = new AccountsClient(undefined, apiFetchFn);
 
 export function useAccountsList(filters?: {
   isActive?: boolean;

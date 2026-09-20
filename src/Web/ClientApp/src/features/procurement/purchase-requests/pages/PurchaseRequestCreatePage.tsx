@@ -1,6 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Page, Skeleton } from '@/components/ui';
-import { handleLifecycleError } from '@/shared/api/result-to-ui';
+import { Page, Button } from '@/components/ui';
 import { useCreatePurchaseRequest } from '../hooks/usePurchaseRequests';
 import { useItemsList, useUnitsList, useDepartmentsList, useCostCentersList } from '../shared/catalog-hooks';
 import { PurchaseRequestForm } from '../components/PurchaseRequestForm';
@@ -17,36 +16,32 @@ export default function PurchaseRequestCreatePage() {
 
   const isLoading = itemsLoading || unitsLoading || departmentsLoading || costCentersLoading;
 
-  function onSubmit(data: CreatePurchaseRequestFormData) {
-    createMutation.mutate(data, {
-      onSuccess: (id) => navigate(`/procurement/purchase-requests/${id}`),
-      onError: (err) => handleLifecycleError(err),
-    });
-  }
-
-  if (isLoading) {
-    return (
-      <Page title="طلب شراء جديد">
-        <Skeleton className="h-96" />
-      </Page>
-    );
+  async function onSubmit(data: CreatePurchaseRequestFormData) {
+    const id = await createMutation.mutateAsync(data);
+    navigate(`/procurement/purchase-requests/${id}`);
   }
 
   return (
     <Page
       title="طلب شراء جديد"
-      maxWidth="xl"
+      description="إضافة طلب شراء إلى دورة المشتريات"
+      maxWidth="lg"
+      loading={isLoading}
+      onBack={() => navigate('/procurement/purchase-requests')}
       actions={
-        <button
-          type="button"
-          onClick={() => navigate('/procurement/purchase-requests')}
-          className="text-sm text-[var(--color-primary)] hover:underline"
-        >
-          رجوع
-        </button>
+        <div className="flex gap-2">
+          <Button variant="ghost" type="button" onClick={() => navigate('/procurement/purchase-requests')}>
+            إلغاء
+          </Button>
+          <Button variant="primary" type="submit" form="purchase-request-form" loading={createMutation.isPending}>
+            إنشاء طلب الشراء
+          </Button>
+        </div>
       }
     >
       <PurchaseRequestForm
+        formId="purchase-request-form"
+        showActions={false}
         onSubmit={onSubmit}
         onCancel={() => navigate('/procurement/purchase-requests')}
         isPending={createMutation.isPending}

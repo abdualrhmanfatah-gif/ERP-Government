@@ -1,6 +1,7 @@
 ﻿using ERP_Government.Domain.Accounting.Entities;
 using ERP_Government.Domain.Accounting.Enums;
 using ERP_Government.Domain.Assets.Entities;
+using ERP_Government.Domain.Budgeting.Entities;
 using ERP_Government.Domain.Inventory.Entities;
 using ERP_Government.Domain.Constants;
 using ERP_Government.Infrastructure.Data.Seeds;
@@ -53,6 +54,18 @@ public class ApplicationDbContextInitialiser
     {
         try
         {
+            // Security data (roles, permissions, role grants, approval rules) is merged on every
+            // startup so newly declared permission codes reach existing databases. The merge is
+            // idempotent and only inserts missing rows.
+            await SeedSecurityDataAsync();
+            await MergeDocumentAttachmentRequirementsAsync();
+
+            if (await _context.Users.AnyAsync())
+            {
+                _logger.LogDebug("Database already seeded, skipping.");
+                return;
+            }
+
             await TrySeedAsync();
         }
         catch (Exception ex)
@@ -217,6 +230,8 @@ public class ApplicationDbContextInitialiser
             await _context.SaveChangesAsync();
         }
 
+        await RetireObsoleteDepreciationRunSequenceAsync();
+
         if (!_context.DocumentSequences.Any())
         {
             var documentSequences = DocumentSequenceSeedData.GetDocumentSequences();
@@ -234,6 +249,28 @@ public class ApplicationDbContextInitialiser
                 await _context.SaveChangesAsync();
             }
         }
+    }
+
+    private async Task RetireObsoleteDepreciationRunSequenceAsync()
+    {
+        var oldSequence = await _context.DocumentSequences
+            .FirstOrDefaultAsync(s => s.DocumentType == "DepreciationRun");
+        if (oldSequence is null)
+            return;
+
+        var currentSequence = await _context.DocumentSequences
+            .FirstOrDefaultAsync(s => s.DocumentType == "AssetDepreciationRun");
+
+        if (currentSequence is null)
+        {
+            oldSequence.DocumentType = "AssetDepreciationRun";
+        }
+        else
+        {
+            _context.DocumentSequences.Remove(oldSequence);
+        }
+
+        await _context.SaveChangesAsync();
     }
 
     private async Task SeedOrganizationDataAsync()
@@ -367,6 +404,34 @@ public class ApplicationDbContextInitialiser
 
             await _context.SaveChangesAsync();
         }
+
+        if (!_context.BudgetItemAllocations.Any())
+        {
+            var allocations = BudgetSeedData.GetLeafAllocations();
+            var budget1Items = _context.BudgetItems.Where(i => !i.ItemCode.StartsWith("INV-")).ToList();
+            var budget2Items = _context.BudgetItems.Where(i => i.ItemCode.StartsWith("INV-")).ToList();
+            var codeToItem = _context.BudgetItems.ToDictionary(i => i.ItemCode, i => i);
+            var budget1Id = _context.Budgets.OrderBy(b => b.Id).First().Id;
+            var budget2Id = _context.Budgets.OrderBy(b => b.Id).Skip(1).First().Id;
+
+            var allocationEntities = new List<BudgetItemAllocation>();
+            foreach (var (itemCode, proposedAmount, approvedAmount, remarks) in allocations)
+            {
+                if (!codeToItem.TryGetValue(itemCode, out var item)) continue;
+                var budgetId = itemCode.StartsWith("INV-") ? budget2Id : budget1Id;
+                allocationEntities.Add(new BudgetItemAllocation
+                {
+                    BudgetId = budgetId,
+                    BudgetItemId = item.Id,
+                    ProposedAmount = proposedAmount,
+                    ApprovedAmount = approvedAmount,
+                    Remarks = remarks,
+                });
+            }
+
+            _context.BudgetItemAllocations.AddRange(allocationEntities);
+            await _context.SaveChangesAsync();
+        }
     }
 
     private async Task SeedPaymentsDataAsync()
@@ -459,6 +524,37 @@ public class ApplicationDbContextInitialiser
 
     private async Task SeedProcurementDataAsync()
     {
+        if (!_context.PurchaseRequests.Any())
+        {
+            var purchaseRequests = PurchaseOrderSeedData.GetPurchaseRequests();
+            _context.PurchaseRequests.AddRange(purchaseRequests);
+            await _context.SaveChangesAsync();
+
+            var purchaseRequestDetails = PurchaseOrderSeedData.GetPurchaseRequestDetails();
+            var savedRequestIds = _context.PurchaseRequests.OrderBy(r => r.Id).Select(r => r.Id).ToList();
+            for (var i = 0; i < purchaseRequestDetails.Count; i++)
+            {
+                purchaseRequestDetails[i].PurchaseRequestId = savedRequestIds[i];
+            }
+            _context.PurchaseRequestDetails.AddRange(purchaseRequestDetails);
+            await _context.SaveChangesAsync();
+        }
+
+        if (!_context.PurchaseOrders.Any())
+        {
+            var purchaseOrders = PurchaseOrderSeedData.GetPurchaseOrders();
+            _context.PurchaseOrders.AddRange(purchaseOrders);
+            await _context.SaveChangesAsync();
+
+            var purchaseOrderDetails = PurchaseOrderSeedData.GetPurchaseOrderDetails();
+            var savedOrderIds = _context.PurchaseOrders.OrderBy(o => o.Id).Select(o => o.Id).ToList();
+            for (var i = 0; i < purchaseOrderDetails.Count; i++)
+            {
+                purchaseOrderDetails[i].PurchaseOrderId = savedOrderIds[i];
+            }
+            _context.PurchaseOrderDetails.AddRange(purchaseOrderDetails);
+            await _context.SaveChangesAsync();
+        }
     }
 
     private async Task SeedCommitteesDataAsync()

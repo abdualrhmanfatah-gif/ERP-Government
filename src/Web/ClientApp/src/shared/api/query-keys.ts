@@ -27,5 +27,4 @@ export const reportingKeys = {
   incomeStatement: (params: unknown) => ['reporting', 'income-statement', params] as const,
   generalLedger: (params: unknown) => ['reporting', 'general-ledger', params] as const,
   cashFlowStatement: (params: unknown) => ['reporting', 'cash-flow-statement', params] as const,
-  trialBalanceLegacy: (params: unknown) => ['reporting', 'trial-balance-legacy', params] as const,
 };

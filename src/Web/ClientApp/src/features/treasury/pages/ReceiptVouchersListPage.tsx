@@ -12,8 +12,9 @@ import { partiesClient } from '../../parties/shared/client';
 import { voucherStatusLabels, voucherStatusBadgeVariant } from '../shared/types';
 import type { PartyResponse } from '../../parties/shared/types';
 import type { ReceiptVoucherDto } from '../shared/types';
+import { apiFetchFn } from '@/shared/api/http';
 
-const client = new ReceiptVouchersClient();
+const client = new ReceiptVouchersClient(undefined, apiFetchFn);
 
 export default function ReceiptVouchersListPage() {
   const navigate = useNavigate();

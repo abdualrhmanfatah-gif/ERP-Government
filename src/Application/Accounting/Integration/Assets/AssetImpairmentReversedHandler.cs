@@ -73,11 +73,6 @@ public class AssetImpairmentReversedHandler(
             });
         }
 
-        await context.SaveChangesAsync(cancellationToken);
-
-        asset.CurrentValue = (asset.CurrentValue ?? asset.OriginalValue) + notification.ReversalAmount;
-        asset.LastModified = DateTimeOffset.UtcNow;
-
         reversalTransaction.JournalEntryId = entry.Id;
         reversalTransaction.Status = AssetTransactionStatus.Posted;
         reversalTransaction.IsPosted = true;

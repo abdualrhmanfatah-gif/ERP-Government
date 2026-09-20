@@ -129,8 +129,6 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<AssetRevaluationDetail> AssetRevaluationDetails => Set<AssetRevaluationDetail>();
     public DbSet<AssetImpairmentDetail> AssetImpairmentDetails => Set<AssetImpairmentDetail>();
     public DbSet<AssetDepreciationRun> AssetDepreciationRuns => Set<AssetDepreciationRun>();
-    public DbSet<DepreciationSchedule> DepreciationSchedules => Set<DepreciationSchedule>();
-    public DbSet<DepreciationRun> DepreciationRuns => Set<DepreciationRun>();
     public DbSet<DepreciationScheduleLine> DepreciationScheduleLines => Set<DepreciationScheduleLine>();
     public DbSet<AssetPhysicalCount> AssetPhysicalCounts => Set<AssetPhysicalCount>();
     public DbSet<AssetPhysicalCountDetail> AssetPhysicalCountDetails => Set<AssetPhysicalCountDetail>();

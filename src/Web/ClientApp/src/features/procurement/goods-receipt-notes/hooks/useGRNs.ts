@@ -36,7 +36,6 @@ export function useCreateGRN() {
   return useMutation({
     mutationFn: (data: CreateGRNFormData) => api.post<number>('/api/GoodsReceiptNotes', data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.all }),
-    onError: handleLifecycleError,
   });
 }
 

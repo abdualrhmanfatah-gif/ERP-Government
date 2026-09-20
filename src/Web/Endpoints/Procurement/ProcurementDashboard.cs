@@ -1,3 +1,4 @@
+using ERP_Government.Application.Common.Security;
 using ERP_Government.Application.Procurement.Queries.ProcurementDashboard.GetProcurementDashboard;
 using ERP_Government.Web.Infrastructure;
 
@@ -8,7 +9,7 @@ public class ProcurementDashboard : IEndpointGroup
     public static void Map(RouteGroupBuilder group)
     {
         group.MapGet("/", HandleGetDashboard)
-            .RequireAuthorization()
+            .RequireAuthorization(PermissionCodes.QuotationsView)
             .Produces<ProcurementDashboardResponse>();
     }
 

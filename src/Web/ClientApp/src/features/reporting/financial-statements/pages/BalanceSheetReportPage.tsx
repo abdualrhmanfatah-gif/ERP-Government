@@ -237,14 +237,6 @@ export default function BalanceSheetReportPage() {
 
   const report = reportData as DetailedBalanceSheet | undefined;
 
-  const selectedFiscalYear = useMemo(() => {
-    if (!validFilters?.fiscalYearId) {
-      return undefined;
-    }
-
-    return fiscalYears?.find((year) => year.id === validFilters.fiscalYearId);
-  }, [fiscalYears, validFilters?.fiscalYearId]);
-
   const assetsTotal =
     report?.assets?.total ?? groupTotal(report?.currentAssets) + groupTotal(report?.nonCurrentAssets);
 

@@ -139,7 +139,6 @@ public class CreateAssetCommandHandler(
             SerialNumber = request.SerialNumber,
             OriginalValue = request.OriginalValue,
             AcquisitionCost = request.AcquisitionCost,
-            CurrentValue = request.OriginalValue,
             PurchaseDate = request.PurchaseDate,
             DepreciationStartDate = request.DepreciationStartDate,
             Status = "Draft",

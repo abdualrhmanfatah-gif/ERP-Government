@@ -4,9 +4,15 @@ import { cn } from '@/lib/utils';
 interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
   error?: string;
+  size?: 'default' | 'compact';
 }
 
-export function Textarea({ label, error, className, id, required, ...rest }: TextareaProps) {
+const textareaSizeClasses = {
+  default: 'py-2.5 min-h-[80px] resize-y',
+  compact: 'py-1.5 min-h-0 h-[var(--density-compact-control-height)] resize-none',
+} as const;
+
+export function Textarea({ label, error, size = 'default', className, id, required, ...rest }: TextareaProps) {
   const autoId = useId();
   const textareaId = id ?? autoId;
   const errorId = `${textareaId}-error`;
@@ -30,14 +36,15 @@ export function Textarea({ label, error, className, id, required, ...rest }: Tex
         aria-describedby={error ? errorId : undefined}
         required={required}
         className={cn(
-          'w-full rounded-lg border-2 border-[var(--color-input-border)] bg-[var(--color-surface-container-lowest)] px-3 py-2.5 text-sm text-[var(--color-on-surface)] placeholder:text-[var(--color-outline)] transition-colors duration-150 focus:outline-2 focus:outline-[var(--color-focus-ring)] focus:outline-offset-2 focus:ring-0 focus:shadow-[0_0_0_4px_var(--color-focus-halo)] disabled:bg-[var(--color-disabled-bg)] disabled:text-[var(--color-disabled-fg)] disabled:cursor-not-allowed min-h-[80px] resize-y',
+          'w-full rounded-lg border-2 border-[var(--color-input-border)] bg-[var(--color-surface-container-lowest)] px-3 text-sm text-[var(--color-on-surface)] placeholder:text-[var(--color-outline)] transition-colors duration-150 focus:outline-2 focus:outline-[var(--color-focus-ring)] focus:outline-offset-2 focus:ring-0 focus:shadow-[0_0_0_4px_var(--color-focus-halo)] disabled:bg-[var(--color-disabled-bg)] disabled:text-[var(--color-disabled-fg)] disabled:cursor-not-allowed',
+          textareaSizeClasses[size],
           error && 'border-[var(--color-error)] focus:outline-[var(--color-error)] focus:shadow-[0_0_0_4px_var(--color-error-container)]',
           className
         )}
         {...rest}
       />
       {error && (
-        <p id={errorId} role="alert" className="text-xs text-[var(--color-error)]">
+        <p id={errorId} role="alert" className="text-body-sm text-[var(--color-error)]">
           {error}
         </p>
       )}

@@ -6,7 +6,7 @@ namespace ERP_Government.Domain.Events.Assets;
 public class DepreciationPosted : BaseEvent, IHasSourceEntity
 {
     public int SourceEntityId { get; init; }
-    public string SourceEntityType => "DepreciationRun";
+    public string SourceEntityType => "AssetDepreciationRun";
     public DateTimeOffset OccurredAt { get; init; }
     public int PeriodId { get; init; }
 }

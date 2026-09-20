@@ -21,7 +21,14 @@ export function LoginPage() {
     setLoading(true);
     try {
       await login(email, password);
-      const returnUrl = (location.state as { returnUrl?: string })?.returnUrl ?? '/';
+      const queryReturn = new URLSearchParams(location.search).get('return');
+      const safeQueryReturn =
+        queryReturn && queryReturn.startsWith('/') && !queryReturn.startsWith('//')
+          ? queryReturn
+          : null;
+      const returnUrl = (location.state as { returnUrl?: string })?.returnUrl
+        ?? safeQueryReturn
+        ?? '/';
       notify({ type: 'success', title: 'تم تسجيل الدخول بنجاح' });
       navigate(returnUrl, { replace: true });
     } catch {

@@ -7,9 +7,10 @@ import {
 } from '@/web-api-client';
 import { reportingKeys } from '@/shared/api/query-keys';
 import type { RevenueCollectionsFilters } from '../shared/types';
+import { apiFetchFn } from '@/shared/api/http';
 
-const reportsClient = new RevenueCollectionsReportsClient();
-const fiscalYearsClient = new FiscalYearsClient();
+const reportsClient = new RevenueCollectionsReportsClient(undefined, apiFetchFn);
+const fiscalYearsClient = new FiscalYearsClient(undefined, apiFetchFn);
 
 export function useRevenueCollectionsReport(filters: RevenueCollectionsFilters | null) {
   return useQuery({
@@ -31,7 +32,7 @@ export function useRevenueCollectionsDetail(receiptVoucherId: number | null) {
   return useQuery({
     queryKey: reportingKeys.revenueCollectionsDetail(receiptVoucherId ?? 0),
     queryFn: (): Promise<RevenueCollectionsDetailDto> =>
-      reportsClient.detail4(receiptVoucherId!),
+      reportsClient.detail3(receiptVoucherId!),
     enabled: receiptVoucherId !== null && Number.isFinite(receiptVoucherId),
   });
 }

@@ -5,7 +5,7 @@ import { disbursementRequestStatusOptions } from '../../shared/types';
 import { PaymentsStatusBadge } from '@/components/PaymentsStatusBadge';
 import { PaymentsDisbursementRequestSignatureProgress } from '@/components/PaymentsDisbursementRequestSignatureProgress';
 import { Page, Button, FilterBar, MoneyDisplay, FilterSelect, DataGrid, type DataGridColumn } from '@/components/ui';
-import type { DisbursementRequestListItem } from '../shared/types';
+import type { DisbursementRequestListItem, DisbursementRequestStatus } from '../shared/types';
 import { getFinalApprovedAmount } from '../shared/types';
 import { Plus } from 'lucide-react';
 
@@ -15,7 +15,7 @@ export function DisbursementRequestsListPage() {
   const [requesterFilter, setRequesterFilter] = useState('');
 
   const filters = {
-    ...(statusFilter ? { status: Number(statusFilter) } : {}),
+    ...(statusFilter ? { status: statusFilter as DisbursementRequestStatus } : {}),
     ...(requesterFilter ? { requestedById: Number(requesterFilter) } : {}),
   };
 

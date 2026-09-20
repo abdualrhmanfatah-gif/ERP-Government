@@ -140,8 +140,8 @@ export default function IncomeStatementReportPage() {
         <EmptyState message="لا توجد بيانات للفترة المحددة" />
       ) : (
         <>
-          {renderGroup('الإيرادات', report.revenue as any)}
-          {renderGroup('المصروفات', report.expenses as any)}
+          {renderGroup('الإيرادات', report.revenue as Parameters<typeof renderGroup>[1])}
+          {renderGroup('المصروفات', report.expenses as Parameters<typeof renderGroup>[1])}
           <div className="mt-4 border-t pt-3 text-end text-sm font-bold">
             صافي الدخل: <MoneyDisplay value={report.netIncome ?? 0} />
           </div>

@@ -1,33 +1,43 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Page, Button, Card, CardContent, CardHeader, CardTitle, Dialog, Textarea, Skeleton } from '@/components/ui';
+import { Page, Button, Card, Badge, Dialog, Textarea, EmptyState } from '@/components/ui';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { MetaItem } from '@/components/MetaItem';
+import { DetailField } from '@/components/DetailField';
+import { CheckCircle, XCircle } from 'lucide-react';
 import { useGRNDetail, useConfirmGRN, useRejectGRN } from '../hooks/useGRNs';
 import { grnStatusLabels, grnStatusVariant } from '../shared/types';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { PROCUREMENT_PERMISSIONS } from '@/shared/constants/permissions';
-import { ArrowRight } from 'lucide-react';
+import { getQueryErrorMessage } from '@/shared/api/query-error';
 
 export default function GRNDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const grnId = parseInt(id || '0');
-  const { data: grn, isLoading, isError, refetch } = useGRNDetail(grnId);
+  const { data: grn, isLoading, error, refetch } = useGRNDetail(grnId);
   const confirmGRN = useConfirmGRN();
   const rejectGRN = useRejectGRN();
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectNotes, setRejectNotes] = useState('');
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const { hasPermission: canConfirm } = usePermission(PROCUREMENT_PERMISSIONS.GoodsReceipts.Confirm);
   const { hasPermission: canReject } = usePermission(PROCUREMENT_PERMISSIONS.GoodsReceipts.Reject);
 
-  if (isLoading) return <Skeleton className="h-96" />;
-  if (isError || !grn) return <Page title="إشعار الاستلام" error="لم يتم العثور على إشعار الاستلام" onRetry={() => refetch()} />;
+  if (isLoading) return <Page title="" loading>{null}</Page>;
+  if (error) return <Page title="" error={getQueryErrorMessage(error)} onRetry={() => refetch()}>{null}</Page>;
+  if (!grn) {
+    return (
+      <Page title="" onBack={() => navigate('/procurement/goods-receipt-notes')}>
+        <EmptyState message="إشعار الاستلام غير موجود" />
+      </Page>
+    );
+  }
 
   const handleConfirm = async () => {
     try {
       await confirmGRN.mutateAsync(grnId);
+      setConfirmOpen(false);
       navigate('/procurement/goods-receipt-notes');
     } catch {
       // error handled by mutation onError
@@ -50,85 +60,63 @@ export default function GRNDetailPage() {
   const isDraft = status === 'Draft';
 
   const headerActions = (
-    <div className="flex items-center gap-2 flex-wrap">
+    <div className="flex gap-2">
       {isDraft && canReject && (
-        <Button variant="destructive" size="sm" onClick={() => setRejectOpen(true)} disabled={rejectGRN.isPending} loading={rejectGRN.isPending}>
+        <Button variant="destructive" icon={<XCircle size={14} />} onClick={() => setRejectOpen(true)} loading={rejectGRN.isPending}>
           رفض
         </Button>
       )}
       {isDraft && canConfirm && (
-        <Button variant="primary" size="sm" onClick={handleConfirm} disabled={confirmGRN.isPending} loading={confirmGRN.isPending}>
+        <Button variant="primary" icon={<CheckCircle size={14} />} onClick={() => setConfirmOpen(true)} loading={confirmGRN.isPending}>
           تأكيد
         </Button>
       )}
-      <Button variant="ghost" size="icon" onClick={() => navigate(-1)} aria-label="العودة">
-        <ArrowRight size={18} />
-      </Button>
     </div>
   );
 
   return (
     <Page
-      title={`إشعار الاستلام — ${grn.grnNumber}`}
-      actions={headerActions}
-      toolbar={
-        <div className="flex flex-wrap items-center gap-3 rounded-lg bg-[var(--color-surface-container-low)] px-4 py-2.5">
+      title={`إشعار استلام ${grn.grnNumber}`}
+      description={
+        <span className="flex flex-wrap items-center gap-3">
           <StatusBadge variant={grnStatusVariant[status]}>
             {grnStatusLabels[status]}
           </StatusBadge>
-          <span className="h-4 w-px bg-[var(--color-outline-variant)]" aria-hidden="true" />
-          <MetaItem label="رقم الإشعار" value={grn.grnNumber} />
-          <span className="h-4 w-px bg-[var(--color-outline-variant)]" aria-hidden="true" />
-          <MetaItem label="التاريخ" value={new Date(grn.grnDate).toLocaleDateString('ar-YE')} />
-          <span className="h-4 w-px bg-[var(--color-outline-variant)]" aria-hidden="true" />
-          <MetaItem label="أمر الشراء" value={grn.purchaseOrderNumber || grn.purchaseOrderId} />
-          <span className="h-4 w-px bg-[var(--color-outline-variant)]" aria-hidden="true" />
-          <MetaItem label="المورد" value={grn.supplierName || '-'} />
-        </div>
+          <Badge variant="outline">{grn.purchaseOrderNumber || `#${grn.purchaseOrderId}`}</Badge>
+          <Badge variant="outline">{new Date(grn.grnDate).toLocaleDateString('ar-YE')}</Badge>
+          {grn.supplierName ? <Badge variant="outline">{grn.supplierName}</Badge> : null}
+        </span>
       }
+      onBack={() => navigate('/procurement/goods-receipt-notes')}
+      maxWidth="full"
+      actions={headerActions}
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* العمود الأيسر: البنود */}
         <div className="lg:col-span-8 space-y-6">
           <Card>
-            <CardHeader>
-              <CardTitle>تفاصيل إشعار الاستلام</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 gap-4 mb-6">
-                <div>
-                  <label className="text-sm text-muted-foreground">المستودع</label>
-                  <p className="font-medium">{grn.warehouseName || '-'}</p>
-                </div>
-                {grn.locationName && (
-                  <div>
-                    <label className="text-sm text-muted-foreground">الموقع</label>
-                    <p className="font-medium">{grn.locationName}</p>
-                  </div>
-                )}
-                {grn.receivedByName && (
-                  <div>
-                    <label className="text-sm text-muted-foreground">تم الاستلام بواسطة</label>
-                    <p className="font-medium">{grn.receivedByName}</p>
-                  </div>
-                )}
-                {grn.notes && (
-                  <div className="col-span-2">
-                    <label className="text-sm text-muted-foreground">ملاحظات</label>
-                    <p className="font-medium">{grn.notes}</p>
-                  </div>
-                )}
-              </div>
-            </CardContent>
+            <h2 className="text-label-md mb-4 text-[var(--color-on-surface)]">تفاصيل إشعار الاستلام</h2>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+              <DetailField label="المستودع" value={grn.warehouseName} className="sm:col-span-6" />
+              {grn.locationName ? (
+                <DetailField label="الموقع" value={grn.locationName} className="sm:col-span-6" />
+              ) : null}
+              {grn.receivedByName ? (
+                <DetailField label="تم الاستلام بواسطة" value={grn.receivedByName} className="sm:col-span-6" />
+              ) : null}
+              {grn.notes ? (
+                <DetailField label="ملاحظات" value={grn.notes} className="sm:col-span-12" />
+              ) : null}
+            </div>
           </Card>
 
-          {grn.details && grn.details.length > 0 && (
+          {grn.lines && grn.lines.length > 0 && (
             <Card>
-              <CardHeader>
-                <CardTitle>بنود الاستلام</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="overflow-x-auto">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-label-md text-[var(--color-on-surface)]">بنود الاستلام</h2>
+                <span className="text-sm text-[var(--color-on-surface-variant)]">{grn.lines.length} بند</span>
+              </div>
+                <div className="overflow-x-auto border border-[var(--color-outline-variant)] rounded-xl">
                   <table className="w-full text-sm border-collapse">
                     <thead>
                       <tr className="border-b-2 border-[var(--color-outline-variant)] bg-[var(--color-surface-container-low)]">
@@ -148,7 +136,7 @@ export default function GRNDetailPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {grn.details.map((line, idx) => (
+                      {grn.lines.map((line, idx) => (
                         <tr key={line.id} className="border-b border-[var(--color-outline-variant)] last:border-b-0">
                           <td className="px-4 py-3 text-[var(--color-on-surface-variant)]">{idx + 1}</td>
                           <td className="px-4 py-3">{line.itemName || line.itemId}</td>
@@ -168,7 +156,6 @@ export default function GRNDetailPage() {
                     </tbody>
                   </table>
                 </div>
-              </CardContent>
             </Card>
           )}
         </div>
@@ -176,28 +163,51 @@ export default function GRNDetailPage() {
         {/* العمود الأيمن: معلومات إضافية */}
         <div className="lg:col-span-4 space-y-6">
           <Card>
-            <h2 className="text-sm font-semibold mb-4 px-4 pt-4">ملخص الاستلام</h2>
-            <div className="space-y-2 text-sm px-4 pb-4">
+            <h2 className="text-label-md mb-4 text-[var(--color-on-surface)]">ملخص الاستلام</h2>
+            <div className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-[var(--color-on-surface-variant)]">عدد البنود</span>
-                <span className="font-semibold">{grn.details?.length ?? 0}</span>
+                <span className="tabular-nums">{grn.lines?.length ?? 0}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-[var(--color-on-surface-variant)]">إجمالي المستلم</span>
-                <span className="font-semibold tabular-nums">{grn.details?.reduce((s, l) => s + l.receivedQuantity, 0) ?? 0}</span>
+                <span className="tabular-nums">{grn.lines?.reduce((s, l) => s + l.receivedQuantity, 0) ?? 0}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-[var(--color-on-surface-variant)]">إجمالي المقبولة</span>
-                <span className="font-semibold tabular-nums">{grn.details?.reduce((s, l) => s + (l.acceptedQuantity ?? 0), 0) ?? 0}</span>
+                <span className="tabular-nums">{grn.lines?.reduce((s, l) => s + (l.acceptedQuantity ?? 0), 0) ?? 0}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-[var(--color-on-surface-variant)]">إجمالي المرفوضة</span>
-                <span className="font-semibold tabular-nums text-[var(--color-error)]">{grn.details?.reduce((s, l) => s + (l.rejectedQuantity ?? 0), 0) ?? 0}</span>
+                <span className="tabular-nums text-[var(--color-error)]">{grn.lines?.reduce((s, l) => s + (l.rejectedQuantity ?? 0), 0) ?? 0}</span>
               </div>
             </div>
           </Card>
         </div>
       </div>
+
+      {/* نافذة التأكيد */}
+      <Dialog
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        title="تأكيد إشعار الاستلام"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setConfirmOpen(false)}>تراجع</Button>
+            <Button
+              variant="primary"
+              onClick={handleConfirm}
+              loading={confirmGRN.isPending}
+            >
+              تأكيد الاستلام
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-[var(--color-on-surface-variant)]">
+          سيتم ترحيل الكميات المقبولة إلى أرصدة أمر الشراء والمخزون وتحرير الالتزامات. لا يمكن التراجع بعد التأكيد.
+        </p>
+      </Dialog>
 
       {/* نافذة الرفض */}
       <Dialog
@@ -206,7 +216,7 @@ export default function GRNDetailPage() {
         title="رفض إشعار الاستلام"
         footer={
           <>
-            <Button variant="outline" onClick={() => { setRejectOpen(false); setRejectNotes(''); }}>إلغاء</Button>
+            <Button variant="ghost" onClick={() => { setRejectOpen(false); setRejectNotes(''); }}>تراجع</Button>
             <Button variant="destructive" onClick={handleReject} loading={rejectGRN.isPending} disabled={rejectGRN.isPending || !rejectNotes.trim()}>
               رفض
             </Button>
@@ -215,6 +225,7 @@ export default function GRNDetailPage() {
       >
         <Textarea
           label="سبب الرفض"
+          required
           value={rejectNotes}
           onChange={(e) => setRejectNotes(e.target.value)}
           placeholder="اذكر سبب الرفض..."

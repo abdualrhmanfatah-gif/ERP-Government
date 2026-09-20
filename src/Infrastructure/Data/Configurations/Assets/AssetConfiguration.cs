@@ -37,12 +37,6 @@ public class AssetConfiguration : IEntityTypeConfiguration<Asset>
         builder.Property(e => e.AcquisitionCost)
             .HasColumnType("decimal(23,2)");
 
-        builder.Property(e => e.AccumulatedDepreciation)
-            .HasPrecision(23, 6);
-
-        builder.Property(e => e.CurrentValue)
-            .HasPrecision(23, 6);
-
         builder.Property(e => e.AssetTag)
             .HasMaxLength(100);
 

@@ -98,8 +98,8 @@ export default function FundsListPage() {
     const data = {
       fundNumber: form.get('fundNumber') as string,
       fundName: form.get('fundName') as string,
-      fundType: Number(form.get('fundType')) as FundType,
-      fundCategory: Number(form.get('fundCategory')) as FundCategory,
+      fundType: form.get('fundType') as FundType,
+      fundCategory: form.get('fundCategory') as FundCategory,
       legalAuthority: form.get('legalAuthority') as string,
       description: (form.get('description') as string) || undefined,
       defaultRevenueDebitAccountId: form.get('defaultRevenueDebitAccountId') ? Number(form.get('defaultRevenueDebitAccountId')) : undefined,

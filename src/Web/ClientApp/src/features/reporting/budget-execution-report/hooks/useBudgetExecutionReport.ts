@@ -9,11 +9,12 @@ import {
 } from '@/web-api-client';
 import { reportingKeys } from '@/shared/api/query-keys';
 import type { BudgetExecutionFilters } from '../shared/types';
+import { apiFetchFn } from '@/shared/api/http';
 
-const reportsClient = new BudgetExecutionReportsClient();
-const fiscalYearsClient = new FiscalYearsClient();
-const fundsClient = new FundsClient();
-const classificationsClient = new BudgetClassificationsClient();
+const reportsClient = new BudgetExecutionReportsClient(undefined, apiFetchFn);
+const fiscalYearsClient = new FiscalYearsClient(undefined, apiFetchFn);
+const fundsClient = new FundsClient(undefined, apiFetchFn);
+const classificationsClient = new BudgetClassificationsClient(undefined, apiFetchFn);
 
 export function useBudgetExecutionReport(filters: BudgetExecutionFilters | null) {
   return useQuery({
@@ -31,12 +32,13 @@ export function useBudgetExecutionReport(filters: BudgetExecutionFilters | null)
   });
 }
 
-export function useBudgetExecutionDetail(budgetItemId: number | null) {
+export function useBudgetExecutionDetail(budgetItemId: number | null, fiscalYearId: number | null) {
   return useQuery({
     queryKey: reportingKeys.budgetExecutionDetail(budgetItemId ?? 0),
     queryFn: (): Promise<BudgetExecutionDetailDto> =>
-      reportsClient.detail2(budgetItemId!, undefined),
-    enabled: budgetItemId !== null && Number.isFinite(budgetItemId),
+      reportsClient.detail(budgetItemId!, fiscalYearId!, undefined),
+    enabled: budgetItemId !== null && fiscalYearId !== null
+      && Number.isFinite(budgetItemId) && Number.isFinite(fiscalYearId),
   });
 }
 

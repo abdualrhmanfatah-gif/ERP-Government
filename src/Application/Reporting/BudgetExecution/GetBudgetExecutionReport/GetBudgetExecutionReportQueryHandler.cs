@@ -30,6 +30,19 @@ internal class GetBudgetExecutionReportQueryHandler(IApplicationDbContext dbCont
             .AsNoTracking()
             .FirstAsync(fy => fy.Id == request.FiscalYearId, cancellationToken);
 
+        // Period filter is as-of: paid amounts are year-to-date through the end of
+        // the selected period, while appropriations and outstanding encumbrances
+        // remain annual values so AvailableAmount stays a true annual allowance.
+        DateOnly? paidThrough = null;
+        if (request.FiscalPeriodId.HasValue)
+        {
+            paidThrough = await dbContext.FiscalPeriods
+                .AsNoTracking()
+                .Where(p => p.Id == request.FiscalPeriodId.Value && p.FiscalYearId == request.FiscalYearId)
+                .Select(p => (DateOnly?)p.EndDate)
+                .FirstOrDefaultAsync(cancellationToken);
+        }
+
         var budgetIds = await dbContext.Budgets
             .Where(b => b.FiscalYearId == request.FiscalYearId && b.Status != Domain.Budgeting.Enums.BudgetStatus.Cancelled)
             .Select(b => b.Id)
@@ -84,18 +97,18 @@ internal class GetBudgetExecutionReportQueryHandler(IApplicationDbContext dbCont
 
         var budgetItemIds = budgetItems.Select(bi => bi.Id).Distinct().ToList();
 
-        // Revised budget from BudgetTransactions
-        var revisedBudgets = await dbContext.BudgetTransactions
+        // Appropriated budget from BudgetItemAllocations (ApprovedAmount)
+        var allocationAmounts = await dbContext.BudgetItemAllocations
             .AsNoTracking()
-            .Where(t => budgetItemIds.Contains(t.BudgetItemAllocation.BudgetItemId)
-                && t.Status == Domain.Budgeting.Enums.BudgetTransactionStatus.Posted)
-            .GroupBy(t => t.BudgetItemAllocation.BudgetItemId)
+            .Where(a => budgetItemIds.Contains(a.BudgetItemId)
+                && a.ApprovedAmount.HasValue)
+            .GroupBy(a => a.BudgetItemId)
             .Select(g => new
             {
                 BudgetItemId = g.Key,
-                RevisedBudget = g.Sum(t => t.Direction == Domain.Budgeting.Enums.TransactionDirection.Increase ? t.Amount : -t.Amount)
+                Appropriated = g.Sum(a => a.ApprovedAmount!.Value)
             })
-            .ToDictionaryAsync(x => x.BudgetItemId, x => x.RevisedBudget, cancellationToken);
+            .ToDictionaryAsync(x => x.BudgetItemId, x => x.Appropriated, cancellationToken);
 
         // Outstanding encumbrances
         var encumberedAmounts = await dbContext.EncumbranceLines
@@ -119,7 +132,8 @@ internal class GetBudgetExecutionReportQueryHandler(IApplicationDbContext dbCont
                 alloc => alloc.Id,
                 (po, alloc) => new { po, alloc.BudgetItemId })
             .Where(x => budgetItemIds.Contains(x.BudgetItemId)
-                && ExecutedPaymentStatuses.Contains(x.po.Status))
+                && ExecutedPaymentStatuses.Contains(x.po.Status)
+                && (paidThrough == null || x.po.PaymentOrderDate <= paidThrough))
             .GroupBy(x => x.BudgetItemId)
             .Select(g => new
             {
@@ -136,7 +150,7 @@ internal class GetBudgetExecutionReportQueryHandler(IApplicationDbContext dbCont
             .Select(bi =>
             {
                 var fundId = bi.Budget!.FundId;
-                var revisedBudget = revisedBudgets.GetValueOrDefault(bi.Id);
+                var appropriated = allocationAmounts.GetValueOrDefault(bi.Id);
                 var encumbered = encumberedAmounts.GetValueOrDefault(bi.Id);
                 var paid = paidAmounts.GetValueOrDefault(bi.Id);
                 var fund = funds.GetValueOrDefault(fundId);
@@ -168,10 +182,10 @@ internal class GetBudgetExecutionReportQueryHandler(IApplicationDbContext dbCont
                     ProgramCode = programCode,
                     ProjectId = projectId,
                     ProjectCode = projectCode,
-                    AppropriatedAmount = revisedBudget,
+                    AppropriatedAmount = appropriated,
                     EncumberedAmount = encumbered,
                     PaidAmount = paid,
-                    AvailableAmount = revisedBudget - encumbered - paid
+                    AvailableAmount = appropriated - encumbered - paid
                 };
             })
             .OrderBy(l => l.ItemCode)

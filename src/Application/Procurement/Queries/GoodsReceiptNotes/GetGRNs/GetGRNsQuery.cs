@@ -3,7 +3,7 @@ using ERP_Government.Application.Common.Security;
 
 namespace ERP_Government.Application.Procurement.Queries.GoodsReceiptNotes.GetGRNs;
 
-[Authorize(Policy = PermissionCodes.GoodsReceiptsView)]
+[Authorize(Policy = PermissionCodes.GoodsReceiptNotesView)]
 public record GetGRNsQuery(
     int? PurchaseOrderId = null,
     GRNStatus? Status = null,
@@ -17,6 +17,10 @@ public record GRNListItem(
     int PurchaseOrderId,
     string? PurchaseOrderNumber,
     int? SupplierPartyId,
+    string? SupplierName,
+    int? WarehouseId,
+    string? WarehouseName,
     GRNStatus Status,
     DateTime GRNDate,
+    string? Notes,
     DateTimeOffset Created);

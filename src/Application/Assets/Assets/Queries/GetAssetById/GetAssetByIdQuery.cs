@@ -1,5 +1,6 @@
 using ERP_Government.Application.Assets.Assets.Common;
 using ERP_Government.Application.Common.Errors;
+using ERP_Government.Application.Common.Interfaces;
 using ERP_Government.Application.Common.Models;
 using ERP_Government.Domain.Assets.Entities;
 using ERP_Government.Application.Common.Security;
@@ -10,7 +11,8 @@ namespace ERP_Government.Application.Assets.Assets.Queries.GetAssetById;
 public record GetAssetByIdQuery(int Id) : IRequest<Result<AssetDetailResponse>>;
 
 public class GetAssetByIdQueryHandler(
-    IApplicationDbContext context) : IRequestHandler<GetAssetByIdQuery, Result<AssetDetailResponse>>
+    IApplicationDbContext context,
+    IAssetValuationService valuationService) : IRequestHandler<GetAssetByIdQuery, Result<AssetDetailResponse>>
 {
     public async Task<Result<AssetDetailResponse>> Handle(
         GetAssetByIdQuery request,
@@ -50,6 +52,14 @@ public class GetAssetByIdQueryHandler(
                 .ToDictionaryAsync(u => u.Id, u => u.Login, cancellationToken);
 
         var response = entity.ToDetailResponse(attributeValues);
+
+        var valuation = await valuationService.GetValueAsync(request.Id, ct: cancellationToken);
+        response = response with
+        {
+            AccumulatedDepreciation = valuation.AccumulatedDepreciation,
+            CurrentValue = valuation.CurrentValue,
+            IsFullyDepreciated = valuation.IsFullyDepreciated
+        };
 
         if (entity.CreatedBy is not null
             && int.TryParse(entity.CreatedBy, out var createdById)

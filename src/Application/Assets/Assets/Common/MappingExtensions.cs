@@ -17,7 +17,6 @@ public static class AssetMappingExtensions
         asset.Currency?.Code,
         asset.ExchangeRate?.Rate,
         asset.OriginalValue,
-        asset.CurrentValue,
         asset.PurchaseDate,
         asset.AssetTag,
         asset.IsActive,
@@ -25,7 +24,10 @@ public static class AssetMappingExtensions
 
     public static AssetDetailResponse ToDetailResponse(
         this Asset asset,
-        IReadOnlyList<AssetAttributeValue>? attributeValues = null) => new(
+        IReadOnlyList<AssetAttributeValue>? attributeValues = null,
+        decimal accumulatedDepreciation = 0,
+        decimal currentValue = 0,
+        bool isFullyDepreciated = false) => new(
         asset.Id,
         asset.Code,
         asset.Name,
@@ -45,8 +47,9 @@ public static class AssetMappingExtensions
         asset.ExchangeRate?.Rate,
         asset.OriginalValue,
         asset.AcquisitionCost,
-        asset.AccumulatedDepreciation,
-        asset.CurrentValue,
+        accumulatedDepreciation,
+        currentValue,
+        isFullyDepreciated,
         asset.PurchaseDate,
         asset.ActivationDate,
         asset.DepreciationStartDate,
@@ -54,7 +57,6 @@ public static class AssetMappingExtensions
         asset.Status,
         asset.AcquisitionType,
         asset.UsefulLifeYears,
-        asset.IsFullyDepreciated,
         asset.Notes,
         asset.IsActive,
         asset.RowVersion,

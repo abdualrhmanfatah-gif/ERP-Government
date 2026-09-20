@@ -10,6 +10,10 @@ export const grnLineSchema = z.object({
   batchNumber: z.string().optional().nullable(),
   expiryDate: z.string().optional().nullable(),
   notes: z.string().optional().nullable(),
+  orderedQuantity: z.number().min(0),
+  remainingQuantity: z.number().min(0),
+  unitCost: z.number().min(0),
+  totalCost: z.number().min(0),
 }).refine(
   (data) => {
     const accepted = data.acceptedQuantity ?? 0;
@@ -20,6 +24,7 @@ export const grnLineSchema = z.object({
 );
 
 export const createGRNSchema = z.object({
+  grnDate: z.string().min(1, 'تاريخ الاستلام مطلوب'),
   purchaseOrderId: z.number().min(1, 'أمر الشراء مطلوب'),
   warehouseId: z.number().min(1, 'المستودع مطلوب'),
   locationId: z.number().optional().nullable(),
@@ -27,10 +32,4 @@ export const createGRNSchema = z.object({
   lines: z.array(grnLineSchema).min(1, 'يجب إضافة بند واحد على الأقل'),
 });
 
-export const rejectGRNSchema = z.object({
-  reason: z.string().min(1, 'سبب الرفض مطلوب'),
-});
-
-export type GRNLineFormData = z.infer<typeof grnLineSchema>;
 export type CreateGRNFormData = z.infer<typeof createGRNSchema>;
-export type RejectGRNFormData = z.infer<typeof rejectGRNSchema>;

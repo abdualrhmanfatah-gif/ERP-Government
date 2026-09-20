@@ -1,7 +1,6 @@
 using ERP_Government.Application.Common.Errors;
 using ERP_Government.Application.Common.Interfaces;
 using ERP_Government.Application.Common.Models;
-using ERP_Government.Domain.Assets.Entities;
 using ERP_Government.Domain.Assets.Services;
 using FluentValidation;
 using MediatR;
@@ -35,7 +34,9 @@ public record PreviewScheduleLine(
     decimal ClosingBookValue,
     string AssetStatus);
 
-public class PreviewDepreciationCommandHandler(IApplicationDbContext context)
+public class PreviewDepreciationCommandHandler(
+    IApplicationDbContext context,
+    IAssetValuationService valuationService)
     : IRequestHandler<PreviewDepreciationCommand, Result<PreviewDepreciationResult>>
 {
     public async Task<Result<PreviewDepreciationResult>> Handle(PreviewDepreciationCommand request, CancellationToken ct)
@@ -57,7 +58,12 @@ public class PreviewDepreciationCommandHandler(IApplicationDbContext context)
             .OrderBy(a => a.Id)
             .ToListAsync(ct);
 
-        var eligibleAssets = assets.Where(DepreciationEligibilityFilter.IsEligible).ToList();
+        var assetIds = assets.Select(a => a.Id).ToList();
+        var valuations = await valuationService.GetValuesAsync(assetIds, asOfDate: request.DepreciationDate, ct);
+
+        var eligibleAssets = assets
+            .Where(a => valuations.TryGetValue(a.Id, out var v) && DepreciationEligibilityFilter.IsEligible(a, v.AccumulatedDepreciation))
+            .ToList();
         if (eligibleAssets.Count == 0)
             return Failure(ErrorCodes.Assets.NoEligibleAssets, "لا توجد أصول مستحقة للإهلاك");
 
@@ -69,11 +75,12 @@ public class PreviewDepreciationCommandHandler(IApplicationDbContext context)
         var lines = new List<PreviewScheduleLine>();
         foreach (var asset in eligibleAssets)
         {
+            var valuation = valuations[asset.Id];
             var periodNumber = previousCounts.GetValueOrDefault(asset.Id) + 1;
             var lastDepreciatedDate = asset.LastDepreciationDate ?? asset.DepreciationStartDate ?? asset.PurchaseDate ?? request.DepreciationDate;
             var days = Math.Max(0, request.DepreciationDate.DayNumber - lastDepreciatedDate.DayNumber);
             var ratePerPeriod = DepreciationCalculator.CalculateRatePerPeriod(asset, asset.DepreciationStartDate ?? asset.PurchaseDate ?? asset.ActivationDate ?? request.DepreciationDate, request.DepreciationDate);
-            var calculated = DepreciationCalculator.Calculate(asset, ratePerPeriod, periodNumber, null);
+            var calculated = DepreciationCalculator.Calculate(asset, valuation.AccumulatedDepreciation, ratePerPeriod, periodNumber, null);
             lines.Add(new PreviewScheduleLine(
                 asset.Id,
                 asset.Code,

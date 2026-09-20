@@ -9,7 +9,7 @@ import { Plus } from 'lucide-react';
 import { activeStatusLabels } from '@/shared/constants/labels';
 
 const partyTypeOptions = Object.entries(PARTY_TYPE_LABELS).map(([value, label]) => ({
-  value: Number(value) as PartyType,
+  value: value as PartyType,
   label,
 }));
 
@@ -87,8 +87,8 @@ export default function PartiesListPage() {
           />
           <FilterSelect
             label="النوع"
-            value={filters.partyType !== undefined ? String(filters.partyType) : ''}
-            onChange={(val) => handleTypeFilter(val ? Number(val) as PartyType : undefined)}
+            value={filters.partyType !== undefined ? filters.partyType : ''}
+            onChange={(val) => handleTypeFilter(val ? (val as PartyType) : undefined)}
             options={[
               { value: '', label: 'الكل' },
               ...partyTypeOptions.map((opt) => ({ value: String(opt.value), label: opt.label })),

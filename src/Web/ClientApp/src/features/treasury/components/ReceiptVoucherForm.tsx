@@ -15,8 +15,9 @@ import { VoucherLinesEditor } from '@/components/TreasuryVoucherLinesEditor';
 import { ChecksSection } from '@/components/TreasuryChecksSection';
 import { paymentMethodLabels } from '../shared/types';
 import type { LineFormRow, CheckFormRow } from '../shared/types';
+import { apiFetchFn } from '@/shared/api/http';
 
-const collectionOrdersClient = new CollectionOrdersClient();
+const collectionOrdersClient = new CollectionOrdersClient(undefined, apiFetchFn);
 
 interface ReceiptVoucherFormProps {
   onSubmit: (dto: CreateReceiptVoucherCommand) => void;

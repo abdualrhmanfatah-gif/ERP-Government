@@ -8,6 +8,5 @@ public enum BudgetTransactionType
 
     CarryForward = 4,
     Adjustment = 5,
-    Lapse = 6,
-    Reversal = 7
+    Lapse = 6
 }

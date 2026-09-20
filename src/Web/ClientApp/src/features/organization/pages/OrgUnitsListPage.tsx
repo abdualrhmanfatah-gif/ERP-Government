@@ -38,7 +38,7 @@ export function OrgUnitsListPage() {
         columns={[
           { key: 'code', header: 'الكود', width: 120, render: (r) => <span dir="ltr">{r.code}</span> },
           { key: 'name', header: 'الاسم', width: 200 },
-          { key: 'parentName', header: 'الأب', width: 150, render: (r) => r.parentName ?? '—' },
+          { key: 'parentPath', header: 'الأب', width: 150, render: (r) => r.parentPath ?? '—' },
           { key: 'isActive', header: 'الحالة', width: 100, render: (r) => (
             <StatusBadge variant={r.isActive ? 'active' : 'draft'}>
               {getActiveStatusLabel(r.isActive)}

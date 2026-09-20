@@ -51,13 +51,13 @@ export function DashboardCard({
           : undefined
       }
     >
-      <div className="flex items-center justify-between px-3 py-2">
-        <h2 className="text-label-md font-semibold text-[var(--color-on-surface)]">
+      <div className="flex items-center justify-between px-4 py-3">
+        <h2 style={{ fontSize: 'var(--font-size-body-md)', fontWeight: 'var(--font-weight-semibold)' }} className="text-[var(--color-on-surface)]">
           {title}
         </h2>
         {action && <div className="flex items-center">{action}</div>}
       </div>
-      <div className={noPadding ? 'flex-1' : 'flex-1 p-3'}>{children}</div>
+      <div className={noPadding ? 'flex-1' : 'flex-1 px-4 pb-4'}>{children}</div>
     </Card>
   );
 }

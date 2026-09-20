@@ -24,7 +24,7 @@ export function ErrorState({
       <span aria-hidden="true" className="text-[var(--color-error)]">
         <AlertTriangle size={32} strokeWidth={1.5} />
       </span>
-      <span className="text-sm text-[var(--color-error)]">{message}</span>
+      <span className="text-body-sm text-[var(--color-error)]">{message}</span>
       {onRetry ? (
         <Button variant="outline" size="sm" onClick={onRetry}>
           إعادة المحاولة

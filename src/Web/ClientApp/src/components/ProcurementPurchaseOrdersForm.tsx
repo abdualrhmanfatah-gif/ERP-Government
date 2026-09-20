@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Card, CardHeader, CardTitle, CardContent, Input, Textarea, Combobox, EmptyState } from '@/components/ui';
+import { Button, Card, Input, Textarea, Combobox, EmptyState } from '@/components/ui';
 import { Plus, Trash2 } from 'lucide-react';
 import { createPurchaseOrderSchema, type CreatePurchaseOrderFormData } from '@/features/procurement/purchase-orders/shared/schemas';
-import { useExchangeRateLookup } from '@/features/procurement/purchase-orders/shared/catalog-hooks';
+import { useExchangeRateLookup } from '@/features/procurement/shared/catalog-hooks';
+import { DetailField } from '@/components/DetailField';
 import type { ComboboxOption } from '@/components/ui/Combobox';
 
 interface PurchaseOrdersFormProps {
@@ -13,8 +14,9 @@ interface PurchaseOrdersFormProps {
   onCancel: () => void;
   isPending?: boolean;
   readOnly?: boolean;
-  onEdit?: () => void;
   isCreate?: boolean;
+  formId?: string;
+  showActions?: boolean;
   supplierOptions: ComboboxOption[];
   itemOptions: ComboboxOption[];
   unitOptions: ComboboxOption[];
@@ -49,8 +51,9 @@ export function ProcurementPurchaseOrdersForm({
   onCancel,
   isPending = false,
   readOnly = false,
-  onEdit,
   isCreate = false,
+  formId = 'purchase-order-form',
+  showActions = true,
   supplierOptions,
   itemOptions,
   unitOptions,
@@ -133,129 +136,107 @@ export function ProcurementPurchaseOrdersForm({
   if (readOnly) {
     const itemMap = new Map(itemOptions.map((o) => [o.value, o.label]));
     const unitMap = new Map(unitOptions.map((o) => [o.value, o.label]));
+    const supplierLabel =
+      supplierOptions.find((s) => s.value === String(initialData!.supplierPartyId))?.label ??
+      `#${initialData!.supplierPartyId}`;
+    const warehouseLabel =
+      warehouseOptions.find((w) => w.value === String(initialData!.warehouseId))?.label ??
+      `#${initialData!.warehouseId}`;
 
     return (
       <div className="space-y-4">
         <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle>بيانات أمر الشراء</CardTitle>
-              {onEdit && (
-                <Button variant="outline" size="sm" onClick={onEdit}>
-                  تعديل
-                </Button>
-              )}
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm">
-            <div className="flex justify-between">
-              <span className="text-[var(--color-on-surface-variant)]">المورد</span>
-              <span>{supplierOptions.find((s) => s.value === String(initialData!.supplierPartyId))?.label ?? `#${initialData!.supplierPartyId}`}</span>
-            </div>
-            {initialData!.warehouseId && (
-              <div className="flex justify-between">
-                <span className="text-[var(--color-on-surface-variant)]">المستودع</span>
-                <span>{warehouseOptions.find((w) => w.value === String(initialData!.warehouseId))?.label ?? `#${initialData!.warehouseId}`}</span>
-              </div>
-            )}
-            {initialData!.paymentTerms && (
-              <div className="flex justify-between">
-                <span className="text-[var(--color-on-surface-variant)]">شروط الدفع</span>
-                <span>{initialData!.paymentTerms}</span>
-              </div>
-            )}
-            {initialData!.deliveryTerms && (
-              <div className="flex justify-between">
-                <span className="text-[var(--color-on-surface-variant)]">شروط التسليم</span>
-                <span>{initialData!.deliveryTerms}</span>
-              </div>
-            )}
-            {initialData!.expectedDeliveryDate && (
-              <div className="flex justify-between">
-                <span className="text-[var(--color-on-surface-variant)]">تاريخ التسليم المتوقع</span>
-                <span>{new Date(initialData!.expectedDeliveryDate).toLocaleDateString('ar-YE')}</span>
-              </div>
-            )}
-            {initialData!.notes && (
-              <div className="pt-2 border-t border-[var(--color-outline-variant)]">
-                <span className="text-[var(--color-on-surface-variant)]">ملاحظات</span>
-                <p className="mt-1">{initialData!.notes}</p>
-              </div>
-            )}
-          </CardContent>
+          <h2 className="text-label-md mb-4 text-[var(--color-on-surface)]">بيانات أمر الشراء</h2>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+            <DetailField label="المورد" value={supplierLabel} className="sm:col-span-6" />
+            {initialData!.warehouseId ? (
+              <DetailField label="المستودع" value={warehouseLabel} className="sm:col-span-6" />
+            ) : null}
+            {initialData!.paymentTerms ? (
+              <DetailField label="شروط الدفع" value={initialData!.paymentTerms} className="sm:col-span-6" />
+            ) : null}
+            {initialData!.deliveryTerms ? (
+              <DetailField label="شروط التسليم" value={initialData!.deliveryTerms} className="sm:col-span-6" />
+            ) : null}
+            {initialData!.expectedDeliveryDate ? (
+              <DetailField
+                label="تاريخ التسليم المتوقع"
+                value={new Date(initialData!.expectedDeliveryDate).toLocaleDateString('ar-YE')}
+                className="sm:col-span-6"
+              />
+            ) : null}
+            {initialData!.notes ? (
+              <DetailField label="ملاحظات" value={initialData!.notes} className="sm:col-span-12" />
+            ) : null}
+          </div>
         </Card>
 
         <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle>بنود أمر الشراء</CardTitle>
-              <span className="text-sm text-[var(--color-on-surface-variant)]">{initialData!.lines.length} بند</span>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-label-md text-[var(--color-on-surface)]">بنود أمر الشراء</h2>
+            <span className="text-sm text-[var(--color-on-surface-variant)]">{initialData!.lines.length} بند</span>
+          </div>
+          {initialData!.lines.length === 0 ? (
+            <EmptyState message="لا توجد بنود" />
+          ) : (
+            <div className="overflow-x-auto border border-[var(--color-outline-variant)] rounded-xl">
+              <table className="w-full text-sm border-collapse">
+                <thead>
+                  <tr className="border-b-2 border-[var(--color-outline-variant)] bg-[var(--color-surface-container-low)]">
+                    <th className="text-start px-4 py-3 font-semibold w-10">#</th>
+                    <th className="text-start px-4 py-3 font-semibold">الصنف</th>
+                    <th className="text-start px-4 py-3 font-semibold">الوحدة</th>
+                    <th className="text-start px-4 py-3 font-semibold">الكمية</th>
+                    <th className="text-start px-4 py-3 font-semibold">سعر الوحدة</th>
+                    <th className="text-start px-4 py-3 font-semibold">الخصم %</th>
+                    <th className="text-start px-4 py-3 font-semibold">الضريبة %</th>
+                    <th className="text-start px-4 py-3 font-semibold">الإجمالي</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {initialData!.lines.map((line, idx) => {
+                    const cl = computeLineTotals({
+                      orderedQuantity: line.orderedQuantity,
+                      unitPrice: line.unitPrice,
+                      discountPercent: line.discountPercent,
+                      taxPercent: line.taxPercent,
+                    });
+                    return (
+                      <tr key={idx} className="border-b border-[var(--color-outline-variant)] last:border-b-0">
+                        <td className="px-4 py-3 text-[var(--color-on-surface-variant)]">{idx + 1}</td>
+                        <td className="px-4 py-3">{itemMap.get(String(line.itemId)) ?? `بند #${line.itemId}`}</td>
+                        <td className="px-4 py-3">{unitMap.get(String(line.unitId)) ?? `وحدة #${line.unitId}`}</td>
+                        <td className="px-4 py-3 tabular-nums">{line.orderedQuantity}</td>
+                        <td className="px-4 py-3 tabular-nums font-mono">{line.unitPrice.toLocaleString('ar-YE')}</td>
+                        <td className="px-4 py-3 tabular-nums">{line.discountPercent ?? '-'}</td>
+                        <td className="px-4 py-3 tabular-nums">{line.taxPercent ?? '-'}</td>
+                        <td className="px-4 py-3 tabular-nums font-mono">{cl.lineTotalWithTax.toLocaleString('ar-YE')}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+                <tfoot>
+                  <tr className="bg-[var(--color-surface-container-low)] font-semibold border-t-2 border-[var(--color-outline-variant)]">
+                    <td colSpan={7} className="px-4 py-3 text-start">الإجمالي</td>
+                    <td className="px-4 py-3 tabular-nums font-mono font-bold">{grandTotal.toLocaleString('ar-YE')}</td>
+                  </tr>
+                </tfoot>
+              </table>
             </div>
-          </CardHeader>
-          <CardContent>
-            {initialData!.lines.length === 0 ? (
-              <EmptyState message="لا توجد بنود" />
-            ) : (
-              <div className="overflow-x-auto border border-[var(--color-outline-variant)] rounded-xl">
-                <table className="w-full text-sm border-collapse">
-                  <thead>
-                    <tr className="border-b-2 border-[var(--color-outline-variant)] bg-[var(--color-surface-container-low)]">
-                      <th className="text-start px-4 py-3 font-semibold w-10">#</th>
-                      <th className="text-start px-4 py-3 font-semibold">الصنف</th>
-                      <th className="text-start px-4 py-3 font-semibold">الوحدة</th>
-                      <th className="text-start px-4 py-3 font-semibold">الكمية</th>
-                      <th className="text-start px-4 py-3 font-semibold">سعر الوحدة</th>
-                      <th className="text-start px-4 py-3 font-semibold">الخصم %</th>
-                      <th className="text-start px-4 py-3 font-semibold">الضريبة %</th>
-                      <th className="text-start px-4 py-3 font-semibold">الإجمالي</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {initialData!.lines.map((line, idx) => {
-                      const cl = computeLineTotals({
-                        orderedQuantity: line.orderedQuantity,
-                        unitPrice: line.unitPrice,
-                        discountPercent: line.discountPercent,
-                        taxPercent: line.taxPercent,
-                      });
-                      return (
-                        <tr key={idx} className="border-b border-[var(--color-outline-variant)] last:border-b-0">
-                          <td className="px-4 py-3 text-[var(--color-on-surface-variant)]">{idx + 1}</td>
-                          <td className="px-4 py-3">{itemMap.get(String(line.itemId)) ?? `بند #${line.itemId}`}</td>
-                          <td className="px-4 py-3">{unitMap.get(String(line.unitId)) ?? `وحدة #${line.unitId}`}</td>
-                          <td className="px-4 py-3 tabular-nums">{line.orderedQuantity}</td>
-                          <td className="px-4 py-3 tabular-nums font-mono">{line.unitPrice.toLocaleString('ar-YE')}</td>
-                          <td className="px-4 py-3 tabular-nums">{line.discountPercent ?? '-'}</td>
-                          <td className="px-4 py-3 tabular-nums">{line.taxPercent ?? '-'}</td>
-                          <td className="px-4 py-3 tabular-nums font-mono">{cl.lineTotalWithTax.toLocaleString('ar-YE')}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                  <tfoot>
-                    <tr className="bg-[var(--color-surface-container-low)] font-semibold border-t-2 border-[var(--color-outline-variant)]">
-                      <td colSpan={7} className="px-4 py-3 text-start">الإجمالي</td>
-                      <td className="px-4 py-3 tabular-nums font-mono font-bold">{grandTotal.toLocaleString('ar-YE')}</td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
-            )}
-          </CardContent>
+          )}
         </Card>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} aria-label="أمر شراء">
+    <form id={formId} onSubmit={handleSubmit(onSubmit)} aria-label="أمر شراء">
       <Card className="mb-6">
-        <CardHeader>
-          <CardTitle>بيانات أمر الشراء</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+        <h2 className="text-label-md mb-4 text-[var(--color-on-surface)]">بيانات أمر الشراء</h2>
+        <div className="grid grid-cols-2 md:grid-cols-10 gap-2">
             <Combobox
+              size="compact"
+              className="md:col-span-2"
               label="المورد *"
               options={supplierOptions}
               value={String(watch('supplierPartyId') || '')}
@@ -265,6 +246,8 @@ export function ProcurementPurchaseOrdersForm({
               error={errors.supplierPartyId?.message}
             />
             <Combobox
+              size="compact"
+              className="md:col-span-2"
               label="المستودع"
               options={warehouseOptions}
               value={String(watch('warehouseId') || '')}
@@ -274,6 +257,8 @@ export function ProcurementPurchaseOrdersForm({
               error={errors.warehouseId?.message}
             />
             <Combobox
+              size="compact"
+              className="md:col-span-2"
               label="موقع التسليم"
               options={locationOptions}
               value={String(watch('deliveryLocationId') || '')}
@@ -283,6 +268,8 @@ export function ProcurementPurchaseOrdersForm({
               error={errors.deliveryLocationId?.message}
             />
             <Combobox
+              size="compact"
+              className="md:col-span-2"
               label="العملة"
               options={currencyOptions}
               value={String(watch('currencyCode') || '')}
@@ -291,49 +278,51 @@ export function ProcurementPurchaseOrdersForm({
               searchPlaceholder="بحث..."
               error={errors.currencyCode?.message}
             />
-            <Input
-              label="تاريخ التسليم المتوقع"
-              type="date"
-              {...register('expectedDeliveryDate')}
-              error={errors.expectedDeliveryDate?.message}
-            />
-            <div className="col-span-2">
+            <div className="md:col-span-2">
               <Input
+                size="compact"
+                label="تاريخ التسليم المتوقع"
+                type="date"
+                {...register('expectedDeliveryDate')}
+                error={errors.expectedDeliveryDate?.message}
+              />
+            </div>
+            <div className="col-span-2 md:col-span-5">
+              <Input
+                size="compact"
                 label="شروط الدفع"
                 {...register('paymentTerms')}
                 error={errors.paymentTerms?.message}
               />
             </div>
-            <div className="col-span-2">
+            <div className="col-span-2 md:col-span-5">
               <Input
+                size="compact"
                 label="شروط التسليم"
                 {...register('deliveryTerms')}
                 error={errors.deliveryTerms?.message}
               />
             </div>
-            <div className="col-span-4">
+            <div className="col-span-2 md:col-span-10">
               <Textarea
+                size="compact"
                 label="ملاحظات"
                 rows={1}
                 {...register('notes')}
                 error={errors.notes?.message}
               />
             </div>
-          </div>
-        </CardContent>
+        </div>
       </Card>
 
       <Card className="mb-6">
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle>بنود أمر الشراء</CardTitle>
-            <Button type="button" variant="outline" size="sm" onClick={addLine} aria-label="إضافة بند">
-              <Plus className="h-4 w-4 ms-2" /> إضافة بند
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {errors.lines?.message && (
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-label-md text-[var(--color-on-surface)]">بنود أمر الشراء</h2>
+          <Button type="button" variant="outline" size="sm" onClick={addLine} aria-label="إضافة بند">
+            <Plus className="h-4 w-4 ms-2" /> إضافة بند
+          </Button>
+        </div>
+        {errors.lines?.message && (
             <p className="text-sm text-[var(--color-error)] mb-4">{errors.lines.message}</p>
           )}
           {fields.length === 0 ? (
@@ -466,25 +455,26 @@ export function ProcurementPurchaseOrdersForm({
               </p>
             </>
           )}
-        </CardContent>
       </Card>
 
       {errors.root && (
         <p className="text-sm text-[var(--color-error)] mb-4" role="alert">{errors.root.message}</p>
       )}
 
-      <div className="flex justify-end gap-2">
-        <Button variant="ghost" type="button" onClick={onCancel}>
-          إلغاء
-        </Button>
-        <Button
-          variant="primary"
-          type="submit"
-          loading={isPending}
-        >
-          {isCreate ? 'إنشاء أمر الشراء' : 'حفظ'}
-        </Button>
-      </div>
+      {showActions && (
+        <div className="flex justify-end gap-2">
+          <Button variant="ghost" type="button" onClick={onCancel}>
+            إلغاء
+          </Button>
+          <Button
+            variant="primary"
+            type="submit"
+            loading={isPending}
+          >
+            {isCreate ? 'إنشاء أمر الشراء' : 'حفظ'}
+          </Button>
+        </div>
+      )}
     </form>
   );
 }

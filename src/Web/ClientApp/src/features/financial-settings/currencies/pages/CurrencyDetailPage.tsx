@@ -65,8 +65,8 @@ export default function CurrencyDetailPage() {
           setIsEditing(false);
           setEditForm({});
         },
-        onError: (err: any) => {
-          const msg = err?.message || 'حدث خطأ أثناء التحديث';
+        onError: (err: unknown) => {
+          const msg = err instanceof Error ? err.message : 'حدث خطأ أثناء التحديث';
           notify({ type: 'error', title: msg });
         },
       },
@@ -83,8 +83,8 @@ export default function CurrencyDetailPage() {
           notify({ type: 'success', title: confirmToggle.action === 'activate' ? 'تم التنشيط بنجاح' : 'تم التعطيل بنجاح' });
           setConfirmToggle(null);
         },
-        onError: (err: any) => {
-          const msg = err?.message || 'حدث خطأ';
+        onError: (err: unknown) => {
+          const msg = err instanceof Error ? err.message : 'حدث خطأ';
           notify({ type: 'error', title: msg });
           setConfirmToggle(null);
         },
@@ -210,7 +210,7 @@ export default function CurrencyDetailPage() {
 
           {!isEditing && (
             <Card className="bg-[var(--color-surface-container-lowest)]">
-              <h2 className="text-headline-sm font-bold text-[var(--color-on-surface)] mb-4">سجل التدقيق</h2>
+              <h2 className="text-headline-sm text-[var(--color-on-surface)] mb-4">سجل التدقيق</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <span className="text-sm text-[var(--color-on-surface-variant)]">أنشأ</span>

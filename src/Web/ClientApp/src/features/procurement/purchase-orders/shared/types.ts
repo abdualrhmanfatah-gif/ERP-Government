@@ -72,7 +72,7 @@ export const purchaseOrderStatusVariant: Record<PurchaseOrderStatus, 'draft' | '
   Submitted: 'pending',
   Approved: 'approved',
   Issued: 'active',
-  PartiallyReceived: 'pending',
+  PartiallyReceived: 'active',
   Received: 'approved',
   Closed: 'closed',
   Cancelled: 'cancelled',

@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { handleLifecycleError } from '@/shared/api/result-to-ui';
+import { api } from '@/shared/api';
 import { journalEntriesClient as client } from '../shared/client';
 import {
   UpdateJournalEntryCommand,
@@ -58,14 +59,10 @@ export function useCreateJournalEntry() {
   const queryClient = useQueryClient();
 
   return useMutation({
+    // The generated journalEntriesPOST returns void (no response schema in the
+    // OpenAPI document), so the id is read through the shared api wrapper.
     mutationFn: async (command: CreateJournalEntryCommand) => {
-      const res = await fetch('/api/JournalEntries', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(command),
-      });
-      if (!res.ok) throw new Error('Failed to create journal entry');
-      const data: { id: number } = await res.json();
+      const data = await api.post<{ id: number }>('/api/JournalEntries', command);
       return data.id;
     },
     onSuccess: () => {
@@ -99,7 +96,7 @@ export function useSubmitJournalEntry() {
 
   return useMutation({
     mutationFn: ({ id, command }: { id: number; command?: SubmitJournalEntryCommandData }) =>
-      client.submitPOST3(id, new SubmitJournalEntryCommand({ id, ...command })),
+      client.submitPOST2(id, new SubmitJournalEntryCommand({ id, ...command })),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['journalEntries'] });
       queryClient.invalidateQueries({ queryKey: ['journalEntry', variables.id] });
@@ -113,7 +110,7 @@ export function useApproveJournalEntry() {
 
   return useMutation({
     mutationFn: ({ id, command }: { id: number; command?: ApproveJournalEntryCommandData }) =>
-      client.approvePOST7(id, new ApproveJournalEntryCommand({ id, ...command })),
+      client.approvePOST11(id, new ApproveJournalEntryCommand({ id, ...command })),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['journalEntries'] });
       queryClient.invalidateQueries({ queryKey: ['journalEntry', variables.id] });
@@ -127,7 +124,7 @@ export function usePostJournalEntry() {
 
   return useMutation({
     mutationFn: ({ id, command }: { id: number; command?: PostJournalEntryCommandData }) =>
-      client.postPOST(id, new PostJournalEntryCommand({ id, ...command })),
+      client.postPOST3(id, new PostJournalEntryCommand({ id, ...command })),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['journalEntries'] });
       queryClient.invalidateQueries({ queryKey: ['journalEntry', variables.id] });
@@ -141,7 +138,7 @@ export function useReverseJournalEntry() {
 
   return useMutation({
     mutationFn: ({ id, command }: { id: number; command: ReverseJournalEntryCommandData }) =>
-      client.reversePOST2(id, new ReverseJournalEntryCommand({ id, ...command })),
+      client.reversePOST3(id, new ReverseJournalEntryCommand({ id, ...command })),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['journalEntries'] });
       queryClient.invalidateQueries({ queryKey: ['journalEntry', variables.id] });
@@ -155,7 +152,7 @@ export function useCancelJournalEntry() {
 
   return useMutation({
     mutationFn: ({ id, command }: { id: number; command?: CancelJournalEntryCommandData }) =>
-      client.cancelPOST6(id, new CancelJournalEntryCommand({ id, ...command })),
+      client.cancelPOST7(id, new CancelJournalEntryCommand({ id, ...command })),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['journalEntries'] });
       queryClient.invalidateQueries({ queryKey: ['journalEntry', variables.id] });

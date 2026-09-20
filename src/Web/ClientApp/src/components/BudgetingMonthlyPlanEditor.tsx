@@ -42,7 +42,7 @@ export function MonthlyPlanEditor({ budgetItemId, appropriatedTotal }: MonthlyPl
       <div className="grid grid-cols-6 md:grid-cols-12 gap-2">
         {MONTH_NAMES.map((name, i) => (
           <div key={i} className="space-y-1">
-            <Label className="block text-[10px] text-[var(--color-on-surface-variant)] text-center">{name}</Label>
+            <Label className="block text-label-sm text-[var(--color-on-surface-variant)] text-center">{name}</Label>
             <Input
               type="number"
               value={months[i] || ''}

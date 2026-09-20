@@ -7,5 +7,3 @@ export const recordPaymentSchema = z.object({
   referenceNumber: z.string().optional(),
   notes: z.string().optional(),
 });
-
-export type RecordPaymentFormData = z.infer<typeof recordPaymentSchema>;

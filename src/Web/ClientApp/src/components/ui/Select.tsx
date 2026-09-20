@@ -77,7 +77,7 @@ export function Select({
         <small
           id={errorId}
           role="alert"
-          className="mt-1 text-xs text-[var(--color-error)] block"
+          className="mt-1 text-body-sm text-[var(--color-error)] block"
         >
           {error}
         </small>

@@ -35,7 +35,7 @@ export function RevenueCheckBounceDialog({
   const mutation = useMutation({
     mutationFn: async () => {
       if (!check) throw new Error('Check not loaded');
-      const rowVersion = (check as any).rowVersion ?? '';
+      const rowVersion = (check as unknown as { rowVersion?: string }).rowVersion ?? '';
       await bounceCheck(checkId, {
         bouncedAt: new Date(bouncedAt).toISOString(),
         reason: reason || undefined,

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using ERP_Government.Application.Common.Interfaces;
 using ERP_Government.Application.Common.Models;
+using ERP_Government.Application.Common.Security;
 using ERP_Government.Application.Documents.Commands.DeleteAttachment;
 using ERP_Government.Application.Documents.Commands.UploadAttachment;
 using ERP_Government.Application.Documents.Common;
@@ -18,22 +19,24 @@ public class Documents : IEndpointGroup
     public static void Map(RouteGroupBuilder group)
     {
         group.MapGet("/{documentType}/{documentId:int}/approvals", HandleGetApprovals)
-            .RequireAuthorization();
+            .RequireAuthorization(PermissionCodes.DocumentsView);
         group.MapGet("/{documentType}/{documentId:int}/status-log", HandleGetStatusLog)
-            .RequireAuthorization();
+            .RequireAuthorization(PermissionCodes.DocumentsView);
         group.MapGet("/{documentType}/{documentId:int}/attachments", HandleGetAttachments)
-            .RequireAuthorization();
+            .RequireAuthorization(PermissionCodes.DocumentsView);
         group.MapGet("/{documentType}/attachment-requirements", HandleGetAttachmentRequirements)
-            .RequireAuthorization();
+            .RequireAuthorization(PermissionCodes.DocumentsView);
         group.MapPost("/{documentType}/{documentId:int}/attachments", HandleUploadAttachment)
-            .RequireAuthorization()
+            .RequireAuthorization(PermissionCodes.DocumentsUpload)
             .DisableAntiforgery();
         group.MapDelete("/attachments/{id:int}", HandleDeleteAttachment)
-            .RequireAuthorization();
+            .RequireAuthorization(PermissionCodes.DocumentsDelete);
         group.MapGet("/{documentType}/{documentId:int}/attachment-gate-check", HandleAttachmentGateCheck)
-            .RequireAuthorization();
+            .RequireAuthorization(PermissionCodes.DocumentsView);
         group.MapGet("/attachments/{id:int}/download", HandleDownloadAttachment)
-            .RequireAuthorization();
+            .RequireAuthorization(PermissionCodes.DocumentsDownload);
+        group.MapGet("/attachments/{id:int}/preview", HandlePreviewAttachment)
+            .RequireAuthorization(PermissionCodes.DocumentsDownload);
     }
 
     private static async Task<IResult> HandleGetApprovals(
@@ -121,5 +124,27 @@ public class Documents : IEndpointGroup
                 type: "about:blank");
 
         return Results.File(stream, attachment.MimeType, attachment.FileName);
+    }
+
+    private static async Task<IResult> HandlePreviewAttachment(
+        IFileStorageService fileStorage,
+        IApplicationDbContext dbContext,
+        int id)
+    {
+        var attachment = await dbContext.Attachments.FindAsync(id);
+        if (attachment is null) return Results.Problem(
+                detail: "Attachment not found",
+                statusCode: StatusCodes.Status404NotFound,
+                title: "Not Found",
+                type: "about:blank");
+
+        var stream = await fileStorage.OpenReadAsync(attachment.StoragePath);
+        if (stream is null) return Results.Problem(
+                detail: "File not found",
+                statusCode: StatusCodes.Status404NotFound,
+                title: "Not Found",
+                type: "about:blank");
+
+        return Results.File(stream, attachment.MimeType, enableRangeProcessing: true);
     }
 }

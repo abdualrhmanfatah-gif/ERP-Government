@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../shared/hooks/useAuth';
 import { useUserProfile } from '../shared/hooks/useUserProfile';
@@ -16,12 +16,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const prevPathRef = useRef(location.pathname);
 
-  useEffect(() => {
-    if (prevPathRef.current !== location.pathname) {
-      prevPathRef.current = location.pathname;
-      setSidebarOpen(false);
-    }
-  }, [location.pathname]);
+  if (prevPathRef.current !== location.pathname) {
+    prevPathRef.current = location.pathname;
+    if (sidebarOpen) setSidebarOpen(false);
+  }
 
   // Lock body scroll when drawer open (mobile) + Escape handling
   useEffect(() => {
@@ -76,7 +74,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           {/* Brand — desktop only; drawer owns its brand on mobile */}
           <Link
             to="/"
-            className="hidden lg:inline-flex items-center gap-2 text-headline-md font-bold text-white no-underline shrink-0 cursor-pointer focus-visible:ring-2 focus-visible:ring-white/50 rounded-lg px-1 -ms-1"
+            className="hidden lg:inline-flex items-center gap-2 text-headline-md text-white no-underline shrink-0 cursor-pointer focus-visible:ring-2 focus-visible:ring-white/50 rounded-lg px-1 -ms-1"
           >
             <span className="w-1 h-5 rounded-full bg-[var(--color-secondary)]" aria-hidden="true" />
             ERP Government
@@ -97,15 +95,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             {/* User profile */}
             {isAuthenticated ? (
               <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="header"
-                    className="flex items-center gap-2 cursor-pointer"
-                    aria-label="حساب المستخدم"
-                  >
+                <DropdownMenuTrigger
+                  className="inline-flex items-center gap-2 cursor-pointer rounded-lg border border-transparent px-3 py-1.5 text-sm font-medium text-white/90 hover:bg-white/10 hover:text-white transition-colors"
+                  aria-label="حساب المستخدم"
+                >
                     <User size={18} />
-                    <span className="text-body-sm text-white/90 hidden sm:inline max-w-[12ch] truncate">{userProfile.name}</span>
-                  </Button>
+                    <span className="text-body-sm hidden sm:inline max-w-[12ch] truncate">{userProfile.name}</span>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="end"
@@ -114,7 +109,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   className="w-56 bg-[var(--color-surface)] border border-[var(--color-border-container)] shadow-xl rounded-xl py-1 z-50"
                 >
                   <div className="px-4 py-3 border-b border-[var(--color-border-container)]">
-                    <div className="text-body-sm font-semibold text-[var(--color-on-surface)]">{userProfile.name}</div>
+                    <div className="text-label-md text-[var(--color-on-surface)]">{userProfile.name}</div>
                     {userProfile.role ? (
                       <div className="text-label-sm text-[var(--color-on-surface-variant)] mt-0.5">{userProfile.role}</div>
                     ) : null}

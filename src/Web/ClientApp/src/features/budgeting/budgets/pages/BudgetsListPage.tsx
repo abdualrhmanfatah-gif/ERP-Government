@@ -16,7 +16,7 @@ const statusVariants: Record<string, 'default' | 'success' | 'warning' | 'danger
   [BudgetStatus.Cancelled]: 'danger',
 };
 
-const columns: DataGridColumn<any>[] = [
+const columns: DataGridColumn<Record<string, unknown>>[] = [
   { header: 'رقم الموازنة', cell: (row) => <span className="font-mono">{row.budgetNumber}</span> },
   { header: 'اسم الموازنة', cell: (row) => row.budgetName },
   { header: 'الصندوق', cell: (row) => row.fundName },

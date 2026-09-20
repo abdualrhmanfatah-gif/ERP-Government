@@ -6,9 +6,10 @@ import { DataGrid, type DataGridColumn } from '@/components/ui/DataGrid';
 import { notify } from '@/features/notifications/notify';
 import { ReceiptVouchersClient, DepositSlipsClient, PaymentMethod, ReceiptVoucherStatus, CreateDepositSlip47Command } from '@/web-api-client';
 import { formatDate } from '@/shared/utils/formatters';
+import { apiFetchFn } from '@/shared/api/http';
 
-const receiptClient = new ReceiptVouchersClient();
-const depositClient = new DepositSlipsClient();
+const receiptClient = new ReceiptVouchersClient(undefined, apiFetchFn);
+const depositClient = new DepositSlipsClient(undefined, apiFetchFn);
 
 export default function CreateDepositSlip47Page() {
   const navigate = useNavigate();

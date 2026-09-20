@@ -14,8 +14,6 @@ public class BudgetTransactionListItemDto
     public TransactionDirection Direction { get; init; }
     public string? Description { get; init; }
     public BudgetTransactionStatus Status { get; init; }
-    public bool IsReversed { get; set; }
-    public int? ReversalOfId { get; init; }
     public byte[] RowVersion { get; init; } = [];
     public DateTimeOffset Created { get; init; }
 }

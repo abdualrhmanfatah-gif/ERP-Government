@@ -14,7 +14,6 @@ export interface Asset {
   currencyCode?: string;
   exchangeRate?: number;
   originalValue: number;
-  currentValue?: number;
   purchaseDate: string;
   assetTag?: string;
   isActive: boolean;
@@ -58,12 +57,13 @@ export interface AssetDetail extends Asset {
   exchangeRate?: number;
   acquisitionCost?: number;
   accumulatedDepreciation: number;
+  currentValue: number;
+  isFullyDepreciated: boolean;
   activationDate?: string;
   depreciationStartDate: string;
   lastDepreciationDate?: string;
   acquisitionType: string;
   usefulLifeYears?: number;
-  isFullyDepreciated: boolean;
   notes?: string;
   created: string;
   createdBy?: string;
@@ -89,4 +89,3 @@ export const acquisitionTypeLabels: Record<AcquisitionType, string> = {
 };
 
 export const assetStatusOptions = Object.entries(assetStatusLabels).map(([value, label]) => ({ value, label }));
-export const acquisitionTypeOptions = Object.entries(acquisitionTypeLabels).map(([value, label]) => ({ value, label }));

@@ -1,8 +1,13 @@
 import { useNavigate, useParams } from 'react-router-dom';
-import { Page, Skeleton, ErrorState } from '@/components/ui';
+import { Page, Button, EmptyState, StatusBadge, Badge } from '@/components/ui';
 import { usePurchaseOrderDetail, useUpdatePurchaseOrder } from '../hooks/usePurchaseOrders';
-import { useItems, useUnits, useSuppliers, useWarehouses, useLocations, useCurrencies } from '../shared/catalog-hooks';
-import { handleLifecycleError } from '@/shared/api/result-to-ui';
+import {
+  purchaseOrderStatusLabels,
+  purchaseOrderStatusVariant,
+  type PurchaseOrderStatus,
+} from '../shared/types';
+import { useItems, useUnits, useSuppliers, useWarehouses, useLocations, useCurrencies } from '../../shared/catalog-hooks';
+import { getQueryErrorMessage } from '@/shared/api/query-error';
 import { ProcurementPurchaseOrdersForm } from '@/components/ProcurementPurchaseOrdersForm';
 import type { CreatePurchaseOrderFormData } from '../shared/schemas';
 
@@ -21,21 +26,34 @@ export default function PurchaseOrderEditPage() {
   const currenciesQuery = useCurrencies();
 
   if (isLoading || suppliersQuery.isLoading || itemsQuery.isLoading) {
-    return <Page title="جاري التحميل..."><Skeleton className="h-96" /></Page>;
+    return <Page title="" loading>{null}</Page>;
   }
-  if (error || !detail) {
-    return <Page title="خطأ"><ErrorState message="فشل تحميل التفاصيل" onRetry={refetch} /></Page>;
-  }
-  if (detail.status !== 'Draft') {
+
+  if (error) {
     return (
-      <Page title="غير قابل للتعديل">
-        <div className="p-4 border rounded-lg bg-[var(--color-surface)]">
-          <p className="text-[var(--color-on-surface-variant)]">يمكن تعديل أوامر الشراء في حالة المسودة فقط.</p>
-          <p className="mt-2 text-sm">الحالة الحالية: {detail.status}</p>
-        </div>
+      <Page title="" error={getQueryErrorMessage(error)} onRetry={() => refetch()}>
+        {null}
       </Page>
     );
   }
+
+  if (!detail) {
+    return (
+      <Page title="" onBack={() => navigate('/procurement/purchase-orders')}>
+        <EmptyState message="أمر الشراء غير موجود" />
+      </Page>
+    );
+  }
+
+  if (detail.status !== 'Draft') {
+    return (
+      <Page title="" onBack={() => navigate(`/procurement/purchase-orders/${numericId}`)}>
+        <EmptyState message="لا يمكن تعديل أمر شراء ليس في حالة مسودة" />
+      </Page>
+    );
+  }
+
+  const status = detail.status as PurchaseOrderStatus;
 
   const supplierOptions = (suppliersQuery.data ?? []).map((s) => ({ value: String(s.id), label: s.nameAr }));
   const itemOptions = (itemsQuery.data ?? []).map((i) => ({ value: String(i.id), label: `${i.code} - ${i.name}` }));
@@ -89,13 +107,36 @@ export default function PurchaseOrderEditPage() {
       },
     }, {
       onSuccess: () => navigate(`/procurement/purchase-orders/${numericId}`),
-      onError: (err) => handleLifecycleError(err),
     });
   }
 
   return (
-    <Page title={`تعديل أمر شراء ${detail.poNumber}`}>
+    <Page
+      title={`تعديل أمر شراء ${detail.poNumber}`}
+      description={
+        <span className="flex flex-wrap items-center gap-3">
+          <StatusBadge variant={purchaseOrderStatusVariant[status]}>
+            {purchaseOrderStatusLabels[status]}
+          </StatusBadge>
+          <Badge variant="outline">{detail.supplierName ?? `#${detail.supplierPartyId}`}</Badge>
+        </span>
+      }
+      maxWidth="lg"
+      onBack={() => navigate(`/procurement/purchase-orders/${numericId}`)}
+      actions={
+        <div className="flex gap-2">
+          <Button variant="ghost" type="button" onClick={() => navigate(`/procurement/purchase-orders/${numericId}`)}>
+            إلغاء
+          </Button>
+          <Button variant="primary" type="submit" form="purchase-order-form" loading={mutation.isPending}>
+            حفظ التعديلات
+          </Button>
+        </div>
+      }
+    >
       <ProcurementPurchaseOrdersForm
+        formId="purchase-order-form"
+        showActions={false}
         initialData={initialData}
         onSubmit={handleSubmit}
         onCancel={() => navigate(`/procurement/purchase-orders/${numericId}`)}

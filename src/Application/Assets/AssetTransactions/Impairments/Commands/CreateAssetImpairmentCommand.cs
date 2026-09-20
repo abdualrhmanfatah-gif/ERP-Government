@@ -19,7 +19,8 @@ public record CreateAssetImpairmentCommand(
 
 public class CreateAssetImpairmentCommandHandler(
     IApplicationDbContext context,
-    IDocumentSequenceService sequenceService) : IRequestHandler<CreateAssetImpairmentCommand, Result<int>>
+    IDocumentSequenceService sequenceService,
+    IAssetValuationService valuationService) : IRequestHandler<CreateAssetImpairmentCommand, Result<int>>
 {
     public async Task<Result<int>> Handle(CreateAssetImpairmentCommand request, CancellationToken ct)
     {
@@ -40,6 +41,8 @@ public class CreateAssetImpairmentCommandHandler(
             return Result<int>.Failure(ErrorCodes.Request.InternalError, ErrorCategory.Internal, "فشل في توليد رقم الانخفاض");
         }
 
+        var valuation = await valuationService.GetValueAsync(asset.Id, asOfDate: request.TransactionDate, ct);
+
         var transaction = new AssetTransaction
         {
             TransactionNumber = number,
@@ -59,8 +62,8 @@ public class CreateAssetImpairmentCommandHandler(
         var detail = new AssetImpairmentDetail
         {
             AssetTransactionId = transaction.Id,
-            CarryingAmount = asset.CurrentValue ?? asset.OriginalValue,
-            RecoverableAmount = (asset.CurrentValue ?? asset.OriginalValue) - request.ImpairmentAmount,
+            CarryingAmount = valuation.CurrentValue,
+            RecoverableAmount = valuation.CurrentValue - request.ImpairmentAmount,
             LossAmount = request.ImpairmentAmount,
             Reason = request.Notes ?? string.Empty
         };

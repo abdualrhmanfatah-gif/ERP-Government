@@ -433,7 +433,7 @@ function generateTailwindJson(): string {
           [
             `var(--font-size-${key})`,
             {
-              lineHeight: token.lineHeight,
+              lineHeight: `var(--line-height-${key})`,
               fontWeight: `var(--font-weight-${token.fontWeight})`,
             }
           ]

@@ -5,7 +5,6 @@ export {
   useUpdateUser,
   useDeactivateUser,
   useReactivateUser,
-  useResetFailedLoginAttempts,
 } from './useUserMutations';
 export { useSetUserRole } from './useUserRoles';
 export {

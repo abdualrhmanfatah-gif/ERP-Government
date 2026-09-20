@@ -7,5 +7,3 @@ export const budgetExecutionFilterSchema = z.object({
   projectId: z.number().int().positive().optional(),
   budgetItemId: z.number().int().positive().optional(),
 });
-
-export type BudgetExecutionFilterFormData = z.infer<typeof budgetExecutionFilterSchema>;

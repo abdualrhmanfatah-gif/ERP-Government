@@ -17,7 +17,7 @@ export function EmptyState({
       <span aria-hidden="true" className="text-[var(--color-on-surface-variant)]">
         {icon ?? <Inbox size={32} strokeWidth={1.5} />}
       </span>
-      <span className="text-sm text-[var(--color-on-surface-variant)]">{message}</span>
+      <span className="text-body-sm text-[var(--color-on-surface-variant)]">{message}</span>
       {action ? <div>{action}</div> : null}
     </div>
   );

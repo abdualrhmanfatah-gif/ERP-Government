@@ -29,8 +29,4 @@ export const createQuotationSchema = z.object({
     .min(1, 'يجب إضافة بند واحد على الأقل'),
 });
 
-export const updateQuotationSchema = createQuotationSchema;
-
 export type CreateQuotationFormData = z.infer<typeof createQuotationSchema>;
-export type UpdateQuotationFormData = z.infer<typeof updateQuotationSchema>;
-export type QuotationLineFormData = z.infer<typeof quotationLineSchema>;

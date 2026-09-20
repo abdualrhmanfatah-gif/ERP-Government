@@ -23,6 +23,8 @@ export default {
       colors: tokens.colors,
       fontFamily: tokens.fontFamily,
       fontSize: tokens.fontSize,
+      fontWeight: tokens.fontWeight,
+      lineHeight: tokens.lineHeight,
       spacing: tokens.spacing,
       borderRadius: tokens.borderRadius,
       width: tokens.width,

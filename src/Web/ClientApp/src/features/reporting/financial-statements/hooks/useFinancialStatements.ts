@@ -1,23 +1,21 @@
 import { useQuery } from '@tanstack/react-query';
 import {
   ReportsClient,
-  TrialBalanceReportsClient,
   FiscalYearsClient,
   FiscalPeriodsClient,
   type BalanceSheetDto,
   type IncomeStatementDto,
   type CashFlowStatementDto,
   type GeneralLedgerDto,
-  type TrialBalanceReportDto,
 } from '@/web-api-client';
 import { api } from '@/shared/api';
 import { reportingKeys } from '@/shared/api/query-keys';
 import type { FinancialStatementFilters, GeneralLedgerFilters } from '../shared/types';
+import { apiFetchFn } from '@/shared/api/http';
 
-const reportsClient = new ReportsClient();
-const trialBalanceClient = new TrialBalanceReportsClient();
-const fiscalYearsClient = new FiscalYearsClient();
-const fiscalPeriodsClient = new FiscalPeriodsClient();
+const reportsClient = new ReportsClient(undefined, apiFetchFn);
+const fiscalYearsClient = new FiscalYearsClient(undefined, apiFetchFn);
+const fiscalPeriodsClient = new FiscalPeriodsClient(undefined, apiFetchFn);
 
 export function useBalanceSheet(filters: FinancialStatementFilters | null) {
   return useQuery({
@@ -64,15 +62,6 @@ export function useGeneralLedger(filters: GeneralLedgerFilters | null) {
         filters!.page,
         filters!.pageSize,
       ),
-    enabled: filters !== null,
-  });
-}
-
-export function useTrialBalanceLegacy(filters: { fiscalYearId: number; fiscalPeriodId?: number } | null) {
-  return useQuery({
-    queryKey: reportingKeys.trialBalanceLegacy(filters),
-    queryFn: (): Promise<TrialBalanceReportDto> =>
-      trialBalanceClient.trialBalanceReports(filters!.fiscalYearId, filters!.fiscalPeriodId),
     enabled: filters !== null,
   });
 }

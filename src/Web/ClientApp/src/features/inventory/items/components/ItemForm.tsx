@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Page, Button, Card, Input, Select, Switch, Textarea, Skeleton } from '@/components/ui';
+import { Button, Card, Input, Select, Switch, Textarea, Skeleton } from '@/components/ui';
 import { createItemSchema, type CreateItemInput } from '../shared/schemas';
 import { itemTypeOptions, type Item } from '../shared/types';
 import type { ComboboxOption } from '@/components/ui/Combobox';

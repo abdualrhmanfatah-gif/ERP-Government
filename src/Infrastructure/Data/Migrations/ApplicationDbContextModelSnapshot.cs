@@ -679,10 +679,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<decimal>("AccumulatedDepreciation")
-                        .HasPrecision(23, 6)
-                        .HasColumnType("decimal(23,6)");
-
                     b.Property<decimal?>("AcquisitionCost")
                         .HasColumnType("decimal(23,2)");
 
@@ -719,10 +715,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.Property<int>("CurrencyId")
                         .HasColumnType("int");
 
-                    b.Property<decimal?>("CurrentValue")
-                        .HasPrecision(23, 6)
-                        .HasColumnType("decimal(23,6)");
-
                     b.Property<DateOnly?>("DepreciationStartDate")
                         .HasColumnType("date");
 
@@ -737,9 +729,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsFullyDepreciated")
                         .HasColumnType("bit");
 
                     b.Property<DateOnly?>("LastDepreciationDate")
@@ -961,6 +950,9 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("MissedPeriodsPolicy")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Notes")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -969,23 +961,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .HasColumnType("datetimeoffset");
 
                     b.Property<string>("PostedBy")
-                        .HasMaxLength(450)
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<DateOnly?>("ReversalDate")
-                        .HasColumnType("date");
-
-                    b.Property<int?>("ReversalJournalEntryId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ReversalReason")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<DateTimeOffset?>("ReversedAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("ReversedBy")
                         .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
 
@@ -1005,10 +980,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<decimal>("TotalDepreciation")
-                        .HasPrecision(23, 6)
-                        .HasColumnType("decimal(23,6)");
-
                     b.HasKey("Id");
 
                     b.HasIndex("FiscalPeriodId");
@@ -1016,10 +987,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.HasIndex("JournalEntryId")
                         .IsUnique()
                         .HasFilter("[JournalEntryId] IS NOT NULL");
-
-                    b.HasIndex("ReversalJournalEntryId")
-                        .IsUnique()
-                        .HasFilter("[ReversalJournalEntryId] IS NOT NULL");
 
                     b.HasIndex("RunNumber")
                         .IsUnique();
@@ -1569,174 +1536,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.ToTable("AssetTransferDetails", (string)null);
                 });
 
-            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.DepreciationRun", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTimeOffset>("Created")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateOnly>("DepreciationDate")
-                        .HasColumnType("date");
-
-                    b.Property<int>("FiscalPeriodId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("FiscalYearId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("JournalEntryId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTimeOffset>("LastModified")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("LastModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("MissedPeriodsPolicy")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<string>("Notes")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<DateTimeOffset?>("PostedAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("PostedBy")
-                        .HasMaxLength(450)
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .IsRequired()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<string>("RunNumber")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<decimal>("TotalDepreciation")
-                        .HasPrecision(23, 6)
-                        .HasColumnType("decimal(23,6)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("FiscalPeriodId");
-
-                    b.HasIndex("JournalEntryId")
-                        .IsUnique()
-                        .HasFilter("[JournalEntryId] IS NOT NULL");
-
-                    b.HasIndex("RunNumber")
-                        .IsUnique();
-
-                    b.HasIndex("Status");
-
-                    b.HasIndex("FiscalYearId", "FiscalPeriodId")
-                        .IsUnique();
-
-                    b.ToTable("DepreciationRuns", (string)null);
-                });
-
-            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.DepreciationSchedule", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("AssetId")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("ClosingAccumulatedDepreciation")
-                        .HasPrecision(23, 6)
-                        .HasColumnType("decimal(23,6)");
-
-                    b.Property<decimal>("ClosingBookValue")
-                        .HasPrecision(23, 6)
-                        .HasColumnType("decimal(23,6)");
-
-                    b.Property<DateTimeOffset>("Created")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("DepreciationAmount")
-                        .HasPrecision(23, 6)
-                        .HasColumnType("decimal(23,6)");
-
-                    b.Property<decimal>("DepreciationBase")
-                        .HasPrecision(23, 6)
-                        .HasColumnType("decimal(23,6)");
-
-                    b.Property<int>("DepreciationRunId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTimeOffset>("LastModified")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("LastModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Method")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<decimal>("OpeningAccumulatedDepreciation")
-                        .HasPrecision(23, 6)
-                        .HasColumnType("decimal(23,6)");
-
-                    b.Property<decimal>("OpeningBookValue")
-                        .HasPrecision(23, 6)
-                        .HasColumnType("decimal(23,6)");
-
-                    b.Property<int?>("PeriodNumber")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("Rate")
-                        .HasPrecision(18, 6)
-                        .HasColumnType("decimal(18,6)");
-
-                    b.Property<decimal>("ResidualValue")
-                        .HasPrecision(23, 6)
-                        .HasColumnType("decimal(23,6)");
-
-                    b.Property<int?>("TotalPeriods")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AssetId");
-
-                    b.HasIndex("DepreciationRunId");
-
-                    b.HasIndex("DepreciationRunId", "AssetId")
-                        .IsUnique();
-
-                    b.ToTable("DepreciationSchedules", (string)null);
-                });
-
             modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.DepreciationScheduleLine", b =>
                 {
                     b.Property<int>("Id")
@@ -1752,23 +1551,11 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.Property<int>("AssetId")
                         .HasColumnType("int");
 
-                    b.Property<decimal>("ClosingAccumulatedDepreciation")
-                        .HasPrecision(23, 6)
-                        .HasColumnType("decimal(23,6)");
-
-                    b.Property<decimal>("ClosingBookValue")
-                        .HasPrecision(23, 6)
-                        .HasColumnType("decimal(23,6)");
-
                     b.Property<DateTimeOffset>("Created")
                         .HasColumnType("datetimeoffset");
 
                     b.Property<string>("CreatedBy")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("DepreciationBase")
-                        .HasPrecision(23, 6)
-                        .HasColumnType("decimal(23,6)");
 
                     b.Property<DateOnly>("DepreciationDate")
                         .HasColumnType("date");
@@ -1797,27 +1584,9 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .HasPrecision(23, 6)
                         .HasColumnType("decimal(23,6)");
 
-                    b.Property<decimal>("OpeningBookValue")
-                        .HasPrecision(23, 6)
-                        .HasColumnType("decimal(23,6)");
-
-                    b.Property<int>("PeriodNumber")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("Rate")
-                        .HasPrecision(18, 6)
-                        .HasColumnType("decimal(18,6)");
-
-                    b.Property<decimal>("ResidualValue")
-                        .HasPrecision(23, 6)
-                        .HasColumnType("decimal(23,6)");
-
                     b.Property<byte[]>("RowVersion")
                         .IsRequired()
                         .HasColumnType("varbinary(max)");
-
-                    b.Property<int?>("TotalPeriods")
-                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -2669,13 +2438,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.Property<string>("PostedBy")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("ReversalOfId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ReversalReason")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
-
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
@@ -2701,8 +2463,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.HasIndex("BudgetId");
 
                     b.HasIndex("BudgetItemAllocationId");
-
-                    b.HasIndex("ReversalOfId");
 
                     b.HasIndex("TransactionNumber")
                         .IsUnique();
@@ -8108,18 +7868,11 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .HasForeignKey("JournalEntryId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("ERP_Government.Domain.Accounting.Entities.JournalEntry", "ReversalJournalEntry")
-                        .WithMany()
-                        .HasForeignKey("ReversalJournalEntryId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.Navigation("FiscalPeriod");
 
                     b.Navigation("FiscalYear");
 
                     b.Navigation("JournalEntry");
-
-                    b.Navigation("ReversalJournalEntry");
                 });
 
             modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetDisposalDetail", b =>
@@ -8376,51 +8129,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.Navigation("ToLocation");
                 });
 
-            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.DepreciationRun", b =>
-                {
-                    b.HasOne("ERP_Government.Domain.FinancialSettings.Entities.FiscalPeriod", "FiscalPeriod")
-                        .WithMany()
-                        .HasForeignKey("FiscalPeriodId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("ERP_Government.Domain.FinancialSettings.Entities.FiscalYear", "FiscalYear")
-                        .WithMany()
-                        .HasForeignKey("FiscalYearId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("ERP_Government.Domain.Accounting.Entities.JournalEntry", "JournalEntry")
-                        .WithMany()
-                        .HasForeignKey("JournalEntryId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("FiscalPeriod");
-
-                    b.Navigation("FiscalYear");
-
-                    b.Navigation("JournalEntry");
-                });
-
-            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.DepreciationSchedule", b =>
-                {
-                    b.HasOne("ERP_Government.Domain.Assets.Entities.Asset", "Asset")
-                        .WithMany()
-                        .HasForeignKey("AssetId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetDepreciationRun", "DepreciationRun")
-                        .WithMany("Schedules")
-                        .HasForeignKey("DepreciationRunId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Asset");
-
-                    b.Navigation("DepreciationRun");
-                });
-
             modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.DepreciationScheduleLine", b =>
                 {
                     b.HasOne("ERP_Government.Domain.Assets.Entities.Asset", "Asset")
@@ -8429,8 +8137,8 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("ERP_Government.Domain.Assets.Entities.DepreciationRun", "DepreciationRun")
-                        .WithMany("ScheduleLines")
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetDepreciationRun", "DepreciationRun")
+                        .WithMany()
                         .HasForeignKey("DepreciationRunId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -8584,16 +8292,9 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("ERP_Government.Domain.Budgeting.Entities.BudgetTransaction", "ReversalOf")
-                        .WithMany()
-                        .HasForeignKey("ReversalOfId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.Navigation("Budget");
 
                     b.Navigation("BudgetItemAllocation");
-
-                    b.Navigation("ReversalOf");
                 });
 
             modelBuilder.Entity("ERP_Government.Domain.Budgeting.Entities.Encumbrance", b =>
@@ -9412,16 +9113,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
             modelBuilder.Entity("ERP_Government.Domain.Accounting.Entities.JournalEntry", b =>
                 {
                     b.Navigation("Lines");
-                });
-
-            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetDepreciationRun", b =>
-                {
-                    b.Navigation("Schedules");
-                });
-
-            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.DepreciationRun", b =>
-                {
-                    b.Navigation("ScheduleLines");
                 });
 
             modelBuilder.Entity("ERP_Government.Domain.BackgroundJobs.Entities.BackgroundJobInstance", b =>

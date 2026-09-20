@@ -40,8 +40,8 @@ const variantClasses: Record<BadgeVariant, string> = {
 };
 
 const sizeClasses: Record<BadgeSize, string> = {
-  sm: 'px-2 py-0.5 text-[0.6875rem]',
-  md: 'px-3 py-0.5 text-xs',
+  sm: 'px-2 py-0.5 text-label-sm',
+  md: 'px-3 py-0.5 text-label-md',
 };
 
 // Validation-type aliases share a base color pair with lifecycle states, so they
@@ -93,7 +93,7 @@ export function StatusBadge({
       role="status"
       aria-label={statusLabels[variant]}
       className={cn(
-        'inline-flex items-center gap-1 rounded-full font-medium leading-normal whitespace-nowrap',
+        'inline-flex items-center gap-1 rounded-full whitespace-nowrap',
         variantClasses[variant],
         sizeClasses[size],
         className

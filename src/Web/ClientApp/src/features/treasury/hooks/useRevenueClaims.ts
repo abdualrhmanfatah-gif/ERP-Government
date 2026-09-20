@@ -3,11 +3,11 @@ import { handleLifecycleError } from '@/shared/api/result-to-ui';
 import {
   RevenueClaimsClient,
   CreateRevenueClaimCommand,
-  ApproveRevenueClaimCommand,
   ClaimStatus,
 } from '@/web-api-client';
+import { apiFetchFn } from '@/shared/api/http';
 
-const client = new RevenueClaimsClient();
+const client = new RevenueClaimsClient(undefined, apiFetchFn);
 
 export function useRevenueClaims(filters?: {
   partyId?: number;
@@ -19,31 +19,10 @@ export function useRevenueClaims(filters?: {
   });
 }
 
-export function useRevenueClaim(id: number) {
-  return useQuery({
-    queryKey: ['revenue-claims', 'detail', id],
-    queryFn: () => client.revenueClaimsAll(undefined, undefined).then((list) => list.find((c) => c.id === id)),
-    enabled: id > 0,
-  });
-}
-
 export function useCreateRevenueClaim() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (data: CreateRevenueClaimCommand) => client.revenueClaims(data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['revenue-claims'] }),
-    onError: handleLifecycleError,
-  });
-}
-
-export function useApproveRevenueClaim() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (args: { id: number; rowVersion: string; reason?: string }) =>
-      client.approvePOST8(
-        args.id,
-        new ApproveRevenueClaimCommand({ id: args.id, rowVersion: args.rowVersion, reason: args.reason }),
-      ),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['revenue-claims'] }),
     onError: handleLifecycleError,
   });

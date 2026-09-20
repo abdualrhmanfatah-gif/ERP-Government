@@ -154,6 +154,31 @@ public class DocumentSequenceServiceTests
     }
 
     [Test]
+    public async Task GenerateNextNumber_AssetDepreciationRun_ShouldReturnFormattedNumber()
+    {
+        var sequence = new DocumentSequence
+        {
+            Id = 1,
+            DocumentType = "AssetDepreciationRun",
+            IsActive = true,
+            CurrentNumber = 1,
+            RowVersion = [1, 2, 3]
+        };
+
+        var sequences = new List<DocumentSequence> { sequence }
+            .AsQueryable()
+            .BuildMockForAsync();
+
+        _contextMock.Setup(c => c.DocumentSequences).Returns(sequences.Object);
+        _contextMock.Setup(c => c.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
+
+        var result = await _service.GenerateNextNumberAsync("AssetDepreciationRun", CancellationToken.None);
+
+        result.ShouldBe("DEP-000002");
+        sequence.CurrentNumber.ShouldBe(2);
+    }
+
+    [Test]
     public void PrefixMap_ContainsRecurringEntry()
     {
         var field = typeof(DocumentSequenceService)
@@ -179,5 +204,7 @@ public class DocumentSequenceServiceTests
         prefixMap.ShouldContainKey("PaymentOrder");
         prefixMap.ShouldContainKey("JournalEntry");
         prefixMap.ShouldContainKey("RecurringEntry");
+        prefixMap.ShouldContainKey("AssetDepreciationRun");
+        prefixMap.ShouldNotContainKey("DepreciationRun");
     }
 }

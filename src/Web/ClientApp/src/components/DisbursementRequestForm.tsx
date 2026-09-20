@@ -170,9 +170,6 @@ export function DisbursementRequestForm({
     label: `${p.nameAr} (${p.partyCode})`,
   }));
 
-  const fyName = isDetail
-    ? (fiscalYears.find((y) => y.id === watchedFyId)?.name ?? fiscalYearData?.fiscalYearName ?? '—')
-    : (fiscalYearData?.fiscalYearName ?? '—');
 
   function handlePartySelect(value: string) {
     if (!value) {

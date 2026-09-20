@@ -28,7 +28,4 @@ export const createItemSchema = z.object({
   { message: 'الحد الأدنى لا يجب أن يتجاوز الحد الأقصى', path: ['maximumStock'] }
 );
 
-export const updateItemSchema = createItemSchema;
-
 export type CreateItemInput = z.infer<typeof createItemSchema>;
-export type UpdateItemInput = z.infer<typeof updateItemSchema>;

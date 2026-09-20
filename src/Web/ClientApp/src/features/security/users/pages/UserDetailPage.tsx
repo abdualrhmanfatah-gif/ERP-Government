@@ -42,7 +42,7 @@ export function UserDetailPage() {
         name: editName,
         departmentId: editDepartmentId ? Number(editDepartmentId) : undefined,
         accountType: editAccountType,
-        rowVersion: (user as any).rowVersion ?? '',
+        rowVersion: (user as unknown as { rowVersion?: string }).rowVersion ?? '',
       });
       notify({ type: 'success', title: 'تم الحفظ بنجاح' });
       setIsEditing(false);

@@ -28,5 +28,3 @@ export const generalLedgerFilterSchema = z.object({
   page: z.number().int().min(0).optional(),
   pageSize: z.number().int().min(1).max(500).optional(),
 });
-
-export type GeneralLedgerFilterFormData = z.infer<typeof generalLedgerFilterSchema>;

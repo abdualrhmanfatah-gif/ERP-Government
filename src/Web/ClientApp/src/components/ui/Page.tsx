@@ -78,14 +78,14 @@ export function Page({
               </button>
             )}
             
-            <h1 className="text-headline-md font-bold text-[var(--color-on-surface)] leading-none">
+            <h1 className="text-headline-md text-[var(--color-on-surface)]">
               {title}
             </h1>
           </div>
 
           {/* الوصف (يظهر أسفل العنوان والسهم) */}
           {description && (
-            <div className="text-sm text-[var(--color-on-surface-variant)] mt-1">
+            <div className="text-body-sm text-[var(--color-on-surface-variant)] mt-1">
               {description}
             </div>
           )}

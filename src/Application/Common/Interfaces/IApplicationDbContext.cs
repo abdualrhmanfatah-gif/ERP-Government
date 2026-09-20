@@ -127,8 +127,6 @@ public interface IApplicationDbContext
     DbSet<AssetRevaluationDetail> AssetRevaluationDetails { get; }
     DbSet<AssetImpairmentDetail> AssetImpairmentDetails { get; }
     DbSet<AssetDepreciationRun> AssetDepreciationRuns { get; }
-    DbSet<DepreciationSchedule> DepreciationSchedules { get; }
-    DbSet<DepreciationRun> DepreciationRuns { get; }
     DbSet<DepreciationScheduleLine> DepreciationScheduleLines { get; }
     DbSet<AssetPhysicalCount> AssetPhysicalCounts { get; }
     DbSet<AssetPhysicalCountDetail> AssetPhysicalCountDetails { get; }

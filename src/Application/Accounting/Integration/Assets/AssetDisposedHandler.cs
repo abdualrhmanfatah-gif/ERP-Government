@@ -1,3 +1,4 @@
+using ERP_Government.Application.Common.Interfaces;
 using ERP_Government.Application.FinancialSettings.Common.Services;
 using ERP_Government.Domain.Accounting.Entities;
 using ERP_Government.Domain.Accounting.Enums;
@@ -8,7 +9,8 @@ namespace ERP_Government.Application.Accounting.Integration.Assets;
 
 public class AssetDisposedHandler(
     IApplicationDbContext context,
-    IDocumentSequenceService sequenceService)
+    IDocumentSequenceService sequenceService,
+    IAssetValuationService valuationService)
     : INotificationHandler<AssetDisposed>
 {
     public async Task Handle(AssetDisposed notification, CancellationToken cancellationToken)
@@ -30,6 +32,8 @@ public class AssetDisposedHandler(
 
         var period = await context.FiscalPeriods.FindAsync([notification.PeriodId], cancellationToken);
         if (period is null) return;
+
+        var valuation = await valuationService.GetValueAsync(asset.Id, asOfDate: transaction.TransactionDate, cancellationToken);
 
         var entryNumber = await sequenceService.GenerateNextNumberAsync("JournalEntry", cancellationToken);
 
@@ -53,14 +57,14 @@ public class AssetDisposedHandler(
 
         var seq = 1;
 
-        if (asset.AccumulatedDepreciation > 0)
+        if (valuation.AccumulatedDepreciation > 0)
         {
             context.JournalEntryLines.Add(new JournalEntryLine
             {
                 JournalEntryId = entry.Id,
                 Sequence = seq++,
                 AccountId = group.AccumulatedDepreciationAccountId ?? disposalAccountId.Value,
-                Debit = asset.AccumulatedDepreciation,
+                Debit = valuation.AccumulatedDepreciation,
                 Credit = 0,
                 Description = $"إهلاك متراكم — تخليص #{asset.Code}",
                 CurrencyId = asset.CurrencyId,

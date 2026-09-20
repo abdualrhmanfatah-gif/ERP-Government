@@ -4,9 +4,8 @@ import {
   paymentMethodLabels,
   paymentStatusLabels,
   PaymentMethod,
-  PaymentStatus,
 } from '../shared/types';
-import { Page, Button, FilterBar, MoneyDisplay } from '@/components/ui';
+import { Page, FilterBar, MoneyDisplay } from '@/components/ui';
 import { DataGrid, type DataGridColumn } from '@/components/ui/DataGrid';
 import { FilterSelect } from '@/components/ui/FilterSelect';
 import { PaymentsStatusBadge } from '@/components/PaymentsStatusBadge';

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { Button, Input, Select, Textarea, DatePicker } from '@/components/ui';
 import { encumbranceTypeLabels, EncumbranceType } from '../../shared/types';
 import { useEncumbranceDetail } from '../../hooks/useEncumbrances';

@@ -29,14 +29,4 @@ export const createPurchaseOrderSchema = z.object({
   lines: z.array(purchaseOrderLineSchema).min(1, 'يجب إضافة بند واحد على الأقل'),
 });
 
-export const updatePurchaseOrderSchema = z.object({
-  paymentTerms: z.string().optional().nullable(),
-  deliveryTerms: z.string().optional().nullable(),
-  expectedDeliveryDate: z.string().optional().nullable(),
-  notes: z.string().optional().nullable(),
-  lines: z.array(purchaseOrderLineSchema).min(1, 'يجب إضافة بند واحد على الأقل'),
-});
-
-export type PurchaseOrderLineFormData = z.infer<typeof purchaseOrderLineSchema>;
 export type CreatePurchaseOrderFormData = z.infer<typeof createPurchaseOrderSchema>;
-export type UpdatePurchaseOrderFormData = z.infer<typeof updatePurchaseOrderSchema>;

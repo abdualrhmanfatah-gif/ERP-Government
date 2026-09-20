@@ -13,17 +13,11 @@ public class DepreciationScheduleLineConfiguration : IEntityTypeConfiguration<De
         builder.HasKey(e => e.Id);
 
         builder.Property(e => e.Method).HasMaxLength(50).IsRequired();
-        builder.Property(e => e.DepreciationBase).HasPrecision(23, 6);
-        builder.Property(e => e.Rate).HasPrecision(18, 6);
-        builder.Property(e => e.ResidualValue).HasPrecision(23, 6);
-        builder.Property(e => e.OpeningBookValue).HasPrecision(23, 6);
         builder.Property(e => e.OpeningAccumulatedDepreciation).HasPrecision(23, 6);
         builder.Property(e => e.Amount).HasPrecision(23, 6);
-        builder.Property(e => e.ClosingAccumulatedDepreciation).HasPrecision(23, 6);
-        builder.Property(e => e.ClosingBookValue).HasPrecision(23, 6);
 
         builder.HasOne(e => e.DepreciationRun)
-            .WithMany(e => e.ScheduleLines)
+            .WithMany()
             .HasForeignKey(e => e.DepreciationRunId)
             .OnDelete(DeleteBehavior.Cascade);
 
@@ -34,6 +28,6 @@ public class DepreciationScheduleLineConfiguration : IEntityTypeConfiguration<De
 
         builder.HasIndex(e => e.DepreciationRunId);
         builder.HasIndex(e => e.AssetId);
-        builder.HasIndex(e => new { e.AssetId, e.FiscalPeriodId }).IsUnique();
+        builder.HasIndex(e => new { e.AssetId, e.FiscalPeriodId, e.DepreciationRunId }).IsUnique();
     }
 }

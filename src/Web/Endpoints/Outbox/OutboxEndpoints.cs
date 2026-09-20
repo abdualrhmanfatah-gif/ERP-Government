@@ -1,4 +1,5 @@
 using ERP_Government.Application.Common.Interfaces;
+using ERP_Government.Application.Common.Security;
 using ERP_Government.Domain.Common;
 using ERP_Government.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
@@ -14,12 +15,12 @@ public class OutboxEndpoints : IEndpointGroup
     {
         groupBuilder.MapGet("/status", GetOutboxStatus)
             .Produces<OutboxStatusResponse>()
-            .RequireAuthorization();
+            .RequireAuthorization(PermissionCodes.BackgroundJobsView);
 
         groupBuilder.MapPost("/{id:int}/reset", ResetOutboxMessage)
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status404NotFound)
-            .RequireAuthorization();
+            .RequireAuthorization(PermissionCodes.BackgroundJobsManage);
     }
 
     private static async Task<IResult> GetOutboxStatus(IApplicationDbContext context, CancellationToken cancellationToken)

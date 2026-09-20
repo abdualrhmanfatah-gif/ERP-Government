@@ -39,7 +39,7 @@ public class Result
 
     public static Result Failure(IEnumerable<string> errors)
     {
-        return new Result(false, errors);
+        return new Result(false, null, ErrorCategory.BusinessRule, null, null, errors);
     }
 
     public static Result Failure(string code, ErrorCategory category, string message, string? target = null)
@@ -87,7 +87,7 @@ public class Result<T>
 
     public static Result<T> Failure(IEnumerable<string> errors)
     {
-        return new Result<T>(false, default, errors);
+        return new Result<T>(false, default, null, ErrorCategory.BusinessRule, null, null, errors);
     }
 
     public static Result<T> Failure(string code, ErrorCategory category, string message, string? target = null)

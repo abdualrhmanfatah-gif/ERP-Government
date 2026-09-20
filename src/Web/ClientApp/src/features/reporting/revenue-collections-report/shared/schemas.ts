@@ -8,5 +8,3 @@ export const revenueCollectionsFilterSchema = z.object({
   partyId: z.number().int().positive().optional(),
   paymentMethod: z.string().optional(),
 });
-
-export type RevenueCollectionsFilterFormData = z.infer<typeof revenueCollectionsFilterSchema>;

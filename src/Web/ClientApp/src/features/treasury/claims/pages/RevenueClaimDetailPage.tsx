@@ -6,8 +6,9 @@ import { RevenueClaimsClient, ApproveRevenueClaimCommand, WriteOffRevenueClaimCo
 import { claimStatusLabels, claimStatusBadgeVariant } from '../../shared/types';
 import { notify } from '@/features/notifications/notify';
 import { formatDate } from '@/shared/utils/formatters';
+import { apiFetchFn } from '@/shared/api/http';
 
-const client = new RevenueClaimsClient();
+const client = new RevenueClaimsClient(undefined, apiFetchFn);
 
 export default function RevenueClaimDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -44,7 +45,7 @@ export default function RevenueClaimDetailPage() {
   });
 
   const writeOffMutation = useMutation({
-    mutationFn: (cmd: WriteOffRevenueClaimCommand) => client.writeOff(claimId, cmd),
+    mutationFn: (cmd: WriteOffRevenueClaimCommand) => client.writeoff(claimId, cmd),
     onSuccess: () => {
       notify({ type: 'success', title: 'تم شطب المطالبة بنجاح' });
       queryClient.invalidateQueries({ queryKey: ['revenue-claims'] });

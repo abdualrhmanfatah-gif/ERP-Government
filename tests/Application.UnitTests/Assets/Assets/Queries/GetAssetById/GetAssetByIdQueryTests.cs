@@ -15,12 +15,17 @@ public class GetAssetByIdQueryTests
 {
     private GetAssetByIdQueryHandler _handler = null!;
     private Mock<IApplicationDbContext> _contextMock = null!;
+    private Mock<IAssetValuationService> _valuationServiceMock = null!;
 
     [SetUp]
     public void SetUp()
     {
         _contextMock = new Mock<IApplicationDbContext>();
-        _handler = new GetAssetByIdQueryHandler(_contextMock.Object);
+        _valuationServiceMock = new Mock<IAssetValuationService>();
+        _valuationServiceMock
+            .Setup(s => s.GetValueAsync(It.IsAny<int>(), It.IsAny<DateOnly?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new AssetValuation(0, 1500m, false));
+        _handler = new GetAssetByIdQueryHandler(_contextMock.Object, _valuationServiceMock.Object);
     }
 
     [Test]
@@ -29,7 +34,7 @@ public class GetAssetByIdQueryTests
         var asset = new Asset
         {
             Id = 1, Code = "AST-000001", Name = "طابعة HP", Description = "طابعة ليزر",
-            Status = "Active", AssetGroupId = 1, OriginalValue = 1500m, CurrentValue = 1200m,
+            Status = "Active", AssetGroupId = 1, OriginalValue = 1500m,
             PurchaseDate = new DateOnly(2025, 1, 15), DepreciationStartDate = new DateOnly(2025, 2, 1),
             AcquisitionType = "Purchase", IsActive = true, RowVersion = [1, 2, 3, 4, 5, 6, 7, 8],
             Created = DateTimeOffset.UtcNow, LastModified = DateTimeOffset.UtcNow,
@@ -50,7 +55,6 @@ public class GetAssetByIdQueryTests
         result.Value.Status.ShouldBe("Active");
         result.Value.AssetGroupName.ShouldBe("أجهزة مكتبية");
         result.Value.OriginalValue.ShouldBe(1500m);
-        result.Value.CurrentValue.ShouldBe(1200m);
         result.Value.AcquisitionType.ShouldBe("Purchase");
     }
 

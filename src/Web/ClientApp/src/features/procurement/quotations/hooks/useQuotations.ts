@@ -35,7 +35,6 @@ export function useCreateQuotation() {
   return useMutation({
     mutationFn: (data: unknown) => api.post<number>('/api/Quotations', data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.all }),
-    onError: handleLifecycleError,
   });
 }
 
@@ -45,7 +44,6 @@ export function useUpdateQuotation() {
     mutationFn: ({ id, data }: { id: number; data: unknown }) =>
       api.put(`/api/Quotations/${id}`, data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.all }),
-    onError: handleLifecycleError,
   });
 }
 

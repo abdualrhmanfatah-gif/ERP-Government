@@ -3,13 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { Page, Button, FilterBar, FilterSearch, FilterSelect, FilterDate, StatusBadge, Dialog } from '@/components/ui';
 import { Combobox, type ComboboxOption } from '@/components/ui/Combobox';
 import { DataGrid, type DataGridColumn } from '@/components/ui/DataGrid';
-import { Eye, Send, CheckCircle, Zap, Ban, Lock, Plus, FileText, ShoppingCart } from 'lucide-react';
+import { Eye, Send, CheckCircle, Zap, Ban, Lock, Plus, Pencil, FileText, ShoppingCart } from 'lucide-react';
 import { purchaseOrderStatusLabels, purchaseOrderStatusVariant } from '../shared/types';
 import type { PurchaseOrder, PurchaseOrderStatus } from '../shared/types';
 import { usePurchaseOrdersList, useApprovePurchaseOrder, useIssuePurchaseOrder, useCancelPurchaseOrder, useClosePurchaseOrder, useSubmitPurchaseOrder } from '../hooks/usePurchaseOrders';
 import { usePurchaseRequestsList } from '@/features/procurement/purchase-requests/hooks/usePurchaseRequests';
 import { useQuotationsList } from '@/features/procurement/quotations/hooks/useQuotations';
-import { handleLifecycleError } from '@/shared/api/result-to-ui';
+import { getQueryErrorMessage } from '@/shared/api/query-error';
 
 const statusOptions = Object.entries(purchaseOrderStatusLabels).map(([value, label]) => ({ value, label }));
 
@@ -23,15 +23,17 @@ export default function PurchaseOrdersListPage() {
   const [createModeOpen, setCreateModeOpen] = useState(false);
   const [selectedPrId, setSelectedPrId] = useState('');
   const [selectedQuotationId, setSelectedQuotationId] = useState('');
+  const [page, setPage] = useState(1);
 
   const prsQuery = usePurchaseRequestsList({ status: 'Approved', pageSize: 200 });
   const quotationsQuery = useQuotationsList({ status: 'Awarded', pageSize: 200 });
 
-  const { data: response, isLoading, isError, refetch } = usePurchaseOrdersList({
+  const { data: response, isLoading, isFetching, error, refetch } = usePurchaseOrdersList({
     search: search || undefined,
     status: statusFilter || undefined,
     expectedDeliveryDateFrom: dateFrom || undefined,
     expectedDeliveryDateTo: dateTo || undefined,
+    page,
   });
 
   const approveMutation = useApprovePurchaseOrder();
@@ -41,6 +43,8 @@ export default function PurchaseOrdersListPage() {
   const submitMutation = useSubmitPurchaseOrder();
 
   const items = response?.items ?? [];
+  const pageSize = response?.pageSize ?? 20;
+  const isInitialLoading = isLoading && !response;
 
   const columns: DataGridColumn<PurchaseOrder>[] = useMemo(() => [
     {
@@ -110,13 +114,12 @@ export default function PurchaseOrdersListPage() {
           {row.status === 'Draft' && (
             <>
               <Button size="sm" variant="ghost" onClick={() => navigate(`/procurement/purchase-orders/${row.id}/edit`)} aria-label="تعديل">
-                <span className="sr-only">تعديل</span>
-                ✏️
+                <Pencil className="h-4 w-4" />
               </Button>
               <Button
                 size="sm"
                 variant="ghost"
-                onClick={() => submitMutation.mutate(row.id, { onError: handleLifecycleError })}
+                onClick={() => submitMutation.mutate(row.id)}
                 disabled={submitMutation.isPending}
                 aria-label="تقديم"
               >
@@ -128,7 +131,7 @@ export default function PurchaseOrdersListPage() {
             <Button
               size="sm"
               variant="ghost"
-              onClick={() => approveMutation.mutate(row.id, { onError: handleLifecycleError })}
+              onClick={() => approveMutation.mutate(row.id)}
               disabled={approveMutation.isPending}
               aria-label="اعتماد"
             >
@@ -139,7 +142,7 @@ export default function PurchaseOrdersListPage() {
             <Button
               size="sm"
               variant="ghost"
-              onClick={() => issueMutation.mutate(row.id, { onError: handleLifecycleError })}
+              onClick={() => issueMutation.mutate(row.id)}
               disabled={issueMutation.isPending}
               aria-label="إصدار"
             >
@@ -150,7 +153,7 @@ export default function PurchaseOrdersListPage() {
             <Button
               size="sm"
               variant="ghost"
-              onClick={() => cancelMutation.mutate({ id: row.id }, { onError: handleLifecycleError })}
+              onClick={() => cancelMutation.mutate({ id: row.id })}
               disabled={cancelMutation.isPending}
               aria-label="إلغاء"
             >
@@ -161,7 +164,7 @@ export default function PurchaseOrdersListPage() {
             <Button
               size="sm"
               variant="ghost"
-              onClick={() => closeMutation.mutate({ id: row.id }, { onError: handleLifecycleError })}
+              onClick={() => closeMutation.mutate({ id: row.id })}
               disabled={closeMutation.isPending}
               aria-label="إغلاق"
             >
@@ -178,6 +181,7 @@ export default function PurchaseOrdersListPage() {
     setStatusFilter('');
     setDateFrom('');
     setDateTo('');
+    setPage(1);
   }
 
   function handleCreateFromPR() {
@@ -210,26 +214,49 @@ export default function PurchaseOrdersListPage() {
 
   const hasFilters = !!search || !!statusFilter || !!dateFrom || !!dateTo;
 
-  if (isError) return <Page title="أوامر الشراء" error="خطأ في تحميل أوامر الشراء" onRetry={() => refetch()} />;
-
   return (
-    <Page title="أوامر الشراء" actions={<Button onClick={() => setCreateModeOpen(true)}><Plus className="h-4 w-4 ms-1" />أمر شراء جديد</Button>}>
-      <FilterBar onClear={handleClearFilters} hasFilters={hasFilters}>
-        <FilterSearch value={search} onChange={setSearch} placeholder="بحث برقم أمر الشراء..." />
-        <FilterSelect label="الحالة" value={statusFilter} onChange={setStatusFilter} options={statusOptions} placeholder="الكل" />
-        <FilterDate label="من تاريخ" value={dateFrom} onChange={setDateFrom} />
-        <FilterDate label="إلى تاريخ" value={dateTo} onChange={setDateTo} />
-      </FilterBar>
-
-      <div className="mt-4">
-        <DataGrid
-          data={items}
-          columns={columns}
-          loading={isLoading}
-          emptyMessage="لا توجد أوامر شراء"
-          rowKey={(row) => row.id}
-        />
-      </div>
+    <Page
+      title="أوامر الشراء"
+      description="عرض ومتابعة أوامر الشراء ودورة اعتمادها"
+      maxWidth="full"
+      loading={isInitialLoading}
+      actions={
+        <Button
+          variant="primary"
+          size="sm"
+          icon={<Plus size={16} />}
+          onClick={() => setCreateModeOpen(true)}
+        >
+          أمر شراء جديد
+        </Button>
+      }
+      toolbar={
+        <FilterBar onClear={handleClearFilters} hasFilters={hasFilters}>
+          <FilterSearch
+            value={search}
+            onChange={(v) => { setSearch(v); setPage(1); }}
+            placeholder="بحث برقم أمر الشراء..."
+            className="flex-1 min-w-48"
+          />
+          <FilterSelect label="الحالة" value={statusFilter} onChange={(v) => { setStatusFilter(v); setPage(1); }} options={statusOptions} placeholder="الكل" />
+          <FilterDate label="من تاريخ" value={dateFrom} onChange={(v) => { setDateFrom(v); setPage(1); }} />
+          <FilterDate label="إلى تاريخ" value={dateTo} onChange={(v) => { setDateTo(v); setPage(1); }} />
+        </FilterBar>
+      }
+    >
+      <DataGrid<PurchaseOrder>
+        data={items}
+        columns={columns}
+        rowKey={(row) => row.id}
+        onRowClick={(row) => navigate(`/procurement/purchase-orders/${row.id}`)}
+        loading={isFetching && !isInitialLoading}
+        error={error ? getQueryErrorMessage(error) : undefined}
+        onRetry={() => refetch()}
+        emptyMessage={hasFilters ? 'لا توجد نتائج مطابقة لمعايير البحث' : 'لا توجد أوامر شراء'}
+        pagination={{ pageIndex: page - 1, pageSize }}
+        totalItems={response?.totalCount ?? 0}
+        onPageChange={(pageIndex) => setPage(pageIndex + 1)}
+      />
 
       <Dialog
         open={createModeOpen}
@@ -247,8 +274,8 @@ export default function PurchaseOrdersListPage() {
               <Plus className="h-5 w-5 text-[var(--color-primary)]" />
             </div>
             <div>
-              <p className="font-medium">أمر شراء جديد</p>
-              <p className="text-sm text-[var(--color-on-surface-variant)]">إنشاء أمر شراء فارغ مع تحديد البيانات يدوياً</p>
+              <p className="text-label-md">أمر شراء جديد</p>
+              <p className="text-body-sm text-[var(--color-on-surface-variant)]">إنشاء أمر شراء فارغ مع تحديد البيانات يدوياً</p>
             </div>
           </button>
 
@@ -258,8 +285,8 @@ export default function PurchaseOrdersListPage() {
                 <FileText className="h-5 w-5 text-[var(--color-secondary)]" />
               </div>
               <div>
-                <p className="font-medium">من طلب شراء</p>
-                <p className="text-sm text-[var(--color-on-surface-variant)]">إنشاء أمر شراء من طلب شراء معتمد مع بنود جاهزة</p>
+                <p className="text-label-md">من طلب شراء</p>
+                <p className="text-body-sm text-[var(--color-on-surface-variant)]">إنشاء أمر شراء من طلب شراء معتمد مع بنود جاهزة</p>
               </div>
             </div>
             <div className="flex gap-2 items-end">
@@ -272,7 +299,7 @@ export default function PurchaseOrdersListPage() {
                   searchPlaceholder="بحث برقم طلب الشراء..."
                 />
               </div>
-              <Button onClick={handleCreateFromPR} disabled={!selectedPrId}>إنشاء</Button>
+              <Button variant="outline" onClick={handleCreateFromPR} disabled={!selectedPrId}>إنشاء</Button>
             </div>
           </div>
 
@@ -282,8 +309,8 @@ export default function PurchaseOrdersListPage() {
                 <ShoppingCart className="h-5 w-5 text-[var(--color-secondary)]" />
               </div>
               <div>
-                <p className="font-medium">من عرض سعر</p>
-                <p className="text-sm text-[var(--color-on-surface-variant)]">إنشاء أمر شراء من عرض سعر مرسي مع أسعار وبنود جاهزة</p>
+                <p className="text-label-md">من عرض سعر</p>
+                <p className="text-body-sm text-[var(--color-on-surface-variant)]">إنشاء أمر شراء من عرض سعر مرسي مع أسعار وبنود جاهزة</p>
               </div>
             </div>
             <div className="flex gap-2 items-end">
@@ -296,7 +323,7 @@ export default function PurchaseOrdersListPage() {
                   searchPlaceholder="بحث برقم عرض السعر..."
                 />
               </div>
-              <Button onClick={handleCreateFromQuotation} disabled={!selectedQuotationId}>إنشاء</Button>
+              <Button variant="outline" onClick={handleCreateFromQuotation} disabled={!selectedQuotationId}>إنشاء</Button>
             </div>
           </div>
         </div>

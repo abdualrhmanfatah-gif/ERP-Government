@@ -3,11 +3,11 @@ import { handleLifecycleError } from '@/shared/api/result-to-ui';
 import {
   CollectionOrdersClient,
   CreateCollectionOrderCommand,
-  ApproveCollectionOrderCommand,
   CollectionOrderStatus,
 } from '@/web-api-client';
+import { apiFetchFn } from '@/shared/api/http';
 
-const client = new CollectionOrdersClient();
+const client = new CollectionOrdersClient(undefined, apiFetchFn);
 
 export function useCollectionOrders(filters?: {
   revenueClaimId?: number;
@@ -19,32 +19,10 @@ export function useCollectionOrders(filters?: {
   });
 }
 
-export function useCollectionOrder(id: number) {
-  return useQuery({
-    queryKey: ['collection-orders', 'detail', id],
-    queryFn: () =>
-      client.collectionOrdersAll(undefined, undefined).then((list) => list.find((o) => o.id === id)),
-    enabled: id > 0,
-  });
-}
-
 export function useCreateCollectionOrder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (data: CreateCollectionOrderCommand) => client.collectionOrders(data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['collection-orders'] }),
-    onError: handleLifecycleError,
-  });
-}
-
-export function useApproveCollectionOrder() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (args: { id: number; rowVersion: string; reason?: string }) =>
-      client.approvePOST4(
-        args.id,
-        new ApproveCollectionOrderCommand({ id: args.id, rowVersion: args.rowVersion, reason: args.reason }),
-      ),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['collection-orders'] }),
     onError: handleLifecycleError,
   });

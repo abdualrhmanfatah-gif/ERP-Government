@@ -1,12 +1,11 @@
 import { useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Page, Skeleton, ErrorState } from '@/components/ui';
+import { Page, Button } from '@/components/ui';
 import { useCreatePurchaseOrder } from '../hooks/usePurchaseOrders';
 import {
   useItems, useUnits, useSuppliers, useWarehouses, useLocations, useCurrencies,
-  usePurchaseRequestDetail, useQuotationDetail,
-} from '../shared/catalog-hooks';
-import { handleLifecycleError } from '@/shared/api/result-to-ui';
+} from '../../shared/catalog-hooks';
+import { usePurchaseRequestDetail, useQuotationDetail } from '../shared/catalog-hooks';
 import { getQueryErrorMessage } from '@/shared/api/query-error';
 import { ProcurementPurchaseOrdersForm } from '@/components/ProcurementPurchaseOrdersForm';
 import type { CreatePurchaseOrderFormData } from '../shared/schemas';
@@ -99,10 +98,17 @@ export default function PurchaseOrderCreatePage() {
     || (prId > 0 && prQuery.isLoading)
     || (quotationId > 0 && quotationQuery.isLoading);
 
-  if (isLoading) return <Page title="إنشاء أمر شراء"><Skeleton className="h-96" /></Page>;
+  if (isLoading) {
+    return <Page title="" loading>{null}</Page>;
+  }
+
   if (suppliersQuery.error || itemsQuery.error || unitsQuery.error) {
     const firstError = suppliersQuery.error || itemsQuery.error || unitsQuery.error;
-    return <Page title="خطأ"><ErrorState message={getQueryErrorMessage(firstError)} onRetry={() => { suppliersQuery.refetch(); itemsQuery.refetch(); unitsQuery.refetch(); }} /></Page>;
+    return (
+      <Page title="" error={getQueryErrorMessage(firstError)} onRetry={() => { suppliersQuery.refetch(); itemsQuery.refetch(); unitsQuery.refetch(); }}>
+        {null}
+      </Page>
+    );
   }
 
   function handleSubmit(data: CreatePurchaseOrderFormData) {
@@ -129,7 +135,6 @@ export default function PurchaseOrderCreatePage() {
     };
     mutation.mutate(payload, {
       onSuccess: (id) => navigate(`/procurement/purchase-orders/${id}`),
-      onError: (err) => handleLifecycleError(err),
     });
   }
 
@@ -140,8 +145,25 @@ export default function PurchaseOrderCreatePage() {
       : 'إنشاء أمر شراء جديد';
 
   return (
-    <Page title={title}>
+    <Page
+      title={title}
+      description="إضافة أمر شراء إلى دورة المشتريات"
+      maxWidth="lg"
+      onBack={() => navigate('/procurement/purchase-orders')}
+      actions={
+        <div className="flex gap-2">
+          <Button variant="ghost" type="button" onClick={() => navigate('/procurement/purchase-orders')}>
+            إلغاء
+          </Button>
+          <Button variant="primary" type="submit" form="purchase-order-form" loading={mutation.isPending}>
+            إنشاء أمر الشراء
+          </Button>
+        </div>
+      }
+    >
       <ProcurementPurchaseOrdersForm
+        formId="purchase-order-form"
+        showActions={false}
         initialData={initialData}
         onSubmit={handleSubmit}
         onCancel={() => navigate('/procurement/purchase-orders')}

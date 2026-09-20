@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { TemplatesClient, JournalEntryTemplateType } from '../../../web-api-client';
+import { apiFetchFn } from '@/shared/api/http';
 
-const client = new TemplatesClient();
+const client = new TemplatesClient(undefined, apiFetchFn);
 
 export function useTemplatesList(filters?: {
   isActive?: boolean;

@@ -16,7 +16,8 @@ public record ReverseAssetImpairmentCommand(int Id) : IRequest<Result<int>>;
 
 public class ReverseAssetImpairmentCommandHandler(
     IApplicationDbContext context,
-    IDocumentSequenceService sequenceService) : IRequestHandler<ReverseAssetImpairmentCommand, Result<int>>
+    IDocumentSequenceService sequenceService,
+    IAssetValuationService valuationService) : IRequestHandler<ReverseAssetImpairmentCommand, Result<int>>
 {
     public async Task<Result<int>> Handle(ReverseAssetImpairmentCommand request, CancellationToken ct)
     {
@@ -59,6 +60,12 @@ public class ReverseAssetImpairmentCommandHandler(
             return Result<int>.Failure(ErrorCodes.Request.InternalError, ErrorCategory.Internal, "فشل في توليد رقم عكس الانخفاض");
         }
 
+        originalTransaction.Status = AssetTransactionStatus.Reversed;
+        originalTransaction.LastModified = DateTimeOffset.UtcNow;
+        await context.SaveChangesAsync(ct);
+
+        var valuation = await valuationService.GetValueAsync(asset.Id, asOfDate: null, ct);
+
         var reversalTransaction = new AssetTransaction
         {
             TransactionNumber = number,
@@ -79,17 +86,14 @@ public class ReverseAssetImpairmentCommandHandler(
         var reversalDetail = new AssetImpairmentDetail
         {
             AssetTransactionId = reversalTransaction.Id,
-            CarryingAmount = asset.CurrentValue ?? asset.OriginalValue,
-            RecoverableAmount = (asset.CurrentValue ?? asset.OriginalValue) + originalDetail.LossAmount,
+            CarryingAmount = valuation.CurrentValue,
+            RecoverableAmount = valuation.CurrentValue + originalDetail.LossAmount,
             LossAmount = -originalDetail.LossAmount,
             Reason = $"عكس — {originalDetail.Reason}",
             ReversalOfTransactionId = request.Id
         };
 
         context.AssetImpairmentDetails.Add(reversalDetail);
-
-        originalTransaction.Status = AssetTransactionStatus.Reversed;
-        originalTransaction.LastModified = DateTimeOffset.UtcNow;
 
         reversalTransaction.AddDomainEvent(new AssetImpairmentReversed
         {

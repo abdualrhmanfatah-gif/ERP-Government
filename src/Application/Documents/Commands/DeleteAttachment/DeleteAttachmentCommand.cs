@@ -3,7 +3,7 @@ using ERP_Government.Application.Documents.Common;
 
 namespace ERP_Government.Application.Documents.Commands.DeleteAttachment;
 
-[Authorize(Policy = PermissionCodes.PartiesUpdate)]
+[Authorize(Policy = PermissionCodes.DocumentsDelete)]
 public record DeleteAttachmentCommand(int Id) : IRequest<Result>;
 
 public class DeleteAttachmentCommandHandler(

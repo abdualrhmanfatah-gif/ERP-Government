@@ -6,7 +6,7 @@ import { MetaItem } from '@/components/MetaItem';
 import { useJournalEntry } from '@/features/accounting/hooks/useJournalEntries';
 import { PERMISSIONS } from '@/shared/constants/permissions';
 import { usePermission } from '@/shared/hooks/usePermission';
-import { formatDate, formatPercent } from '@/shared/utils/formatters';
+import { formatDate } from '@/shared/utils/formatters';
 import type { JournalEntryLineDto } from '@/web-api-client';
 import { getQueryErrorMessage } from '@/shared/api/query-error';
 import { handleLifecycleError } from '@/shared/api/result-to-ui';
@@ -74,11 +74,8 @@ export function DepreciationDetailPage() {
           { id: 'assetCode', accessorKey: 'assetCode', header: 'كود الأصل', width: 120, cell: (row) => <span dir="ltr" className="font-mono">{row.assetCode}</span> },
           { id: 'assetName', accessorKey: 'assetName', header: 'الأصل' },
           { id: 'method', accessorKey: 'method', header: 'الطريقة', width: 120, cell: (row) => getDepreciationMethodLabel(row.method) },
-          { id: 'rate', accessorKey: 'rate', header: 'النسبة', align: 'right', width: 90, cell: (row) => formatPercent(row.rate) },
-          { id: 'openingBookValue', accessorKey: 'openingBookValue', header: 'القيمة الدفترية الافتتاحية', align: 'right', cell: (row) => <MoneyDisplay value={row.openingBookValue} /> },
+          { id: 'openingAccumulatedDepreciation', accessorKey: 'openingAccumulatedDepreciation', header: 'مجمع الإهلاك الافتتاحي', align: 'right', cell: (row) => <MoneyDisplay value={row.openingAccumulatedDepreciation} /> },
           { id: 'amount', accessorKey: 'amount', header: 'إهلاك الفترة', align: 'right', cell: (row) => <MoneyDisplay value={row.amount} /> },
-          { id: 'closingAccumulatedDepreciation', accessorKey: 'closingAccumulatedDepreciation', header: 'مجمع الإهلاك الختامي', align: 'right', cell: (row) => <MoneyDisplay value={row.closingAccumulatedDepreciation} /> },
-          { id: 'closingBookValue', accessorKey: 'closingBookValue', header: 'القيمة الدفترية الختامية', align: 'right', cell: (row) => <MoneyDisplay value={row.closingBookValue} /> },
         ]}
       />
       </Stack>

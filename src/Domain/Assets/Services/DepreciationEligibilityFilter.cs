@@ -4,7 +4,7 @@ namespace ERP_Government.Domain.Assets.Services;
 
 public static class DepreciationEligibilityFilter
 {
-    public static bool IsEligible(Asset asset)
+    public static bool IsEligible(Asset asset, decimal accumulatedDepreciation)
     {
         if (!string.Equals(asset.Status, "Active", StringComparison.OrdinalIgnoreCase)) return false;
         if (!asset.IsActive) return false;
@@ -12,9 +12,9 @@ public static class DepreciationEligibilityFilter
         var usefulLife = asset.UsefulLifeYears ?? asset.AssetGroup.DefaultUsefulLifeYears;
         if (usefulLife is null or <= 0) return false;
         if (asset.OriginalValue <= 0) return false;
-        if (asset.IsFullyDepreciated) return false;
+        if (DepreciationCalculator.IsFullyDepreciated(asset, accumulatedDepreciation)) return false;
         var residualValue = CalculateResidualValue(asset);
-        if (asset.AccumulatedDepreciation >= (asset.OriginalValue - residualValue)) return false;
+        if (accumulatedDepreciation >= (asset.OriginalValue - residualValue)) return false;
         return true;
     }
 

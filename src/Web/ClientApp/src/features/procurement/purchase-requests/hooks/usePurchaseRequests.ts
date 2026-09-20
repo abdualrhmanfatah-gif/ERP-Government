@@ -43,7 +43,6 @@ export function useCreatePurchaseRequest() {
   return useMutation({
     mutationFn: (data: unknown) => api.post<number>('/api/PurchaseRequests', sanitizeDates(data as Record<string, unknown>)),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.all }),
-    onError: handleLifecycleError,
   });
 }
 
@@ -55,7 +54,6 @@ export function useUpdatePurchaseRequest() {
       return api.put(`/api/PurchaseRequests/${id}`, payload);
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.all }),
-    onError: handleLifecycleError,
   });
 }
 

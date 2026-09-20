@@ -41,11 +41,6 @@ public class GetBudgetTransactionsListQueryHandler(
             .OrderByDescending(t => t.Created)
             .ToListAsync(cancellationToken);
 
-        var reversedIds = await context.BudgetTransactions
-            .Where(t => t.ReversalOfId != null)
-            .Select(t => t.ReversalOfId!.Value)
-            .ToListAsync(cancellationToken);
-
         return items.Select(t => new BudgetTransactionListItemDto
         {
             Id = t.Id,
@@ -57,8 +52,6 @@ public class GetBudgetTransactionsListQueryHandler(
             Direction = t.Direction,
             Description = t.Description,
             Status = t.Status,
-            IsReversed = reversedIds.Contains(t.Id),
-            ReversalOfId = t.ReversalOfId,
             RowVersion = t.RowVersion,
             Created = t.Created
         }).ToList();

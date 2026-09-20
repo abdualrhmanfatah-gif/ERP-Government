@@ -36,8 +36,14 @@ public class GetGRNsQueryHandler(
                 g.PurchaseOrderId,
                 g.PurchaseOrder.PONumber,
                 g.SupplierPartyId,
+                g.SupplierPartyId.HasValue
+                    ? context.Parties.Where(p => p.Id == g.SupplierPartyId).Select(p => p.NameAr).FirstOrDefault()
+                    : null,
+                g.WarehouseId,
+                context.Warehouses.Where(w => w.Id == g.WarehouseId).Select(w => w.Name).FirstOrDefault(),
                 g.Status,
                 g.GRNDate,
+                g.Notes,
                 g.Created))
             .ToListAsync(cancellationToken);
 

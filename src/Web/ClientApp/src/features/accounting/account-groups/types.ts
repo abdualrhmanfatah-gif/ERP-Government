@@ -66,16 +66,6 @@ export interface CreateAccountGroupRequest {
   parentId?: number | null;
 }
 
-export interface UpdateAccountGroupRequest {
-  id: number;
-  name: string;
-  type: AccountGroupType;
-  normalBalance: NormalBalanceType;
-  description?: string | null;
-  parentId?: number | null;
-  rowVersion: string;
-}
-
 export interface ToggleActiveRequest {
   rowVersion: string;
   isActive: boolean;

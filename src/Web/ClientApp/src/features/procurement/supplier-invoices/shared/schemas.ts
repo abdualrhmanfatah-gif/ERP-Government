@@ -21,5 +21,4 @@ export const createSupplierInvoiceSchema = z.object({
   lines: z.array(supplierInvoiceLineSchema).min(1, 'يجب إضافة بند واحد على الأقل'),
 });
 
-export type SupplierInvoiceLineFormData = z.infer<typeof supplierInvoiceLineSchema>;
 export type CreateSupplierInvoiceFormData = z.infer<typeof createSupplierInvoiceSchema>;

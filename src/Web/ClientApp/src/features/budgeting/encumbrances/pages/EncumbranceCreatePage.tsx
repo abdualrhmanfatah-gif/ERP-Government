@@ -18,7 +18,7 @@ export default function EncumbranceCreatePage() {
         { onSuccess: () => navigate('/budgeting/encumbrances'), onError: () => {} }
       );
     } else {
-      createEncumbrance.mutate(data as any, {
+      createEncumbrance.mutate(data, {
         onSuccess: () => navigate('/budgeting/encumbrances'),
         onError: () => {},
       });

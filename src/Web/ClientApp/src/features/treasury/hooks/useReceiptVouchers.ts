@@ -9,8 +9,9 @@ import {
   UpdateReceiptVoucherCommand,
   ReceiptVoucherStatus,
 } from '../../../web-api-client';
+import { apiFetchFn } from '@/shared/api/http';
 
-const client = new ReceiptVouchersClient();
+const client = new ReceiptVouchersClient(undefined, apiFetchFn);
 
 export function useReceiptVouchers(filters?: {
   collectionOrderId?: number;
@@ -48,7 +49,10 @@ export function useCreateReceiptVoucher() {
 export function useUpdateReceiptVoucher() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (data: UpdateReceiptVoucherCommand) => client.receiptVouchersPUT(data.id, data),
+    mutationFn: (data: UpdateReceiptVoucherCommand) => {
+      if (data.id === undefined) throw new Error('معرف سند القبض مطلوب للتحديث');
+      return client.receiptVouchersPUT(data.id, data);
+    },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['receipt-vouchers'] }),
     onError: handleLifecycleError,
   });

@@ -64,7 +64,7 @@ function NotificationItem({
           {notificationTypeIcon(notification.notificationType)}
         </span>
         <div className="flex-1 min-w-0">
-          <div className="text-body-sm text-[var(--color-on-surface)] font-medium truncate">
+          <div className="text-body-sm text-[var(--color-on-surface)] truncate">
             {notification.title}
           </div>
           <div className="text-label-sm text-[var(--color-on-surface-variant)] mt-0.5 line-clamp-2">
@@ -132,7 +132,7 @@ export function NotificationDropdown({ onClose: _onClose }: Props) {
       className="absolute start-0 top-full mt-2 w-80 bg-[var(--color-surface-container-low)] rounded-xl shadow-lg border border-[var(--color-border-container)] z-[300] overflow-hidden"
     >
       <div className="px-4 py-3 border-b border-[var(--color-border-container)] flex items-center justify-between">
-        <span className="text-body-sm font-semibold text-[var(--color-on-surface)]">الإشعارات</span>
+        <span className="text-label-md text-[var(--color-on-surface)]">الإشعارات</span>
         <div className="flex items-center gap-2">
           {unreadCount > 0 ? (
             <Button

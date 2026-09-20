@@ -4,9 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { Loading } from '@/components/ui/Loading';
 import { Alert } from '@/components/ui/Alert';
 import { useFileBlob } from './file-preview/useFileBlob';
-import { PdfViewer } from './file-preview/PdfViewer';
-import { WordViewer } from './file-preview/WordViewer';
-import { ExcelViewer } from './file-preview/ExcelViewer';
+import { documentsClient } from '@/features/documents/shared/client';
 import { TextViewer } from './file-preview/TextViewer';
 import type { AttachmentRecord } from '@/features/documents/shared/types';
 import { formatFileSize } from '@/shared/utils/file-utils';
@@ -58,12 +56,19 @@ export function FilePreviewDialog({ open, onClose, attachment }: FilePreviewDial
 
   if (!attachment) return null;
 
-  const handleDownload = () => {
-    if (!url) return;
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = attachment.fileName;
-    a.click();
+  const handleDownload = async () => {
+    if (!attachment) return;
+    try {
+      const blob = await documentsClient.downloadAttachment(attachment.id);
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = attachment.fileName;
+      a.click();
+      URL.revokeObjectURL(blobUrl);
+    } catch {
+      // silent
+    }
   };
 
   const renderContent = () => {
@@ -71,9 +76,33 @@ export function FilePreviewDialog({ open, onClose, attachment }: FilePreviewDial
     if (error) return <Alert variant="error">{error}</Alert>;
     if (!url) return null;
 
-    if (isPdf(attachment.mimeType)) return <PdfViewer url={url} />;
-    if (isWord(attachment.mimeType) && blob) return <WordViewer blob={blob} />;
-    if (isExcel(attachment.mimeType) && blob) return <ExcelViewer blob={blob} />;
+    if (isPdf(attachment.mimeType) && url)
+      return (
+        <iframe
+          src={url}
+          title={attachment.fileName}
+          className="w-full border-0 rounded"
+          style={{ height: '70vh' }}
+        />
+      );
+    if (isWord(attachment.mimeType) && url)
+      return (
+        <iframe
+          src={url}
+          title={attachment.fileName}
+          className="w-full border-0 rounded"
+          style={{ height: '70vh' }}
+        />
+      );
+    if (isExcel(attachment.mimeType) && url)
+      return (
+        <iframe
+          src={url}
+          title={attachment.fileName}
+          className="w-full border-0 rounded"
+          style={{ height: '70vh' }}
+        />
+      );
     if (isText(attachment.mimeType) && blob) return <TextViewer blob={blob} />;
     if (isImage(attachment.mimeType))
       return (
@@ -100,7 +129,7 @@ export function FilePreviewDialog({ open, onClose, attachment }: FilePreviewDial
       open={open}
       onClose={onClose}
       title={attachment.fileName}
-      className="max-w-4xl"
+      className="w-[92vw] max-w-none"
       footer={
         <div className="flex gap-2">
           <Button variant="outline" onClick={handleDownload} disabled={!url}>

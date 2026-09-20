@@ -23,10 +23,6 @@ export function notify(options: { type?: NotificationType; title: string; messag
   _addToast?.({ type: options.type ?? 'info', title: options.title, message: options.message });
 }
 
-export function showToast(type: NotificationType, message: string) {
-  _addToast?.({ type, title: message });
-}
-
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
@@ -134,9 +130,9 @@ function ToastItemComponent({ toast, onRemove }: { toast: ToastItem; onRemove: (
         {iconMap[toast.type]}
       </span>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold leading-snug">{toast.title}</p>
+        <p className="text-label-md">{toast.title}</p>
         {toast.message ? (
-          <p className="text-xs mt-0.5 opacity-75 leading-relaxed">{toast.message}</p>
+          <p className="text-body-sm mt-0.5 opacity-75">{toast.message}</p>
         ) : null}
       </div>
       <button

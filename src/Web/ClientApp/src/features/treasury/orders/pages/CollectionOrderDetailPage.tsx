@@ -6,8 +6,9 @@ import { CollectionOrdersClient, ApproveCollectionOrderCommand } from '@/web-api
 import { collectionOrderStatusLabels, collectionOrderStatusBadgeVariant } from '../../shared/types';
 import { notify } from '@/features/notifications/notify';
 import { formatDate } from '@/shared/utils/formatters';
+import { apiFetchFn } from '@/shared/api/http';
 
-const client = new CollectionOrdersClient();
+const client = new CollectionOrdersClient(undefined, apiFetchFn);
 
 export default function CollectionOrderDetailPage() {
   const { id } = useParams<{ id: string }>();

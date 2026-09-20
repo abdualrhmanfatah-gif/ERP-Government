@@ -54,7 +54,7 @@ export default function BudgetTypesListPage() {
         const q = search.toLowerCase();
         if (!item.code.toLowerCase().includes(q) && !item.name.toLowerCase().includes(q)) return false;
       }
-      if (controlMethodFilter && Number(controlMethodFilter) !== item.controlMethod) return false;
+      if (controlMethodFilter && controlMethodFilter !== item.controlMethod) return false;
       if (isActiveFilter && (isActiveFilter === 'true') !== item.isActive) return false;
       return true;
     });
@@ -105,7 +105,7 @@ export default function BudgetTypesListPage() {
       code: form.get('code') as string,
       name: form.get('name') as string,
       description: (form.get('description') as string) || undefined,
-      controlMethod: Number(form.get('controlMethod')) as BudgetControlMethod,
+      controlMethod: form.get('controlMethod') as BudgetControlMethod,
       allowOverrun,
     };
 

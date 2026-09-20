@@ -99,16 +99,16 @@ export function DataGrid<T>({
             cellClassName: col.cellClassName,
           },
           ...(cellRenderer
-            ? { cell: (info: any) => cellRenderer(info.row.original) }
+            ? { cell: (info: { row: { original: T } }) => cellRenderer(info.row.original) }
             : {}),
-        } as unknown as ColumnDef<any, any>;
+        } as unknown as ColumnDef<T, unknown>;
       }),
     [columns]
   );
 
   const table = useTable({
-    data: data as any,
-    columns: tableColumns as any,
+    data,
+    columns: tableColumns as ColumnDef<T, unknown>[],
     getCoreRowModel: createCoreRowModel(),
     manualPagination: true,
     manualSorting: true,
@@ -117,9 +117,9 @@ export function DataGrid<T>({
     state: {
       sorting,
       columnFilters,
-      pagination: pagination as any,
-    } as any,
-  } as any);
+      pagination,
+    },
+  } as never);
 
   if (loading) return <div aria-live="polite"><Loading /></div>;
   if (error) return <div aria-live="assertive"><ErrorState message={error} onRetry={onRetry} /></div>;
@@ -182,7 +182,7 @@ export function DataGrid<T>({
                           : undefined
                       }
                       className={cn(
-                         'px-3 py-2.5 font-semibold text-sm uppercase tracking-wide text-[var(--color-on-primary)] bg-[var(--color-primary)] border-e border-b border-[var(--color-primary-container)] whitespace-nowrap',
+                         'px-3 py-2.5 text-label-sm text-[var(--color-on-primary)] bg-[var(--color-primary)] border-e border-b border-[var(--color-primary-container)] whitespace-nowrap',
                          alignMap[align],
                          canSort && 'cursor-pointer select-none hover:bg-[var(--color-primary-container)] transition-colors',
                         col?.headerClassName
@@ -305,7 +305,7 @@ export function DataGrid<T>({
 
       {pagination && onPageChange && (
         <Pagination
-          page={(pagination as any).pageIndex !== undefined ? (pagination as any).pageIndex + 1 : 1}
+          page={pagination.pageIndex !== undefined ? pagination.pageIndex + 1 : 1}
           pageSize={pagination.pageSize}
           total={totalItems}
           onChange={(p: number) => onPageChange(p - 1)}

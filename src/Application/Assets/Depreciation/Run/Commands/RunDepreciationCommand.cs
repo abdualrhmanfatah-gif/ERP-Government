@@ -17,7 +17,7 @@ public record RunDepreciationCommand(
     int FiscalYearId,
     int FiscalPeriodId,
     DateOnly DepreciationDate,
-    string MissedPeriodsPolicy = "CurrentPeriodOnly",
+    string? MissedPeriodsPolicy = null,
     string? Notes = null) : IRequest<Result<RunDepreciationResult>>;
 
 public record RunDepreciationResult(
@@ -28,7 +28,8 @@ public record RunDepreciationResult(
 
 public class RunDepreciationCommandHandler(
     IApplicationDbContext context,
-    IDocumentSequenceService sequenceService)
+    IDocumentSequenceService sequenceService,
+    IAssetValuationService valuationService)
     : IRequestHandler<RunDepreciationCommand, Result<RunDepreciationResult>>
 {
     public async Task<Result<RunDepreciationResult>> Handle(RunDepreciationCommand request, CancellationToken ct)
@@ -40,7 +41,7 @@ public class RunDepreciationCommandHandler(
         if (request.DepreciationDate < period.StartDate || request.DepreciationDate > period.EndDate)
             return Failure(ErrorCodes.FinancialSettings.FiscalPeriodNotFound, "تاريخ الإهلاك يجب أن يقع داخل الفترة المالية");
 
-        var duplicate = await context.DepreciationRuns
+        var duplicate = await context.AssetDepreciationRuns
             .AnyAsync(r => r.FiscalYearId == request.FiscalYearId && r.FiscalPeriodId == request.FiscalPeriodId, ct);
         if (duplicate)
             return Failure(ErrorCodes.Assets.DuplicateDepreciationRun, "توجد عملية إهلاك لهذه الفترة المالية بالفعل");
@@ -55,7 +56,12 @@ public class RunDepreciationCommandHandler(
             .OrderBy(a => a.Id)
             .ToListAsync(ct);
 
-        var eligibleAssets = assets.Where(DepreciationEligibilityFilter.IsEligible).ToList();
+        var assetIds = assets.Select(a => a.Id).ToList();
+        var valuations = await valuationService.GetValuesAsync(assetIds, asOfDate: request.DepreciationDate, ct);
+
+        var eligibleAssets = assets
+            .Where(a => valuations.TryGetValue(a.Id, out var v) && DepreciationEligibilityFilter.IsEligible(a, v.AccumulatedDepreciation))
+            .ToList();
         if (eligibleAssets.Count == 0)
             return Failure(ErrorCodes.Assets.NoEligibleAssets, "لا توجد أصول مستحقة للإهلاك");
 
@@ -63,19 +69,19 @@ public class RunDepreciationCommandHandler(
         return await strategy.ExecuteAsync(async (CancellationToken ct) =>
         {
             await using var transaction = await context.Database.BeginTransactionAsync(ct);
-            var runNumber = await sequenceService.GenerateNextNumberAsync("DepreciationRun", ct);
-            var run = new DepreciationRun
+            var runNumber = await sequenceService.GenerateNextNumberAsync("AssetDepreciationRun", ct);
+            var run = new AssetDepreciationRun
             {
                 RunNumber = runNumber,
                 FiscalYearId = request.FiscalYearId,
                 FiscalPeriodId = request.FiscalPeriodId,
                 DepreciationDate = request.DepreciationDate,
+                Status = AssetDepreciationRunStatus.Draft,
                 MissedPeriodsPolicy = request.MissedPeriodsPolicy,
-                Status = DepreciationRunStatus.Draft,
                 Notes = request.Notes
             };
 
-            context.DepreciationRuns.Add(run);
+            context.AssetDepreciationRuns.Add(run);
             await context.SaveChangesAsync(ct);
 
             var previousCounts = await context.DepreciationScheduleLines
@@ -85,22 +91,35 @@ public class RunDepreciationCommandHandler(
 
             foreach (var asset in eligibleAssets)
             {
+                var valuation = valuations[asset.Id];
                 var periodNumber = previousCounts.GetValueOrDefault(asset.Id) + 1;
                 var ratePerPeriod = DepreciationCalculator.CalculateRatePerPeriod(asset, asset.DepreciationStartDate ?? asset.PurchaseDate ?? asset.ActivationDate ?? request.DepreciationDate, request.DepreciationDate);
-                var line = DepreciationCalculator.Calculate(asset, ratePerPeriod, periodNumber, null);
-                line.DepreciationRunId = run.Id;
-                line.FiscalYearId = request.FiscalYearId;
-                line.FiscalPeriodId = request.FiscalPeriodId;
-                line.DepreciationDate = request.DepreciationDate;
-                run.ScheduleLines.Add(line);
+                var calculated = DepreciationCalculator.Calculate(asset, valuation.AccumulatedDepreciation, ratePerPeriod, periodNumber, null);
+                context.DepreciationScheduleLines.Add(new DepreciationScheduleLine
+                {
+                    DepreciationRunId = run.Id,
+                    AssetId = asset.Id,
+                    FiscalYearId = request.FiscalYearId,
+                    FiscalPeriodId = request.FiscalPeriodId,
+                    DepreciationDate = request.DepreciationDate,
+                    Method = calculated.Method,
+                    OpeningAccumulatedDepreciation = calculated.OpeningAccumulatedDepreciation,
+                    Amount = calculated.Amount
+                });
             }
 
-            run.TotalDepreciation = run.ScheduleLines.Sum(s => s.Amount);
             await context.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
 
+            var totalDepreciation = await context.DepreciationScheduleLines
+                .Where(s => s.DepreciationRunId == run.Id)
+                .SumAsync(s => s.Amount, ct);
+
+            var assetsCount = await context.DepreciationScheduleLines
+                .CountAsync(s => s.DepreciationRunId == run.Id, ct);
+
             return Result<RunDepreciationResult>.Success(
-                new RunDepreciationResult(run.Id, run.RunNumber, run.ScheduleLines.Count, run.TotalDepreciation));
+                new RunDepreciationResult(run.Id, run.RunNumber, assetsCount, totalDepreciation));
         }, ct);
     }
 
@@ -115,7 +134,6 @@ public class RunDepreciationCommandValidator : AbstractValidator<RunDepreciation
         RuleFor(x => x.FiscalYearId).GreaterThan(0);
         RuleFor(x => x.FiscalPeriodId).GreaterThan(0);
         RuleFor(x => x.DepreciationDate).NotEmpty();
-        RuleFor(x => x.MissedPeriodsPolicy).Must(p => p is "CurrentPeriodOnly" or "CatchUp");
         RuleFor(x => x.Notes).MaximumLength(500);
     }
 }

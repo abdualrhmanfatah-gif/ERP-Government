@@ -7,7 +7,6 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.AddServiceDefaults();
 
-builder.AddKeyVaultIfConfigured();
 builder.AddApplicationServices();
 builder.AddInfrastructureServices();
 builder.AddWebServices();
@@ -46,7 +45,6 @@ ERP_Government.Infrastructure.Services.ReportBranding.Configure(
     republicHeaderAbsolute,
     ministryHeaderAbsolute);
 
-// Register authorization startup validator
 builder.Services.AddSingleton<AuthorizationStartupValidator>();
 
 var app = builder.Build();
@@ -54,7 +52,20 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    await app.InitialiseDatabaseAsync();
+    // Run database initialization in background so the app starts immediately.
+    // Background services retry on failure, so a brief DB unavailability is safe.
+    _ = Task.Run(async () =>
+    {
+        try
+        {
+            await app.InitialiseDatabaseAsync();
+        }
+        catch (Exception ex)
+        {
+            var logger = app.Services.GetRequiredService<ILogger<Program>>();
+            logger.LogError(ex, "Database initialization failed");
+        }
+    });
 }
 else
 {

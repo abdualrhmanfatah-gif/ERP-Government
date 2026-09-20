@@ -6,7 +6,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useItemById, useToggleItemActive, useRemoveItemUnit } from '../hooks/useItems';
 import { useItemCategoriesList } from '../../item-categories/hooks/useItemCategories';
 import { useUnitsList } from '../../units/hooks/useUnits';
-import { itemTypeLabels, type ItemType, type ItemUnit } from '../shared/types';
+import { type ItemUnit } from '../shared/types';
 import { notify } from '@/features/notifications/notify';
 import { getActiveStatusLabel } from '@/shared/constants/labels';
 import { ItemForm } from '../components/ItemForm';

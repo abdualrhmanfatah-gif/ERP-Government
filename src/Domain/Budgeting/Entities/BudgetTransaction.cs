@@ -19,11 +19,8 @@ public class BudgetTransaction : BaseAuditableEntity
     public string? ApprovedBy { get; set; }
     public DateTimeOffset? PostedAt { get; set; }
     public string? PostedBy { get; set; }
-    public int? ReversalOfId { get; set; }
-    public string? ReversalReason { get; set; }
     public byte[] RowVersion { get; set; } = [];
 
     public Budget Budget { get; set; } = null!;
     public BudgetItemAllocation BudgetItemAllocation { get; set; } = null!;
-    public BudgetTransaction? ReversalOf { get; set; }
 }

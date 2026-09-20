@@ -5,9 +5,12 @@ import {
   CreateEncumbranceRequest,
   EncumbranceActionRequest,
   ReverseEncumbranceRequest,
+  type EncumbranceListItemDto,
 } from '../../../web-api-client';
+import { apiFetchFn } from '@/shared/api/http';
+import { api } from '@/shared/api';
 
-const client = new EncumbrancesClient();
+const client = new EncumbrancesClient(undefined, apiFetchFn);
 
 export function useEncumbrancesList(filters?: {
   budgetId?: number;
@@ -15,8 +18,12 @@ export function useEncumbrancesList(filters?: {
 }) {
   return useQuery({
     queryKey: ['encumbrances', filters],
-    queryFn: () =>
-      client.encumbrancesAll(filters?.budgetId ?? undefined, filters?.status ?? undefined),
+    // Narrow shared/api adapter: the backend now supports BudgetId on the list
+    // query, but web-api-client.ts has not been regenerated for it yet. Replace
+    // with the generated encumbrancesAll call after the next NSwag regeneration.
+    queryFn: () => api.get<EncumbranceListItemDto[]>('/api/Encumbrances', {
+      params: { status: filters?.status ?? undefined, budgetId: filters?.budgetId },
+    }),
   });
 }
 
@@ -43,7 +50,7 @@ export function useCreateEncumbrance() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (data: Record<string, unknown>) =>
-      client.encumbrancesPOST(new CreateEncumbranceRequest(data as any)),
+      client.encumbrancesPOST(new CreateEncumbranceRequest(data)),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['encumbrances'] });
     },
@@ -55,16 +62,16 @@ export const useSubmitEncumbrance = () =>
 export const useApproveEncumbrance = () =>
   useEncumbranceTransition((id, body) => client.approvePATCH3(id, body));
 export const useActivateEncumbrance = () =>
-  useEncumbranceTransition((id, body) => client.activatePATCH3(id, body));
+  useEncumbranceTransition((id, body) => client.activatePATCH2(id, body));
 export const useCloseEncumbrance = () =>
-  useEncumbranceTransition((id, body) => client.closePATCH3(id, body));
+  useEncumbranceTransition((id, body) => client.closePATCH2(id, body));
 export const useCancelEncumbrance = () =>
   useEncumbranceTransition((id, body) => client.cancelPATCH3(id, body));
 export const useReverseEncumbrance = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, ...data }: Record<string, unknown> & { id: number }) =>
-      client.reversePATCH2(id, new ReverseEncumbranceRequest(data as any)),
+      client.reversePATCH2(id, new ReverseEncumbranceRequest(data)),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['encumbrances'] });
     },

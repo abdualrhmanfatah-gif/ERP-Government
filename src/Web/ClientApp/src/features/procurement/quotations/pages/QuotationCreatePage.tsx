@@ -1,8 +1,8 @@
 import { useNavigate } from 'react-router-dom';
-import { Page, Skeleton } from '@/components/ui';
-import { handleApiError } from '@/shared/api/result-to-ui';
+import { Page, Button } from '@/components/ui';
 import { useCreateQuotation } from '../hooks/useQuotations';
 import { usePartiesList } from '@/features/parties/hooks/useParties';
+import { PartyType } from '@/features/parties/shared/types';
 import { useUnitsList } from '@/features/inventory/units/hooks/useUnits';
 import { useItemsList } from '@/features/inventory/items/hooks/useItems';
 import { QuotationForm } from '../components/QuotationForm';
@@ -12,7 +12,7 @@ export default function QuotationCreatePage() {
   const navigate = useNavigate();
   const createMutation = useCreateQuotation();
 
-  const { data: suppliersData, isLoading: suppliersLoading } = usePartiesList({ partyType: 'Supplier' });
+  const { data: suppliersData, isLoading: suppliersLoading } = usePartiesList({ partyType: PartyType.Supplier });
   const { data: unitsData, isLoading: unitsLoading } = useUnitsList();
   const { data: itemsData, isLoading: itemsLoading } = useItemsList();
 
@@ -39,36 +39,32 @@ export default function QuotationCreatePage() {
     label: unit.name,
   }));
 
-  function onSubmit(data: CreateQuotationFormData) {
-    createMutation.mutate(data, {
-      onSuccess: (id) => navigate(`/procurement/quotations/${id}`),
-      onError: (err) => handleApiError(err, () => {}),
-    });
-  }
-
-  if (isLoading) {
-    return (
-      <Page title="إنشاء عرض سعر">
-        <Skeleton className="h-96" />
-      </Page>
-    );
+  async function onSubmit(data: CreateQuotationFormData) {
+    const id = await createMutation.mutateAsync(data);
+    navigate(`/procurement/quotations/${id}`);
   }
 
   return (
     <Page
       title="إنشاء عرض سعر"
-      maxWidth="xl"
+      description="إضافة عرض سعر إلى دورة المشتريات"
+      maxWidth="lg"
+      loading={isLoading}
+      onBack={() => navigate('/procurement/quotations')}
       actions={
-        <button
-          type="button"
-          onClick={() => navigate('/procurement/quotations')}
-          className="text-sm text-[var(--color-primary)] hover:underline"
-        >
-          رجوع
-        </button>
+        <div className="flex gap-2">
+          <Button variant="ghost" type="button" onClick={() => navigate('/procurement/quotations')}>
+            إلغاء
+          </Button>
+          <Button variant="primary" type="submit" form="quotation-form" loading={createMutation.isPending}>
+            إنشاء عرض السعر
+          </Button>
+        </div>
       }
     >
       <QuotationForm
+        formId="quotation-form"
+        showActions={false}
         onSubmit={onSubmit}
         onCancel={() => navigate('/procurement/quotations')}
         isPending={createMutation.isPending}

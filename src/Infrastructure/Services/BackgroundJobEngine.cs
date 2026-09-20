@@ -32,6 +32,9 @@ public class BackgroundJobEngine : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        // Yield immediately so StartAsync completes without blocking the host startup thread.
+        await Task.Yield();
+
         _logger.LogInformation(
             "BackgroundJobEngine starting. PollInterval={Interval}ms, BatchSize={Batch}, Timeout={Timeout}s",
             _options.PollIntervalMs, _options.BatchSize, _options.TimeoutSeconds);

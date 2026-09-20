@@ -23,8 +23,11 @@ public class DeleteBudgetItemCommandHandler(
         var budget = await context.Budgets
             .FindAsync(entity.BudgetId, cancellationToken);
 
-        if (budget is null || budget.Status != BudgetStatus.Draft)
-            return Result.Failure(["Only items in Draft budgets can be deleted."]);
+        if (budget is null
+            || (budget.Status != BudgetStatus.Draft
+                && budget.Status != BudgetStatus.Active
+                && budget.Status != BudgetStatus.Suspended))
+            return Result.Failure(["Only items in Draft, Active, or Suspended budgets can be deleted."]);
 
         var hasChildren = await context.BudgetItems
             .AnyAsync(x => x.ParentId == request.Id, cancellationToken);

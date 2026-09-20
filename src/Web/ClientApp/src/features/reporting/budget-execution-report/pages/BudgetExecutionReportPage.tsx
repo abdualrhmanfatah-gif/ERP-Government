@@ -146,6 +146,7 @@ export default function BudgetExecutionReportPage() {
           />
           <ReportingBudgetExecutionDetail
             budgetItemId={detailItemId}
+            fiscalYearId={validFilters?.fiscalYearId ?? null}
             onClose={() => setDetailItemId(null)}
           />
           {paginated && (

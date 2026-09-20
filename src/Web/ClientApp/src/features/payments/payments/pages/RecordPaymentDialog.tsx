@@ -47,12 +47,13 @@ export function RecordPaymentDialog({ open, onOpenChange, paymentOrderId, amount
       await recordPayment.mutateAsync(parsed.data);
       notify({ type: 'success', title: 'تم تسجيل الدفع بنجاح' });
       onOpenChange(false);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('[RecordPayment] Raw error:', err);
-      console.error('[RecordPayment] err.response:', err?.response);
+      const response = err && typeof err === 'object' && 'response' in err ? (err as { response: unknown }).response : undefined;
+      console.error('[RecordPayment] err.response:', response);
       let msg = 'فشل تسجيل الدفع';
       try {
-        const raw = typeof err?.response === 'string' ? err.response : JSON.stringify(err?.response ?? err?.message ?? '');
+        const raw = typeof response === 'string' ? response : JSON.stringify(response ?? (err instanceof Error ? err.message : ''));
         const body = JSON.parse(raw);
         msg = body?.errors?.[0] ?? body?.title ?? msg;
       } catch { /* keep default */ }

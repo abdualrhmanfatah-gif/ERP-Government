@@ -53,19 +53,6 @@ export interface EffectivePermissionDto {
   reason?: string | null;
 }
 
-export interface UserPermissionDto {
-  id: number;
-  userId: number;
-  permissionId: number;
-  isGranted: boolean;
-  effectiveFrom?: string | null;
-  effectiveTo?: string | null;
-  reason?: string | null;
-  approvedById?: number | null;
-  permissionCode: string;
-  permissionName: string;
-}
-
 export interface UserSessionDto {
   id: number;
   ipAddress: string;
@@ -119,5 +106,3 @@ export interface AssignUserPermissionCommand {
   effectiveTo?: string;
   reason: string;
 }
-
-export type { SecurityRoleDto } from '../rbac/types';

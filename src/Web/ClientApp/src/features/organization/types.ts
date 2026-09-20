@@ -5,7 +5,7 @@ export interface OrganizationalUnitDto {
   code: string;
   name: string;
   parentId?: number | null;
-  parentName?: string | null;
+  parentPath?: string | null;
   costCenterCount: number;
   employeeCount: number;
   projectCount: number;

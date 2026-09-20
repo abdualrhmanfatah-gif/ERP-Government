@@ -4,8 +4,9 @@ import {
   CreateBudgetItemRequest,
   UpdateBudgetItemRequest,
 } from '../../../web-api-client';
+import { apiFetchFn } from '@/shared/api/http';
 
-const client = new BudgetsClient();
+const client = new BudgetsClient(undefined, apiFetchFn);
 
 export function useBudgetItemsTree(budgetId: number) {
   return useQuery({
@@ -25,7 +26,7 @@ export function useCreateBudgetItem() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ budgetId, ...data }: Record<string, unknown> & { budgetId: number }) =>
-      client.itemsPOST(budgetId, new CreateBudgetItemRequest({ budgetId, ...data } as any)),
+      client.itemsPOST(budgetId, new CreateBudgetItemRequest({ budgetId, ...data })),
     onSuccess: () => invalidateItems(qc),
   });
 }
@@ -34,7 +35,7 @@ export function useUpdateBudgetItem() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ budgetId, itemId, ...data }: Record<string, unknown> & { budgetId: number; itemId: number }) =>
-      client.itemsPUT(budgetId, itemId, new UpdateBudgetItemRequest({ ...data } as any)),
+      client.itemsPUT(budgetId, itemId, new UpdateBudgetItemRequest({ ...data })),
     onSuccess: () => invalidateItems(qc),
   });
 }

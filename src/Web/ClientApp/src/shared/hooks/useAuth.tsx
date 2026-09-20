@@ -3,7 +3,7 @@ import {
   setToken, removeToken,
   setAuthUser, isAuthenticated as checkTokenValid,
 } from '../utils/auth-token';
-import { authFetch } from '../utils/auth-fetch';
+import { apiFetch } from '../api/http';
 
 interface AuthContextValue {
   isAuthenticated: boolean;
@@ -45,7 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = async () => {
     try {
-      await authFetch('/api/Users/logout', { method: 'POST' });
+      await apiFetch('/api/Users/logout', { method: 'POST' });
     } catch {
       // ignore — token is cleared regardless
     }

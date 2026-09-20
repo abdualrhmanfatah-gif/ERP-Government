@@ -30,7 +30,9 @@ public record PurchaseOrderDetailResponse(
 public record PurchaseOrderDetailLineResponse(
     int Id,
     int ItemId,
+    string? ItemName,
     int UnitId,
+    string? UnitName,
     int PurchaseRequestDetailId,
     int? QuotationDetailId,
     decimal OrderedQuantity,

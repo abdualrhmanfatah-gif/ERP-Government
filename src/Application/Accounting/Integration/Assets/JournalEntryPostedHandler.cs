@@ -16,31 +16,30 @@ public class JournalEntryPostedHandler(IApplicationDbContext context)
 
         if (runId == 0) return;
 
-        var run = await context.DepreciationRuns
-            .Include(r => r.ScheduleLines)
-                .ThenInclude(s => s.Asset)
+        var run = await context.AssetDepreciationRuns
             .FirstOrDefaultAsync(r => r.Id == runId, ct);
 
-        if (run is null || run.Status == DepreciationRunStatus.Posted) return;
+        if (run is null || run.Status == AssetDepreciationRunStatus.Posted) return;
 
-        foreach (var schedule in run.ScheduleLines)
+        var scheduleLines = await context.DepreciationScheduleLines
+            .Where(s => s.DepreciationRunId == run.Id)
+            .Select(s => new { s.AssetId })
+            .Distinct()
+            .ToListAsync(ct);
+
+        var assetIds = scheduleLines.Select(s => s.AssetId).ToList();
+        var assets = await context.Assets
+            .Where(a => assetIds.Contains(a.Id))
+            .ToListAsync(ct);
+
+        foreach (var asset in assets)
         {
-            var asset = schedule.Asset!;
-            asset.AccumulatedDepreciation = schedule.ClosingAccumulatedDepreciation;
-            asset.CurrentValue = schedule.ClosingBookValue;
             asset.LastDepreciationDate = run.DepreciationDate;
-            asset.IsFullyDepreciated = schedule.ClosingAccumulatedDepreciation >= (asset.OriginalValue - CalculateResidualValue(asset));
         }
 
-        run.Status = DepreciationRunStatus.Posted;
+        run.Status = AssetDepreciationRunStatus.Posted;
         run.PostedAt = DateTimeOffset.UtcNow;
         run.PostedBy = "System";
         await context.SaveChangesAsync(ct);
-    }
-
-    private static decimal CalculateResidualValue(Domain.Assets.Entities.Asset asset)
-    {
-        var residualPercentage = asset.AssetGroup?.ResidualValuePercentage ?? 0;
-        return Math.Round(asset.OriginalValue * residualPercentage / 100, 2);
     }
 }

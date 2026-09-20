@@ -453,18 +453,21 @@ export const AppRoutes: RouteConfig[] = [
     element: <GRNsListPage />,
     label: 'سندات استلام البضاعة',
     protected: true,
+    requiredPermission: 'GoodsReceiptNotes.View',
   },
   {
     path: '/procurement/goods-receipt-notes/create',
     element: <GRNCreatePage />,
     label: 'إنشاء باردة استلام',
     protected: true,
+    requiredPermission: 'GoodsReceiptNotes.Create',
   },
   {
     path: '/procurement/goods-receipt-notes/:id',
     element: <GRNDetailPage />,
     label: 'تفاصيل باردة الاستلام',
     protected: true,
+    requiredPermission: 'GoodsReceiptNotes.View',
   },
   {
     path: '/procurement/supplier-invoices',
@@ -992,7 +995,7 @@ export const AppRoutes: RouteConfig[] = [
     element: <TrialBalanceReportPage />,
     label: 'ميزان المراجعة',
     protected: true,
-    requiredPermission: 'Reporting.ViewTrialBalance',
+    requiredPermission: 'Reporting.ViewTrialBalanceReport',
   },
   // Reporting — Financial Statements (RPT-06)
   {

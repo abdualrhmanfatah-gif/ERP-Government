@@ -319,7 +319,7 @@ export function AccountGrid({ data, loading, error, onRetry, emptyMessage }: Acc
           <thead>
             <tr>
               {columns.map((col) => (
-                <th key={col.key} scope="col" className={`px-3 py-2.5 font-semibold text-xs uppercase tracking-wide text-[var(--color-on-primary)] bg-[var(--color-primary)] border-b-2 border-[var(--color-primary-container)] whitespace-nowrap ${col.key === 'code' ? 'text-end' : 'text-start'}`} style={{ width: col.width }}>
+                <th key={col.key} scope="col" className={`px-3 py-2.5 text-label-sm text-[var(--color-on-primary)] bg-[var(--color-primary)] border-b-2 border-[var(--color-primary-container)] whitespace-nowrap ${col.key === 'code' ? 'text-end' : 'text-start'}`} style={{ width: col.width }}>
                   {col.header}
                 </th>
               ))}

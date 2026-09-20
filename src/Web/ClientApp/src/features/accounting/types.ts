@@ -1,10 +1,6 @@
 import type { AccountDto, AccountGroupDto, MoveEntryType } from '../../web-api-client';
 
-export type { AccountDto, AccountGroupDto, MoveEntryType };
-
-export interface AccountTreeNode extends AccountDto {
-  children: AccountTreeNode[];
-}
+export type { AccountDto, AccountGroupDto };
 
 // ─── EntryStatus Enum ──────────────────────────────────────────────────
 export enum EntryStatus {
@@ -17,39 +13,6 @@ export enum EntryStatus {
 }
 
 // ─── JournalEntry DTOs ─────────────────────────────────────────────────
-export interface JournalEntryDto {
-  id: number;
-  entryNumber: string;
-  ref?: string | null;
-  documentDate: string;
-  postingDate?: string | null;
-  entryType?: MoveEntryType | null;
-  entryStatus: EntryStatus;
-  journalId?: number | null;
-  journalName?: string | null;
-  periodId: number;
-  periodName?: string;
-  fiscalYearId: number;
-  fiscalYearName?: string;
-  narration?: string | null;
-  reversalOfId?: number | null;
-  reversalReason?: string | null;
-  postedById?: number | null;
-  postedByName?: string | null;
-  postedAt?: string | null;
-  cancelledById?: number | null;
-  cancelledByName?: string | null;
-  cancelledAt?: string | null;
-  isSystemGenerated: boolean;
-  totalDebit: number;
-  totalCredit: number;
-  baseCurrencyId?: number;
-  totalBaseDebit?: number;
-  totalBaseCredit?: number;
-  rowVersion: string;
-  lines: JournalEntryLineDto[];
-}
-
 export interface JournalEntryLineDto {
   id: number;
   journalEntryId: number;

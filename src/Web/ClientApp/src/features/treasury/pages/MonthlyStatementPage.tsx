@@ -2,12 +2,30 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Button, MoneyDisplay, Loading, EmptyState, Input, Select, Page } from '@/components/ui';
-import { DepositSlipsClient, FundsClient } from '../../../web-api-client';
+import { FundsClient } from '../../../web-api-client';
 import { formatDate } from '@/shared/utils/formatters';
 import { getQueryErrorMessage } from '@/shared/api/query-error';
+import { apiFetchFn } from '@/shared/api/http';
 
-const slipClient = new DepositSlipsClient();
-const fundsClient = new FundsClient();
+const fundsClient = new FundsClient(undefined, apiFetchFn);
+
+// BLOCKED (B1-F0.7): neither the backend nor the generated client exposes a
+// monthly-statement endpoint for deposit slips. The query fails explicitly so the
+// page renders its error state instead of fabricated data.
+interface MonthlyStatementSummary {
+  totalDeposited?: number;
+  totalCleared?: number;
+  totalBounced?: number;
+  totalCashCollections?: number;
+  totalCheckCollections?: number;
+  totalUnderCollection?: number;
+}
+
+interface MonthlyStatement {
+  summary?: MonthlyStatementSummary;
+  vouchers?: unknown[];
+  clearings?: unknown[];
+}
 
 export default function MonthlyStatementPage() {
   const now = new Date();
@@ -22,7 +40,9 @@ export default function MonthlyStatementPage() {
 
   const { data: statement, isLoading, isError: isStatementError, error: statementError, refetch: refetchStatement } = useQuery({
     queryKey: ['monthly-statement', year, month, fundId],
-    queryFn: () => slipClient.monthlyStatement(year, month, fundId!),
+    queryFn: (): Promise<MonthlyStatement> => {
+      throw new Error('كشف الحساب الشهري غير متوفر: نقطة النهاية غير مطبقة في الخادم');
+    },
     enabled: fundId != null,
   });
 
@@ -54,7 +74,7 @@ export default function MonthlyStatementPage() {
           onChange={(e) => setFundId(e.target.value ? Number(e.target.value) : undefined)}
           options={[
             { value: '', label: '— اختر الصندوق —' },
-            ...funds.map((f: any) => ({ value: String(f.id), label: f.name })),
+            ...funds.map((f) => ({ value: String(f.id), label: f.name })),
           ]}
         />
       </div>
@@ -112,14 +132,14 @@ export default function MonthlyStatementPage() {
                   <span className="w-20">الطريقة</span>
                   <span className="w-24 text-end">المبلغ</span>
                 </div>
-                {statement!.vouchers?.map((v: any) => (
-                  <div key={v.id} className="flex gap-4 px-4 py-3 text-sm">
-                    <span className="w-24 font-medium tabular-nums">{v.voucherNumber}</span>
-                    <span className="w-32">{formatDate(v.receivedDate)}</span>
-                    <span className="flex-1">{v.receivedFrom}</span>
-                    <span className="w-20">{v.paymentMethodLabel}</span>
+                {statement!.vouchers?.map((v: Record<string, unknown>) => (
+                  <div key={String(v.id)} className="flex gap-4 px-4 py-3 text-sm">
+                    <span className="w-24 font-medium tabular-nums">{String(v.voucherNumber)}</span>
+                    <span className="w-32">{formatDate(String(v.receivedDate))}</span>
+                    <span className="flex-1">{String(v.receivedFrom)}</span>
+                    <span className="w-20">{String(v.paymentMethodLabel)}</span>
                     <span className="w-24 text-end">
-                      <MoneyDisplay value={v.totalAmount ?? 0} />
+                      <MoneyDisplay value={Number(v.totalAmount ?? 0)} />
                     </span>
                   </div>
                 ))}
@@ -138,13 +158,13 @@ export default function MonthlyStatementPage() {
                   <span className="flex-1">تاريخ التحصيل</span>
                   <span className="w-24 text-end">المبلغ</span>
                 </div>
-                {statement!.clearings?.map((c: any, i: number) => (
+                {statement!.clearings?.map((c: Record<string, unknown>, i: number) => (
                   <div key={i} className="flex gap-4 px-4 py-3 text-sm">
-                    <span className="w-24 tabular-nums">{c.checkNumber}</span>
-                    <span className="w-32">{c.bankName}</span>
-                    <span className="flex-1">{formatDate(c.clearedAt)}</span>
+                    <span className="w-24 tabular-nums">{String(c.checkNumber)}</span>
+                    <span className="w-32">{String(c.bankName)}</span>
+                    <span className="flex-1">{formatDate(String(c.clearedAt))}</span>
                     <span className="w-24 text-end">
-                      <MoneyDisplay value={c.amount ?? 0} />
+                      <MoneyDisplay value={Number(c.amount ?? 0)} />
                     </span>
                   </div>
                 ))}

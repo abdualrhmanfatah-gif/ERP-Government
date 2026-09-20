@@ -112,11 +112,6 @@ export const collectionOrderStatusBadgeVariant: Record<string, 'secondary' | 'wa
 
 // ─── Deposit Slip Labels ────────────────────────────────────────────────────
 
-export const depositSlipStatusLabels: Record<string, string> = {
-  Draft: 'مسودة',
-  Approved: 'معتمدة',
-};
-
 export const depositSlipFormTypeLabels: Record<string, string> = {
   Form47: 'نقدية (47)',
   Form48: 'شيكات (48)',
@@ -134,16 +129,6 @@ export interface AccountLookupDto {
   id: number;
   code: string;
   name: string;
-}
-
-export interface ReceiptVoucherFilters {
-  partyId?: number;
-  paymentMethod?: string;
-  status?: string;
-  fromDate?: string;
-  toDate?: string;
-  page?: number;
-  pageSize?: number;
 }
 
 export interface CheckFormRow {

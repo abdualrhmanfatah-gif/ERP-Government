@@ -153,7 +153,7 @@ function TreeNode({
 }
 
 export function BudgetItemTree(props: BudgetItemTreeProps) {
-  const { nodes, onAddChild, canEdit, selectedItemDetail } = props;
+  const { nodes, onAddChild, canEdit } = props;
 
   if (nodes.length === 0) {
     return (

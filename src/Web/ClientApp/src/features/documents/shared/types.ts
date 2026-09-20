@@ -50,12 +50,6 @@ export interface AttachmentRequirement {
 
 export type AttachmentGateCheckResponse = string[];
 
-export interface UploadAttachmentResponse {
-  value: number;
-  succeeded: boolean;
-  errors: string[];
-}
-
 export interface ApprovalsPanelProps {
   documentType: string;
   documentId: number;

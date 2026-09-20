@@ -10,7 +10,8 @@ public record GetEncumbrancesListQuery(
     EncumbranceStatus? Status = null,
     DateOnly? DateFrom = null,
     DateOnly? DateTo = null,
-    bool? IsReversed = null) : IRequest<List<EncumbranceListItemDto>>;
+    bool? IsReversed = null,
+    int? BudgetId = null) : IRequest<List<EncumbranceListItemDto>>;
 
 public class GetEncumbrancesListQueryHandler(
     IApplicationDbContext context,
@@ -36,6 +37,11 @@ public class GetEncumbrancesListQueryHandler(
 
         if (request.IsReversed.HasValue && request.IsReversed.Value)
             query = query.Where(e => context.Encumbrances.Any(r => r.ReversalOfId == e.Id));
+
+        // Budget association is indirect: Encumbrance → EncumbranceLines → BudgetItem → Budget.
+        if (request.BudgetId.HasValue)
+            query = query.Where(e => context.EncumbranceLines
+                .Any(l => l.EncumbranceId == e.Id && l.BudgetItem.BudgetId == request.BudgetId.Value));
 
         var items = await query
             .OrderByDescending(e => e.Created)

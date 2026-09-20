@@ -30,8 +30,11 @@ public class UpdateBudgetItemCommandHandler(
         var budget = await context.Budgets
             .FindAsync(entity.BudgetId, cancellationToken);
 
-        if (budget is null || budget.Status != BudgetStatus.Draft)
-            return Result.Failure(["Only items in Draft budgets can be updated."]);
+        if (budget is null
+            || (budget.Status != BudgetStatus.Draft
+                && budget.Status != BudgetStatus.Active
+                && budget.Status != BudgetStatus.Suspended))
+            return Result.Failure(["Only items in Draft, Active, or Suspended budgets can be updated."]);
 
         if (!request.RowVersion.SequenceEqual(entity.RowVersion))
             return Result.Failure(["Concurrency conflict. The record has been modified by another user."]);

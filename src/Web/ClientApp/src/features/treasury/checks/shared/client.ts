@@ -5,21 +5,24 @@ import {
   ClearCheckCommand,
   BounceCheckCommand,
 } from '@/web-api-client';
+import { apiFetchFn } from '@/shared/api/http';
 
-const client = new ChecksClient();
+const client = new ChecksClient(undefined, apiFetchFn);
 
+// BLOCKED (B1-F0.7): the backend exposes only POST /api/Checks/{id}/clear and
+// /bounce (see Web/Endpoints/Revenue/Checks.cs). There is no list or detail
+// endpoint and no generated client method, so these operations fail explicitly
+// instead of returning fabricated empty data.
 export async function getChecks(_params: {
   from: string;
   to: string;
   status?: string;
 }): Promise<CheckDto[]> {
-  // API has no list endpoint for checks — returns empty until endpoint is added
-  return [];
+  throw new Error('قائمة الشيكات غير متوفرة: نقطة النهاية غير مطبقة في الخادم');
 }
 
 export async function getCheckById(_id: number): Promise<CheckDetailDto> {
-  // API has no GET endpoint for check detail — returns empty until endpoint is added
-  return new CheckDetailDto();
+  throw new Error('تفاصيل الشيك غير متوفرة: نقطة النهاية غير مطبقة في الخادم');
 }
 
 export async function clearCheck(

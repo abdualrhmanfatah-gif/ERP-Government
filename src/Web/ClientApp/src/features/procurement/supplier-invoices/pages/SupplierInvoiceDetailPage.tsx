@@ -1,25 +1,33 @@
 import { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { Page, Button, Card, CardContent, CardHeader, CardTitle, Dialog, Textarea, Skeleton } from '@/components/ui';
+import { Page, Button, Card, Badge, Dialog, Textarea, EmptyState, MoneyDisplay } from '@/components/ui';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { MetaItem } from '@/components/MetaItem';
-import { ArrowRight } from 'lucide-react';
+import { DetailField } from '@/components/DetailField';
+import { CheckCircle, Send, XCircle } from 'lucide-react';
 import { useSupplierInvoiceDetail, useSubmitSupplierInvoice, useMatchSupplierInvoice, useCancelSupplierInvoice } from '../hooks/useSupplierInvoices';
 import { supplierInvoiceStatusLabels, supplierInvoiceStatusVariant, type SupplierInvoiceStatus } from '../shared/types';
+import { getQueryErrorMessage } from '@/shared/api/query-error';
 
 export default function SupplierInvoiceDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const invoiceId = parseInt(id || '0');
-  const { data: invoice, isLoading, isError, refetch } = useSupplierInvoiceDetail(invoiceId);
+  const { data: invoice, isLoading, error, refetch } = useSupplierInvoiceDetail(invoiceId);
   const submitMutation = useSubmitSupplierInvoice();
   const matchMutation = useMatchSupplierInvoice();
   const cancelMutation = useCancelSupplierInvoice();
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelNotes, setCancelNotes] = useState('');
 
-  if (isLoading) return <Skeleton className="h-96" />;
-  if (isError || !invoice) return <Page title="فاتورة مورد" error="لم يتم العثور على الفاتورة" onRetry={() => refetch()} />;
+  if (isLoading) return <Page title="" loading>{null}</Page>;
+  if (error) return <Page title="" error={getQueryErrorMessage(error)} onRetry={() => refetch()}>{null}</Page>;
+  if (!invoice) {
+    return (
+      <Page title="" onBack={() => navigate('/procurement/supplier-invoices')}>
+        <EmptyState message="فاتورة المورد غير موجودة" />
+      </Page>
+    );
+  }
 
   const status = invoice.status as SupplierInvoiceStatus;
 
@@ -55,201 +63,182 @@ export default function SupplierInvoiceDetailPage() {
   const canSubmit = status === 'Draft';
   const canMatch = status === 'Submitted';
   const canCancel = status === 'Draft' || status === 'Submitted' || status === 'Matched' || status === 'Disputed';
+  const invoiceLines = invoice.details ?? [];
 
   return (
     <Page
-      title={`فاتورة مورد — ${invoice.invoiceNumber}`}
+      title={`فاتورة مورد ${invoice.invoiceNumber}`}
+      description={
+        <span className="flex flex-wrap items-center gap-3">
+          <StatusBadge variant={supplierInvoiceStatusVariant[status]}>
+            {supplierInvoiceStatusLabels[status]}
+          </StatusBadge>
+          <Badge variant="outline">{invoice.supplierName || `#${invoice.supplierPartyId}`}</Badge>
+          <Badge variant="outline">{new Date(invoice.invoiceDate).toLocaleDateString('ar-YE')}</Badge>
+        </span>
+      }
+      onBack={() => navigate('/procurement/supplier-invoices')}
+      maxWidth="full"
       actions={
-        <div className="flex items-center gap-2">
+        <div className="flex gap-2">
           {canCancel && (
-            <Button variant="destructive" size="sm" onClick={() => setCancelOpen(true)} disabled={cancelMutation.isPending} loading={cancelMutation.isPending}>
+            <Button variant="destructive" icon={<XCircle size={14} />} onClick={() => setCancelOpen(true)} loading={cancelMutation.isPending}>
               إلغاء
             </Button>
           )}
           {canMatch && (
-            <Button size="sm" onClick={handleMatch} disabled={matchMutation.isPending} loading={matchMutation.isPending}>
+            <Button variant="primary" icon={<CheckCircle size={14} />} onClick={handleMatch} loading={matchMutation.isPending}>
               مطابقة
             </Button>
           )}
           {canSubmit && (
-            <Button size="sm" onClick={handleSubmit} disabled={submitMutation.isPending} loading={submitMutation.isPending}>
+            <Button variant="primary" icon={<Send size={14} />} onClick={handleSubmit} loading={submitMutation.isPending}>
               تقديم
             </Button>
           )}
-          <Button variant="ghost" size="icon" onClick={() => navigate('/procurement/supplier-invoices')} aria-label="العودة">
-            <ArrowRight size={18} />
-          </Button>
-        </div>
-      }
-      toolbar={
-        <div className="flex flex-wrap items-center gap-3 text-sm">
-          <StatusBadge variant={supplierInvoiceStatusVariant[status]}>
-            {supplierInvoiceStatusLabels[status]}
-          </StatusBadge>
-          <span className="text-muted-foreground">|</span>
-          <MetaItem label="رقم أمر الشراء" value={invoice.purchaseOrderNumber || `#${invoice.purchaseOrderId}`} />
-          <span className="text-muted-foreground">|</span>
-          <MetaItem label="المورد" value={invoice.supplierName || `#${invoice.supplierPartyId}`} />
-          <span className="text-muted-foreground">|</span>
-          <MetaItem label="الإجمالي" value={invoice.grandTotal?.toLocaleString('ar-YE')} />
         </div>
       }
     >
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* العمود الأيسر: التفاصيل والبنود */}
+        <div className="lg:col-span-8 space-y-6">
+          <Card>
+            <h2 className="text-label-md mb-4 text-[var(--color-on-surface)]">تفاصيل الفاتورة</h2>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+              <DetailField label="رقم الفاتورة" value={invoice.invoiceNumber} className="sm:col-span-6" />
+              <DetailField label="رقم فاتورة المورد" value={invoice.supplierInvoiceNumber} className="sm:col-span-6" />
+              <DetailField
+                label="التاريخ"
+                value={new Date(invoice.invoiceDate).toLocaleDateString('ar-YE')}
+                className="sm:col-span-6"
+              />
+              <DetailField
+                label="تاريخ الاستحقاق"
+                value={invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString('ar-YE') : null}
+                className="sm:col-span-6"
+              />
+              {invoice.currencyCode ? (
+                <DetailField label="العملة" value={invoice.currencyCode} className="sm:col-span-6" />
+              ) : null}
+              {invoice.exchangeRate != null ? (
+                <DetailField
+                  label="سعر الصرف"
+                  value={invoice.exchangeRate.toLocaleString('ar-YE')}
+                  className="sm:col-span-6"
+                />
+              ) : null}
+              {invoice.notes ? (
+                <DetailField label="ملاحظات" value={invoice.notes} className="sm:col-span-12" />
+              ) : null}
+            </div>
+          </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>تفاصيل الفاتورة</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 gap-4 mb-6">
-            <div>
-              <label className="text-sm text-muted-foreground">رقم الفاتورة</label>
-              <p className="font-mono" dir="ltr">{invoice.invoiceNumber}</p>
-            </div>
-            <div>
-              <label className="text-sm text-muted-foreground">رقم فاتورة المورد</label>
-              <p className="font-mono" dir="ltr">{invoice.supplierInvoiceNumber}</p>
-            </div>
-            <div>
-              <label className="text-sm text-muted-foreground">التاريخ</label>
-              <p className="font-medium">{new Date(invoice.invoiceDate).toLocaleDateString('ar-YE')}</p>
-            </div>
-            <div>
-              <label className="text-sm text-muted-foreground">تاريخ الاستحقاق</label>
-              <p className="font-medium">{invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString('ar-YE') : '-'}</p>
-            </div>
-            <div>
-              <label className="text-sm text-muted-foreground">رقم أمر الشراء</label>
-              <p>
-                <Link
-                  to={`/procurement/purchase-orders/${invoice.purchaseOrderId}`}
-                  className="text-primary underline hover:no-underline"
-                >
-                  {invoice.purchaseOrderNumber || `#${invoice.purchaseOrderId}`}
-                </Link>
-              </p>
-            </div>
-            <div>
-              <label className="text-sm text-muted-foreground">المورد</label>
-              <p className="font-medium">{invoice.supplierName || `#${invoice.supplierPartyId}`}</p>
-            </div>
-            <div>
-              <label className="text-sm text-muted-foreground">العملة</label>
-              <p className="font-medium">{invoice.currencyCode || '-'}</p>
-            </div>
-            <div>
-              <label className="text-sm text-muted-foreground">سعر الصرف</label>
-              <p className="font-medium tabular-nums">{invoice.exchangeRate?.toLocaleString('ar-YE') ?? '-'}</p>
-            </div>
-            {invoice.notes && (
-              <div className="col-span-2">
-                <label className="text-sm text-muted-foreground">ملاحظات</label>
-                <p className="font-medium">{invoice.notes}</p>
+          {invoiceLines.length > 0 && (
+            <Card>
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-label-md text-[var(--color-on-surface)]">بنود الفاتورة</h2>
+                <span className="text-sm text-[var(--color-on-surface-variant)]">{invoiceLines.length} بند</span>
               </div>
-            )}
-          </div>
-
-          <div className="grid grid-cols-5 gap-4 mb-6 p-4 bg-muted rounded-lg">
-            <div>
-              <label className="text-xs text-muted-foreground">المجموع الفرعي</label>
-              <p className="font-mono tabular-nums">{invoice.subTotal?.toLocaleString('ar-YE') ?? '-'}</p>
-            </div>
-            <div>
-              <label className="text-xs text-muted-foreground">الخصم</label>
-              <p className="font-mono tabular-nums">{invoice.discountAmount?.toLocaleString('ar-YE') ?? '-'}</p>
-            </div>
-            <div>
-              <label className="text-xs text-muted-foreground">الضريبة</label>
-              <p className="font-mono tabular-nums">{invoice.taxAmount?.toLocaleString('ar-YE') ?? '-'}</p>
-            </div>
-            <div>
-              <label className="text-xs text-muted-foreground">الشحن</label>
-              <p className="font-mono tabular-nums">{invoice.shippingCost?.toLocaleString('ar-YE') ?? '-'}</p>
-            </div>
-            <div>
-              <label className="text-xs text-muted-foreground">الإجمالي</label>
-              <p className="font-mono tabular-nums font-semibold text-lg">{invoice.grandTotal?.toLocaleString('ar-YE') ?? '-'}</p>
-            </div>
-          </div>
-
-          {invoice.details && invoice.details.length > 0 && (
-            <div>
-              <h3 className="font-medium mb-2">بنود الفاتورة</h3>
-              <div className="overflow-x-auto border rounded">
+              <div className="overflow-x-auto border border-[var(--color-outline-variant)] rounded-xl">
                 <table className="w-full text-sm border-collapse">
                   <thead>
-                    <tr className="bg-muted">
-                      <th className="border p-2 text-start">الصنف</th>
-                      <th className="border p-2 text-start">الكمية</th>
-                      <th className="border p-2 text-start">سعر الوحدة</th>
-                      <th className="border p-2 text-start">الخصم</th>
-                      <th className="border p-2 text-start">الضريبة</th>
-                      <th className="border p-2 text-start">الإجمالي</th>
-                      <th className="border p-2 text-start">ملاحظات</th>
+                    <tr className="border-b-2 border-[var(--color-outline-variant)] bg-[var(--color-surface-container-low)]">
+                      <th className="px-4 py-3 text-start font-semibold">الصنف</th>
+                      <th className="px-4 py-3 text-start font-semibold">الكمية</th>
+                      <th className="px-4 py-3 text-start font-semibold">سعر الوحدة</th>
+                      <th className="px-4 py-3 text-start font-semibold">الخصم</th>
+                      <th className="px-4 py-3 text-start font-semibold">الضريبة</th>
+                      <th className="px-4 py-3 text-start font-semibold">الإجمالي</th>
+                      <th className="px-4 py-3 text-start font-semibold">ملاحظات</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {invoice.details.map((line) => (
-                      <tr key={line.id} className="border-b last:border-b-0">
-                        <td className="border p-2">{line.itemNameAr || line.itemName || line.itemId}</td>
-                        <td className="border p-2 tabular-nums">{line.quantity}</td>
-                        <td className="border p-2 tabular-nums font-mono">{line.unitPrice.toLocaleString('ar-YE')}</td>
-                        <td className="border p-2 tabular-nums font-mono">{line.discountAmount?.toLocaleString('ar-YE') ?? '-'}</td>
-                        <td className="border p-2 tabular-nums font-mono">{line.taxAmount?.toLocaleString('ar-YE') ?? '-'}</td>
-                        <td className="border p-2 tabular-nums font-mono font-semibold">{line.lineTotal?.toLocaleString('ar-YE') ?? '-'}</td>
-                        <td className="border p-2">{line.notes ?? '-'}</td>
+                    {invoiceLines.map((line) => (
+                      <tr key={line.id} className="border-b border-[var(--color-outline-variant)] last:border-b-0">
+                        <td className="px-4 py-3">{line.itemNameAr || line.itemName || line.itemId}</td>
+                        <td className="px-4 py-3 tabular-nums">{line.quantity}</td>
+                        <td className="px-4 py-3 tabular-nums font-mono">{line.unitPrice.toLocaleString('ar-YE')}</td>
+                        <td className="px-4 py-3 tabular-nums font-mono">{line.discountAmount?.toLocaleString('ar-YE') ?? '-'}</td>
+                        <td className="px-4 py-3 tabular-nums font-mono">{line.taxAmount?.toLocaleString('ar-YE') ?? '-'}</td>
+                        <td className="px-4 py-3 tabular-nums font-mono font-semibold">{line.lineTotal?.toLocaleString('ar-YE') ?? '-'}</td>
+                        <td className="px-4 py-3">{line.notes ?? '-'}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-            </div>
+            </Card>
           )}
+        </div>
 
-          <div className="flex gap-2 justify-end mt-6">
-            <Button variant="outline" onClick={() => navigate('/procurement/supplier-invoices')}>
-              رجوع للقائمة
-            </Button>
-            {invoice.purchaseOrderId > 0 && (
-              <Button variant="ghost" onClick={() => navigate(`/procurement/purchase-orders/${invoice.purchaseOrderId}`)}>
-                رجوع لأمر الشراء
-              </Button>
-            )}
-            {canCancel && (
-              <Button variant="destructive" onClick={() => setCancelOpen(true)} disabled={cancelMutation.isPending} loading={cancelMutation.isPending}>
-                إلغاء
-              </Button>
-            )}
-            {canMatch && (
-              <Button onClick={handleMatch} disabled={matchMutation.isPending} loading={matchMutation.isPending}>
-                مطابقة
-              </Button>
-            )}
-            {canSubmit && (
-              <Button onClick={handleSubmit} disabled={submitMutation.isPending} loading={submitMutation.isPending}>
-                تقديم
-              </Button>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+        {/* العمود الأيمن: الملخص المالي والمستندات المصدرية */}
+        <div className="lg:col-span-4 space-y-6">
+          <Card>
+            <h2 className="text-label-md mb-4 text-[var(--color-on-surface)]">الملخص المالي</h2>
+            <div className="space-y-2 text-sm">
+              <div className="flex justify-between">
+                <span className="text-[var(--color-on-surface-variant)]">المجموع الفرعي</span>
+                <MoneyDisplay value={invoice.subTotal ?? 0} />
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[var(--color-on-surface-variant)]">الخصم</span>
+                <span className="text-[var(--color-error)]">-<MoneyDisplay value={invoice.discountAmount ?? 0} /></span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[var(--color-on-surface-variant)]">الضريبة</span>
+                <span>+<MoneyDisplay value={invoice.taxAmount ?? 0} /></span>
+              </div>
+              {invoice.shippingCost ? (
+                <div className="flex justify-between">
+                  <span className="text-[var(--color-on-surface-variant)]">الشحن</span>
+                  <span>+<MoneyDisplay value={invoice.shippingCost} /></span>
+                </div>
+              ) : null}
+              <div className="flex justify-between border-t border-[var(--color-outline-variant)] pt-2 text-label-md">
+                <span>الإجمالي</span>
+                <MoneyDisplay value={invoice.grandTotal ?? 0} />
+              </div>
+            </div>
+          </Card>
 
-      <Dialog open={cancelOpen} onClose={() => { setCancelOpen(false); setCancelNotes(''); }} title="إلغاء الفاتورة"
+          {invoice.purchaseOrderId > 0 && (
+            <Card>
+              <h2 className="text-label-md mb-4 text-[var(--color-on-surface)]">المستندات المصدرية</h2>
+              <div className="space-y-2 text-sm">
+                <div>
+                  <span className="text-[var(--color-on-surface-variant)]">أمر الشراء: </span>
+                  <Link
+                    to={`/procurement/purchase-orders/${invoice.purchaseOrderId}`}
+                    className="text-[var(--color-primary)] hover:underline font-mono"
+                  >
+                    {invoice.purchaseOrderNumber || `#${invoice.purchaseOrderId}`}
+                  </Link>
+                </div>
+              </div>
+            </Card>
+          )}
+        </div>
+      </div>
+
+      <Dialog
+        open={cancelOpen}
+        onClose={() => { setCancelOpen(false); setCancelNotes(''); }}
+        title="إلغاء الفاتورة"
         footer={
-          <div className="flex gap-2 justify-end">
-            <Button variant="outline" onClick={() => { setCancelOpen(false); setCancelNotes(''); }}>إلغاء</Button>
+          <>
+            <Button variant="ghost" onClick={() => { setCancelOpen(false); setCancelNotes(''); }}>تراجع</Button>
             <Button variant="destructive" onClick={handleCancel} loading={cancelMutation.isPending} disabled={cancelMutation.isPending}>
               تأكيد الإلغاء
             </Button>
-          </div>
+          </>
         }
       >
         <div className="space-y-4">
-          <p>هل أنت متأكد من إلغاء هذه الفاتورة؟</p>
+          <p className="text-sm text-[var(--color-on-surface-variant)]">هل أنت متأكد من إلغاء هذه الفاتورة؟</p>
           <Textarea
+            label="ملاحظات الإلغاء (اختياري)"
             value={cancelNotes}
             onChange={(e) => setCancelNotes(e.target.value)}
-            placeholder="ملاحظات الإلغاء (اختياري)"
             rows={3}
           />
         </div>

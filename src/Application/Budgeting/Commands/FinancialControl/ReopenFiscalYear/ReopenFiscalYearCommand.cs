@@ -71,7 +71,7 @@ public class ReopenFiscalYearCommandHandler(
         decimal restoredBudgetTotal = 0m;
         foreach (var lapseTransaction in lapseTransactions)
         {
-            lapseTransaction.Status = BudgetTransactionStatus.Reversed;
+            lapseTransaction.Status = BudgetTransactionStatus.Cancelled;
             restoredBudgetTotal += lapseTransaction.Direction == TransactionDirection.Decrease ? lapseTransaction.Amount : -lapseTransaction.Amount;
 
             var allocation = await context.BudgetItemAllocations

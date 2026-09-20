@@ -62,20 +62,10 @@ export function formatDateTimeMedium(value?: Date | string): string {
 }
 
 /**
- * Number formatting — Arabic locale.
- */
-export function formatNumber(value: number, decimals = 0): string {
-  return new Intl.NumberFormat('ar-YE', {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  }).format(value);
-}
-
-/**
  * Currency display — uses Intl.NumberFormat.
  * Backend is authoritative for currency symbol/precision.
  */
-export function formatCurrency(value: number, currency = 'IQD', decimals = 0): string {
+export function formatCurrency(value: number, currency = 'YER', decimals = 0): string {
   try {
     return new Intl.NumberFormat('ar-YE', {
       style: 'currency',
@@ -84,23 +74,12 @@ export function formatCurrency(value: number, currency = 'IQD', decimals = 0): s
       maximumFractionDigits: decimals,
     }).format(value);
   } catch {
-    return `${formatNumber(value, decimals)} ${currency}`;
+    const fallback = new Intl.NumberFormat('ar-YE', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    }).format(value);
+    return `${fallback} ${currency}`;
   }
-}
-
-/**
- * Exchange rate formatting — 6 decimals per Protocol.
- */
-export function formatExchangeRate(rate: number): string {
-  return formatNumber(rate, 6);
-}
-
-/**
- * Negative value display — parenthesized for financial context.
- */
-export function formatNegative(value: number, decimals = 2): string {
-  const abs = formatNumber(Math.abs(value), decimals);
-  return value < 0 ? `(${abs})` : abs;
 }
 
 /**

@@ -7,6 +7,7 @@ import { usePermission } from '@/shared/hooks/usePermission';
 import { Page, Button, Badge, ConfirmDialog } from '@/components/ui';
 import { DataGrid, type DataGridColumn } from '@/components/ui/DataGrid';
 import { Plus, RotateCcw } from 'lucide-react';
+import type { EncumbranceListItemDto } from '../../../../web-api-client';
 
 interface LifecycleAction {
   key: string;
@@ -61,7 +62,7 @@ export default function EncumbrancesListPage() {
     await hook.mutateAsync({ id, rowVersion });
   }
 
-  const columns: DataGridColumn<any>[] = [
+  const columns: DataGridColumn<EncumbranceListItemDto>[] = [
     { header: 'رقم الالتزام', cell: (row) => <span className="font-mono">{row.encumbranceNumber}</span> },
     { header: 'النوع', cell: (row) => <Badge variant="outline">{encumbranceTypeLabels[row.encumbranceType]}</Badge> },
     { header: 'المبلغ', cell: (row) => <span className="font-mono">{row.amount.toLocaleString('ar-YE', { minimumFractionDigits: 2 })}</span> },

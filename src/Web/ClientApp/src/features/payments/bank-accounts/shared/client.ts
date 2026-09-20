@@ -1,10 +1,13 @@
-import { BankAccountsClient as generatedClient } from '../../../../web-api-client';
+import { BankAccountsClient } from '../../../../web-api-client';
+import { apiFetchFn } from '@/shared/api/http';
+
+const client = new BankAccountsClient(undefined, apiFetchFn);
 
 export const bankAccountsClient = {
-  list: () => generatedClient.bankAccountsAll(),
-  getById: (id: number) => generatedClient.bankAccountsGET(id),
-  create: (cmd: any) => generatedClient.bankAccountsPOST(cmd),
-  update: (id: number, cmd: any) => generatedClient.bankAccountsPUT(id, cmd),
-  activate: (id: number, cmd: any) => generatedClient.activate(id, cmd),
-  deactivate: (id: number, cmd: any) => generatedClient.deactivate(id, cmd),
+  list: () => client.bankAccountsAll(),
+  getById: (id: number) => client.bankAccountsGET(id),
+  create: (cmd: unknown) => client.bankAccountsPOST(cmd as never),
+  update: (id: number, cmd: unknown) => client.bankAccountsPUT(id, cmd as never),
+  activate: (id: number, cmd: unknown) => client.activatePOST3(id, cmd as never),
+  deactivate: (id: number, cmd: unknown) => client.deactivatePOST5(id, cmd as never),
 };

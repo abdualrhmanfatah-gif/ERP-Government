@@ -113,7 +113,7 @@ export default function PartyDetailPage() {
         />
       ) : (
         <Card className="bg-[var(--color-surface-container-lowest)]">
-          <h2 className="text-label-md font-semibold mb-4 text-[var(--color-on-surface)]">بيانات المورد</h2>
+          <h2 className="text-label-md mb-4 text-[var(--color-on-surface)]">بيانات المورد</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Select

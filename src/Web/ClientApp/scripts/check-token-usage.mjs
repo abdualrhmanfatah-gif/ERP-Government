@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Report-only check: finds var(--color-*) / var(--status-*) references that the
-// generated token stylesheet does not define. Not a build gate: exits 0 unless
-// --strict is passed. Run from src/Web/ClientApp via `npm run design:usage`.
+// Report-only check: finds var(--color-*) / var(--status-*) / var(--font-*) /
+// var(--line-height-*) references that the generated token stylesheet does not
+// define. Not a build gate: exits 0 unless --strict is passed. Run from
+// src/Web/ClientApp via `npm run design:usage`.
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
@@ -17,7 +18,7 @@ for (const match of css.matchAll(/(--[a-zA-Z0-9-]+)\s*:/g)) {
   defined.add(match[1]);
 }
 
-const checkedPrefixes = ['--color-', '--status-'];
+const checkedPrefixes = ['--color-', '--status-', '--font-', '--line-height-'];
 const files = [];
 
 function walk(dir) {
@@ -26,7 +27,7 @@ function walk(dir) {
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) {
       walk(full);
-    } else if (/\.(ts|tsx)$/.test(entry)) {
+    } else if (/\.(ts|tsx)$/.test(entry) && entry !== 'generate-tokens.ts') {
       files.push(full);
     }
   }

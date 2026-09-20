@@ -1,5 +1,6 @@
 using ERP_Government.Application.Common.Interfaces;
 using ERP_Government.Application.FinancialSettings.Common.Services;
+using ERP_Government.Application.Procurement.Commands.SupplierInvoices.Common;
 using ERP_Government.Domain.Procurement.Entities;
 using ERP_Government.Domain.Procurement.Enums;
 
@@ -14,6 +15,15 @@ public class CreateSupplierInvoiceCommandHandler(
         var po = await context.PurchaseOrders.FindAsync(request.PurchaseOrderId, cancellationToken);
         if (po is null)
             return Result<int>.Failure(["Purchase order not found."]);
+
+        var validationError = await SupplierInvoiceQuantityGuard.ValidateAsync(
+            context,
+            request.PurchaseOrderId,
+            request.Details.Select(d => new SupplierInvoiceQuantityLine(d.PurchaseOrderDetailId, d.GoodsReceiptNoteDetailId, d.Quantity)),
+            null,
+            cancellationToken);
+        if (validationError is not null)
+            return Result<int>.Failure([validationError]);
 
         var invoiceNumber = await documentSequenceService.GenerateNextNumberAsync("SupplierInvoice", cancellationToken);
 

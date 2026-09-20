@@ -132,7 +132,6 @@ public static class PermissionCodes
     public const string BudgetTransactionsApprove = "BudgetTransactions.Approve";
     public const string BudgetTransactionsPost = "BudgetTransactions.Post";
     public const string BudgetTransactionsCancel = "BudgetTransactions.Cancel";
-    public const string BudgetTransactionsReverse = "BudgetTransactions.Reverse";
 
     public const string EncumbrancesView = "Encumbrances.View";
     public const string EncumbrancesCreate = "Encumbrances.Create";
@@ -173,11 +172,6 @@ public static class PermissionCodes
     public const string PurchaseOrdersIssue = "PurchaseOrders.Issue";
     public const string PurchaseOrdersCancel = "PurchaseOrders.Cancel";
     public const string PurchaseOrdersClose = "PurchaseOrders.Close";
-
-    public const string GoodsReceiptsView = "GoodsReceipts.View";
-    public const string GoodsReceiptsCreate = "GoodsReceipts.Create";
-    public const string GoodsReceiptsConfirm = "GoodsReceipts.Confirm";
-    public const string GoodsReceiptsReject = "GoodsReceipts.Reject";
 
     public const string SupplierInvoicesView = "SupplierInvoices.View";
     public const string SupplierInvoicesCreate = "SupplierInvoices.Create";
@@ -274,13 +268,6 @@ public static class PermissionCodes
     public const string AssetGroupsDeactivate = "AssetGroups.Deactivate";
     public const string AssetGroupsActivate = "AssetGroups.Activate";
 
-    [Obsolete("Retired per DEP-030: AssetMovements table dropped. Use AssetTransfers instead.")]
-    public const string AssetMovementsView = "AssetMovements.View";
-    [Obsolete("Retired per DEP-030: AssetMovements table dropped. Use AssetTransfers instead.")]
-    public const string AssetMovementsCreate = "AssetMovements.Create";
-    [Obsolete("Retired per DEP-030: AssetMovements table dropped. Use AssetTransfers instead.")]
-    public const string AssetMovementsApprove = "AssetMovements.Approve";
-
     public const string AssetTransfersView = "AssetTransfers.View";
     public const string AssetTransfersCreate = "AssetTransfers.Create";
     public const string AssetTransfersExecute = "AssetTransfers.Execute";
@@ -303,6 +290,7 @@ public static class PermissionCodes
     public const string AssetDepreciationView = "AssetDepreciation.View";
     public const string AssetDepreciationRun = "AssetDepreciation.Run";
     public const string AssetDepreciationPost = "AssetDepreciation.Post";
+    public const string AssetDepreciationImport = "AssetDepreciation.Import";
 
     public const string AssetCountsView = "AssetCounts.View";
     public const string AssetCountsCreate = "AssetCounts.Create";
@@ -333,6 +321,7 @@ public static class PermissionCodes
     public const string GoodsReceiptNotesView = "GoodsReceiptNotes.View";
     public const string GoodsReceiptNotesCreate = "GoodsReceiptNotes.Create";
     public const string GoodsReceiptNotesApprove = "GoodsReceiptNotes.Approve";
+    public const string GoodsReceiptNotesReject = "GoodsReceiptNotes.Reject";
 
     public const string StockTakesView = "StockTakes.View";
     public const string StockTakesCreate = "StockTakes.Create";
@@ -378,6 +367,12 @@ public static class PermissionCodes
     public const string UsersManageSessions = "Users.ManageSessions";
     public const string UsersResetLogin = "Users.ResetLogin";
     public const string UsersManageRoles = "Users.ManageRoles";
+
+    // ─── Documents ────────────────────────────────────────────────────
+    public const string DocumentsView = "Documents.View";
+    public const string DocumentsUpload = "Documents.Upload";
+    public const string DocumentsDelete = "Documents.Delete";
+    public const string DocumentsDownload = "Documents.Download";
 
     // ─── System ───────────────────────────────────────────────────────
     public const string SystemAdmin = "System.Admin";
@@ -425,6 +420,9 @@ public static class PermissionCodes
     // ─── FinancialControl ────────────────────────────────────────────
     public const string FinancialControlLapseYear = "FinancialControl.LapseYear";
     public const string FinancialControlApproveFinalAccount = "FinancialControl.ApproveFinalAccount";
+
+    // ─── Dashboard ───────────────────────────────────────────────────
+    public const string DashboardView = "Dashboard.View";
 
     // ─── Reporting ──────────────────────────────────────────────────
     public const string ReportingViewBudgetExecution = "Reporting.ViewBudgetExecution";

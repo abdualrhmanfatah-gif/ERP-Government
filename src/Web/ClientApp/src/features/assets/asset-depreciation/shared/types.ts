@@ -19,16 +19,8 @@ export interface DepreciationScheduleDetail {
   assetCode: string;
   assetName: string;
   method: string;
-  rate: number;
-  periodNumber?: number;
-  totalPeriods?: number;
-  depreciationBase: number;
-  residualValue: number;
-  openingBookValue: number;
   openingAccumulatedDepreciation: number;
   amount: number;
-  closingAccumulatedDepreciation: number;
-  closingBookValue: number;
 }
 
 export interface DepreciationRunDetail extends DepreciationRun {
@@ -60,7 +52,6 @@ export interface AssetDepreciationSchedule {
   id: number;
   depreciationDate: string;
   fiscalYear: string;
-  periodNumber: number;
   amount: number;
   accumulatedDepreciation: number;
   status: DepreciationRunStatus;

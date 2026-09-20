@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AccountsClient, UpdateAccountCommand } from '../../../web-api-client';
+import { apiFetchFn } from '@/shared/api/http';
 
-const client = new AccountsClient();
+const client = new AccountsClient(undefined, apiFetchFn);
 
 export function useUpdateAccount() {
   const qc = useQueryClient();

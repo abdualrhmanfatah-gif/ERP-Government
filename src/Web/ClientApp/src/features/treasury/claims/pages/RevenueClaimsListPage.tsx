@@ -11,8 +11,9 @@ import { partiesClient } from '@/features/parties/shared/client';
 import { claimStatusLabels, claimStatusBadgeVariant } from '../../shared/types';
 import type { PartyResponse } from '@/features/parties/shared/types';
 import type { RevenueClaimDto } from '../../shared/types';
+import { apiFetchFn } from '@/shared/api/http';
 
-const client = new RevenueClaimsClient();
+const client = new RevenueClaimsClient(undefined, apiFetchFn);
 
 export default function RevenueClaimsListPage() {
   const navigate = useNavigate();

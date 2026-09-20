@@ -19,7 +19,8 @@ public record CreateAssetRevaluationCommand(
 
 public class CreateAssetRevaluationCommandHandler(
     IApplicationDbContext context,
-    IDocumentSequenceService sequenceService) : IRequestHandler<CreateAssetRevaluationCommand, Result<int>>
+    IDocumentSequenceService sequenceService,
+    IAssetValuationService valuationService) : IRequestHandler<CreateAssetRevaluationCommand, Result<int>>
 {
     public async Task<Result<int>> Handle(CreateAssetRevaluationCommand request, CancellationToken ct)
     {
@@ -40,7 +41,8 @@ public class CreateAssetRevaluationCommandHandler(
             return Result<int>.Failure(ErrorCodes.Request.InternalError, ErrorCategory.Internal, "فشل في توليد رقم إعادة التقييم");
         }
 
-        var currentValue = asset.CurrentValue ?? asset.OriginalValue;
+        var valuation = await valuationService.GetValueAsync(asset.Id, asOfDate: request.TransactionDate, ct);
+        var currentValue = valuation.CurrentValue;
         var revaluationAmount = request.NewValue - currentValue;
 
         var transaction = new AssetTransaction

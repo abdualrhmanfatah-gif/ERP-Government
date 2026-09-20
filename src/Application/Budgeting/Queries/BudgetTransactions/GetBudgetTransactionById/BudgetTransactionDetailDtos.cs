@@ -19,8 +19,6 @@ public class BudgetTransactionDetailDto
     public string? ApprovedBy { get; init; }
     public DateTimeOffset? PostedAt { get; init; }
     public string? PostedBy { get; init; }
-    public int? ReversalOfId { get; init; }
-    public string? ReversalReason { get; init; }
     public byte[] RowVersion { get; init; } = [];
     public DateTimeOffset Created { get; init; }
 }

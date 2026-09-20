@@ -20,8 +20,6 @@ public class Asset : BaseAuditableEntity
     public string? SerialNumber { get; set; }
     public decimal OriginalValue { get; set; }
     public decimal? AcquisitionCost { get; set; }
-    public decimal AccumulatedDepreciation { get; set; }
-    public decimal? CurrentValue { get; set; }
     public DateOnly? PurchaseDate { get; set; }
     public DateOnly? ActivationDate { get; set; }
     public DateOnly? DepreciationStartDate { get; set; }
@@ -29,7 +27,6 @@ public class Asset : BaseAuditableEntity
     public string Status { get; set; } = string.Empty;
     public string AcquisitionType { get; set; } = string.Empty;
     public int? UsefulLifeYears { get; set; }
-    public bool IsFullyDepreciated { get; set; }
     public string? Notes { get; set; }
     public bool IsActive { get; set; } = true;
     public byte[] RowVersion { get; set; } = [];

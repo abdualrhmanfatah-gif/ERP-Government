@@ -88,7 +88,7 @@ public class ResultTests
 
         Assert.That(result.Succeeded, Is.False);
         Assert.That(result.Code, Is.Null);
-        Assert.That(result.Category, Is.Null);
+        Assert.That(result.Category, Is.EqualTo(ErrorCategory.BusinessRule));
         Assert.That(result.Message, Is.Null);
         Assert.That(result.Errors, Has.Length.EqualTo(2));
     }

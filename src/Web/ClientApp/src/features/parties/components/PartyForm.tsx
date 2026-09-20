@@ -77,7 +77,7 @@ export function PartyForm({
     >
       <Card className="flex flex-col gap-8">
         <section className="flex flex-col gap-4">
-          <h3 className="text-label-md font-semibold text-[var(--color-on-surface)]">البيانات الأساسية</h3>
+          <h3 className="text-label-md text-[var(--color-on-surface)]">البيانات الأساسية</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Select
               label="النوع"
@@ -85,7 +85,7 @@ export function PartyForm({
               options={partyTypeOptions}
               error={errors.partyType?.message}
               disabled={pending}
-              {...register('partyType', { valueAsNumber: true })}
+              {...register('partyType')}
             />
             <Input
               label="الاسم بالعربية"
@@ -107,7 +107,7 @@ export function PartyForm({
         </section>
 
         <section className="flex flex-col gap-4">
-          <h3 className="text-label-md font-semibold text-[var(--color-on-surface)]">بيانات التواصل</h3>
+          <h3 className="text-label-md text-[var(--color-on-surface)]">بيانات التواصل</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <Input
@@ -150,7 +150,7 @@ export function PartyForm({
         </section>
 
         <section className="flex flex-col gap-4">
-          <h3 className="text-label-md font-semibold text-[var(--color-on-surface)]">العنوان والملاحظات</h3>
+          <h3 className="text-label-md text-[var(--color-on-surface)]">العنوان والملاحظات</h3>
           <div className="grid grid-cols-1 gap-6">
             <Input
               label="العنوان"

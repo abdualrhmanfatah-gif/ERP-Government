@@ -43,12 +43,4 @@ export function useReactivateUser() {
   });
 }
 
-export function useResetFailedLoginAttempts() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (userId: number) => usersLifecycleClient.resetFailedLoginAttempts(userId),
-    onSuccess: (_result, userId) => {
-      qc.invalidateQueries({ queryKey: ['users', userId] });
-    },
-  });
-}
+

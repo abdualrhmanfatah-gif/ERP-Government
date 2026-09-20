@@ -28,7 +28,7 @@ public class GetAssetByIdTests : TestBase
         {
             Code = "AST-000001", Name = "طابعة HP", Description = "طابعة ليزر",
             Status = "Active", AssetGroupId = group.Id, OriginalValue = 1500m,
-            CurrentValue = 1200m, PurchaseDate = new DateOnly(2025, 1, 15),
+            PurchaseDate = new DateOnly(2025, 1, 15),
             DepreciationStartDate = new DateOnly(2025, 2, 1),
             AcquisitionType = "Purchase", UsefulLifeYears = 5,
             IsActive = true, Created = DateTimeOffset.UtcNow,
@@ -47,7 +47,6 @@ public class GetAssetByIdTests : TestBase
         result.Value.Status.ShouldBe("Active");
         result.Value.AssetGroupName.ShouldBe("أجهزة مكتبية");
         result.Value.OriginalValue.ShouldBe(1500m);
-        result.Value.CurrentValue.ShouldBe(1200m);
         result.Value.AcquisitionType.ShouldBe("Purchase");
         result.Value.UsefulLifeYears.ShouldBe(5);
     }

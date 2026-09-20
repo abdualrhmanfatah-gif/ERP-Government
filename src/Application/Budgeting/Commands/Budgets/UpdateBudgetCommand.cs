@@ -26,8 +26,10 @@ public class UpdateBudgetCommandHandler(
         if (entity is null)
             return Result.Failure(["Budget not found."]);
 
-        if (entity.Status != BudgetStatus.Draft)
-            return Result.Failure(["Only Draft budgets can be updated."]);
+        if (entity.Status != BudgetStatus.Draft
+            && entity.Status != BudgetStatus.Active
+            && entity.Status != BudgetStatus.Suspended)
+            return Result.Failure(["Only Draft, Active, or Suspended budgets can be updated."]);
 
         if (!request.RowVersion.SequenceEqual(entity.RowVersion))
             return Result.Failure(["Concurrency conflict. The record has been modified by another user."]);
@@ -61,6 +63,9 @@ public class UpdateBudgetCommandHandler(
         entity.FiscalYearId = request.FiscalYearId;
         entity.FundId = request.FundId;
         entity.BudgetTypeId = request.BudgetTypeId;
+
+        if (entity.Status == BudgetStatus.Active || entity.Status == BudgetStatus.Suspended)
+            entity.Status = BudgetStatus.Submitted;
 
         await context.SaveChangesAsync(cancellationToken);
 

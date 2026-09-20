@@ -4,7 +4,6 @@ using ERP_Government.Application.Budgeting.Commands.BudgetTransactions.CancelBud
 using ERP_Government.Application.Budgeting.Commands.BudgetTransactions.CreateBudgetTransaction;
 using ERP_Government.Application.Budgeting.Commands.BudgetTransactions.DeleteBudgetTransaction;
 using ERP_Government.Application.Budgeting.Commands.BudgetTransactions.PostBudgetTransaction;
-using ERP_Government.Application.Budgeting.Commands.BudgetTransactions.ReverseBudgetTransaction;
 using ERP_Government.Application.Budgeting.Commands.BudgetTransactions.SubmitBudgetTransaction;
 using ERP_Government.Application.Budgeting.Commands.BudgetTransactions.UpdateBudgetTransaction;
 using ERP_Government.Domain.Budgeting.Entities;
@@ -220,25 +219,6 @@ public class BudgetTransactionEdgeCaseTests : TestBase
             transactionId, transaction.RowVersion, null));
         cancelResult.Succeeded.ShouldBeFalse();
         cancelResult.Errors.ShouldContain(e => e.Contains("Only Submitted"));
-    }
-
-    [Test]
-    public async Task Reverse_NonPosted_ShouldReject()
-    {
-        var createResult = await TestApp.SendAsync(new CreateBudgetTransactionCommand(
-            _budgetId, BudgetTransactionType.InitialAppropriation,
-            DateOnly.FromDateTime(DateTime.UtcNow), null, null, "Reverse non-posted",
-            [
-                new BudgetTransactionLineRequest(_budgetItemId1, TransactionDirection.Increase, 1000m, null)
-            ]));
-        createResult.Succeeded.ShouldBeTrue();
-        var transactionId = createResult.Value;
-
-        var transaction = (await TestApp.FindAsync<BudgetTransaction>(transactionId))!;
-        var reverseResult = await TestApp.SendAsync(new ReverseBudgetTransactionCommand(
-            transactionId, transaction.RowVersion, "reason"));
-        reverseResult.Succeeded.ShouldBeFalse();
-        reverseResult.Errors.ShouldContain(e => e.Contains("Only Posted"));
     }
 
     [Test]

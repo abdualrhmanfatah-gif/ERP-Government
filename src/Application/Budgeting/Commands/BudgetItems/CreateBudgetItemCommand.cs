@@ -32,8 +32,11 @@ public class CreateBudgetItemCommandHandler(
         var budget = await context.Budgets
             .FirstOrDefaultAsync(x => x.Id == request.BudgetId, cancellationToken);
 
-        if (budget is not null && budget.Status != BudgetStatus.Draft)
-            return Result<int>.Failure(["Only Draft budgets can have items added."]);
+        if (budget is not null
+            && budget.Status != BudgetStatus.Draft
+            && budget.Status != BudgetStatus.Active
+            && budget.Status != BudgetStatus.Suspended)
+            return Result<int>.Failure(["Only Draft, Active, or Suspended budgets can have items added."]);
 
         var exists = await context.BudgetItems
             .AnyAsync(x => x.BudgetId == request.BudgetId && x.ItemCode == request.ItemCode, cancellationToken);

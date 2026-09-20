@@ -36,7 +36,7 @@ export default function ChecksListPage() {
 
   useCheckDetail(selectedCheckId ?? 0);
 
-  const columns: DataGridColumn<any>[] = [
+  const columns: DataGridColumn<Record<string, unknown>>[] = [
     { key: 'checkNumber', header: 'رقم الشيك' },
     { key: 'bankName', header: 'البنك' },
     {

@@ -32,7 +32,7 @@ export function NotificationBell() {
         <Bell size={18} />
         {data && data.count > 0 ? (
           <span
-            className="absolute -top-0.5 -start-0.5 min-w-[18px] h-[18px] flex items-center justify-center bg-[var(--color-error)] text-[var(--color-on-error)] text-label-sm font-bold rounded-full px-1"
+            className="absolute -top-0.5 -start-0.5 min-w-[18px] h-[18px] flex items-center justify-center bg-[var(--color-error)] text-[var(--color-on-error)] text-label-sm rounded-full px-1"
             aria-hidden="true"
           >
             {data.count}

@@ -60,11 +60,11 @@ export const supplierInvoiceStatusLabels: Record<SupplierInvoiceStatus, string> 
   Cancelled: 'ملغاة',
 };
 
-export const supplierInvoiceStatusVariant: Record<SupplierInvoiceStatus, 'draft' | 'approved' | 'cancelled' | 'pending'> = {
+export const supplierInvoiceStatusVariant: Record<SupplierInvoiceStatus, 'draft' | 'approved' | 'cancelled' | 'pending' | 'active'> = {
   Draft: 'draft',
   Submitted: 'pending',
   Matched: 'approved',
-  PartiallyPaid: 'pending',
+  PartiallyPaid: 'active',
   Paid: 'approved',
   Disputed: 'cancelled',
   Cancelled: 'cancelled',

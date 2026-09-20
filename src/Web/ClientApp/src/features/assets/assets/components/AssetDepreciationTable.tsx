@@ -19,7 +19,6 @@ export function AssetDepreciationTable({ assetId }: { assetId: number }) {
       columns={[
         { id: 'depreciationDate', accessorKey: 'depreciationDate', header: 'التاريخ', width: 120, cell: (row) => formatDate(row.depreciationDate) },
         { id: 'fiscalYear', accessorKey: 'fiscalYear', header: 'السنة المالية' },
-        { id: 'periodNumber', accessorKey: 'periodNumber', header: 'الفترة', width: 80 },
         { id: 'amount', accessorKey: 'amount', header: 'إهلاك الفترة', align: 'right', cell: (row) => <MoneyDisplay value={row.amount} /> },
         { id: 'accumulatedDepreciation', accessorKey: 'accumulatedDepreciation', header: 'مجمع الإهلاك الختامي', align: 'right', cell: (row) => <MoneyDisplay value={row.accumulatedDepreciation} /> },
         {

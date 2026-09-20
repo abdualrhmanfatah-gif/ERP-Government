@@ -35,9 +35,6 @@ public class BudgetTransactionConfiguration : IEntityTypeConfiguration<BudgetTra
         builder.Property(e => e.Status)
             .HasConversion<int>();
 
-        builder.Property(e => e.ReversalReason)
-            .HasMaxLength(1000);
-
         builder.Property(e => e.RowVersion)
             .IsRowVersion();
 
@@ -55,11 +52,6 @@ public class BudgetTransactionConfiguration : IEntityTypeConfiguration<BudgetTra
         builder.HasOne(e => e.BudgetItemAllocation)
             .WithMany()
             .HasForeignKey(e => e.BudgetItemAllocationId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(e => e.ReversalOf)
-            .WithMany()
-            .HasForeignKey(e => e.ReversalOfId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.Ignore(e => e.DomainEvents);

@@ -3,7 +3,7 @@ using ERP_Government.Domain.Procurement.Enums;
 
 namespace ERP_Government.Application.Procurement.Commands.GoodsReceiptNotes.CreateGRN;
 
-[Authorize(Policy = PermissionCodes.GoodsReceiptsCreate)]
+[Authorize(Policy = PermissionCodes.GoodsReceiptNotesCreate)]
 public record CreateGRNCommand(
     DateTime GRNDate,
     int PurchaseOrderId,

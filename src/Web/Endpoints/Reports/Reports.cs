@@ -108,13 +108,43 @@ public class Reports : IEndpointGroup
                     AsOfDate = (asOfDate ?? DateOnly.FromDateTime(DateTime.Today)).ToString("yyyy-MM-dd"),
                     FiscalPeriodId = fiscalPeriodId
                 });
-                var bsSections = new List<ReportSection>();
-                AddBalanceSheetSection(bsSections, "الأصول المتداولة", "Current Assets", bsResult.CurrentAssets);
-                AddBalanceSheetSection(bsSections, "الأصول غير المتداولة", "Non-current Assets", bsResult.NonCurrentAssets);
-                AddBalanceSheetSection(bsSections, "الخصوم المتداولة", "Current Liabilities", bsResult.CurrentLiabilities);
-                AddBalanceSheetSection(bsSections, "الخصوم غير المتداولة", "Non-current Liabilities", bsResult.NonCurrentLiabilities);
-                AddBalanceSheetSection(bsSections, "حقوق الملكية / صافي الأصول", "Equity / Net Assets", bsResult.Equity);
-                reportResult = new ReportResult { Currency = bsResult.Currency, GeneratedAt = bsResult.GeneratedAt, Sections = bsSections, PaperSize = pageSize, IsLandscape = isLandscape ?? true };
+
+                var col1Sections = new List<ReportSection>();
+                AddBalanceSheetSection(col1Sections, "الأصول المتداولة", "Current Assets", bsResult.CurrentAssets);
+                AddBalanceSheetSection(col1Sections, "الأصول غير المتداولة", "Non-current Assets", bsResult.NonCurrentAssets);
+
+                var col2Sections = new List<ReportSection>();
+                AddBalanceSheetSection(col2Sections, "الخصوم المتداولة", "Current Liabilities", bsResult.CurrentLiabilities);
+                AddBalanceSheetSection(col2Sections, "الخصوم غير المتداولة", "Non-current Liabilities", bsResult.NonCurrentLiabilities);
+                AddBalanceSheetSection(col2Sections, "حقوق الملكية / صافي الأصول", "Equity / Net Assets", bsResult.Equity);
+
+                var assetsTotal = (bsResult.Assets?.Total ?? 0) != 0
+                    ? bsResult.Assets!.Total
+                    : (bsResult.CurrentAssets?.Total ?? 0) + (bsResult.NonCurrentAssets?.Total ?? 0);
+                var liabilitiesAndEquityTotal = bsResult.LiabilitiesAndEquity != 0
+                    ? bsResult.LiabilitiesAndEquity
+                    : (bsResult.CurrentLiabilities?.Total ?? 0) + (bsResult.NonCurrentLiabilities?.Total ?? 0) + (bsResult.Equity?.Total ?? 0);
+
+                var allSections = new List<ReportSection>();
+                allSections.AddRange(col1Sections);
+                allSections.AddRange(col2Sections);
+
+                reportResult = new ReportResult
+                {
+                    Currency = bsResult.Currency,
+                    GeneratedAt = bsResult.GeneratedAt,
+                    Sections = allSections,
+                    IsTwoColumnLayout = true,
+                    Column1Sections = col1Sections,
+                    Column2Sections = col2Sections,
+                    Column1TotalTitle = "إجمالي الأصول",
+                    Column1Total = assetsTotal,
+                    Column2TotalTitle = "إجمالي الخصوم وحقوق الملكية",
+                    Column2Total = liabilitiesAndEquityTotal,
+                    IsBalanced = bsResult.Balanced,
+                    PaperSize = pageSize,
+                    IsLandscape = isLandscape ?? true
+                };
                 break;
             case "income-statement":
                 reportName = "Income Statement";
@@ -173,16 +203,18 @@ public class Reports : IEndpointGroup
         List<ReportSection> sections,
         string title,
         string titleEn,
-        BalanceSheetGroup group)
+        BalanceSheetGroup? group)
     {
-        foreach (var section in group.Sections.Where(section => section.Lines.Count > 0 || section.Total != 0))
+        if (group?.Sections is null) return;
+
+        foreach (var section in group.Sections.Where(section => (section.Lines?.Count ?? 0) > 0 || section.Total != 0))
         {
             sections.Add(new ReportSection
             {
                 Title = $"{title} - {section.Title}",
                 TitleEn = $"{titleEn} - {section.TitleEn}",
                 Lines = section.Lines
-                    .Select(line => new ReportLine
+                    ?.Select(line => new ReportLine
                     {
                         AccountCode = line.AccountCode ?? "",
                         AccountName = line.AccountName ?? "",
@@ -190,7 +222,7 @@ public class Reports : IEndpointGroup
                         Credit = line.Credit,
                         Balance = line.Balance
                     })
-                    .ToList(),
+                    .ToList() ?? [],
                 Total = section.Total
             });
         }

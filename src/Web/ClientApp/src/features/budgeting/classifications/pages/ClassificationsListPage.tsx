@@ -1,5 +1,5 @@
 import type { BudgetClassificationTreeDto } from '../../shared/types';
-import { useState, useCallback, useMemo, useRef, useEffect, type FormEvent, type KeyboardEvent } from 'react';
+import { useState, useCallback, useMemo, useRef, type FormEvent, type KeyboardEvent } from 'react';
 import { useClassificationsTree, useCreateClassification, useUpdateClassification, useToggleClassificationActive } from '../hooks/useClassifications';
 import { getExcludedDescendantIds } from '../utils/classification-utils';
 import { usePermission } from '../../../../shared/hooks/usePermission';
@@ -230,12 +230,10 @@ export default function ClassificationsListPage() {
 
   const tree = useMemo(() => (rawTree ? normalizeTree(rawTree) : []), [rawTree]);
 
-  useEffect(() => {
-    if (rawTree && rawTree !== prevTreeRef.current) {
-      setExpanded(getInitialExpanded(rawTree));
-      prevTreeRef.current = rawTree;
-    }
-  }, [rawTree]);
+  if (rawTree && rawTree !== prevTreeRef.current) {
+    prevTreeRef.current = rawTree;
+    setExpanded(getInitialExpanded(rawTree));
+  }
 
   const matchesSearch = useCallback(
     (node: BudgetClassificationTreeDto): boolean => {
@@ -372,8 +370,8 @@ export default function ClassificationsListPage() {
           notify({ type: 'success', title: 'تم تحديث الحالة بنجاح' });
           setToggleItem(null);
         },
-        onError: (err: any) => {
-          if (err?.status === 409) {
+        onError: (err: unknown) => {
+          if (err && typeof err === 'object' && 'status' in err && (err as { status: number }).status === 409) {
             notify({ type: 'error', title: 'تعارض في البيانات. جاري تحديث البيانات...' });
           } else {
             notify({ type: 'error', title: 'خطأ في تحديث الحالة' });

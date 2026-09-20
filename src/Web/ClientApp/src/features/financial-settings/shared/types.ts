@@ -269,25 +269,3 @@ export interface ProblemDetails {
   detail?: string;
   errors?: Record<string, string[]>;
 }
-
-// ─── Filter Types ────────────────────────────────────────────────────────────
-
-export interface FiscalYearFilters {
-  search?: string;
-  status?: FiscalYearStatus | null;
-  isActive?: boolean;
-}
-
-export interface ExchangeRateFilters {
-  search?: string;
-  currencyId?: number | null;
-  rateType?: ExchangeRateType | null;
-  fromDate?: string;
-  toDate?: string;
-  isActive?: boolean;
-}
-
-export interface ClosingEntryFilters {
-  fiscalYearId?: number | null;
-  status?: ClosingEntryStatus | null;
-}

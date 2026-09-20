@@ -21,6 +21,15 @@ public static class RolePermissionSeedData
         foreach (var p in allPerms)
             rolePerms.Add(new RolePermission { RoleId = adminRole.Id, PermissionId = p.Id });
 
+        // SYS_MGR — مسؤول النظام: إدارة المستخدمين والأمان + وثائق + خلفية
+        var sysMgr = roles.First(r => r.Code == "SYS_MGR");
+        foreach (var p in allPerms.Where(p =>
+            p.Code.StartsWith("Users.") || p.Code.StartsWith("Roles.") ||
+            p.Code.StartsWith("Permissions.") || p.Code.StartsWith("ApprovalRules.") ||
+            p.Code.StartsWith("Documents.") || p.Code.StartsWith("BackgroundJobs.") ||
+            p.Code.StartsWith("Notifications.") || p.Code.StartsWith("Reports.")))
+            rolePerms.Add(new RolePermission { RoleId = sysMgr.Id, PermissionId = p.Id });
+
         // FIN_MGR — محاسبة + موازنة + مدفوعات
         var finMgr = roles.First(r => r.Code == "FIN_MGR");
         foreach (var p in allPerms.Where(p =>
@@ -35,7 +44,7 @@ public static class RolePermissionSeedData
             p.Code.StartsWith("Accounting.") || p.Code.StartsWith("FiscalYears.") ||
             p.Code.StartsWith("FiscalPeriods.") || p.Code.StartsWith("Currencies.") ||
             p.Code.StartsWith("ExchangeRates.") || p.Code.StartsWith("ClosingEntries.") ||
-            p.Code.StartsWith("DocumentSequences.") ||
+            p.Code.StartsWith("DocumentSequences.") || p.Code == "Documents.View" ||
             p.Code.StartsWith("Reports.") || p.Code.StartsWith("Reporting.")))
             rolePerms.Add(new RolePermission { RoleId = finMgr.Id, PermissionId = p.Id });
 
@@ -44,6 +53,7 @@ public static class RolePermissionSeedData
         foreach (var p in allPerms.Where(p =>
             p.Code.StartsWith("Accounting.") || p.Code.StartsWith("FiscalYears.") ||
             p.Code.StartsWith("FiscalPeriods.") || p.Code.StartsWith("ClosingEntries.") ||
+            p.Code == "Documents.View" ||
             p.Code.StartsWith("Reports.") || p.Code.StartsWith("Reporting.") || p.Code.StartsWith("Currencies.") ||
             p.Code.StartsWith("ExchangeRates.")))
             rolePerms.Add(new RolePermission { RoleId = acctSr.Id, PermissionId = p.Id });
@@ -53,7 +63,8 @@ public static class RolePermissionSeedData
         foreach (var p in allPerms.Where(p =>
             p.Code.StartsWith("Accounting.Journals.") || p.Code.StartsWith("Accounting.JournalEntries.") ||
             p.Code.StartsWith("Accounting.ChartOfAccounts.") || p.Code.StartsWith("Accounting.Templates.") ||
-            p.Code.StartsWith("Accounting.RecurringEntries.") || p.Code.StartsWith("Reports.") || p.Code.StartsWith("Reporting.")))
+            p.Code.StartsWith("Accounting.RecurringEntries.") || p.Code == "Documents.View" ||
+            p.Code.StartsWith("Reports.") || p.Code.StartsWith("Reporting.")))
             rolePerms.Add(new RolePermission { RoleId = acct.Id, PermissionId = p.Id });
 
         // AUDITOR — مراجع: قراءة + تقارير فقط
@@ -71,6 +82,7 @@ public static class RolePermissionSeedData
             p.Code.StartsWith("BudgetClassifications.") || p.Code.StartsWith("BudgetTypes.") ||
             p.Code.StartsWith("BudgetTransactions.") ||
             p.Code.StartsWith("Encumbrances.") ||
+            p.Code == "Documents.View" ||
             p.Code.StartsWith("Funds.") || p.Code.StartsWith("Reports.")))
             rolePerms.Add(new RolePermission { RoleId = budMgr.Id, PermissionId = p.Id });
 
@@ -82,6 +94,7 @@ public static class RolePermissionSeedData
             (p.Code.StartsWith("BudgetItemAllocations.") && !p.Code.EndsWith(".Delete")) ||
             (p.Code.StartsWith("BudgetClassifications.") && p.Code.EndsWith(".View")) ||
             (p.Code.StartsWith("BudgetTypes.") && p.Code.EndsWith(".View")) ||
+            p.Code == "Documents.View" ||
             p.Code.StartsWith("Funds.") && p.Code.EndsWith(".View")))
             rolePerms.Add(new RolePermission { RoleId = budOff.Id, PermissionId = p.Id });
 
@@ -91,7 +104,7 @@ public static class RolePermissionSeedData
             p.Code.StartsWith("PaymentOrders.") || p.Code.StartsWith("Payments.") ||
             p.Code.StartsWith("BankAccounts.") ||
             p.Code.StartsWith("Currencies.") || p.Code.StartsWith("FiscalYears.") || p.Code.StartsWith("FiscalPeriods.") ||
-            p.Code.StartsWith("DisbursementRequests.") ||
+            p.Code.StartsWith("DisbursementRequests.") || p.Code == "Documents.View" ||
             p.Code.StartsWith("Reports.")))
             rolePerms.Add(new RolePermission { RoleId = payMgr.Id, PermissionId = p.Id });
 
@@ -100,7 +113,8 @@ public static class RolePermissionSeedData
         foreach (var p in allPerms.Where(p =>
             (p.Code.StartsWith("PaymentOrders.") && (p.Code.EndsWith(".View") || p.Code.EndsWith(".Create") || p.Code.EndsWith(".Submit"))) ||
             (p.Code.StartsWith("DisbursementRequests.") && (p.Code.EndsWith(".View") || p.Code.EndsWith(".Create") || p.Code.EndsWith(".Submit"))) ||
-            (p.Code.StartsWith("BankAccounts.") && p.Code.EndsWith(".View"))))
+            (p.Code.StartsWith("BankAccounts.") && p.Code.EndsWith(".View")) ||
+            p.Code == "Documents.View"))
             rolePerms.Add(new RolePermission { RoleId = payOff.Id, PermissionId = p.Id });
 
         // AccountsManager — مدير الحسابات: توقيع أول على طلبات الصرف + موازنة شاملة + محاسبة + مدفوعات
@@ -108,6 +122,7 @@ public static class RolePermissionSeedData
         foreach (var p in allPerms.Where(p =>
             p.Code.StartsWith("DisbursementRequests.") || p.Code.StartsWith("PaymentOrders.") ||
             p.Code.StartsWith("Payments.") || p.Code.StartsWith("BankAccounts.") ||
+            p.Code == "Documents.View" ||
             p.Code.StartsWith("Reports.") ||
             p.Code.StartsWith("Budgets.") || p.Code.StartsWith("BudgetItems.") ||
             p.Code.StartsWith("BudgetItemAllocations.") ||
@@ -126,7 +141,8 @@ public static class RolePermissionSeedData
         var authOff = roles.First(r => r.Code == "AuthorizingOfficer");
         foreach (var p in allPerms.Where(p =>
             p.Code.StartsWith("DisbursementRequests.") || p.Code.StartsWith("PaymentOrders.") ||
-            p.Code.StartsWith("BankAccounts.") || p.Code.StartsWith("Reports.")))
+            p.Code.StartsWith("BankAccounts.") || p.Code == "Documents.View" ||
+            p.Code.StartsWith("Reports.")))
             rolePerms.Add(new RolePermission { RoleId = authOff.Id, PermissionId = p.Id });
 
         // PROC_MGR — مدير المشتريات
@@ -134,7 +150,8 @@ public static class RolePermissionSeedData
         foreach (var p in allPerms.Where(p =>
             p.Code.StartsWith("Parties.") || p.Code.StartsWith("PurchaseRequests.") ||
             p.Code.StartsWith("RFQ.") || p.Code.StartsWith("Quotations.") ||
-            p.Code.StartsWith("PurchaseOrders.") || p.Code.StartsWith("Reports.")))
+            p.Code.StartsWith("PurchaseOrders.") || p.Code == "Documents.View" ||
+            p.Code.StartsWith("Reports.")))
             rolePerms.Add(new RolePermission { RoleId = procMgr.Id, PermissionId = p.Id });
 
         // PROC_OFF — موظف مشتريات
@@ -144,7 +161,8 @@ public static class RolePermissionSeedData
             (p.Code.StartsWith("PurchaseRequests.") && (p.Code.EndsWith(".View") || p.Code.EndsWith(".Create") || p.Code.EndsWith(".Submit"))) ||
             (p.Code.StartsWith("RFQ.") && (p.Code.EndsWith(".View") || p.Code.EndsWith(".Create"))) ||
             (p.Code.StartsWith("Quotations.") && p.Code.EndsWith(".View")) ||
-            (p.Code.StartsWith("PurchaseOrders.") && p.Code.EndsWith(".View"))))
+            (p.Code.StartsWith("PurchaseOrders.") && p.Code.EndsWith(".View")) ||
+            p.Code == "Documents.View"))
             rolePerms.Add(new RolePermission { RoleId = procOff.Id, PermissionId = p.Id });
 
         // HR_MGR — مدير الموارد البشرية
@@ -152,6 +170,7 @@ public static class RolePermissionSeedData
         foreach (var p in allPerms.Where(p =>
             p.Code.StartsWith("Employees.") || p.Code.StartsWith("OrgUnits.") ||
             p.Code.StartsWith("CostCenters.") || p.Code.StartsWith("Projects.") ||
+            p.Code == "Documents.View" ||
             p.Code.StartsWith("Reports.")))
             rolePerms.Add(new RolePermission { RoleId = hrMgr.Id, PermissionId = p.Id });
 
@@ -162,6 +181,7 @@ public static class RolePermissionSeedData
             p.Code.StartsWith("AssetTransfers.") || p.Code.StartsWith("AssetDisposals.") ||
             p.Code.StartsWith("AssetRevaluations.") || p.Code.StartsWith("AssetImpairments.") ||
             p.Code.StartsWith("AssetDepreciation.") || p.Code.StartsWith("AssetCounts.") ||
+            p.Code == "Documents.View" ||
             p.Code.StartsWith("Reports.")))
             rolePerms.Add(new RolePermission { RoleId = asstMgr.Id, PermissionId = p.Id });
 
@@ -171,7 +191,9 @@ public static class RolePermissionSeedData
             p.Code.StartsWith("Items.") || p.Code.StartsWith("ItemCategories.") ||
             p.Code.StartsWith("Units.") || p.Code.StartsWith("Warehouses.") ||
             p.Code.StartsWith("Locations.") || p.Code.StartsWith("GoodsReceiptNotes.") ||
+            p.Code.StartsWith("PurchaseOrders.") && p.Code.EndsWith(".View") ||
             p.Code.StartsWith("StockTakes.") || p.Code.StartsWith("StockTransactions.") ||
+            p.Code == "Documents.View" ||
             p.Code.StartsWith("Reports.")))
             rolePerms.Add(new RolePermission { RoleId = invMgr.Id, PermissionId = p.Id });
 
@@ -179,7 +201,9 @@ public static class RolePermissionSeedData
         var revMgr = roles.First(r => r.Code == "REV_MGR");
         foreach (var p in allPerms.Where(p =>
             p.Code.StartsWith("RevenueClaims.") || p.Code.StartsWith("CollectionOrders.") ||
-            p.Code.StartsWith("ReceiptVouchers.") || p.Code.StartsWith("DepositSlips.") || p.Code.StartsWith("Checks.") || p.Code.StartsWith("Reports.") || p.Code.StartsWith("Reporting.")))
+            p.Code.StartsWith("ReceiptVouchers.") || p.Code.StartsWith("DepositSlips.") || p.Code.StartsWith("Checks.") ||
+            p.Code == "Documents.View" ||
+            p.Code.StartsWith("Reports.") || p.Code.StartsWith("Reporting.")))
             rolePerms.Add(new RolePermission { RoleId = revMgr.Id, PermissionId = p.Id });
 
         // VIEWER — مستعرض: قراءة فقط
@@ -189,7 +213,15 @@ public static class RolePermissionSeedData
             p.Code.StartsWith("Reports.") || p.Code.StartsWith("Accounting.Reports.")))
             rolePerms.Add(new RolePermission { RoleId = viewer.Id, PermissionId = p.Id });
 
-        return (allPerms, rolePerms);
+        // Dashboard — every role may open the dashboard; each section inside the
+        // dashboard is still gated by the owning module's permission.
+        var dashboardView = allPerms.First(p => p.Code == PermissionCodes.DashboardView);
+        foreach (var role in roles)
+            rolePerms.Add(new RolePermission { RoleId = role.Id, PermissionId = dashboardView.Id });
+
+        return (allPerms, rolePerms
+            .DistinctBy(rp => (rp.RoleId, rp.PermissionId))
+            .ToList());
     }
 
     private static List<SecurityPermission> GetAllPermissionCodes()
@@ -225,7 +257,7 @@ public static class RolePermissionSeedData
             Make("BudgetTypes.View"), Make("BudgetTypes.Create"), Make("BudgetTypes.Update"), Make("BudgetTypes.ToggleActive"),
             Make("BudgetTransactions.View"), Make("BudgetTransactions.Create"), Make("BudgetTransactions.Update"), Make("BudgetTransactions.Delete"),
             Make("BudgetTransactions.Submit"), Make("BudgetTransactions.Approve"), Make("BudgetTransactions.Post"),
-            Make("BudgetTransactions.Cancel"), Make("BudgetTransactions.Reverse"),
+            Make("BudgetTransactions.Cancel"),
             Make("BudgetItemAllocations.View"), Make("BudgetItemAllocations.Create"), Make("BudgetItemAllocations.Update"), Make("BudgetItemAllocations.Delete"),
             Make("Encumbrances.View"), Make("Encumbrances.Create"), Make("Encumbrances.Submit"), Make("Encumbrances.Approve"),
             Make("Encumbrances.Activate"), Make("Encumbrances.Release"), Make("Encumbrances.Suspend"), Make("Encumbrances.Close"), Make("Encumbrances.Cancel"), Make("Encumbrances.Reverse"),
@@ -239,6 +271,8 @@ public static class RolePermissionSeedData
             Make("Quotations.View"), Make("Quotations.Create"),
             Make("PurchaseOrders.View"), Make("PurchaseOrders.Create"), Make("PurchaseOrders.Submit"),
             Make("PurchaseOrders.Approve"), Make("PurchaseOrders.Issue"), Make("PurchaseOrders.Close"), Make("PurchaseOrders.Cancel"),
+            Make("SupplierInvoices.View"), Make("SupplierInvoices.Create"), Make("SupplierInvoices.Submit"),
+            Make("SupplierInvoices.Match"), Make("SupplierInvoices.AcceptWithNotes"), Make("SupplierInvoices.Cancel"),
 
             // Payments
             Make("BankAccounts.View"), Make("BankAccounts.Create"), Make("BankAccounts.Update"), Make("BankAccounts.Activate"), Make("BankAccounts.Deactivate"),
@@ -283,7 +317,7 @@ public static class RolePermissionSeedData
             Make("Units.View"), Make("Units.Create"), Make("Units.Update"),
             Make("Warehouses.View"), Make("Warehouses.Create"), Make("Warehouses.Update"),
             Make("Locations.View"), Make("Locations.Create"), Make("Locations.Update"),
-            Make("GoodsReceiptNotes.View"), Make("GoodsReceiptNotes.Create"), Make("GoodsReceiptNotes.Approve"),
+            Make("GoodsReceiptNotes.View"), Make("GoodsReceiptNotes.Create"), Make("GoodsReceiptNotes.Approve"), Make("GoodsReceiptNotes.Reject"),
             Make("StockTakes.View"), Make("StockTakes.Create"), Make("StockTakes.Start"), Make("StockTakes.Complete"), Make("StockTakes.Approve"),
             Make("StockTransactions.View"),
 
@@ -329,11 +363,17 @@ public static class RolePermissionSeedData
             // Background Jobs
             Make("BackgroundJobs.View"), Make("BackgroundJobs.Manage"),
 
+            // Documents
+            Make("Documents.View"), Make("Documents.Upload"), Make("Documents.Delete"), Make("Documents.Download"),
+
             // FinancialControl
             Make("FinancialControl.LapseYear"), Make("FinancialControl.ApproveFinalAccount"),
 
             // Notifications
             Make("Notifications.View"), Make("Notifications.MarkRead"), Make("Notifications.Delete"), Make("Notifications.Create"),
+
+            // Dashboard
+            Make("Dashboard.View"),
         ];
     }
 

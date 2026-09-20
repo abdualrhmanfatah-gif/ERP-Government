@@ -3,7 +3,6 @@ using ERP_Government.Application.Budgeting.Commands.BudgetTransactions.CancelBud
 using ERP_Government.Application.Budgeting.Commands.BudgetTransactions.CreateBudgetTransaction;
 using ERP_Government.Application.Budgeting.Commands.BudgetTransactions.DeleteBudgetTransaction;
 using ERP_Government.Application.Budgeting.Commands.BudgetTransactions.PostBudgetTransaction;
-using ERP_Government.Application.Budgeting.Commands.BudgetTransactions.ReverseBudgetTransaction;
 using ERP_Government.Application.Budgeting.Commands.BudgetTransactions.SubmitBudgetTransaction;
 using ERP_Government.Application.Budgeting.Commands.BudgetTransactions.UpdateBudgetTransaction;
 using ERP_Government.Application.Budgeting.Queries.BudgetTransactions.GetBudgetTransactionById;
@@ -52,11 +51,6 @@ public class BudgetTransactions : IEndpointGroup
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.BudgetTransactionsCancel);
-
-        groupBuilder.MapPatch("/{id:int}/reverse", ReverseBudgetTransaction)
-            .Produces(StatusCodes.Status201Created)
-            .Produces(StatusCodes.Status400BadRequest)
-            .RequireAuthorization(PermissionCodes.BudgetTransactionsReverse);
     }
 
     public static async Task<List<BudgetTransactionListItemDto>> GetBudgetTransactions(
@@ -132,17 +126,6 @@ public class BudgetTransactions : IEndpointGroup
         if (!result.Succeeded)
             return result.ToProblemDetails();
         return Results.NoContent();
-    }
-
-    public static async Task<IResult> ReverseBudgetTransaction(
-        [FromServices] ISender sender,
-        int id,
-        [FromBody] BudgetTransactionActionRequest body)
-    {
-        var result = await sender.Send(new ReverseBudgetTransactionCommand(id, body.RowVersion, body.Reason));
-        if (!result.Succeeded)
-            return result.ToProblemDetails();
-        return Results.Created($"/api/BudgetTransactions/{result.Value}", result.Value);
     }
 }
 

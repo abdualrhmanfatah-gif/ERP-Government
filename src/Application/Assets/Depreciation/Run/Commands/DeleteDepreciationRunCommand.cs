@@ -17,17 +17,20 @@ public class DeleteDepreciationRunCommandHandler(IApplicationDbContext context)
 {
     public async Task<Result> Handle(DeleteDepreciationRunCommand request, CancellationToken ct)
     {
-        var run = await context.DepreciationRuns
-            .Include(r => r.ScheduleLines)
+        var run = await context.AssetDepreciationRuns
             .FirstOrDefaultAsync(r => r.Id == request.RunId, ct);
 
         if (run is null)
             return Failure(ErrorCodes.Assets.DepreciationRunNotFound, "عملية الإهلاك غير موجودة");
-        if (run.Status != DepreciationRunStatus.Draft)
+        if (run.Status != AssetDepreciationRunStatus.Draft)
             return Failure(ErrorCodes.Assets.InvalidStatusTransition, "لا يمكن حذف العملية إلا من حالة مسودة");
 
-        context.DepreciationScheduleLines.RemoveRange(run.ScheduleLines);
-        context.DepreciationRuns.Remove(run);
+        var scheduleLines = await context.DepreciationScheduleLines
+            .Where(s => s.DepreciationRunId == run.Id)
+            .ToListAsync(ct);
+
+        context.DepreciationScheduleLines.RemoveRange(scheduleLines);
+        context.AssetDepreciationRuns.Remove(run);
         await context.SaveChangesAsync(ct);
         return Result.Success();
     }

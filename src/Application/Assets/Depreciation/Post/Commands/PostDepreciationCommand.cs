@@ -13,16 +13,21 @@ public class PostDepreciationCommandHandler(IApplicationDbContext context)
 {
     public async Task<Result<int>> Handle(PostDepreciationCommand request, CancellationToken ct)
     {
-        var run = await context.DepreciationRuns
-            .Include(r => r.ScheduleLines)
-                .ThenInclude(s => s.Asset)
+        var run = await context.AssetDepreciationRuns
             .FirstOrDefaultAsync(r => r.Id == request.RunId, ct);
 
         if (run is null)
             return Failure(ErrorCodes.Assets.DepreciationRunNotFound, ErrorCategory.NotFound, "عملية الإهلاك غير موجودة");
-        if (run.Status != DepreciationRunStatus.Draft)
+        if (run.Status != AssetDepreciationRunStatus.Draft)
             return Failure(ErrorCodes.Assets.InvalidStatusTransition, ErrorCategory.Validation, "لا يمكن ترحيل العملية إلا من حالة مسودة");
-        if (run.ScheduleLines.Count == 0 || run.TotalDepreciation <= 0)
+
+        var scheduleLines = await context.DepreciationScheduleLines
+            .Include(s => s.Asset)
+            .Where(s => s.DepreciationRunId == run.Id)
+            .ToListAsync(ct);
+
+        var totalDepreciation = scheduleLines.Sum(s => s.Amount);
+        if (scheduleLines.Count == 0 || totalDepreciation <= 0)
             return Failure(ErrorCodes.Assets.NoSchedulesToPost, ErrorCategory.Validation, "لا توجد تفاصيل إهلاك قابلة للترحيل");
 
         var period = await context.FiscalPeriods.FindAsync([run.FiscalPeriodId], ct);
@@ -31,14 +36,14 @@ public class PostDepreciationCommandHandler(IApplicationDbContext context)
         if (period.IsLockedForPosting || !period.IsActive)
             return Failure(ErrorCodes.Accounting.PeriodClosed, ErrorCategory.Validation, "الفترة المالية مغلقة أو غير مفعلة للترحيل");
 
-        var groupIds = run.ScheduleLines.Select(s => s.Asset!.AssetGroupId).Distinct().ToList();
+        var groupIds = scheduleLines.Select(s => s.Asset!.AssetGroupId).Distinct().ToList();
         var groups = await context.AssetGroups
             .Where(g => groupIds.Contains(g.Id))
             .ToDictionaryAsync(g => g.Id, ct);
 
         var errors = new List<string>();
         var accountIds = new HashSet<int>();
-        foreach (var schedule in run.ScheduleLines.Where(s => s.Amount > 0))
+        foreach (var schedule in scheduleLines.Where(s => s.Amount > 0))
         {
             var group = groups.GetValueOrDefault(schedule.Asset!.AssetGroupId);
             if (group?.DepreciationExpenseAccountId is null || group.AccumulatedDepreciationAccountId is null)
@@ -58,7 +63,7 @@ public class PostDepreciationCommandHandler(IApplicationDbContext context)
         if (validAccountCount != accountIds.Count)
             return Failure(ErrorCodes.Accounting.AccountNotPostable, ErrorCategory.Validation, "أحد حسابات قيد الإهلاك غير قابل للترحيل أو غير نشط");
 
-        run.Status = DepreciationRunStatus.Posting;
+        run.Status = AssetDepreciationRunStatus.Posting;
         run.AddDomainEvent(new DepreciationPosted
         {
             SourceEntityId = run.Id,

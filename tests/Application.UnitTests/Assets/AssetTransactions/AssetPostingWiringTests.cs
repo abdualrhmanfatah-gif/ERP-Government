@@ -2,6 +2,7 @@ using ERP_Government.Application.Accounting.Integration.Assets;
 using ERP_Government.Application.Assets.AssetTransactions.Disposals.Commands;
 using ERP_Government.Application.Assets.AssetTransactions.Impairments.Commands;
 using ERP_Government.Application.Common.Errors;
+using ERP_Government.Application.Common.Interfaces;
 using ERP_Government.Application.FinancialSettings.Common.Services;
 using ERP_Government.Domain.Accounting.Entities;
 using ERP_Government.Domain.Assets.Entities;
@@ -21,6 +22,7 @@ public class AssetPostingWiringTests
 {
     private ApplicationDbContext _context = null!;
     private Mock<IDocumentSequenceService> _sequence = null!;
+    private Mock<IAssetValuationService> _valuationService = null!;
 
     [SetUp]
     public void SetUp()
@@ -34,6 +36,18 @@ public class AssetPostingWiringTests
         _sequence = new Mock<IDocumentSequenceService>();
         _sequence.Setup(s => s.GenerateNextNumberAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync("DOC-000001");
+
+        _valuationService = new Mock<IAssetValuationService>();
+        _valuationService.Setup(s => s.GetValueAsync(It.IsAny<int>(), It.IsAny<DateOnly?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((int assetId, DateOnly? asOf, CancellationToken ct) =>
+            {
+                return assetId switch
+                {
+                    1 => new AssetValuation(AccumulatedDepreciation: 200m, CurrentValue: 1000m, IsFullyDepreciated: false),
+                    3 => new AssetValuation(AccumulatedDepreciation: 0m, CurrentValue: 1000m, IsFullyDepreciated: false),
+                    _ => new AssetValuation(0, 0, false)
+                };
+            });
 
         for (var i = 1; i <= 6; i++)
             _context.Accounts.Add(new Account { Id = i, Code = $"5{i:000}", Name = $"حساب {i}", AccountGroupId = 1, IsPostable = true, IsActive = true });
@@ -52,9 +66,9 @@ public class AssetPostingWiringTests
         });
 
         _context.Assets.AddRange(
-            new Asset { Id = 1, Code = "AST-1", Name = "للبيع", AssetGroupId = 1, CurrencyId = 1, OriginalValue = 1200m, AccumulatedDepreciation = 200m, Status = "Active" },
+            new Asset { Id = 1, Code = "AST-1", Name = "للبيع", AssetGroupId = 1, CurrencyId = 1, OriginalValue = 1200m, Status = "Active" },
             new Asset { Id = 2, Code = "AST-2", Name = "للتقييم", AssetGroupId = 1, CurrencyId = 1, OriginalValue = 1200m, Status = "Active" },
-            new Asset { Id = 3, Code = "AST-3", Name = "لانخفاض القيمة", AssetGroupId = 1, CurrencyId = 1, OriginalValue = 1000m, CurrentValue = 1000m, Status = "Active" });
+            new Asset { Id = 3, Code = "AST-3", Name = "لانخفاض القيمة", AssetGroupId = 1, CurrencyId = 1, OriginalValue = 1000m, Status = "Active" });
 
         _context.SaveChanges();
     }
@@ -63,9 +77,9 @@ public class AssetPostingWiringTests
     public void TearDown() => _context.Dispose();
 
     [Test]
-    public async Task CreateDisposal_DerivesNetProceedsAndGainLossFromStoredSnapshots()
+    public async Task CreateDisposal_DerivesNetProceedsAndGainLossFromValuationService()
     {
-        var handler = new CreateAssetDisposalCommandHandler(_context, _sequence.Object);
+        var handler = new CreateAssetDisposalCommandHandler(_context, _sequence.Object, _valuationService.Object);
 
         var result = await handler.Handle(new CreateAssetDisposalCommand(
             AssetId: 1, TransactionDate: new DateOnly(2026, 9, 1),
@@ -85,14 +99,14 @@ public class AssetPostingWiringTests
     [Test]
     public async Task PostDisposal_EmitsEventAndConsumerAppliesEntryAndCardEffect()
     {
-        var create = new CreateAssetDisposalCommandHandler(_context, _sequence.Object);
+        var create = new CreateAssetDisposalCommandHandler(_context, _sequence.Object, _valuationService.Object);
         var transactionId = (await create.Handle(new CreateAssetDisposalCommand(
             1, new DateOnly(2026, 9, 1), 1500m, 100m, null, null, null), CancellationToken.None)).Value;
 
         var approve = new ApproveAssetDisposalCommandHandler(_context);
         await approve.Handle(new ApproveAssetDisposalCommand(transactionId), CancellationToken.None);
 
-        var post = new PostAssetDisposalCommandHandler(_context);
+        var post = new PostAssetDisposalCommandHandler(_context, _valuationService.Object);
         var postResult = await post.Handle(new PostAssetDisposalCommand(transactionId), CancellationToken.None);
 
         postResult.Succeeded.ShouldBeTrue();
@@ -105,7 +119,7 @@ public class AssetPostingWiringTests
         domainEvent.NetBookValue.ShouldBe(1000m);
         domainEvent.PeriodId.ShouldBe(1);
 
-        var consumer = new AssetDisposedHandler(_context, _sequence.Object);
+        var consumer = new AssetDisposedHandler(_context, _sequence.Object, _valuationService.Object);
         await consumer.Handle(domainEvent, CancellationToken.None);
 
         transaction.Status.ShouldBe(AssetTransactionStatus.Posted);
@@ -133,7 +147,7 @@ public class AssetPostingWiringTests
         });
         _context.SaveChanges();
 
-        var handler = new ReverseAssetImpairmentCommandHandler(_context, _sequence.Object);
+        var handler = new ReverseAssetImpairmentCommandHandler(_context, _sequence.Object, _valuationService.Object);
         var result = await handler.Handle(new ReverseAssetImpairmentCommand(20), CancellationToken.None);
 
         result.Succeeded.ShouldBeTrue();
@@ -145,7 +159,6 @@ public class AssetPostingWiringTests
         reversalDetail.ReversalOfTransactionId.ShouldBe(20);
 
         original.Status.ShouldBe(AssetTransactionStatus.Reversed);
-        _context.Assets.Single(a => a.Id == 3).CurrentValue.ShouldBe(1000m);
 
         var domainEvent = reversal.DomainEvents.OfType<AssetImpairmentReversed>().Single();
         domainEvent.SourceEntityId.ShouldBe(reversal.Id);
@@ -171,7 +184,7 @@ public class AssetPostingWiringTests
         });
         _context.SaveChanges();
 
-        var handler = new ReverseAssetImpairmentCommandHandler(_context, _sequence.Object);
+        var handler = new ReverseAssetImpairmentCommandHandler(_context, _sequence.Object, _valuationService.Object);
         await handler.Handle(new ReverseAssetImpairmentCommand(20), CancellationToken.None);
 
         original.Status = AssetTransactionStatus.Posted;

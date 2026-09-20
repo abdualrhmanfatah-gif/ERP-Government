@@ -39,8 +39,6 @@ public class GetBudgetTransactionByIdQueryHandler(
             ApprovedBy = entity.ApprovedBy,
             PostedAt = entity.PostedAt,
             PostedBy = entity.PostedBy,
-            ReversalOfId = entity.ReversalOfId,
-            ReversalReason = entity.ReversalReason,
             RowVersion = entity.RowVersion,
             Created = entity.Created
         });

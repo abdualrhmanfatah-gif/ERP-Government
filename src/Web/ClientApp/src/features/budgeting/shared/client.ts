@@ -1,54 +1,38 @@
-// Budgeting Shared Client — typed API functions + cache key factory
-// Matches backend endpoints from specs/046-budget-ledger-redesign
+// Budgeting Shared Client — generated NSwag clients on the canonical apiFetchFn
+// transport for the sub-clients consumed by feature hooks.
 
+import {
+  BudgetClassificationToggleActiveRequest,
+  BudgetClassificationsClient,
+  BudgetTypeToggleActiveRequest,
+  BudgetTypesClient,
+  CreateBudgetClassificationRequest,
+  CreateBudgetTypeRequest,
+  CreateFundRequest,
+  FundToggleActiveRequest,
+  FundsClient,
+  UpdateBudgetClassificationRequest,
+  UpdateBudgetTypeRequest,
+  UpdateFundRequest,
+} from '../../../web-api-client';
+import { apiFetchFn } from '@/shared/api/http';
 import type {
   BudgetTypeDto,
   FundDto,
   BudgetClassificationDto,
   BudgetClassificationTreeDto,
-  BudgetDto,
-  BudgetItemDto,
-  EncumbranceDto,
-  EncumbranceDetailDto,
   CreateBudgetTypeCommand,
   UpdateBudgetTypeCommand,
   ToggleBudgetTypeActiveCommand,
   CreateFundCommand,
   UpdateFundCommand,
-  ProblemDetails,
 } from './types';
 
-// ─── Error Handling ───────────────────────────────────────────────────────────
+const budgetTypes = new BudgetTypesClient(undefined, apiFetchFn);
+const funds = new FundsClient(undefined, apiFetchFn);
+const classifications = new BudgetClassificationsClient(undefined, apiFetchFn);
 
-export class ApiError extends Error {
-  constructor(
-    public readonly status: number,
-    public readonly problemDetails: ProblemDetails,
-  ) {
-    super(problemDetails.detail ?? problemDetails.title ?? `HTTP ${status}`);
-    this.name = 'ApiError';
-  }
-}
 
-async function handleResponse<T>(response: Response): Promise<T> {
-  if (!response.ok) {
-    let problemDetails: ProblemDetails;
-    try {
-      problemDetails = await response.json();
-    } catch {
-      problemDetails = { status: response.status, detail: response.statusText };
-    }
-    throw new ApiError(response.status, problemDetails);
-  }
-  if (response.status === 204) return undefined as T;
-  return response.json();
-}
-
-function buildQuery(params: Record<string, unknown>): string {
-  const entries = Object.entries(params).filter(([, v]) => v !== undefined && v !== null);
-  if (entries.length === 0) return '';
-  return '?' + new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString();
-}
 
 // ─── Cache Key Factory ────────────────────────────────────────────────────────
 
@@ -92,88 +76,86 @@ export const budgetingKeys = {
 // ─── BudgetTypes Client ───────────────────────────────────────────────────────
 
 export const budgetTypesClient = {
-  async list(isActive?: boolean): Promise<BudgetTypeDto[]> {
-    return handleResponse(
-      await fetch(`/api/BudgetTypes${buildQuery({ isActive })}`),
-    );
+  // The backend list endpoint exposes no filter parameter; callers filter locally.
+  async list(_isActive?: boolean): Promise<BudgetTypeDto[]> {
+    return (await budgetTypes.budgetTypesAll()) as unknown as BudgetTypeDto[];
   },
 
   async getById(id: number): Promise<BudgetTypeDto> {
-    return handleResponse(await fetch(`/api/BudgetTypes/${id}`));
+    return (await budgetTypes.budgetTypesGET(id)) as unknown as BudgetTypeDto;
   },
 
-  async create(data: CreateBudgetTypeCommand): Promise<{ id: number }> {
-    return handleResponse(
-      await fetch('/api/BudgetTypes', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      }),
-    );
+  async create(data: CreateBudgetTypeCommand): Promise<number> {
+    return budgetTypes.budgetTypesPOST(new CreateBudgetTypeRequest({
+      code: data.code,
+      name: data.name,
+      description: data.description,
+      controlMethod: data.controlMethod,
+      allowOverrun: data.allowOverrun,
+    }));
   },
 
   async update(id: number, data: UpdateBudgetTypeCommand): Promise<void> {
-    return handleResponse(
-      await fetch(`/api/BudgetTypes/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, id }),
-      }),
-    );
+    await budgetTypes.budgetTypesPUT(id, new UpdateBudgetTypeRequest({
+      code: data.code,
+      name: data.name,
+      description: data.description,
+      controlMethod: data.controlMethod,
+      allowOverrun: data.allowOverrun,
+      rowVersion: data.rowVersion,
+    }));
   },
 
   async toggleActive(id: number, data: ToggleBudgetTypeActiveCommand): Promise<void> {
-    return handleResponse(
-      await fetch(`/api/BudgetTypes/${id}/toggle-active`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, id }),
-      }),
-    );
+    await budgetTypes.toggleActivePATCH2(id, new BudgetTypeToggleActiveRequest({
+      rowVersion: data.rowVersion,
+    }));
   },
 };
 
 // ─── Funds Client ─────────────────────────────────────────────────────────────
 
 export const fundsClient = {
-  async list(isActive?: boolean): Promise<FundDto[]> {
-    return handleResponse(
-      await fetch(`/api/Funds${buildQuery({ isActive })}`),
-    );
+  // The backend list endpoint exposes no filter parameter; callers filter locally.
+  async list(_isActive?: boolean): Promise<FundDto[]> {
+    return (await funds.fundsAll()) as unknown as FundDto[];
   },
 
   async getById(id: number): Promise<FundDto> {
-    return handleResponse(await fetch(`/api/Funds/${id}`));
+    return (await funds.fundsGET(id)) as unknown as FundDto;
   },
 
-  async create(data: CreateFundCommand): Promise<{ id: number }> {
-    return handleResponse(
-      await fetch('/api/Funds', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      }),
-    );
+  // NOTE: the backend request field is DefaultRevenueAccountId; the feature type
+  // keeps its historical DefaultRevenueDebitAccountId name and is mapped here.
+  async create(data: CreateFundCommand): Promise<number> {
+    return funds.fundsPOST(new CreateFundRequest({
+      fundNumber: data.fundNumber,
+      fundName: data.fundName,
+      fundType: data.fundType,
+      fundCategory: data.fundCategory,
+      legalAuthority: data.legalAuthority,
+      description: data.description,
+      defaultRevenueAccountId: data.defaultRevenueDebitAccountId,
+      currencyId: undefined,
+    }));
   },
 
   async update(id: number, data: UpdateFundCommand): Promise<void> {
-    return handleResponse(
-      await fetch(`/api/Funds/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, id }),
-      }),
-    );
+    await funds.fundsPUT(id, new UpdateFundRequest({
+      fundNumber: data.fundNumber,
+      fundName: data.fundName,
+      fundType: data.fundType,
+      fundCategory: data.fundCategory,
+      legalAuthority: data.legalAuthority,
+      description: data.description,
+      defaultRevenueAccountId: data.defaultRevenueDebitAccountId,
+      currencyId: undefined,
+      rowVersion: data.rowVersion,
+    }));
   },
 
   async toggleActive(id: number, rowVersion: string): Promise<void> {
-    return handleResponse(
-      await fetch(`/api/Funds/${id}/toggle-active`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ rowVersion }),
-      }),
-    );
+    await funds.toggleActivePATCH3(id, new FundToggleActiveRequest({ rowVersion }));
   },
 };
 
@@ -181,138 +163,33 @@ export const fundsClient = {
 
 export const budgetClassificationsClient = {
   async tree(): Promise<BudgetClassificationTreeDto[]> {
-    return handleResponse(await fetch('/api/BudgetClassifications/tree'));
+    return (await classifications.tree()) as unknown as BudgetClassificationTreeDto[];
   },
 
   async getById(id: number): Promise<BudgetClassificationDto> {
-    return handleResponse(await fetch(`/api/BudgetClassifications/${id}`));
+    return (await classifications.budgetClassificationsGET(id)) as unknown as BudgetClassificationDto;
   },
 
-  async create(data: { code: string; name: string; parentId?: number }): Promise<{ id: number }> {
-    return handleResponse(
-      await fetch('/api/BudgetClassifications', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      }),
-    );
+  async create(data: { code: string; name: string; parentId?: number }): Promise<number> {
+    return classifications.budgetClassificationsPOST(new CreateBudgetClassificationRequest({
+      code: data.code,
+      name: data.name,
+      parentId: data.parentId,
+    }));
   },
 
   async update(id: number, data: { id: number; rowVersion: string; code: string; name: string; parentId?: number }): Promise<void> {
-    return handleResponse(
-      await fetch(`/api/BudgetClassifications/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      }),
-    );
+    await classifications.budgetClassificationsPUT(id, new UpdateBudgetClassificationRequest({
+      code: data.code,
+      name: data.name,
+      parentId: data.parentId,
+      rowVersion: data.rowVersion,
+    }));
   },
 
   async toggleActive(id: number, data: { id: number; rowVersion: string; isActive: boolean }): Promise<void> {
-    return handleResponse(
-      await fetch(`/api/BudgetClassifications/${id}/toggle-active`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, id }),
-      }),
-    );
-  },
-};
-
-// ─── Budgets Client ───────────────────────────────────────────────────────────
-
-export const budgetsClient = {
-  async list(filters?: Record<string, unknown>): Promise<BudgetDto[]> {
-    return handleResponse(await fetch(`/api/Budgets${buildQuery(filters ?? {})}`));
-  },
-
-  async getById(id: number): Promise<BudgetDto> {
-    return handleResponse(await fetch(`/api/Budgets/${id}`));
-  },
-
-  async create(data: Record<string, unknown>): Promise<{ id: number }> {
-    return handleResponse(
-      await fetch('/api/Budgets', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      }),
-    );
-  },
-
-  async update(id: number, data: Record<string, unknown>): Promise<void> {
-    return handleResponse(
-      await fetch(`/api/Budgets/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, id }),
-      }),
-    );
-  },
-
-  async transition(id: number, action: string, data: Record<string, unknown>): Promise<void> {
-    return handleResponse(
-      await fetch(`/api/Budgets/${id}/${action}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, id }),
-      }),
-    );
-  },
-
-  async getItemsTree(budgetId: number): Promise<BudgetItemDto[]> {
-    return handleResponse(await fetch(`/api/Budgets/${budgetId}/items/tree`));
-  },
-
-  async createItem(budgetId: number, data: Record<string, unknown>): Promise<{ id: number }> {
-    return handleResponse(
-      await fetch(`/api/Budgets/${budgetId}/items`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      }),
-    );
-  },
-
-  async updateItem(budgetId: number, itemId: number, data: Record<string, unknown>): Promise<void> {
-    return handleResponse(
-      await fetch(`/api/Budgets/${budgetId}/items/${itemId}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, id: itemId }),
-      }),
-    );
-  },
-
-  async deleteItem(budgetId: number, itemId: number, rowVersion: string): Promise<void> {
-    return handleResponse(
-      await fetch(`/api/Budgets/${budgetId}/items/${itemId}`, {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ rowVersion }),
-      }),
-    );
-  },
-};
-
-// ─── Encumbrances Client ──────────────────────────────────────────────────────
-
-export const encumbrancesClient = {
-  async list(filters?: Record<string, unknown>): Promise<EncumbranceDto[]> {
-    return handleResponse(await fetch(`/api/Encumbrances${buildQuery(filters ?? {})}`));
-  },
-
-  async getById(id: number): Promise<EncumbranceDetailDto> {
-    return handleResponse(await fetch(`/api/Encumbrances/${id}`));
-  },
-
-  async create(data: Record<string, unknown>): Promise<{ id: number }> {
-    return handleResponse(
-      await fetch('/api/Encumbrances', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      }),
-    );
+    await classifications.toggleActivePATCH(id, new BudgetClassificationToggleActiveRequest({
+      rowVersion: data.rowVersion,
+    }));
   },
 };

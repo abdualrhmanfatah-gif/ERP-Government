@@ -78,7 +78,7 @@ export function JournalEntriesListPage() {
       id: 'entryStatus',
       key: 'entryStatus',
       header: 'الحالة',
-      cell: (row) => <StatusBadge status={row.entryStatus as any} />,
+      cell: (row) => <StatusBadge status={row.entryStatus as string} />,
     },
     {
       id: 'entryType',

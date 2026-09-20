@@ -40,7 +40,10 @@ export function useMonthlyPlan(budgetItemId: number | undefined) {
     [budgetItemId],
   );
 
-  const months: MonthlyPlan['months'] = plan?.months ?? [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  const months: MonthlyPlan['months'] = useMemo(
+    () => plan?.months ?? [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [plan?.months],
+  );
 
   const total = useMemo(() => months.reduce((sum, m) => sum + (m || 0), 0), [months]);
 

@@ -93,8 +93,85 @@ Form controls own label, required indicator, error message, ARIA wiring (`Input`
 - `FormField` only for custom/compound controls that can't own label; pass `htmlFor` + matching child `id`. Never wrap labeled control in `FormField` (double labels).
 - Required fields show `*` marker + `required` attribute — never color alone.
 - Errors render beside field with `role="alert"` + `aria-invalid` on control.
-- Server errors bind via `handleApiError` (`shared/api/result-to-ui.ts`): full field paths first, then visible form-level fallback. One notification owner per failed action.
+- Server errors bind via `handleApiError`: preserve full field paths and render `errors.root.message`. Unmapped targets need an explicit form adapter; see [Error Handling and Recovery](#error-handling-and-recovery). One notification owner per failed action.
 - Forms use React Hook Form + Zod schema co-located in `features/<domain>/<entity>/shared/schemas.ts`.
+
+## Error Handling and Recovery
+
+UI recipes below describe the shared implementation inspected on 2026-09-19. [Error handling standard](error-handling.md) owns the cross-layer contract; [DEP-029](decision-records/DEP-029-unified-error-handling.md) records the decision. These recipes do not certify every feature caller or close the remaining migration work.
+
+### Shared entry points
+
+Paths below are relative to `src/Web/ClientApp/src/`.
+
+| Entry point | Responsibility |
+|-------------|----------------|
+| [`shared/api/http.ts`](../src/Web/ClientApp/src/shared/api/http.ts) | `apiFetch` attaches auth headers and handles session expiry on 401; `apiFetchFn` adapts this transport for generated NSwag clients. |
+| [`shared/api/index.ts`](../src/Web/ClientApp/src/shared/api/index.ts) | `api.get/post/put/patch/delete` parses JSON and throws `ApiError` with HTTP `status` and response `body`; empty successful responses return `undefined`. |
+| [`shared/api/query-error.ts`](../src/Web/ClientApp/src/shared/api/query-error.ts) | `normalizeError` adapts manual/NSwag errors; `getQueryErrorMessage` selects query feedback. |
+| [`shared/api/types.ts`](../src/Web/ClientApp/src/shared/api/types.ts) | `NormalizedError`: `kind`, `message`, optional `status`, `code`, `traceId`, and field `errors`. Kinds: `http`, `network`, `cancelled`, `invalid-response`. |
+| [`shared/api/result-to-ui.ts`](../src/Web/ClientApp/src/shared/api/result-to-ui.ts) | `handleApiError` binds form errors; `handleLifecycleError` notifies for actions without field binding. |
+
+Request flow: feature hook → `api` wrapper or generated client with `apiFetchFn` → rejected request → shared normalizer → form, query, or action presentation. Neither transport nor normalizer displays a toast. Preserve the original error when propagating it; replacing it with `new Error(error.message)` can lose HTTP status and field errors.
+
+### Choose the feedback owner
+
+| Failure context | Presentation and recovery |
+|-----------------|---------------------------|
+| Page dependency failed to load | `Page error={getQueryErrorMessage(error)}` with `onRetry={() => refetch()}`. |
+| Table or regional query failed | `DataGrid error={getQueryErrorMessage(error)}` + `onRetry`, or a regional `ErrorState`; keep surrounding page context. |
+| Form submission rejected | `handleApiError(error, setError)` using the form's real React Hook Form callback; render field errors and the root alert. |
+| Lifecycle action rejected (post, reverse, deactivate) | `handleLifecycleError(error)` in one hook **or** page handler. |
+| Unexpected component render failure | Root `ErrorBoundary` in `main.tsx`; Arabic fallback offers full reload or navigation to `/`. Async/event-handler failures still need query/mutation/catch handling. |
+| Caller cancellation | Both presentation handlers return without notification; `getQueryErrorMessage` returns an empty string for recognized cancellation. |
+
+Query errors must remain distinct from successful empty results. Pass the query error explicitly; `data ?? []` alone hides failures as an empty table. `Page` and `DataGrid` evaluate loading before error, so reserve page loading for initial dependencies and use regional loading for refreshes.
+
+### Form submission recipe
+
+Inside a form that already owns `handleSubmit`, `setError`, `clearErrors`, `errors`, and a save mutation:
+
+```tsx
+import { Alert } from '@/components/ui/Alert';
+import { handleApiError } from '@/shared/api/result-to-ui';
+
+const submit = handleSubmit(async (values) => {
+  clearErrors('root');
+  try {
+    await saveMutation.mutateAsync(values);
+    // Run success navigation/reset only after the mutation succeeds.
+  } catch (error) {
+    handleApiError(error, setError);
+  }
+});
+
+// In the form JSX, alongside controls and the submit action:
+{errors.root?.message && (
+  <Alert variant="error" role="alert">{errors.root.message}</Alert>
+)}
+```
+
+`handleApiError` dispatches in this order: cancellation → no feedback; network failure → connection toast; HTTP 5xx → server-error toast; non-empty `errors` map → `setError` for every full path; otherwise → `setError('root', ...)`. It does not render the root message itself.
+
+- Preserve paths and indexes such as `lines.0.amount`. Do not reduce a server path to its final segment.
+- **Current limitation:** the helper forwards every field key unchanged and returns after binding a non-empty error map. It does not detect unknown/unrendered targets, convert bracket notation, or automatically fall back to `root` for them. When API and form paths differ, the form integration must map known targets and surface unmatched messages in a visible root alert, as required by the standard.
+- Preserve entered values on failure. Disable duplicate submission using `isSubmitting`/mutation pending state; release any manually managed pending flag in `finally`.
+- Expose the tab/section containing an error. The shared helper does not switch tabs or scroll to hidden controls.
+- Let either the form catch or the mutation hook own failure feedback. Do not pair this recipe with a hook `onError` that also displays a toast for the same failure. There is no automatic notification deduplication in these handlers.
+
+Reference: [`AssetForm`](../src/Web/ClientApp/src/features/assets/assets/components/AssetForm.tsx) catches submission errors and renders the root alert; its [`asset mutation hooks`](../src/Web/ClientApp/src/features/assets/assets/hooks/useAssets.ts) invalidate queries on success without a competing error toast.
+
+### Query messages, diagnostics, and retries
+
+`getQueryErrorMessage` returns the first available field-error message before applying status-specific Arabic messages for 401, 403, 404, 409, 429, and 5xx. Otherwise it uses the normalized message. For structured ProblemDetails with status ≥500, `normalizeError` uses the safe title in production; development may expose `detail`. Keep `code`/`traceId` for diagnosis rather than replacing user feedback with raw exception data.
+
+The current [`QueryClient` configuration](../src/Web/ClientApp/src/main.tsx) sets `queries.retry: 1`, `refetchOnWindowFocus: false`, and `staleTime: 30_000`. It does not configure a global error-toast handler or a status-aware retry filter. **Known gap:** this retry default does not implement the standard's exclusion of 400/401/403/404. Do not describe retries as transient-only, or introduce automatic write retries without the idempotency proof required by [the standard](error-handling.md#retry-and-durable-recovery).
+
+### Authentication failures
+
+For requests using `apiFetch`, a 401 calls `handleSessionExpired`: remove the token and redirect once to the base-path-aware login route with the original path/query in `return`. Concurrent 401 redirects are guarded until a full page load; being on the login route prevents another redirect. A 403 leaves the token intact and uses permission feedback. Feature pages must not add competing session redirects.
+
+This flow is transport-scoped: raw `fetch` calls do not automatically pass through `apiFetch`. Verify a generated client uses `apiFetchFn` before assuming it shares session recovery. Login rejection belongs to the login form. The session handler does not itself cancel React Query requests or suppress every caller's pending error feedback.
 
 ## Content Density
 
@@ -104,6 +181,41 @@ Two approved densities (`tokens.ts` → `--density-*`). Recipes pick default; co
 |---------|---------|----------------|-----------|-----------------|--------------------|
 | `compact` | Lists, document/transaction detail, filters | 36px | 8px | 16px | 8px |
 | `comfortable` | Create/edit forms | 44px | 16px | 24px | 12px |
+
+## Typography
+
+`src/design-system/tokens.ts` defines the typography roles; `npm run generate-tokens` turns them into `text-*` utilities that own **size, weight, and line-height together**. Pick one role per element; never restate or override a role's weight (`font-bold` after `text-headline-*`) or line-height (`leading-*` after a role) — if the weight is wrong, choose a different role. Primitive tokens (`text-sm`, `font-medium`, `leading-normal`) stay valid when no role is claimed (compact data, dense matrices, monospace figures) and are always preferred over hard-coded values.
+
+| Content | Role | Notes |
+|---------|------|-------|
+| Page title | `text-headline-md` | Owned by `Page`; one per page |
+| Large card heading | `text-headline-sm` | 22px, matches the old `CardTitle` visual size |
+| Form/detail section heading | `text-label-md` | Section-header convention (spec 052 T028) |
+| Long body text | `text-body-md` | Descriptions, paragraphs |
+| Compact body: table cells, field messages, metadata | `text-body-sm` | 14px, medium |
+| Field label | `text-label-md` | `Label` / `Input` / `Select` / `Textarea` / `Combobox` own it |
+| Button | `text-label-md`; `text-label-sm` for `size="xs"` | Owned by `Button`; do not add size/weight classes per caller |
+| Status badge | `text-label-sm` (`sm`) · `text-label-md` (`md`) | Owned by `StatusBadge` |
+| Metadata badge | `text-label-sm` | `Badge` — never for lifecycle state |
+| Table header | `text-label-sm` | `DataGrid` / `AccountingAccountGrid`; no `uppercase`/`tracking-*` |
+| Error message | `text-body-sm` + error color | Keep `role="alert"` + `aria-invalid` wiring |
+| Amounts / IDs / codes | `font-mono` with a body/label size | Tabular digits do not require mono (`DESIGN.md`) |
+
+Rules:
+
+- Heading sizes: headline-sm/md/lg = 22/26/32px; body-sm/md/lg = 14/16/18px at a 16px root. Use the tokens (`--font-size-*`), not recalled pixel values.
+- Arabic glyphs, diacritics, and long labels must wrap without clipping — avoid `leading-none` on Arabic text; avoid `uppercase`/`letter-spacing` treatments (`tracking-*`), which do not improve Arabic.
+- Primitive sizes are size-only: pair them with a primitive `leading-*`/`font-*` when line-height/weight matters, and never mix a primitive size into a class string that already carries a semantic role.
+- Exceptions are allowed when no role matches the element's size/function (dense matrices, monospace figures, third-party overlays); they must use primitive tokens or a reviewed `typography-exception: <reason>` comment — never an arbitrary value.
+- Gate: `npm run design:typography` rejects hard-coded values (`text-[13px]`, `font-[650]`, `leading-[1.4]`) and role overrides; it runs inside `npm run design:check` and exits non-zero on violations.
+
+### Current typography gaps
+
+| # | Item | Status |
+|---|------|--------|
+| 1 | `Dialog` / `Sheet` titles use `text-base font-semibold` (16px) and no heading role exists at 16px | Open decision: adopt `label-md`, `headline-sm`, or add a 16px heading role |
+| 2 | `StatusBadge` sizes moved from 11px/13px to `label-sm`/`label-md` (13px/14px) | Verify in the gallery and dense tables (light/dark, RTL) |
+| 3 | `DataGrid` / `AccountingAccountGrid` headers moved to `text-label-sm` (removed `uppercase tracking-wide`) | Verify header density, alignment, and contrast |
 
 ## Page Composition Recipes
 
@@ -313,3 +425,9 @@ After Phase 3 (spec 057): items marked **fixed** resolved in validated scope (co
 | 19 | Dead filter state (control never rendered) | AssetGroupsListPage | **Fixed** — active filter wired (spec 057) |
 | 20 | Duplicate/conflicting filter options | AssetsListPage status filter | **Fixed** — one option per status (spec 057) |
 | 21 | Tailwind v4-style bare data variants (`data-checked:`, `data-open:`, …) do not compile under Tailwind v3, so state styling is missing | `Switch` (invisible track; **fixed** — spec 057 follow-up), `dropdown-menu.tsx`, `popover.tsx`, `tooltip.tsx` (open/closed/disabled state styling) | **Switch fixed**; dropdown/popover/tooltip still open — separate remediation (also contain other v4 syntax such as `max-h-(--var)` and `not-data-[…]`) |
+| 22 | List pages passed cell values to `DataGrid` `render` (API expects the row), no `rowKey`, pagination object shape invalid, hard-coded error strings, deprecated `default` create buttons, single empty message | Procurement: QuotationsList, GRNsList, SupplierInvoicesList, PurchaseOrdersList, PurchaseRequestsList | **Fixed** — `cell`/`rowKey`/`pagination`/`Page error`+`getQueryErrorMessage`/no-results copy/`primary` create buttons |
+| 23 | Lifecycle status rendered with generic `Badge` (QuotationDetail) and `PartiallyReceived`/`PartiallyPaid` mapped to `pending` instead of `active` | Procurement quotations, purchase orders, supplier invoices | **Fixed** — `quotations/shared/status.ts` + `StatusBadge`, variant maps corrected |
+| 24 | Double notifications: page-level `handleLifecycleError` alongside hook-level `onError`; duplicate lifecycle action rows in one context | Procurement details/lists/forms | **Fixed** — hooks own lifecycle feedback; create/update mutations bound via `handleApiError` in PR/Quotation/GRN/SupplierInvoice forms |
+| 25 | Supplier invoice list create button led to a create page that requires `purchaseOrderId` | SupplierInvoicesListPage | **Fixed** — create only from the purchase-order detail action |
+| 26 | Raw `fetch` in SupplierInvoiceCreatePage bypassed auth/session recovery; raw labels + `text-destructive` errors on GRN/SupplierInvoice create pages | GRNCreatePage, SupplierInvoiceCreatePage | **Fixed** — `api` wrapper, canonical labeled controls, root `Alert`, `label-md` headings, `label-sm` table headers |
+| 27 | Procurement dashboard referenced undefined `--color-primary-bg` / `--color-border-container`, physical `mr-auto`, inline font-size/weight styles | ProcurementDashboardPage | **Fixed** — tokens corrected (`--color-container-border`, surface tint), logical `ms-auto`, semantic roles. Open: nivo `tickColor` prop type error (pre-existing WIP) |
