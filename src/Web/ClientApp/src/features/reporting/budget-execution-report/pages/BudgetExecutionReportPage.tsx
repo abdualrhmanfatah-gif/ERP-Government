@@ -64,7 +64,7 @@ export default function BudgetExecutionReportPage() {
     { header: 'المشروع', cell: (row) => <span dir="ltr" className="text-sm">{row.projectCode ?? '—'}</span> },
     { header: 'المخصص', align: 'end', cell: (row) => <MoneyDisplay value={row.appropriatedAmount} /> },
     { header: 'الالتزامات', align: 'end', cell: (row) => <MoneyDisplay value={row.encumberedAmount} /> },
-    { header: 'المدفوعات', align: 'end', cell: (row) => <MoneyDisplay value={row.paidAmount} /> },
+    { header: 'المصروفات', align: 'end', cell: (row) => <MoneyDisplay value={row.paidAmount} /> },
     { header: 'المتاح', align: 'end', cell: (row) => <MoneyDisplay value={row.availableAmount} /> },
     {
       header: 'عرض',
@@ -168,7 +168,7 @@ export default function BudgetExecutionReportPage() {
                     <MoneyDisplay value={totals.encumberedAmount} />
                   </span>
                   <span className="flex items-center gap-1">
-                    <span className="text-muted-foreground font-normal">المدفوعات:</span>
+                    <span className="text-muted-foreground font-normal">المصروفات:</span>
                     <MoneyDisplay value={totals.paidAmount} />
                   </span>
                   <span className="flex items-center gap-1">

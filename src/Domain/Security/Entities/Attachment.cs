@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Security.Entities;
 
-public class Attachment : BaseEntity
+public class Attachment : BaseEntity<int>
 {
     public string EntityName { get; set; } = string.Empty;
     public int DocumentId { get; set; }

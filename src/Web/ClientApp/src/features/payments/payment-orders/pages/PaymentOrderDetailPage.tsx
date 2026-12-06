@@ -78,7 +78,7 @@ export default function PaymentOrderDetailPage() {
   console.log('[PaymentOrderDetail] isLoading:', isLoading, '| order:', order, '| orderId:', orderId);
 
   if (isLoading) return <Page title="جارٍ التحميل..." loading />;
-  if (!order) return <Page title="لم يتم العثور على أمر الدفع" />;
+  if (!order) return <Page title="لم يتم العثور على أمر الصرف" />;
 
   const status = order.status as PaymentOrderStatus;
   const isFullyPaid = totals?.isFullyPaid ?? false;
@@ -105,23 +105,23 @@ export default function PaymentOrderDetailPage() {
       switch (dialogState) {
         case 'approve':
           await approveMutation.mutateAsync({ id: orderId, rowVersion: order!.rowVersion ?? '' });
-          notify({ type: 'success', title: 'تمت الموافقة على أمر الدفع' });
+          notify({ type: 'success', title: 'تمت الموافقة على أمر الصرف' });
           break;
         case 'reject':
           await rejectMutation.mutateAsync({ id: orderId, rejectionReason: reason, rowVersion: order!.rowVersion ?? '' });
-          notify({ type: 'success', title: 'تم رفض أمر الدفع' });
+          notify({ type: 'success', title: 'تم رفض أمر الصرف' });
           break;
         case 'cancel':
           await cancelMutation.mutateAsync({ id: orderId, cancellationReason: reason, rowVersion: order!.rowVersion ?? '' });
-          notify({ type: 'success', title: 'تم إلغاء أمر الدفع' });
+          notify({ type: 'success', title: 'تم إلغاء أمر الصرف' });
           break;
         case 'void':
           await voidMutation.mutateAsync({ id: orderId, voidReason: reason, rowVersion: order!.rowVersion ?? '' });
-          notify({ type: 'success', title: 'تم إبطال أمر الدفع' });
+          notify({ type: 'success', title: 'تم إبطال أمر الصرف' });
           break;
         case 'sendToTreasury':
           await sendToTreasuryMutation.mutateAsync({ id: orderId, rowVersion: order!.rowVersion ?? '' });
-          notify({ type: 'success', title: 'تم إرسال أمر الدفع للخزينة' });
+          notify({ type: 'success', title: 'تم إرسال أمر الصرف للخزينة' });
           break;
       }
       refetch();
@@ -148,7 +148,7 @@ export default function PaymentOrderDetailPage() {
         accountId: submitAccountId || order!.accountId || undefined,
         rowVersion: order!.rowVersion ?? '',
       });
-      notify({ type: 'success', title: 'تم تقديم أمر الدفع' });
+      notify({ type: 'success', title: 'تم تقديم أمر الصرف' });
       setShowSubmitDialog(false);
       refetch();
     } catch (err: unknown) {
@@ -203,7 +203,7 @@ export default function PaymentOrderDetailPage() {
         <Button variant="destructive" size="sm" onClick={() => setDialogState('void')}>إبطال</Button>
       )}
       {canRecordPayment(status, totals?.paidAmount ?? 0) && canCreatePayment && (
-        <Button variant="success" size="sm" onClick={() => setShowRecordPayment(true)}>تسجيل الدفع</Button>
+        <Button variant="success" size="sm" onClick={() => setShowRecordPayment(true)}>تسجيل المصروف</Button>
       )}
       <Button
         variant="secondary"
@@ -220,7 +220,7 @@ export default function PaymentOrderDetailPage() {
 
   return (
     <Page
-      title={`أمر دفع — ${order.paymentOrderNumber ?? ''}`}
+      title={`أمر صرف — ${order.paymentOrderNumber ?? ''}`}
       toolbar={
         <div className="flex flex-wrap items-center gap-3 rounded-lg bg-[var(--color-surface-container-low)] px-4 py-2.5">
           <PaymentsStatusBadge status={status} variant="order" />
@@ -255,7 +255,7 @@ export default function PaymentOrderDetailPage() {
             </div>
           ) : (
             <p className="text-sm text-[var(--color-error)]">
-              لا يمكن تقديم أمر الدفع قبل ربطه بقيد استحقاق.
+              لا يمكن تقديم أمر الصرف قبل ربطه بقيد استحقاق.
             </p>
           )}
         </Card>
@@ -278,7 +278,7 @@ export default function PaymentOrderDetailPage() {
                 {(totals.netAmount ?? 0).toLocaleString('ar-YE')}
               </div>
               <div>
-                <span className="text-[var(--color-on-surface-variant)]">المدفوع:</span>{' '}
+                <span className="text-[var(--color-on-surface-variant)]">المصروف:</span>{' '}
                 {(totals.paidAmount ?? 0).toLocaleString('ar-YE')}
               </div>
               <div>
@@ -286,7 +286,7 @@ export default function PaymentOrderDetailPage() {
                 {(totals.remainingAmount ?? 0).toLocaleString('ar-YE')}
               </div>
               <div>
-                <span className="text-[var(--color-on-surface-variant)]">مدفوع بالكامل:</span>{' '}
+                <span className="text-[var(--color-on-surface-variant)]">مصروف بالكامل:</span>{' '}
                 {totals.isFullyPaid ? 'نعم' : 'لا'}
               </div>
             </div>
@@ -330,18 +330,18 @@ export default function PaymentOrderDetailPage() {
         open={dialogState === 'approve'}
         onClose={() => { setDialogState(null); setReason(''); }}
         onConfirm={handleAction}
-        title="موافقة على أمر الدفع"
-        message="هل أنت متأكد من الموافقة على أمر الدفع؟"
+        title="موافقة على أمر الصرف"
+        message="هل أنت متأكد من الموافقة على أمر الصرف؟"
         confirmLabel="تأكيد الموافقة"
       />
       <ConfirmDialog
         open={dialogState === 'reject'}
         onClose={() => { setDialogState(null); setReason(''); }}
         onConfirm={handleAction}
-        title="رفض أمر الدفع"
+        title="رفض أمر الصرف"
         message={
           <div className="space-y-2">
-            <p>هل أنت متأكد من رفض أمر الدفع؟</p>
+            <p>هل أنت متأكد من رفض أمر الصرف؟</p>
             <Input label="سبب الرفض" value={reason} onChange={(e) => setReason(e.target.value)} required />
           </div>
         }
@@ -352,10 +352,10 @@ export default function PaymentOrderDetailPage() {
         open={dialogState === 'cancel'}
         onClose={() => { setDialogState(null); setReason(''); }}
         onConfirm={handleAction}
-        title="إلغاء أمر الدفع"
+        title="إلغاء أمر الصرف"
         message={
           <div className="space-y-2">
-            <p>هل أنت متأكد من إلغاء أمر الدفع؟ سيتم إبطال أي طلبات صرف مرتبطة به.</p>
+            <p>هل أنت متأكد من إلغاء أمر الصرف؟ سيتم إبطال أي طلبات صرف مرتبطة به.</p>
             <Input label="سبب الإلغاء" value={reason} onChange={(e) => setReason(e.target.value)} required />
           </div>
         }
@@ -366,10 +366,10 @@ export default function PaymentOrderDetailPage() {
         open={dialogState === 'void'}
         onClose={() => { setDialogState(null); setReason(''); }}
         onConfirm={handleAction}
-        title="إبطال أمر الدفع"
+        title="إبطال أمر الصرف"
         message={
           <div className="space-y-2">
-            <p>هل أنت متأكد من إبطال أمر الدفع؟ لا يمكن التراجع عن هذا الإجراء.</p>
+            <p>هل أنت متأكد من إبطال أمر الصرف؟ لا يمكن التراجع عن هذا الإجراء.</p>
             <Input label="سبب الإبطال" value={reason} onChange={(e) => setReason(e.target.value)} required />
           </div>
         }
@@ -380,18 +380,18 @@ export default function PaymentOrderDetailPage() {
         open={dialogState === 'sendToTreasury'}
         onClose={() => { setDialogState(null); setReason(''); }}
         onConfirm={handleAction}
-        title="إرسال أمر الدفع للخزينة"
-        message="هل أنت متأكد من إرسال أمر الدفع للخزينة؟"
+        title="إرسال أمر الصرف للخزينة"
+        message="هل أنت متأكد من إرسال أمر الصرف للخزينة؟"
         confirmLabel="تأكيد الإرسال"
       />
       <ConfirmDialog
         open={showSubmitDialog}
         onClose={() => setShowSubmitDialog(false)}
         onConfirm={handleSubmit}
-        title="تقديم أمر الدفع"
+        title="تقديم أمر الصرف"
         message={
           <div className="space-y-3">
-            <p>اختر الصندوق والحساب لتقديم أمر الدفع:</p>
+            <p>اختر الصندوق والحساب لتقديم أمر الصرف:</p>
             <Combobox
               label="الصندوق"
               value={submitFundId ? String(submitFundId) : ''}

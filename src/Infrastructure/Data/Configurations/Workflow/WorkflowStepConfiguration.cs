@@ -35,7 +35,7 @@ public class WorkflowStepConfiguration : IEntityTypeConfiguration<WorkflowStep>
         builder.HasOne(e => e.Definition)
             .WithMany(d => d.Steps)
             .HasForeignKey(e => e.DefinitionId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(e => e.EscalateToStep)
             .WithMany(s => s.EscalationTargets)

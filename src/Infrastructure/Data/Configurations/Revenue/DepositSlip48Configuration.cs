@@ -28,6 +28,6 @@ public class DepositSlip48Configuration : IEntityTypeConfiguration<DepositSlip48
         builder.HasMany(s => s.Checks)
             .WithOne(c => c.DepositSlip48)
             .HasForeignKey(c => c.DepositSlip48Id)
-            .OnDelete(DeleteBehavior.SetNull);
+            .OnDelete(DeleteBehavior.ClientNoAction);
     }
 }

@@ -3,6 +3,7 @@ using ERP_Government.Application.Common.Errors;
 using ERP_Government.Application.Common.Interfaces;
 using ERP_Government.Application.UnitTests.Accounting;
 using ERP_Government.Domain.Assets.Entities;
+using ERP_Government.Domain.Assets.Enums;
 using Moq;
 using NUnit.Framework;
 using Shouldly;
@@ -39,18 +40,21 @@ public class DeactivateAssetCommandTests
     {
         var existingAsset = new Asset
         {
-            Id = 1, Code = "AST-000001", Name = "طابعة HP", Status = "Active",
+            Id = 1, Code = "AST-000001", Name = "Printer HP", Status = AssetAssetStatus.Active,
             RowVersion = [1, 2, 3, 4, 5, 6, 7, 8]
         };
 
-        var command = new DeactivateAssetCommand(1, [1, 2, 3, 4, 5, 6, 7, 8]);
+        var command = new DeactivateAssetCommand(1, "Asset no longer needed", [1, 2, 3, 4, 5, 6, 7, 8]);
         SetupAssets(existingAsset);
         _contextMock.Setup(c => c.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
         result.Succeeded.ShouldBeTrue();
-        existingAsset.Status.ShouldBe("Disposed");
+        existingAsset.IsActive.ShouldBeFalse();
+        existingAsset.Notes.ShouldNotBeNull();
+        existingAsset.Notes.ShouldContain("Asset no longer needed");
+        existingAsset.Status.ShouldBe(AssetAssetStatus.Active);
     }
 
     [Test]
@@ -58,18 +62,21 @@ public class DeactivateAssetCommandTests
     {
         var existingAsset = new Asset
         {
-            Id = 1, Code = "AST-000001", Name = "طابعة HP", Status = "UnderMaintenance",
+            Id = 1, Code = "AST-000001", Name = "Printer HP", Status = AssetAssetStatus.UnderMaintenance,
             RowVersion = [1, 2, 3, 4, 5, 6, 7, 8]
         };
 
-        var command = new DeactivateAssetCommand(1, [1, 2, 3, 4, 5, 6, 7, 8]);
+        var command = new DeactivateAssetCommand(1, "Maintenance cancelled", [1, 2, 3, 4, 5, 6, 7, 8]);
         SetupAssets(existingAsset);
         _contextMock.Setup(c => c.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
         result.Succeeded.ShouldBeTrue();
-        existingAsset.Status.ShouldBe("Disposed");
+        existingAsset.IsActive.ShouldBeFalse();
+        existingAsset.Notes.ShouldNotBeNull();
+        existingAsset.Notes.ShouldContain("Maintenance cancelled");
+        existingAsset.Status.ShouldBe(AssetAssetStatus.UnderMaintenance);
     }
 
     [Test]
@@ -77,11 +84,11 @@ public class DeactivateAssetCommandTests
     {
         var existingAsset = new Asset
         {
-            Id = 1, Code = "AST-000001", Name = "طابعة HP", Status = "Draft",
+            Id = 1, Code = "AST-000001", Name = "Printer HP", Status = AssetAssetStatus.Draft,
             RowVersion = [1, 2, 3, 4, 5, 6, 7, 8]
         };
 
-        var command = new DeactivateAssetCommand(1, [1, 2, 3, 4, 5, 6, 7, 8]);
+        var command = new DeactivateAssetCommand(1, null, [1, 2, 3, 4, 5, 6, 7, 8]);
         SetupAssets(existingAsset);
 
         var result = await _handler.Handle(command, CancellationToken.None);
@@ -93,7 +100,7 @@ public class DeactivateAssetCommandTests
     [Test]
     public async Task Handle_AssetNotFound_ReturnsNotFoundFailure()
     {
-        var command = new DeactivateAssetCommand(999, [1, 2, 3, 4, 5, 6, 7, 8]);
+        var command = new DeactivateAssetCommand(999, null, [1, 2, 3, 4, 5, 6, 7, 8]);
         SetupAssets();
 
         var result = await _handler.Handle(command, CancellationToken.None);

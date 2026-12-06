@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Inventory.Entities;
 
-public class Item : BaseAuditableEntity
+public class Item : BaseAuditableEntity<int>
 {
     public string Code { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
@@ -23,6 +23,7 @@ public class Item : BaseAuditableEntity
     public decimal? ReorderQuantity { get; set; }
     public int? LeadTimeDays { get; set; }
     public bool IsActive { get; set; } = true;
+    public bool IsStockManaged { get; set; } = true;
     public byte[] RowVersion { get; set; } = [];
 
     public ItemCategory? Category { get; set; }

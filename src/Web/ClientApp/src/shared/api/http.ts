@@ -65,7 +65,7 @@ export async function apiFetch(url: string, init?: RequestInit): Promise<Respons
 
 /**
  * NSwag transport adapter:
- *   new SomeClient(undefined, apiFetchFn)
+ *   new SomeClient("", apiFetchFn)
  */
 export const apiFetchFn: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> } = {
   fetch: apiFetch,

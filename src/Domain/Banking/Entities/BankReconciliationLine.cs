@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Banking.Entities;
 
-public class BankReconciliationLine : BaseAuditableEntity
+public class BankReconciliationLine : BaseAuditableEntity<int>
 {
     public int ReconciliationId { get; set; }
     public Enums.ReconciliationLineType LineType { get; set; }

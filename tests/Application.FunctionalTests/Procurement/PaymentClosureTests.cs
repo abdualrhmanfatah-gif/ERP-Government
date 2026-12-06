@@ -60,16 +60,15 @@ public class PaymentClosureTests : TestBase
         _supplierId = supplier.Id;
 
         var prResult = await TestApp.SendAsync(new CreatePurchaseRequestCommand(
-            DateTime.UtcNow, null, null, null, PurchaseRequestPriority.Normal, "PR for Payment",
+            DateTime.UtcNow, null, null, null, "Payment Requester", PurchaseRequestPriority.Normal, "PR for Payment",
             [new PurchaseRequestLineDto(_itemId, _unitId, 10, 100m, null)]));
         prResult.Succeeded.ShouldBeTrue();
 
         var prDetail = await TestApp.SendAsync(new ERP_Government.Application.Procurement.Queries.PurchaseRequests.GetPurchaseRequestById.GetPurchaseRequestByIdQuery(prResult.Value));
-        _prDetailId = prDetail.Details.First().Id;
+        _prDetailId = prDetail.Value!.Lines.First().Id;
 
         var qResult = await TestApp.SendAsync(new CreateQuotationCommand(
             _supplierId, DateTime.UtcNow, null, null, null, null, null, null, null, null, null, null,
-            null, null, null, null, null,
             [new QuotationLineDto(_prDetailId, _itemId, _unitId, 10, 100m, null, null, null)]));
         qResult.Succeeded.ShouldBeTrue();
         await TestApp.SendAsync(new SubmitQuotationCommand(qResult.Value));
@@ -81,7 +80,7 @@ public class PaymentClosureTests : TestBase
         var poResult = await TestApp.SendAsync(new CreatePurchaseOrderCommand(
             prResult.Value, qResult.Value, _supplierId, null, null, null, null, null, null, null, null,
             [new PurchaseOrderLineDto(
-                _prDetailId, null, _itemId, _unitId, 10, 100m, null, null, null, null)]));
+                null, _prDetailId, null, _itemId, _unitId, 10, 100m, null, null, null, null)]));
         poResult.Succeeded.ShouldBeTrue();
         _poId = poResult.Value;
 
@@ -97,7 +96,7 @@ public class PaymentClosureTests : TestBase
         closeResult.Succeeded.ShouldBeTrue();
 
         var po = await TestApp.SendAsync(new GetPurchaseOrderByIdQuery(_poId));
-        po.Status.ShouldBe(PurchaseOrderStatus.Closed);
+        po.Value!.Status.ShouldBe(PurchaseOrderStatus.Closed);
     }
 
     [Test]
@@ -106,7 +105,7 @@ public class PaymentClosureTests : TestBase
         var poResult = await TestApp.SendAsync(new CreatePurchaseOrderCommand(
             null, null, _supplierId, null, null, null, null, null, null, null, null,
             [new PurchaseOrderLineDto(
-                _prDetailId, null, _itemId, _unitId, 10, 100m, null, null, null, null)]));
+                null, _prDetailId, null, _itemId, _unitId, 10, 100m, null, null, null, null)]));
         var draftPoId = poResult.Value;
 
         var closeResult = await TestApp.SendAsync(new ClosePurchaseOrderCommand(draftPoId));

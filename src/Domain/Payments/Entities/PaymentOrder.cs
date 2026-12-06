@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Payments.Entities;
 
-public class PaymentOrder : BaseAuditableEntity
+public class PaymentOrder : BaseAuditableEntity<int>
 {
     public string PaymentOrderNumber { get; set; } = string.Empty;
     public DateOnly PaymentOrderDate { get; set; }

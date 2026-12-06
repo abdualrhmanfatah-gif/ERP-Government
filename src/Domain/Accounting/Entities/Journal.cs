@@ -6,7 +6,7 @@ namespace ERP_Government.Domain.Accounting.Entities;
 /// <summary>
 /// Journals for classifying and posting accounting entries per schema table 37.
 /// </summary>
-public class Journal : BaseAuditableEntity
+public class Journal : BaseAuditableEntity<int>
 {
     public string Code { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;

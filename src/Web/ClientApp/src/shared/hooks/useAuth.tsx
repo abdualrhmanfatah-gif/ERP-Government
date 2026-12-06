@@ -32,14 +32,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       body: JSON.stringify({ email, password }),
     });
 
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      throw new Error(body.error || `Login failed (${res.status})`);
+    const contentType = res.headers.get('content-type') ?? '';
+    const isJson = contentType.includes('application/json');
+    const text = await res.text();
+    let body: { error?: string; token?: string; userId?: number; role?: string } | undefined;
+    if (isJson && text) {
+      try {
+        body = JSON.parse(text) as { error?: string; token?: string; userId?: number; role?: string };
+      } catch {
+        body = undefined;
+      }
     }
 
-    const data = await res.json();
-    setToken(data.token);
-    setAuthUser({ userId: data.userId, role: data.role });
+    if (!res.ok) {
+      throw new Error(body?.error || `Login failed (${res.status})`);
+    }
+
+    if (!body?.token || typeof body.userId !== 'number' || typeof body.role !== 'string') {
+      throw new Error('استجابة غير متوقعة من الخادم (ليست JSON). تأكد من تشغيل الـ API.');
+    }
+
+    setToken(body.token);
+    setAuthUser({ userId: body.userId, role: body.role });
     setIsAuthenticated(true);
   };
 

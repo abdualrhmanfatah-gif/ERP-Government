@@ -1,11 +1,13 @@
-using ERP_Government.Application.Assets.AssetGroups.Common;
+using ERP_Government.Application.Assets.AssetGroups.Commands.ChangeDepreciationPolicy;
 using ERP_Government.Application.Assets.AssetGroups.Commands.CreateAssetGroup;
 using ERP_Government.Application.Assets.AssetGroups.Commands.ToggleAssetGroupActive;
 using ERP_Government.Application.Assets.AssetGroups.Commands.UpdateAssetGroup;
+using ERP_Government.Application.Assets.AssetGroups.Common;
 using ERP_Government.Application.Assets.AssetGroups.Queries.GetAssetGroupById;
 using ERP_Government.Application.Assets.AssetGroups.Queries.GetAssetGroupDetail;
 using ERP_Government.Application.Assets.AssetGroups.Queries.GetAssetGroups;
 using ERP_Government.Application.Common.Security;
+using ERP_Government.Domain.Assets.Enums;
 using ERP_Government.Web.Infrastructure;
 
 namespace ERP_Government.Web.Endpoints.Assets;
@@ -35,6 +37,9 @@ public class AssetGroups : IEndpointGroup
         group.MapPost("/{id:int}/activate", HandleActivate)
             .RequireAuthorization(PermissionCodes.AssetGroupsActivate)
             .Produces<int>();
+        group.MapPut("/{id:int}/depreciation-policy", HandleChangeDepreciationPolicy)
+            .RequireAuthorization(PermissionCodes.AssetGroupsUpdate)
+            .Produces<ChangeDepreciationPolicyResponse>();
     }
 
     private static async Task<IResult> HandleGetAll(
@@ -99,6 +104,15 @@ public class AssetGroups : IEndpointGroup
         var result = await sender.Send(new ToggleAssetGroupActiveCommand(id, true, request.RowVersion));
         return result.Succeeded ? Results.Ok(result.Value) : result.ToProblemDetails();
     }
+
+    private static async Task<IResult> HandleChangeDepreciationPolicy(
+        ISender sender,
+        int id,
+        ChangeDepreciationPolicyRequest request)
+    {
+        var result = await sender.Send(request.ToCommand(id));
+        return result.Succeeded ? Results.Ok(result.Value) : result.ToProblemDetails();
+    }
 }
 
 public record CreateAssetGroupRequest(
@@ -108,7 +122,7 @@ public record CreateAssetGroupRequest(
     int? ParentAssetGroupId,
     string AssetCategory,
     bool IsDepreciable,
-    string DepreciationMethod,
+    AssetDepreciationMethod DepreciationMethod,
     decimal? DepreciationRate,
     int? DefaultUsefulLifeYears,
     decimal? ResidualValuePercentage,
@@ -129,7 +143,7 @@ public record UpdateAssetGroupRequest(
     int? ParentAssetGroupId,
     string AssetCategory,
     bool IsDepreciable,
-    string DepreciationMethod,
+    AssetDepreciationMethod DepreciationMethod,
     decimal? DepreciationRate,
     int? DefaultUsefulLifeYears,
     decimal? ResidualValuePercentage,
@@ -146,3 +160,18 @@ public record UpdateAssetGroupRequest(
 }
 
 public record ToggleActiveRequest(byte[] RowVersion);
+
+public record ChangeDepreciationPolicyRequest(
+    AssetDepreciationMethod DepreciationMethod,
+    decimal? DepreciationRate,
+    int? DefaultUsefulLifeYears,
+    decimal? ResidualValuePercentage,
+    bool IsDepreciable,
+    DateOnly EffectiveDate,
+    string Reason,
+    byte[] RowVersion)
+{
+    public ChangeDepreciationPolicyCommand ToCommand(int id) => new(
+        id, DepreciationMethod, DepreciationRate, DefaultUsefulLifeYears, ResidualValuePercentage,
+        IsDepreciable, EffectiveDate, Reason, RowVersion);
+}

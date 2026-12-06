@@ -8,7 +8,7 @@ import {
 } from '../../../web-api-client';
 import { apiFetchFn } from '@/shared/api/http';
 
-const client = new BudgetsClient(undefined, apiFetchFn);
+const client = new BudgetsClient("", apiFetchFn);
 
 export function useBudgetsList(filters?: {
   fiscalYearId?: number;

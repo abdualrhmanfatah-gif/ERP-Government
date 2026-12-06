@@ -3,7 +3,7 @@ using ERP_Government.Domain.Security.Enums;
 
 namespace ERP_Government.Domain.Security.Entities;
 
-public class ApprovalHistory : BaseAuditableEntity
+public class ApprovalHistory : BaseAuditableEntity<int>
 {
     public string DocumentType { get; set; } = string.Empty;
     public int DocumentId { get; set; }

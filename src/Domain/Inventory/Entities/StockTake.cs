@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Inventory.Entities;
 
-public class StockTake : BaseAuditableEntity
+public class StockTake : BaseAuditableEntity<int>
 {
     public string StockTakeNumber { get; set; } = string.Empty;
     public DateOnly StockTakeDate { get; set; }

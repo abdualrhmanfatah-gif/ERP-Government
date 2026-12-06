@@ -284,7 +284,7 @@ export default function DisbursementRequestDetailPage() {
       )}
       {canCreatePaymentOrder && (
         <Button variant="primary" size="sm" onClick={navigateToCreatePaymentOrder}>
-          إنشاء أمر دفع
+          إنشاء أمر صرف
         </Button>
       )}
       <Button variant="ghost" size="icon" onClick={() => navigate(-1)} aria-label="العودة">

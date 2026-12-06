@@ -23,6 +23,13 @@ public class PurchaseOrderDetailConfiguration : IEntityTypeConfiguration<Purchas
         builder.Property(e => e.RemainingQuantity)
             .HasColumnType("decimal(18,4)");
 
+        // Issued-for-assets units, in base units — the atomic claim counter used by
+        // asset receipt execution (FR-030). The stock side claims the same pool via
+        // RemainingQuantity, so a mixed order never double-issues a detail.
+        builder.Property(e => e.AssetUnitsConsumedBase)
+            .HasColumnType("decimal(18,4)")
+            .HasDefaultValue(0m);
+
         builder.Property(e => e.UnitPrice)
             .HasColumnType("decimal(23,2)")
             .IsRequired();

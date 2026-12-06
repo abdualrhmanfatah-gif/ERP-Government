@@ -34,6 +34,17 @@ public static class TestApp
 
     public static List<string>? GetRoles() => _roles;
 
+    /// <summary>
+    /// Points the mocked identity at a user that already exists — the Users.Login
+    /// index is unique, so a re-run of <c>RunAsUserAsync</c> with the same login
+    /// would fail instead of returning the same identity.
+    /// </summary>
+    public static void RunAsExistingUser(int userId, string[] roles)
+    {
+        _userId = userId;
+        _roles = [.. roles];
+    }
+
     public static async Task<int?> RunAsDefaultUserAsync()
     {
         return await RunAsUserAsync("test@local", "Testing1234!", []);

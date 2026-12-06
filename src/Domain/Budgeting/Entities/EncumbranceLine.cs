@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Budgeting.Entities;
 
-public class EncumbranceLine : BaseEntity
+public class EncumbranceLine : BaseEntity<int>
 {
     public int EncumbranceId { get; set; }
     public int BudgetItemId { get; set; }

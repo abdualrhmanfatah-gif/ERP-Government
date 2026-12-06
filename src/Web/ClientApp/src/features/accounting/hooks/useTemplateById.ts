@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { TemplatesClient } from '../../../web-api-client';
 import { apiFetchFn } from '@/shared/api/http';
 
-const client = new TemplatesClient(undefined, apiFetchFn);
+const client = new TemplatesClient("", apiFetchFn);
 
 export function useTemplateById(id: number | null) {
   return useQuery({

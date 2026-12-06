@@ -7,7 +7,7 @@ import { useCreateCollectionOrder } from '../../hooks/useCollectionOrders';
 import { RevenueClaimsClient, CreateCollectionOrderCommand } from '@/web-api-client';
 import { apiFetchFn } from '@/shared/api/http';
 
-const revenueClaimsClient = new RevenueClaimsClient(undefined, apiFetchFn);
+const revenueClaimsClient = new RevenueClaimsClient("", apiFetchFn);
 
 export default function CreateCollectionOrderPage() {
   const navigate = useNavigate();

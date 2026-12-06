@@ -28,7 +28,7 @@ public class WorkflowHistoryConfiguration : IEntityTypeConfiguration<WorkflowHis
         builder.HasOne(e => e.WorkflowInstance)
             .WithMany(i => i.History)
             .HasForeignKey(e => e.WorkflowInstanceId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(e => e.Step)
             .WithMany(s => s.HistoryRecords)

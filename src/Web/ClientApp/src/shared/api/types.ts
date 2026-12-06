@@ -6,7 +6,7 @@ export interface NormalizedError {
   code?: string;
   traceId?: string;
   message: string;
-  errors?: Record<string, string[]>;
+  errors?: Record<string, string[]> | string[];
 }
 
 export interface ProblemDetails {
@@ -17,5 +17,5 @@ export interface ProblemDetails {
   instance: string;
   code: string;
   traceId: string;
-  errors?: Record<string, string[]>;
+  errors?: Record<string, string[]> | string[];
 }

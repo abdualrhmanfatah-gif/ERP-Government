@@ -6,6 +6,7 @@ using ERP_Government.Application.Budgeting.Commands.BudgetTransactions.DeleteBud
 using ERP_Government.Application.Budgeting.Commands.BudgetTransactions.PostBudgetTransaction;
 using ERP_Government.Application.Budgeting.Commands.BudgetTransactions.SubmitBudgetTransaction;
 using ERP_Government.Application.Budgeting.Commands.BudgetTransactions.UpdateBudgetTransaction;
+using ERP_Government.Application.Common.Exceptions;
 using ERP_Government.Domain.Budgeting.Entities;
 using ERP_Government.Domain.Budgeting.Enums;
 using NUnit.Framework;
@@ -19,6 +20,8 @@ public class BudgetTransactionEdgeCaseTests : TestBase
     private int _budgetId;
     private int _budgetItemId1;
     private int _budgetItemId2;
+    private int _allocationId1;
+    private int _allocationId2;
 
     [SetUp]
     public async Task SeedTestData()
@@ -51,30 +54,48 @@ public class BudgetTransactionEdgeCaseTests : TestBase
         };
         await TestApp.AddAsync(item2);
         _budgetItemId2 = item2.Id;
+
+        var allocation1 = new BudgetItemAllocation
+        {
+            BudgetId = _budgetId,
+            BudgetItemId = item1.Id,
+            ProposedAmount = 100000m,
+            ApprovedAmount = 100000m
+        };
+        await TestApp.AddAsync(allocation1);
+        _allocationId1 = allocation1.Id;
+
+        var allocation2 = new BudgetItemAllocation
+        {
+            BudgetId = _budgetId,
+            BudgetItemId = item2.Id,
+            ProposedAmount = 100000m,
+            ApprovedAmount = 100000m
+        };
+        await TestApp.AddAsync(allocation2);
+        _allocationId2 = allocation2.Id;
     }
 
     [Test]
-    public async Task Create_WithNoLines_ShouldReject()
+    public async Task Create_WithZeroAmount_ShouldReject()
     {
-        var result = await TestApp.SendAsync(new CreateBudgetTransactionCommand(
-            _budgetId, BudgetTransactionType.InitialAppropriation,
-            DateOnly.FromDateTime(DateTime.UtcNow), null, null, "No lines",
-            []));
-        result.Succeeded.ShouldBeFalse();
-        result.Errors.ShouldContain(e => e.Contains("line"));
+        var act = () => TestApp.SendAsync(new CreateBudgetTransactionCommand(
+            _allocationId1, BudgetTransactionType.InitialAppropriation,
+            DateOnly.FromDateTime(DateTime.UtcNow), 0m, TransactionDirection.Increase,
+            null, null, "Zero amount"));
+
+        await act.ShouldThrowAsync<ValidationException>();
     }
 
     [Test]
-    public async Task Create_WithInvalidBudgetItemId_ShouldReject()
+    public async Task Create_WithInvalidAllocationId_ShouldReject()
     {
         var result = await TestApp.SendAsync(new CreateBudgetTransactionCommand(
-            _budgetId, BudgetTransactionType.InitialAppropriation,
-            DateOnly.FromDateTime(DateTime.UtcNow), null, null, "Invalid item",
-            [
-                new BudgetTransactionLineRequest(99999, TransactionDirection.Increase, 1000m, null)
-            ]));
+            99999, BudgetTransactionType.InitialAppropriation,
+            DateOnly.FromDateTime(DateTime.UtcNow), 1000m, TransactionDirection.Increase,
+            null, null, "Invalid allocation"));
         result.Succeeded.ShouldBeFalse();
-        result.Errors.ShouldContain(e => e.Contains("not found"));
+        result.Errors.ShouldContain(e => e.Contains("المخصص غير موجود"));
     }
 
     [Test]
@@ -85,25 +106,38 @@ public class BudgetTransactionEdgeCaseTests : TestBase
         budgetResult.Succeeded.ShouldBeTrue();
         var inactiveBudgetId = budgetResult.Value;
 
+        var inactiveItem = new BudgetItem
+        {
+            BudgetId = inactiveBudgetId,
+            ItemCode = "IN-001",
+            ItemName = "Inactive Budget Item"
+        };
+        await TestApp.AddAsync(inactiveItem);
+
+        var inactiveAllocation = new BudgetItemAllocation
+        {
+            BudgetId = inactiveBudgetId,
+            BudgetItemId = inactiveItem.Id,
+            ProposedAmount = 1000m,
+            ApprovedAmount = 1000m
+        };
+        await TestApp.AddAsync(inactiveAllocation);
+
         var result = await TestApp.SendAsync(new CreateBudgetTransactionCommand(
-            inactiveBudgetId, BudgetTransactionType.InitialAppropriation,
-            DateOnly.FromDateTime(DateTime.UtcNow), null, null, "Inactive budget",
-            [
-                new BudgetTransactionLineRequest(_budgetItemId1, TransactionDirection.Increase, 1000m, null)
-            ]));
+            inactiveAllocation.Id, BudgetTransactionType.InitialAppropriation,
+            DateOnly.FromDateTime(DateTime.UtcNow), 1000m, TransactionDirection.Increase,
+            null, null, "Inactive budget"));
         result.Succeeded.ShouldBeFalse();
-        result.Errors.ShouldContain(e => e.Contains("Active"));
+        result.Errors.ShouldContain(e => e.Contains("الموازنة غير مفعلة"));
     }
 
     [Test]
     public async Task Submit_NonDraft_ShouldReject()
     {
         var createResult = await TestApp.SendAsync(new CreateBudgetTransactionCommand(
-            _budgetId, BudgetTransactionType.InitialAppropriation,
-            DateOnly.FromDateTime(DateTime.UtcNow), null, null, "Submit non-draft",
-            [
-                new BudgetTransactionLineRequest(_budgetItemId1, TransactionDirection.Increase, 1000m, null)
-            ]));
+            _allocationId1, BudgetTransactionType.InitialAppropriation,
+            DateOnly.FromDateTime(DateTime.UtcNow), 1000m, TransactionDirection.Increase,
+            null, null, "Submit non-draft"));
         createResult.Succeeded.ShouldBeTrue();
         var transactionId = createResult.Value;
 
@@ -122,11 +156,9 @@ public class BudgetTransactionEdgeCaseTests : TestBase
     public async Task Approve_NonSubmitted_ShouldReject()
     {
         var createResult = await TestApp.SendAsync(new CreateBudgetTransactionCommand(
-            _budgetId, BudgetTransactionType.InitialAppropriation,
-            DateOnly.FromDateTime(DateTime.UtcNow), null, null, "Approve non-submitted",
-            [
-                new BudgetTransactionLineRequest(_budgetItemId1, TransactionDirection.Increase, 1000m, null)
-            ]));
+            _allocationId1, BudgetTransactionType.InitialAppropriation,
+            DateOnly.FromDateTime(DateTime.UtcNow), 1000m, TransactionDirection.Increase,
+            null, null, "Approve non-submitted"));
         createResult.Succeeded.ShouldBeTrue();
         var transactionId = createResult.Value;
 
@@ -141,11 +173,9 @@ public class BudgetTransactionEdgeCaseTests : TestBase
     public async Task Post_NonApproved_ShouldReject()
     {
         var createResult = await TestApp.SendAsync(new CreateBudgetTransactionCommand(
-            _budgetId, BudgetTransactionType.InitialAppropriation,
-            DateOnly.FromDateTime(DateTime.UtcNow), null, null, "Post non-approved",
-            [
-                new BudgetTransactionLineRequest(_budgetItemId1, TransactionDirection.Increase, 1000m, null)
-            ]));
+            _allocationId1, BudgetTransactionType.InitialAppropriation,
+            DateOnly.FromDateTime(DateTime.UtcNow), 1000m, TransactionDirection.Increase,
+            null, null, "Post non-approved"));
         createResult.Succeeded.ShouldBeTrue();
         var transactionId = createResult.Value;
 
@@ -160,11 +190,9 @@ public class BudgetTransactionEdgeCaseTests : TestBase
     public async Task Update_NonDraft_ShouldReject()
     {
         var createResult = await TestApp.SendAsync(new CreateBudgetTransactionCommand(
-            _budgetId, BudgetTransactionType.InitialAppropriation,
-            DateOnly.FromDateTime(DateTime.UtcNow), null, null, "Update non-draft",
-            [
-                new BudgetTransactionLineRequest(_budgetItemId1, TransactionDirection.Increase, 1000m, null)
-            ]));
+            _allocationId1, BudgetTransactionType.InitialAppropriation,
+            DateOnly.FromDateTime(DateTime.UtcNow), 1000m, TransactionDirection.Increase,
+            null, null, "Update non-draft"));
         createResult.Succeeded.ShouldBeTrue();
         var transactionId = createResult.Value;
 
@@ -174,7 +202,7 @@ public class BudgetTransactionEdgeCaseTests : TestBase
 
         transaction = (await TestApp.FindAsync<BudgetTransaction>(transactionId))!;
         var updateResult = await TestApp.SendAsync(new UpdateBudgetTransactionCommand(
-            transactionId, null, null, null, "Updated", null, transaction.RowVersion));
+            transactionId, null, null, null, "Updated", transaction.RowVersion));
         updateResult.Succeeded.ShouldBeFalse();
         updateResult.Errors.ShouldContain(e => e.Contains("Only Draft"));
     }
@@ -183,11 +211,9 @@ public class BudgetTransactionEdgeCaseTests : TestBase
     public async Task Delete_NonDraft_ShouldReject()
     {
         var createResult = await TestApp.SendAsync(new CreateBudgetTransactionCommand(
-            _budgetId, BudgetTransactionType.InitialAppropriation,
-            DateOnly.FromDateTime(DateTime.UtcNow), null, null, "Delete non-draft",
-            [
-                new BudgetTransactionLineRequest(_budgetItemId1, TransactionDirection.Increase, 1000m, null)
-            ]));
+            _allocationId1, BudgetTransactionType.InitialAppropriation,
+            DateOnly.FromDateTime(DateTime.UtcNow), 1000m, TransactionDirection.Increase,
+            null, null, "Delete non-draft"));
         createResult.Succeeded.ShouldBeTrue();
         var transactionId = createResult.Value;
 
@@ -206,11 +232,9 @@ public class BudgetTransactionEdgeCaseTests : TestBase
     public async Task Cancel_NonSubmitted_ShouldReject()
     {
         var createResult = await TestApp.SendAsync(new CreateBudgetTransactionCommand(
-            _budgetId, BudgetTransactionType.InitialAppropriation,
-            DateOnly.FromDateTime(DateTime.UtcNow), null, null, "Cancel non-submitted",
-            [
-                new BudgetTransactionLineRequest(_budgetItemId1, TransactionDirection.Increase, 1000m, null)
-            ]));
+            _allocationId1, BudgetTransactionType.InitialAppropriation,
+            DateOnly.FromDateTime(DateTime.UtcNow), 1000m, TransactionDirection.Increase,
+            null, null, "Cancel non-submitted"));
         createResult.Succeeded.ShouldBeTrue();
         var transactionId = createResult.Value;
 
@@ -222,41 +246,12 @@ public class BudgetTransactionEdgeCaseTests : TestBase
     }
 
     [Test]
-    public async Task Transfer_UnbalancedLines_ShouldReject()
-    {
-        var result = await TestApp.SendAsync(new CreateBudgetTransactionCommand(
-            _budgetId, BudgetTransactionType.Transfer,
-            DateOnly.FromDateTime(DateTime.UtcNow), null, null, "Unbalanced transfer",
-            [
-                new BudgetTransactionLineRequest(_budgetItemId1, TransactionDirection.Decrease, 5000m, "Source"),
-                new BudgetTransactionLineRequest(_budgetItemId2, TransactionDirection.Increase, 4000m, "Target")
-            ]));
-        result.Succeeded.ShouldBeFalse();
-        result.Errors.ShouldContain(e => e.Contains("balance"));
-    }
-
-    [Test]
-    public async Task Transfer_BalancedLines_ShouldSucceed()
-    {
-        var result = await TestApp.SendAsync(new CreateBudgetTransactionCommand(
-            _budgetId, BudgetTransactionType.Transfer,
-            DateOnly.FromDateTime(DateTime.UtcNow), null, null, "Balanced transfer",
-            [
-                new BudgetTransactionLineRequest(_budgetItemId1, TransactionDirection.Decrease, 5000m, "Source"),
-                new BudgetTransactionLineRequest(_budgetItemId2, TransactionDirection.Increase, 5000m, "Target")
-            ]));
-        result.Succeeded.ShouldBeTrue();
-    }
-
-    [Test]
     public async Task ConcurrencyConflict_Submit_ShouldReject()
     {
         var createResult = await TestApp.SendAsync(new CreateBudgetTransactionCommand(
-            _budgetId, BudgetTransactionType.InitialAppropriation,
-            DateOnly.FromDateTime(DateTime.UtcNow), null, null, "Concurrency test",
-            [
-                new BudgetTransactionLineRequest(_budgetItemId1, TransactionDirection.Increase, 1000m, null)
-            ]));
+            _allocationId1, BudgetTransactionType.InitialAppropriation,
+            DateOnly.FromDateTime(DateTime.UtcNow), 1000m, TransactionDirection.Increase,
+            null, null, "Concurrency test"));
         createResult.Succeeded.ShouldBeTrue();
         var transactionId = createResult.Value;
 
@@ -269,88 +264,32 @@ public class BudgetTransactionEdgeCaseTests : TestBase
     }
 
     [Test]
-    public async Task CarryForward_WithoutTargetBudgetId_ShouldReject()
-    {
-        var result = await TestApp.SendAsync(new CreateBudgetTransactionCommand(
-            _budgetId, BudgetTransactionType.CarryForward,
-            DateOnly.FromDateTime(DateTime.UtcNow), null, null, "Carry forward no target",
-            [
-                new BudgetTransactionLineRequest(_budgetItemId1, TransactionDirection.Decrease, 1000m, null)
-            ]));
-        result.Succeeded.ShouldBeFalse();
-        result.Errors.ShouldContain(e => e.Contains("Target budget"));
-    }
-
-    [Test]
-    public async Task CarryForward_SameFiscalYear_ShouldReject()
-    {
-        var targetBudgetResult = await TestApp.SendAsync(new CreateBudgetCommand(
-            "Target Budget Same FY", 1, 1, 1));
-        targetBudgetResult.Succeeded.ShouldBeTrue();
-        var targetBudgetId = targetBudgetResult.Value;
-
-        var targetBudget = (await TestApp.FindAsync<Budget>(targetBudgetId))!;
-        targetBudget.Status = BudgetStatus.Active;
-        await TestApp.AddAsync(targetBudget);
-
-        var targetItem = new BudgetItem
-        {
-            BudgetId = targetBudgetId,
-            ItemCode = "CF-001",
-            ItemName = "Carry Forward Target Item"
-        };
-        await TestApp.AddAsync(targetItem);
-
-        var result = await TestApp.SendAsync(new CreateBudgetTransactionCommand(
-            _budgetId, BudgetTransactionType.CarryForward,
-            DateOnly.FromDateTime(DateTime.UtcNow), null, null, "Same FY carry forward",
-            [
-                new BudgetTransactionLineRequest(_budgetItemId1, TransactionDirection.Decrease, 1000m, null),
-                new BudgetTransactionLineRequest(targetItem.Id, TransactionDirection.Increase, 1000m, null)
-            ],
-            TargetBudgetId: targetBudgetId));
-        result.Succeeded.ShouldBeFalse();
-        result.Errors.ShouldContain(e => e.Contains("fiscal year"));
-    }
-
-    [Test]
-    public async Task Update_DraftWithNewLines_ShouldReplaceLines()
+    public async Task Update_Draft_ShouldUpdateDescription()
     {
         var createResult = await TestApp.SendAsync(new CreateBudgetTransactionCommand(
-            _budgetId, BudgetTransactionType.InitialAppropriation,
-            DateOnly.FromDateTime(DateTime.UtcNow), null, null, "Update lines test",
-            [
-                new BudgetTransactionLineRequest(_budgetItemId1, TransactionDirection.Increase, 5000m, "Original")
-            ]));
+            _allocationId1, BudgetTransactionType.InitialAppropriation,
+            DateOnly.FromDateTime(DateTime.UtcNow), 5000m, TransactionDirection.Increase,
+            null, null, "Update lines test"));
         createResult.Succeeded.ShouldBeTrue();
         var transactionId = createResult.Value;
 
         var transaction = (await TestApp.FindAsync<BudgetTransaction>(transactionId))!;
         var updateResult = await TestApp.SendAsync(new UpdateBudgetTransactionCommand(
             transactionId, null, null, null, "Updated description",
-            [
-                new UpdateBudgetTransactionLineRequest(null, _budgetItemId2, TransactionDirection.Increase, 3000m, "New line")
-            ],
             transaction.RowVersion));
         updateResult.Succeeded.ShouldBeTrue();
 
-        var lines = await TestApp.WhereAsync<BudgetTransactionLine>(
-            l => l.BudgetTransactionId == transactionId);
-        lines.Count.ShouldBe(1);
-        lines[0].BudgetItemId.ShouldBe(_budgetItemId2);
-        lines[0].Amount.ShouldBe(3000m);
+        transaction = (await TestApp.FindAsync<BudgetTransaction>(transactionId))!;
+        transaction.Description.ShouldBe("Updated description");
     }
 
     [Test]
-    public async Task Delete_Draft_ShouldRemoveTransactionAndLines()
+    public async Task Delete_Draft_ShouldRemoveTransaction()
     {
         var createResult = await TestApp.SendAsync(new CreateBudgetTransactionCommand(
-            _budgetId, BudgetTransactionType.InitialAppropriation,
-            DateOnly.FromDateTime(DateTime.UtcNow), null, null, "Delete draft test",
-            [
-                new BudgetTransactionLineRequest(_budgetItemId1, TransactionDirection.Increase, 5000m, null),
-                new BudgetTransactionLineRequest(_budgetItemId2, TransactionDirection.Increase, 3000m, null)
-            ]));
+            _allocationId1, BudgetTransactionType.InitialAppropriation,
+            DateOnly.FromDateTime(DateTime.UtcNow), 5000m, TransactionDirection.Increase,
+            null, null, "Delete draft test"));
         createResult.Succeeded.ShouldBeTrue();
         var transactionId = createResult.Value;
 
@@ -361,9 +300,5 @@ public class BudgetTransactionEdgeCaseTests : TestBase
 
         var deleted = await TestApp.FindAsync<BudgetTransaction>(transactionId);
         deleted.ShouldBeNull();
-
-        var lines = await TestApp.WhereAsync<BudgetTransactionLine>(
-            l => l.BudgetTransactionId == transactionId);
-        lines.ShouldBeEmpty();
     }
 }

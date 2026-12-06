@@ -1,5 +1,6 @@
 using ERP_Government.Application.Assets.Assets.Queries.GetAssetById;
 using ERP_Government.Domain.Assets.Entities;
+using ERP_Government.Domain.Assets.Enums;
 using NUnit.Framework;
 
 namespace ERP_Government.Application.FunctionalTests.Assets.Assets;
@@ -24,13 +25,13 @@ public class GetAssetByIdTests : TestBase
         };
         await TestApp.AddAsync(group);
 
-        var asset = new ERP_Government.Domain.Assets.Entities.Asset
+        var asset = new Asset
         {
             Code = "AST-000001", Name = "طابعة HP", Description = "طابعة ليزر",
-            Status = "Active", AssetGroupId = group.Id, OriginalValue = 1500m,
-            PurchaseDate = new DateOnly(2025, 1, 15),
+            Status = AssetAssetStatus.Active, AssetGroupId = group.Id,
+            AvailableForUseDate = new DateOnly(2025, 1, 15),
             DepreciationStartDate = new DateOnly(2025, 2, 1),
-            AcquisitionType = "Purchase", UsefulLifeYears = 5,
+            UsefulLifeYears = 5,
             IsActive = true, Created = DateTimeOffset.UtcNow,
             LastModified = DateTimeOffset.UtcNow
         };
@@ -46,8 +47,7 @@ public class GetAssetByIdTests : TestBase
         result.Value.Description.ShouldBe("طابعة ليزر");
         result.Value.Status.ShouldBe("Active");
         result.Value.AssetGroupName.ShouldBe("أجهزة مكتبية");
-        result.Value.OriginalValue.ShouldBe(1500m);
-        result.Value.AcquisitionType.ShouldBe("Purchase");
+        result.Value.AvailableForUseDate.ShouldBe(new DateOnly(2025, 1, 15));
         result.Value.UsefulLifeYears.ShouldBe(5);
     }
 
@@ -71,13 +71,11 @@ public class GetAssetByIdTests : TestBase
         };
         await TestApp.AddAsync(group);
 
-        var asset = new ERP_Government.Domain.Assets.Entities.Asset
+        var asset = new Asset
         {
-            Code = "AST-000001", Name = "أصل مع علاقات", Status = "Active",
-            AssetGroupId = group.Id, OriginalValue = 5000m,
-            PurchaseDate = new DateOnly(2025, 1, 1),
-            DepreciationStartDate = new DateOnly(2025, 1, 1),
-            AcquisitionType = "Purchase", IsActive = true,
+            Code = "AST-000001", Name = "أصل مع علاقات", Status = AssetAssetStatus.Active,
+            AssetGroupId = group.Id, AvailableForUseDate = new DateOnly(2025, 1, 1),
+            IsActive = true,
             Created = DateTimeOffset.UtcNow, LastModified = DateTimeOffset.UtcNow
         };
         await TestApp.AddAsync(asset);

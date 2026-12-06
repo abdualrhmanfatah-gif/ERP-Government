@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Workflow.Entities;
 
-public class WorkflowDefinition : BaseAuditableEntity
+public class WorkflowDefinition : BaseAuditableEntity<int>
 {
     public string EntityName { get; set; } = string.Empty;
     public int Version { get; set; }

@@ -22,11 +22,11 @@ const withPaid = [
 createRoot(document.getElementById('root')!).render(
   <div className="p-4 space-y-8">
     <div className="w-full max-w-[420px] rounded-lg border border-[var(--color-border-container)] bg-[var(--color-surface)] p-3">
-      <h2 className="mb-2 text-sm font-semibold">حالة: لا توجد مدفوعات منفذة</h2>
+      <h2 className="mb-2 text-sm font-semibold">حالة: لا توجد مصروفات منفذة</h2>
       <BudgetExecutionChart items={zeroPaid} currencyCode="YER" />
     </div>
     <div className="w-full max-w-[420px] rounded-lg border border-[var(--color-border-container)] bg-[var(--color-surface)] p-3">
-      <h2 className="mb-2 text-sm font-semibold">حالة: مع مدفوعات وتجاوز</h2>
+      <h2 className="mb-2 text-sm font-semibold">حالة: مع مصروفات وتجاوز</h2>
       <BudgetExecutionChart items={withPaid} currencyCode="YER" />
     </div>
     <div className="w-[340px] rounded-lg border border-[var(--color-border-container)] bg-[var(--color-surface)] p-3">

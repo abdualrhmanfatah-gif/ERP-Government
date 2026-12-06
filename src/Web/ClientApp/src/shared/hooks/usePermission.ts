@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { getAuthUser } from '../utils/auth-token';
-import { apiFetch } from '@/shared/api/http';
+import { api } from '@/shared/api';
 
 export interface UsePermissionResult {
   hasPermission: boolean;
@@ -18,13 +18,7 @@ export interface EffectivePermissionDto {
 }
 
 async function fetchUserPermissions(userId: number): Promise<EffectivePermissionDto[]> {
-  const response = await apiFetch(`/api/Users/${userId}/permissions`);
-
-  if (!response.ok) {
-    throw new Error('Failed to fetch permissions');
-  }
-
-  return response.json();
+  return api.get<EffectivePermissionDto[]>(`/api/Users/${userId}/permissions`);
 }
 
 /**

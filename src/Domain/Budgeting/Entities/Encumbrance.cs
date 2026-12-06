@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Budgeting.Entities;
 
-public class Encumbrance : BaseAuditableEntity
+public class Encumbrance : BaseAuditableEntity<int>
 {
     public string EncumbranceNumber { get; set; } = string.Empty;
     public Enums.EncumbranceType EncumbranceType { get; set; }

@@ -2,8 +2,10 @@ using ERP_Government.Shared;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
+var sqlPassword = builder.AddParameter("sql-password", secret: true);
+
 var databaseServer = builder
-    .AddSqlServer(Services.DatabaseServer)
+    .AddSqlServer(Services.DatabaseServer, password: sqlPassword, port: 1433)
     .AddDatabase(Services.Database, "ERP_GovernmentDb");
 
 var web = builder.AddProject<Projects.Web>(Services.WebApi)
@@ -23,7 +25,7 @@ if (builder.ExecutionContext.IsRunMode)
         .WithRunScript("start")
         .WithReference(web)
         .WaitFor(web)
-        .WithHttpEndpoint(env: "PORT")
+        .WithHttpEndpoint(port: 5173, env: "PORT")
         .WithExternalHttpEndpoints();
 }
 

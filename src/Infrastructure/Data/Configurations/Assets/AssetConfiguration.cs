@@ -1,9 +1,17 @@
 using ERP_Government.Domain.Assets.Entities;
+using ERP_Government.Domain.Assets.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace ERP_Government.Infrastructure.Data.Configurations.Assets;
 
+/// <summary>
+/// The asset card holds no financial balance (FR-005, FR-016): gross cost,
+/// accumulators, and carrying amount are derived from the operation lines, so this
+/// configuration deliberately declares no amount, currency, or exchange-rate
+/// column. The card's only money-adjacent inputs are the group link (for the
+/// useful-life default) and the receipt-derived <see cref="Asset.ItemId"/>.
+/// </summary>
 public class AssetConfiguration : IEntityTypeConfiguration<Asset>
 {
     public void Configure(EntityTypeBuilder<Asset> builder)
@@ -24,18 +32,11 @@ public class AssetConfiguration : IEntityTypeConfiguration<Asset>
             .HasMaxLength(2000);
 
         builder.Property(e => e.Status)
-            .HasMaxLength(50)
+            .HasConversion<int>()
             .IsRequired();
 
-        builder.Property(e => e.AcquisitionType)
-            .HasMaxLength(50)
-            .IsRequired();
-
-        builder.Property(e => e.OriginalValue)
-            .HasColumnType("decimal(23,2)");
-
-        builder.Property(e => e.AcquisitionCost)
-            .HasColumnType("decimal(23,2)");
+        builder.Property(e => e.Condition)
+            .HasConversion<int>();
 
         builder.Property(e => e.AssetTag)
             .HasMaxLength(100);
@@ -55,9 +56,25 @@ public class AssetConfiguration : IEntityTypeConfiguration<Asset>
         builder.HasIndex(e => e.Code)
             .IsUnique();
 
+        builder.HasIndex(e => e.AssetTag)
+            .IsUnique()
+            .HasFilter("[AssetTag] IS NOT NULL");
+
+        builder.HasIndex(e => e.Barcode)
+            .IsUnique()
+            .HasFilter("[Barcode] IS NOT NULL");
+
+        // Not globally unique (data-model §2.1): a serial may repeat across groups.
+        builder.HasIndex(e => e.SerialNumber);
+
         builder.HasOne(e => e.AssetGroup)
             .WithMany()
             .HasForeignKey(e => e.AssetGroupId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(e => e.Item)
+            .WithMany()
+            .HasForeignKey(e => e.ItemId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(e => e.Location)
@@ -70,21 +87,16 @@ public class AssetConfiguration : IEntityTypeConfiguration<Asset>
             .HasForeignKey(e => e.EmployeeId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(e => e.Currency)
+        builder.HasOne(e => e.Department)
             .WithMany()
-            .HasForeignKey(e => e.CurrencyId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(e => e.ExchangeRate)
-            .WithMany()
-            .HasForeignKey(e => e.ExchangeRateId)
+            .HasForeignKey(e => e.DepartmentId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(e => e.AssetGroupId);
+        builder.HasIndex(e => e.ItemId);
         builder.HasIndex(e => e.LocationId);
         builder.HasIndex(e => e.EmployeeId);
-        builder.HasIndex(e => e.CurrencyId);
-        builder.HasIndex(e => e.ExchangeRateId);
+        builder.HasIndex(e => e.DepartmentId);
         builder.HasIndex(e => e.Status);
     }
 }

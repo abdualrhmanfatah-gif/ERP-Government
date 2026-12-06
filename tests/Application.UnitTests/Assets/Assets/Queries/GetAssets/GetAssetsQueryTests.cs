@@ -2,6 +2,7 @@ using ERP_Government.Application.Assets.Assets.Queries.GetAssets;
 using ERP_Government.Application.Common.Interfaces;
 using ERP_Government.Application.UnitTests.Accounting;
 using ERP_Government.Domain.Assets.Entities;
+using ERP_Government.Domain.Assets.Enums;
 using Moq;
 using NUnit.Framework;
 using Shouldly;
@@ -26,9 +27,9 @@ public class GetAssetsQueryTests
     {
         var assets = new List<Asset>
         {
-            new() { Id = 1, Code = "AST-000001", Name = "أصل 1", Status = "Active", AssetGroupId = 1, OriginalValue = 1000, PurchaseDate = new DateOnly(2025, 1, 1), RowVersion = [] },
-            new() { Id = 2, Code = "AST-000002", Name = "أصل 2", Status = "Draft", AssetGroupId = 1, OriginalValue = 2000, PurchaseDate = new DateOnly(2025, 1, 1), RowVersion = [] },
-            new() { Id = 3, Code = "AST-000003", Name = "أصل 3", Status = "Disposed", AssetGroupId = 1, OriginalValue = 3000, PurchaseDate = new DateOnly(2025, 1, 1), RowVersion = [] },
+            new() { Id = 1, Code = "AST-000001", Name = "Asset 1", Status = AssetAssetStatus.Active, AssetGroupId = 1, RowVersion = [] },
+            new() { Id = 2, Code = "AST-000002", Name = "Asset 2", Status = AssetAssetStatus.Draft, AssetGroupId = 1, RowVersion = [] },
+            new() { Id = 3, Code = "AST-000003", Name = "Asset 3", Status = AssetAssetStatus.UnderMaintenance, AssetGroupId = 1, RowVersion = [] },
         }.AsQueryable();
 
         _contextMock.Setup(c => c.Assets).Returns(assets.BuildMockForAsync().Object);
@@ -44,8 +45,8 @@ public class GetAssetsQueryTests
     {
         var assets = new List<Asset>
         {
-            new() { Id = 1, Code = "AST-000001", Name = "طابعة HP", Status = "Active", AssetGroupId = 1, OriginalValue = 1000, PurchaseDate = new DateOnly(2025, 1, 1), RowVersion = [] },
-            new() { Id = 2, Code = "AST-000002", Name = "Monitor Dell", Status = "Active", AssetGroupId = 1, OriginalValue = 2000, PurchaseDate = new DateOnly(2025, 1, 1), RowVersion = [] },
+            new() { Id = 1, Code = "AST-000001", Name = "Printer HP", Status = AssetAssetStatus.Active, AssetGroupId = 1, RowVersion = [] },
+            new() { Id = 2, Code = "AST-000002", Name = "Monitor Dell", Status = AssetAssetStatus.Active, AssetGroupId = 1, RowVersion = [] },
         }.AsQueryable();
 
         _contextMock.Setup(c => c.Assets).Returns(assets.BuildMockForAsync().Object);
@@ -53,7 +54,7 @@ public class GetAssetsQueryTests
         var result = await _handler.Handle(new GetAssetsQuery(Search: "HP"), CancellationToken.None);
 
         result.Items.Count.ShouldBe(1);
-        result.Items[0].Name.ShouldBe("طابعة HP");
+        result.Items[0].Name.ShouldBe("Printer HP");
     }
 
     [Test]
@@ -61,8 +62,8 @@ public class GetAssetsQueryTests
     {
         var assets = new List<Asset>
         {
-            new() { Id = 1, Code = "AST-000001", Name = "أصل 1", Status = "Active", AssetGroupId = 1, OriginalValue = 1000, PurchaseDate = new DateOnly(2025, 1, 1), RowVersion = [] },
-            new() { Id = 2, Code = "AST-000002", Name = "أصل 2", Status = "Active", AssetGroupId = 2, OriginalValue = 2000, PurchaseDate = new DateOnly(2025, 1, 1), RowVersion = [] },
+            new() { Id = 1, Code = "AST-000001", Name = "Asset 1", Status = AssetAssetStatus.Active, AssetGroupId = 1, RowVersion = [] },
+            new() { Id = 2, Code = "AST-000002", Name = "Asset 2", Status = AssetAssetStatus.Active, AssetGroupId = 2, RowVersion = [] },
         }.AsQueryable();
 
         _contextMock.Setup(c => c.Assets).Returns(assets.BuildMockForAsync().Object);
@@ -79,9 +80,8 @@ public class GetAssetsQueryTests
         var assets = Enumerable.Range(1, 25)
             .Select(i => new Asset
             {
-                Id = i, Code = $"AST-{i:D6}", Name = $"أصل {i}", Status = "Active",
-                AssetGroupId = 1, OriginalValue = i * 1000,
-                PurchaseDate = new DateOnly(2025, 1, 1), RowVersion = []
+                Id = i, Code = $"AST-{i:D6}", Name = $"Asset {i}", Status = AssetAssetStatus.Active,
+                AssetGroupId = 1, RowVersion = []
             }).AsQueryable();
 
         _contextMock.Setup(c => c.Assets).Returns(assets.BuildMockForAsync().Object);
@@ -98,8 +98,8 @@ public class GetAssetsQueryTests
     {
         var assets = new List<Asset>
         {
-            new() { Id = 1, Code = "AST-000001", Name = "أصل 1", Status = "Active", AssetGroupId = 1, OriginalValue = 1000, PurchaseDate = new DateOnly(2025, 1, 1), RowVersion = [] },
-            new() { Id = 2, Code = "AST-000002", Name = "أصل 2", Status = "Active", AssetGroupId = 1, OriginalValue = 2000, PurchaseDate = new DateOnly(2025, 1, 1), RowVersion = [] },
+            new() { Id = 1, Code = "AST-000001", Name = "Asset 1", Status = AssetAssetStatus.Active, AssetGroupId = 1, RowVersion = [] },
+            new() { Id = 2, Code = "AST-000002", Name = "Asset 2", Status = AssetAssetStatus.Active, AssetGroupId = 1, RowVersion = [] },
         }.AsQueryable();
 
         _contextMock.Setup(c => c.Assets).Returns(assets.BuildMockForAsync().Object);

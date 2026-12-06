@@ -1,4 +1,5 @@
 using ERP_Government.Domain.Assets.Entities;
+using ERP_Government.Domain.Assets.Enums;
 using NUnit.Framework;
 
 namespace ERP_Government.Application.FunctionalTests.Assets.AssetGroups;
@@ -16,7 +17,7 @@ public class ToggleActiveTests : TestBase
             IsActive = true,
             AssetCategory = "Building",
             IsDepreciable = true,
-            DepreciationMethod = "StraightLine",
+            DepreciationMethod = AssetDepreciationMethod.StraightLine,
             Created = DateTimeOffset.UtcNow,
             LastModified = DateTimeOffset.UtcNow
         };
@@ -42,7 +43,7 @@ public class ToggleActiveTests : TestBase
             IsActive = false,
             AssetCategory = "Building",
             IsDepreciable = true,
-            DepreciationMethod = "StraightLine",
+            DepreciationMethod = AssetDepreciationMethod.StraightLine,
             Created = DateTimeOffset.UtcNow,
             LastModified = DateTimeOffset.UtcNow
         };
@@ -68,7 +69,7 @@ public class ToggleActiveTests : TestBase
             IsActive = true,
             AssetCategory = "Building",
             IsDepreciable = true,
-            DepreciationMethod = "StraightLine",
+            DepreciationMethod = AssetDepreciationMethod.StraightLine,
             Created = DateTimeOffset.UtcNow,
             LastModified = DateTimeOffset.UtcNow
         };

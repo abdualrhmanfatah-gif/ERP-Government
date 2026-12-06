@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Inventory.Entities;
 
-public class StockTakeDetail : BaseAuditableEntity
+public class StockTakeDetail : BaseAuditableEntity<int>
 {
     public int StockTakeId { get; set; }
     public int ItemId { get; set; }

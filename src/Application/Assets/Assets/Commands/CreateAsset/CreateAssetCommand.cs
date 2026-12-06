@@ -2,8 +2,8 @@ using ERP_Government.Application.Assets.AssetAttributes.Values;
 using ERP_Government.Application.Common.Errors;
 using ERP_Government.Application.Common.Models;
 using ERP_Government.Application.FinancialSettings.Common.Services;
-using ERP_Government.Domain.Assets.Constants;
 using ERP_Government.Domain.Assets.Entities;
+using ERP_Government.Domain.Assets.Enums;
 using FluentValidation;
 using ERP_Government.Application.Common.Security;
 
@@ -19,13 +19,8 @@ public record CreateAssetCommand(
     string? AssetTag,
     string? Barcode,
     string? SerialNumber,
-    int CurrencyId,
-    int? ExchangeRateId,
-    decimal OriginalValue,
-    decimal? AcquisitionCost,
-    DateOnly PurchaseDate,
-    DateOnly DepreciationStartDate,
-    string AcquisitionType,
+    AssetCondition? Condition,
+    DateOnly? AvailableForUseDate,
     int? UsefulLifeYears,
     string? Notes,
     List<AttributeValueInput>? AttributeValues = null) : IRequest<Result<int>>;
@@ -46,34 +41,14 @@ public class CreateAssetCommandHandler(
             return Result<int>.Failure(
                 ErrorCodes.Request.InternalError,
                 ErrorCategory.Internal,
-                "فشل في توليد رقم الأصل");
+                "Failed to generate asset number");
         }
 
         if (!await context.AssetGroups.AnyAsync(g => g.Id == request.AssetGroupId, ct))
             return Result<int>.Failure(
                 ErrorCodes.Assets.AssetGroupNotFound,
                 ErrorCategory.NotFound,
-                "المجموعة غير موجودة");
-
-        if (request.ExchangeRateId.HasValue)
-        {
-            var exchangeRate = await context.ExchangeRates
-                .Where(e => e.Id == request.ExchangeRateId.Value && e.IsActive)
-                .Select(e => new { e.CurrencyId })
-                .FirstOrDefaultAsync(ct);
-
-            if (exchangeRate is null)
-                return Result<int>.Failure(
-                    ErrorCodes.FinancialSettings.ExchangeRateNotFound,
-                    ErrorCategory.NotFound,
-                    "ط³ط¹ط± ط§ظ„طµط±ظپ ط؛ظٹط± ظ…ظˆط¬ظˆط¯");
-
-            if (exchangeRate.CurrencyId != request.CurrencyId)
-                return Result<int>.Failure(
-                    ErrorCodes.FinancialSettings.ExchangeRateNotFound,
-                    ErrorCategory.Validation,
-                    "ط³ط¹ط± ط§ظ„طµط±ظپ ظ„ط§ ظٹط·ط§ط¨ظ‚ ط¹ظ…ظ„ط© ط§ظ„ط£طµظ„");
-        }
+                "Asset group not found");
 
         if (request.LocationId.HasValue)
         {
@@ -81,12 +56,12 @@ public class CreateAssetCommandHandler(
                 return Result<int>.Failure(
                     ErrorCodes.Inventory.LocationNotFound,
                     ErrorCategory.NotFound,
-                    "الموقع غير موجود");
+                    "Location not found");
             if (!await context.Locations.AnyAsync(l => l.Id == request.LocationId.Value && l.IsActive, ct))
                 return Result<int>.Failure(
                     ErrorCodes.Inventory.LocationInactive,
                     ErrorCategory.Validation,
-                    "الموقع غير نشط");
+                    "Location is inactive");
         }
 
         if (!string.IsNullOrWhiteSpace(request.AssetTag))
@@ -95,7 +70,7 @@ public class CreateAssetCommandHandler(
                 return Result<int>.Failure(
                     ErrorCodes.Assets.DuplicateAssetTag,
                     ErrorCategory.Validation,
-                    "الوسم مستخدم بالفعل");
+                    "Asset tag already in use");
         }
 
         if (!string.IsNullOrWhiteSpace(request.Barcode))
@@ -104,17 +79,10 @@ public class CreateAssetCommandHandler(
                 return Result<int>.Failure(
                     ErrorCodes.Assets.DuplicateBarcode,
                     ErrorCategory.Validation,
-                    "الباركود مستخدم بالفعل");
+                    "Barcode already in use");
         }
 
-        if (!string.IsNullOrWhiteSpace(request.SerialNumber))
-        {
-            if (await context.Assets.AnyAsync(a => a.SerialNumber == request.SerialNumber, ct))
-                return Result<int>.Failure(
-                    ErrorCodes.Assets.DuplicateSerialNumber,
-                    ErrorCategory.Validation,
-                    "الرقم التسلسلي مستخدم بالفعل");
-        }
+        // SerialNumber is not globally unique (data-model §2.1), so it is not checked here.
 
         var attributeInputs = request.AttributeValues ?? [];
         var attributeErrors = await AttributeValueValidator.ValidateAsync(context, request.AssetGroupId, attributeInputs, ct);
@@ -132,20 +100,14 @@ public class CreateAssetCommandHandler(
             AssetGroupId = request.AssetGroupId,
             LocationId = request.LocationId,
             EmployeeId = request.EmployeeId,
-            CurrencyId = request.CurrencyId,
-            ExchangeRateId = request.ExchangeRateId,
             AssetTag = request.AssetTag,
             Barcode = request.Barcode,
             SerialNumber = request.SerialNumber,
-            OriginalValue = request.OriginalValue,
-            AcquisitionCost = request.AcquisitionCost,
-            PurchaseDate = request.PurchaseDate,
-            DepreciationStartDate = request.DepreciationStartDate,
-            Status = "Draft",
-            AcquisitionType = request.AcquisitionType,
+            Condition = request.Condition,
+            AvailableForUseDate = request.AvailableForUseDate,
             UsefulLifeYears = request.UsefulLifeYears,
             Notes = request.Notes,
-            IsActive = true,
+            Status = AssetAssetStatus.Draft,
             Created = DateTimeOffset.UtcNow,
             LastModified = DateTimeOffset.UtcNow
         };
@@ -181,26 +143,14 @@ public class CreateAssetCommandValidator : AbstractValidator<CreateAssetCommand>
     public CreateAssetCommandValidator()
     {
         RuleFor(x => x.Name)
-            .NotEmpty().WithMessage("اسم الأصل مطلوب")
-            .MaximumLength(200).WithMessage("اسم الأصل يجب أن لا يتجاوز 200 حرف");
+            .NotEmpty().WithMessage("Asset name is required")
+            .MaximumLength(200).WithMessage("Asset name must not exceed 200 characters");
 
         RuleFor(x => x.AssetGroupId)
-            .GreaterThan(0).WithMessage("المجموعة مطلوبة");
+            .GreaterThan(0).WithMessage("Asset group is required");
 
-        RuleFor(x => x.CurrencyId)
-            .GreaterThan(0).WithMessage("العملة مطلوبة");
-
-        RuleFor(x => x.OriginalValue)
-            .GreaterThanOrEqualTo(0).WithMessage("القيمة الأصلية يجب أن تكون صفر أو أكثر");
-
-        RuleFor(x => x.PurchaseDate)
-            .NotEmpty().WithMessage("تاريخ الشراء مطلوب");
-
-        RuleFor(x => x.DepreciationStartDate)
-            .NotEmpty().WithMessage("تاريخ بدء الإهلاك مطلوب");
-
-        RuleFor(x => x.AcquisitionType)
-            .NotEmpty().WithMessage("نوع الاستحواذ مطلوب")
-            .Must(AssetAcquisitionTypes.IsValid).WithMessage("نوع الاستحواذ غير صالح");
+        RuleFor(x => x.UsefulLifeYears)
+            .GreaterThan(0).When(x => x.UsefulLifeYears.HasValue)
+            .WithMessage("Useful life must be greater than zero");
     }
 }

@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Budgeting.Entities;
 
-public class BudgetItemAllocation : BaseAuditableEntity
+public class BudgetItemAllocation : BaseAuditableEntity<int>
 {
     public int BudgetId { get; set; }
     public int BudgetItemId { get; set; }

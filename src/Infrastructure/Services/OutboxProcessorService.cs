@@ -128,6 +128,7 @@ public class OutboxProcessorService : BackgroundService
 
         message.Status = OutboxMessageStatus.Processing;
         message.LeaseExpiry = DateTimeOffset.UtcNow.Add(LeaseDuration);
+        message.LastAttemptAt = DateTimeOffset.UtcNow;
         await context.SaveChangesAsync(cancellationToken);
         return true;
     }

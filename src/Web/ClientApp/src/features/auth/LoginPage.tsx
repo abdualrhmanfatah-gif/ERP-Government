@@ -6,8 +6,35 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { notify } from '@/features/notifications/notify';
 
+const REMEMBERED_EMAIL_KEY = 'erp_remembered_email';
+
+function getRememberedEmail(): string {
+  try {
+    return localStorage.getItem(REMEMBERED_EMAIL_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+function saveRememberedEmail(email: string): void {
+  try {
+    localStorage.setItem(REMEMBERED_EMAIL_KEY, email);
+  } catch {
+    // Remembering the email is optional; login should still work if storage is unavailable.
+  }
+}
+
+function clearRememberedEmail(): void {
+  try {
+    localStorage.removeItem(REMEMBERED_EMAIL_KEY);
+  } catch {
+    // Ignore unavailable browser storage.
+  }
+}
+
 export function LoginPage() {
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(getRememberedEmail);
+  const [rememberEmail, setRememberEmail] = useState(() => getRememberedEmail() !== '');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -47,13 +74,18 @@ export function LoginPage() {
           </div>
         ) : null}
 
-        <form onSubmit={handleSubmit} className="space-y-5" aria-label="تسجيل الدخول">
+        <form onSubmit={handleSubmit} className="space-y-5" aria-label="تسجيل الدخول" autoComplete="on">
           <Input
             label="البريد الإلكتروني"
             type="email"
             autoComplete="username"
             value={email}
-            onChange={(e) => { setEmail(e.target.value); setError(''); }}
+            onChange={(e) => {
+              const nextEmail = e.target.value;
+              setEmail(nextEmail);
+              setError('');
+              if (rememberEmail) saveRememberedEmail(nextEmail);
+            }}
             required
             disabled={loading}
           />
@@ -66,6 +98,20 @@ export function LoginPage() {
             required
             disabled={loading}
           />
+          <label className="flex min-h-11 items-center gap-2 text-sm text-[var(--color-on-surface)] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={rememberEmail}
+              onChange={(e) => {
+                const checked = e.target.checked;
+                setRememberEmail(checked);
+                if (checked) saveRememberedEmail(email);
+                else clearRememberedEmail();
+              }}
+              className="size-4 accent-[var(--color-primary)] focus-visible:outline-2 focus-visible:outline-[var(--color-focus-ring)] focus-visible:outline-offset-2"
+            />
+            تذكّر البريد الإلكتروني
+          </label>
           <Button
             type="submit"
             variant="primary"

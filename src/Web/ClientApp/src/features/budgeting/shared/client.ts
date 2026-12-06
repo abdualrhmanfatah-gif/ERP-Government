@@ -28,9 +28,9 @@ import type {
   UpdateFundCommand,
 } from './types';
 
-const budgetTypes = new BudgetTypesClient(undefined, apiFetchFn);
-const funds = new FundsClient(undefined, apiFetchFn);
-const classifications = new BudgetClassificationsClient(undefined, apiFetchFn);
+const budgetTypes = new BudgetTypesClient("", apiFetchFn);
+const funds = new FundsClient("", apiFetchFn);
+const classifications = new BudgetClassificationsClient("", apiFetchFn);
 
 
 

@@ -1,4 +1,5 @@
 using ERP_Government.Domain.Assets.Entities;
+using ERP_Government.Domain.Assets.Enums;
 using NUnit.Framework;
 
 namespace ERP_Government.Application.FunctionalTests.Assets.AssetGroups;
@@ -16,14 +17,14 @@ public class ErrorHandlingTests : TestBase
             IsActive = true,
             AssetCategory = "Building",
             IsDepreciable = true,
-            DepreciationMethod = "StraightLine",
+            DepreciationMethod = AssetDepreciationMethod.StraightLine,
             Created = DateTimeOffset.UtcNow,
             LastModified = DateTimeOffset.UtcNow
         };
         await TestApp.AddAsync(existing);
 
         var command = new Application.Assets.AssetGroups.Commands.CreateAssetGroup.CreateAssetGroupCommand(
-            "AG-E01", "חדשה", null, null, "Building", true, "StraightLine", null, null, null, null, null, null, null, null);
+            "AG-E01", "חדשה", null, null, "Building", true, AssetDepreciationMethod.StraightLine, null, null, null, null, null, null, null);
 
         var result = await TestApp.SendAsync(command);
 
@@ -35,7 +36,7 @@ public class ErrorHandlingTests : TestBase
     public async Task Create_EmptyCode_ShouldReturnValidationError()
     {
         var command = new Application.Assets.AssetGroups.Commands.CreateAssetGroup.CreateAssetGroupCommand(
-            "", "חדשה", null, null, "Building", true, "StraightLine", null, null, null, null, null, null, null, null);
+            "", "חדשה", null, null, "Building", true, AssetDepreciationMethod.StraightLine, null, null, null, null, null, null, null);
 
         var result = await TestApp.SendAsync(command);
 
@@ -45,9 +46,11 @@ public class ErrorHandlingTests : TestBase
     [Test]
     public async Task Update_NonExisting_ShouldReturnArabicError()
     {
+        var group2RowVersion = new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 };
+
         var command = new Application.Assets.AssetGroups.Commands.UpdateAssetGroup.UpdateAssetGroupCommand(
-            999, "اسم", null, null, "Building", true, "StraightLine", null, null, null, null, null, null, null, null,
-            [1, 2, 3, 4, 5, 6, 7, 8]);
+            999, "اسم", null, null, "Building", true, AssetDepreciationMethod.StraightLine, null, null, null, null, null, null, null,
+            group2RowVersion);
 
         var result = await TestApp.SendAsync(command);
 
@@ -65,7 +68,7 @@ public class ErrorHandlingTests : TestBase
             IsActive = false,
             AssetCategory = "Building",
             IsDepreciable = true,
-            DepreciationMethod = "StraightLine",
+            DepreciationMethod = AssetDepreciationMethod.StraightLine,
             Created = DateTimeOffset.UtcNow,
             LastModified = DateTimeOffset.UtcNow
         };
@@ -86,7 +89,7 @@ public class ErrorHandlingTests : TestBase
         var root = new AssetGroup
         {
             Code = "AG-E03", Name = "جذر", IsActive = true, AssetCategory = "Building",
-            IsDepreciable = true, DepreciationMethod = "StraightLine",
+            IsDepreciable = true, DepreciationMethod = AssetDepreciationMethod.StraightLine,
             Created = DateTimeOffset.UtcNow, LastModified = DateTimeOffset.UtcNow
         };
         await TestApp.AddAsync(root);
@@ -94,7 +97,7 @@ public class ErrorHandlingTests : TestBase
         var level2 = new AssetGroup
         {
             Code = "AG-E04", Name = "مستوى 2", IsActive = true, AssetCategory = "Building",
-            IsDepreciable = true, DepreciationMethod = "StraightLine", ParentAssetGroupId = root.Id,
+            IsDepreciable = true, DepreciationMethod = AssetDepreciationMethod.StraightLine, ParentAssetGroupId = root.Id,
             Created = DateTimeOffset.UtcNow, LastModified = DateTimeOffset.UtcNow
         };
         await TestApp.AddAsync(level2);
@@ -102,13 +105,13 @@ public class ErrorHandlingTests : TestBase
         var level3 = new AssetGroup
         {
             Code = "AG-E05", Name = "مستوى 3", IsActive = true, AssetCategory = "Building",
-            IsDepreciable = true, DepreciationMethod = "StraightLine", ParentAssetGroupId = level2.Id,
+            IsDepreciable = true, DepreciationMethod = AssetDepreciationMethod.StraightLine, ParentAssetGroupId = level2.Id,
             Created = DateTimeOffset.UtcNow, LastModified = DateTimeOffset.UtcNow
         };
         await TestApp.AddAsync(level3);
 
         var command = new Application.Assets.AssetGroups.Commands.CreateAssetGroup.CreateAssetGroupCommand(
-            "AG-E06", "مستوى 4", null, level3.Id, "Building", true, "StraightLine", null, null, null, null, null, null, null, null);
+            "AG-E06", "مستوى 4", null, level3.Id, "Building", true, AssetDepreciationMethod.StraightLine, null, null, null, null, null, null, null);
 
         var result = await TestApp.SendAsync(command);
 

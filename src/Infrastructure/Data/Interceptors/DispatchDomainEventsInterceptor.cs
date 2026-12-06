@@ -37,7 +37,7 @@ public class DispatchDomainEventsInterceptor : SaveChangesInterceptor
         if (context is null) return;
 
         var entities = context.ChangeTracker
-            .Entries<BaseEntity>()
+            .Entries<IHasDomainEvents>()
             .Where(e => e.Entity.DomainEvents.Any())
             .Select(e => e.Entity)
             .ToList();

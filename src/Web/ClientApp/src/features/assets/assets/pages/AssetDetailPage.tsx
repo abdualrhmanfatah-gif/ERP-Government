@@ -1,21 +1,22 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Pencil, Power, PowerOff } from 'lucide-react';
-import { Page, Button, ConfirmDialog, EmptyState, StatusBadge, Badge } from '@/components/ui';
+import { Pencil, PowerOff } from 'lucide-react';
+import { Page, Button, ConfirmDialog, EmptyState, StatusBadge, Badge, Tabs } from '@/components/ui';
 import { useAssetById, useDeactivateAsset } from '../hooks/useAssets';
-import { acquisitionTypeLabels } from '../shared/types';
-import { getAssetStatusBadge } from '../../shared/status';
+import { getAssetStatusBadge, getAssetRecognitionBadge } from '../../shared/status';
+import { usePermission } from '@/shared/hooks/usePermission';
 import { getQueryErrorMessage } from '@/shared/api/query-error';
 import { handleLifecycleError } from '@/shared/api/result-to-ui';
 import { AssetForm } from '../components/AssetForm';
+import { AssetHistoryPanel } from '../../operations/components/AssetHistoryPanel';
 
 export function AssetDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: asset, isLoading, error, refetch } = useAssetById(Number(id));
   const deactivateAsset = useDeactivateAsset();
+  const prepareRegistration = usePermission('AssetRegistrations.Prepare');
   const [confirmDeactivate, setConfirmDeactivate] = useState(false);
-  const [confirmActivate, setConfirmActivate] = useState(false);
 
   if (isLoading) {
     return <Page title="" loading>{null}</Page>;
@@ -38,24 +39,15 @@ export function AssetDetailPage() {
   }
 
   const badge = getAssetStatusBadge(asset.status);
+  const recognitionBadge = getAssetRecognitionBadge(asset.status);
   const canDeactivate = ['Active', 'UnderMaintenance'].includes(asset.status);
-  const canActivate = asset.status === 'Draft';
+  const canRegister = asset.status === 'Draft' && prepareRegistration.hasPermission;
 
   async function handleDeactivate() {
     if (!asset) return;
     try {
       await deactivateAsset.mutateAsync({ id: asset.id, rowVersion: asset.rowVersion });
       setConfirmDeactivate(false);
-    } catch (err) {
-      handleLifecycleError(err);
-    }
-  }
-
-  async function handleActivate() {
-    if (!asset) return;
-    try {
-      await deactivateAsset.mutateAsync({ id: asset.id, rowVersion: asset.rowVersion });
-      setConfirmActivate(false);
     } catch (err) {
       handleLifecycleError(err);
     }
@@ -68,10 +60,10 @@ export function AssetDetailPage() {
         <span className="flex flex-wrap items-center gap-3">
           <span dir="ltr" className="tabular-nums">{asset.code}</span>
           <StatusBadge variant={badge.variant}>{badge.label}</StatusBadge>
+          <StatusBadge variant={recognitionBadge.variant}>{recognitionBadge.label}</StatusBadge>
           <Badge variant={asset.isActive ? 'success' : 'default'}>
             {asset.isActive ? 'مُفعّل: نعم' : 'مُفعّل: لا'}
           </Badge>
-          <Badge variant="outline">{acquisitionTypeLabels[asset.acquisitionType as keyof typeof acquisitionTypeLabels] ?? asset.acquisitionType}</Badge>
         </span>
       }
       onBack={() => navigate('/assets')}
@@ -85,6 +77,15 @@ export function AssetDetailPage() {
           >
             تعديل
           </Button>
+          {canRegister && (
+            <Button
+              variant="primary"
+              icon={<Pencil size={14} />}
+              onClick={() => navigate(`/assets/registrations/create?assetId=${asset.id}`)}
+            >
+              تسجيل محاسبي
+            </Button>
+          )}
           {canDeactivate && (
             <Button
               variant="destructive"
@@ -94,19 +95,26 @@ export function AssetDetailPage() {
               تعطيل
             </Button>
           )}
-          {canActivate && (
-            <Button
-              variant="outline"
-              icon={<Power size={14} />}
-              onClick={() => setConfirmActivate(true)}
-            >
-              تفعيل
-            </Button>
-          )}
         </div>
       }
     >
-      <AssetForm mode="detail" initialData={asset} />
+      <Tabs
+        defaultKey="details"
+        tabs={[
+          {
+            key: 'details',
+            label: 'بيانات الأصل',
+            content: <AssetForm mode="detail" initialData={asset} />,
+          },
+          {
+            key: 'history',
+            label: 'سجل الحركات',
+            content: (
+              <AssetHistoryPanel assetId={asset.id} carryingValue={asset.valuation?.currentValue} />
+            ),
+          },
+        ]}
+      />
 
       <ConfirmDialog
         open={confirmDeactivate}
@@ -116,16 +124,6 @@ export function AssetDetailPage() {
         confirmLabel="تعطيل"
         onConfirm={handleDeactivate}
         destructive
-        loading={deactivateAsset.isPending}
-      />
-
-      <ConfirmDialog
-        open={confirmActivate}
-        onClose={() => setConfirmActivate(false)}
-        title="تفعيل الأصل"
-        message={`هل أنت متأكد من تفعيل الأصل "${asset.name}"؟`}
-        confirmLabel="تفعيل"
-        onConfirm={handleActivate}
         loading={deactivateAsset.isPending}
       />
     </Page>

@@ -4,7 +4,7 @@ using ERP_Government.Domain.Revenue.Enums;
 
 namespace ERP_Government.Domain.Revenue.Entities;
 
-public class ReceiptVoucher : BaseAuditableEntity
+public class ReceiptVoucher : BaseAuditableEntity<int>
 {
     public int CollectionOrderId { get; set; }
     public string VoucherNumber { get; set; } = string.Empty;

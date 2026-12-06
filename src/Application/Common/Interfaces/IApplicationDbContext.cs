@@ -121,18 +121,53 @@ public interface IApplicationDbContext
     // Module 11: Assets
     DbSet<AssetGroup> AssetGroups { get; }
     DbSet<Asset> Assets { get; }
-    DbSet<AssetTransaction> AssetTransactions { get; }
-    DbSet<AssetTransferDetail> AssetTransferDetails { get; }
-    DbSet<AssetDisposalDetail> AssetDisposalDetails { get; }
-    DbSet<AssetRevaluationDetail> AssetRevaluationDetails { get; }
-    DbSet<AssetImpairmentDetail> AssetImpairmentDetails { get; }
-    DbSet<AssetDepreciationRun> AssetDepreciationRuns { get; }
-    DbSet<DepreciationScheduleLine> DepreciationScheduleLines { get; }
-    DbSet<AssetPhysicalCount> AssetPhysicalCounts { get; }
-    DbSet<AssetPhysicalCountDetail> AssetPhysicalCountDetails { get; }
     DbSet<AssetAttributeDefinition> AssetAttributeDefinitions { get; }
     DbSet<AssetGroupAttribute> AssetGroupAttributes { get; }
     DbSet<AssetAttributeValue> AssetAttributeValues { get; }
+    DbSet<AssetOperation> AssetOperations { get; }
+
+    // Receipt (US1 / T059): the header's key is the operation id.
+    DbSet<AssetReceipt> AssetReceipts { get; }
+    DbSet<AssetReceiptLine> AssetReceiptLines { get; }
+
+    // Journal linking (FR-091): produced entries and allocations share one table.
+    DbSet<AssetOperationJournalEntry> AssetOperationJournalEntries { get; }
+
+    // Transfer (US4 / T097): the header's key is the operation id; the lines
+    // carry the six custody foreign keys.
+    DbSet<AssetTransfer> AssetTransfers { get; }
+    DbSet<AssetTransferLine> AssetTransferLines { get; }
+
+    // Disposal (US5 / T106): the header's key is the operation id; the lines
+    // carry the frozen snapshot and the signed outcome.
+    DbSet<AssetDisposal> AssetDisposals { get; }
+    DbSet<AssetDisposalLine> AssetDisposalLines { get; }
+
+    // Count (US8 / T138): the header's key is the operation id; the lines carry
+    // the RowVersion that protects concurrent counters.
+    DbSet<AssetCount> AssetCounts { get; }
+    DbSet<AssetCountLine> AssetCountLines { get; }
+
+    // Registration (US2 / T071): the header's key is the operation id; the lines
+    // hold the one gross amount and both source foreign keys.
+    DbSet<AssetRegistration> AssetRegistrations { get; }
+    DbSet<AssetRegistrationLine> AssetRegistrationLines { get; }
+
+    // Depreciation (US6 / T115): the run header's key is the operation id.
+    DbSet<AssetDepreciationRun> AssetDepreciationRuns { get; }
+    DbSet<AssetDepreciationLine> AssetDepreciationLines { get; }
+
+    // Revaluation and impairment (US7 / T127): both headers' keys are the
+    // operation id.
+    DbSet<AssetRevaluation> AssetRevaluations { get; }
+    DbSet<AssetRevaluationLine> AssetRevaluationLines { get; }
+    DbSet<AssetImpairment> AssetImpairments { get; }
+    DbSet<AssetImpairmentLine> AssetImpairmentLines { get; }
+
+    // The remaining target sets (registration, transfer, disposal, count
+    // headers and lines) are registered by the story that creates each
+    // entity, not here.
+
 
     // Module 12: Inventory
     DbSet<Location> Locations { get; }

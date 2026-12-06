@@ -1,26 +1,25 @@
-using ERP_Government.Domain.Accounting.Entities;
 using ERP_Government.Domain.Assets.Enums;
 using ERP_Government.Domain.Common;
-using ERP_Government.Domain.FinancialSettings.Entities;
 
 namespace ERP_Government.Domain.Assets.Entities;
 
-public class AssetDepreciationRun : BaseAuditableEntity
+/// <summary>
+/// The depreciation run header (FR-077, data-model §10.1). Its primary key
+/// <em>is</em> the <see cref="AssetOperation"/> id: number, status, and fiscal
+/// period live on the operation and are deliberately not repeated here.
+/// </summary>
+public class AssetDepreciationRun : BaseEntity<int>
 {
-    public string RunNumber { get; set; } = string.Empty;
-    public int FiscalYearId { get; set; }
-    public int FiscalPeriodId { get; set; }
-    public DateOnly DepreciationDate { get; set; }
-    public AssetDepreciationRunStatus Status { get; set; } = AssetDepreciationRunStatus.Draft;
-    public AssetDepreciationRunKind RunKind { get; set; } = AssetDepreciationRunKind.Periodic;
-    public int? JournalEntryId { get; set; }
-    public string? Notes { get; set; }
-    public string? MissedPeriodsPolicy { get; set; }
-    public DateTimeOffset? PostedAt { get; set; }
-    public string? PostedBy { get; set; }
-    public byte[] RowVersion { get; set; } = [];
+    public int AssetOperationId { get; set; }
 
-    public FiscalYear? FiscalYear { get; set; }
-    public FiscalPeriod? FiscalPeriod { get; set; }
-    public JournalEntry? JournalEntry { get; set; }
+    /// <summary>The inclusive start of the run's period window.</summary>
+    public DateOnly PeriodFrom { get; set; }
+
+    /// <summary>The inclusive end of the run's period window.</summary>
+    public DateOnly PeriodTo { get; set; }
+
+    /// <summary>Optional policy for periods an asset missed (FR-077).</summary>
+    public MissedPeriodsPolicy? MissedPeriodsPolicy { get; set; }
+
+    public AssetOperation? AssetOperation { get; set; }
 }

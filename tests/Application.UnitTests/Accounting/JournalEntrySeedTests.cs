@@ -1,3 +1,4 @@
+using ERP_Government.Infrastructure.Data;
 using ERP_Government.Infrastructure.Data.Seeds;
 using NUnit.Framework;
 using Shouldly;
@@ -47,16 +48,16 @@ public class JournalEntrySeedTests
     }
 
     [Test]
-    public void OpeningBalance_EachLineHasExactlyOneAmount()
+    public void OpeningBalance_AllAmountsAreZeroed()
     {
         var bp = JournalEntrySeedData.OpeningBalance2026;
 
         foreach (var line in bp.Lines)
         {
-            var hasDebit = line.Debit > 0;
-            var hasCredit = line.Credit > 0;
-            (hasDebit ^ hasCredit).ShouldBeTrue(
-                $"Line '{line.AccountCode}': exactly one of Debit/Credit must be > 0");
+            line.Debit.ShouldBe(0m,
+                $"Line '{line.AccountCode}': the seed carries no financial figures");
+            line.Credit.ShouldBe(0m,
+                $"Line '{line.AccountCode}': the seed carries no financial figures");
         }
     }
 
@@ -65,5 +66,11 @@ public class JournalEntrySeedTests
     {
         var bp = JournalEntrySeedData.OpeningBalance2026;
         bp.DocumentDate.ShouldBe(new DateOnly(bp.FiscalYearNumber, 1, 1));
+    }
+
+    [Test]
+    public void SeedOptions_OpeningBalances_AreDisabledByDefault()
+    {
+        new SeedOptions().OpeningBalances.ShouldBeFalse();
     }
 }

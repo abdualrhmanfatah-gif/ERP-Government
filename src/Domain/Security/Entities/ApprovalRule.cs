@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Security.Entities;
 
-public class ApprovalRule : BaseAuditableEntity
+public class ApprovalRule : BaseAuditableEntity<int>
 {
     public string DocumentType { get; set; } = string.Empty;
     public int? FundId { get; set; }

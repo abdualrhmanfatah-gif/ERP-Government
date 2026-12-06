@@ -16,7 +16,7 @@ const orderStatusLabels: Record<string, string> = {
   Submitted: 'مرسلة',
   Approved: 'موافق عليها',
   SentToTreasury: 'مرسلة للخزينة',
-  Paid: 'مدفوعة',
+  Paid: 'مصروفة',
   Cancelled: 'ملغاة',
   Rejected: 'مرفوضة',
   Voided: 'ملغاة نهائياً',
@@ -38,7 +38,7 @@ const requestStatusLabels: Record<string, string> = {
   Approved: 'معتمدة',
   Rejected: 'مرفوضة',
   Cancelled: 'ملغاة',
-  Disbursed: 'صرفت',
+  Disbursed: 'مصروفة',
   Invalidated: 'غير صالحة',
 };
 

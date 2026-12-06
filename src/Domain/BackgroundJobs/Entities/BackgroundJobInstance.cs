@@ -6,7 +6,7 @@ namespace ERP_Government.Domain.BackgroundJobs.Entities;
 /// <summary>
 /// A specific scheduled execution of a job. One row per scheduled run.
 /// </summary>
-public class BackgroundJobInstance : BaseAuditableEntity
+public class BackgroundJobInstance : BaseAuditableEntity<int>
 {
     public int JobDefinitionId { get; set; }
 

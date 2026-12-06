@@ -92,7 +92,7 @@ public class PaymentOrderConfiguration : IEntityTypeConfiguration<PaymentOrder>
         builder.HasOne(e => e.AccrualJournalEntry)
             .WithMany()
             .HasForeignKey(e => e.AccrualJournalEntryId)
-            .OnDelete(DeleteBehavior.SetNull)
+            .OnDelete(DeleteBehavior.ClientNoAction)
             .IsRequired(false);
 
         builder.HasIndex(e => e.AccrualJournalEntryId)

@@ -1,14 +1,15 @@
-﻿import { useMemo, useState } from 'react';
-import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
+﻿import { useEffect, useMemo, useState } from 'react';
+import { useForm, useWatch, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ClipboardList, Coins, History, Images, ShoppingCart, X } from 'lucide-react';
+import { ClipboardList, History, Images, X } from 'lucide-react';
 import { Alert, Badge, Button, Card, EmptyState, Input, MoneyDisplay, Select, StatusBadge, Tabs, Textarea } from '@/components/ui';
+import { DatePicker } from '@/components/ui/DatePicker';
 import { AttachmentsPanel } from '@/components/DocumentsAttachmentsPanel';
 import { FileUploadZone } from '@/components/FileUploadZone';
 import { notify } from '@/features/notifications/notify';
 import { formatFileSize } from '@/shared/utils/file-utils';
 import { createAssetSchema, updateAssetSchema, type UpdateAssetInput } from '../shared/schemas';
-import { acquisitionTypeLabels, assetStatusOptions, type AssetAttributeValueInput, type AssetDetail } from '../shared/types';
+import { type AssetAttributeValueInput, type AssetDetail } from '../shared/types';
 import { getAssetStatusBadge } from '../../shared/status';
 import { handleApiError } from '@/shared/api/result-to-ui';
 import { getQueryErrorMessage } from '@/shared/api/query-error';
@@ -42,8 +43,6 @@ interface AssetFormProps {
   categoryOptions?: NumberOption[];
   locationOptions?: NumberOption[];
   employeeOptions?: NumberOption[];
-  currencyOptions?: NumberOption[];
-  exchangeRateOptions?: NumberOption[];
   formId?: string;
   showActions?: boolean;
 }
@@ -115,8 +114,6 @@ export function AssetForm({
   categoryOptions = [],
   locationOptions = [],
   employeeOptions = [],
-  currencyOptions = [],
-  exchangeRateOptions = [],
   formId = 'asset-form',
   showActions = true,
 }: AssetFormProps) {
@@ -133,6 +130,8 @@ export function AssetForm({
     setError,
     clearErrors,
     control,
+    setValue,
+    getValues,
     formState: { errors },
   } = useForm<AssetFormValues>({
     resolver: zodResolver(
@@ -148,16 +147,10 @@ export function AssetForm({
           assetTag: initialData.assetTag ?? '',
           barcode: initialData.barcode ?? '',
           serialNumber: initialData.serialNumber ?? '',
-          currencyId: initialData.currencyId,
-          exchangeRateId: initialData.exchangeRateId ?? undefined,
-          originalValue: initialData.originalValue,
-          acquisitionCost: initialData.acquisitionCost ?? undefined,
-          purchaseDate: initialData.purchaseDate ?? '',
-          depreciationStartDate: initialData.depreciationStartDate ?? '',
-          acquisitionType: initialData.acquisitionType,
-          usefulLifeYears: initialData.usefulLifeYears ?? undefined,
           notes: initialData.notes ?? '',
-          status: initialData.status,
+          condition: (initialData.condition as UpdateAssetInput['condition']) ?? undefined,
+          availableForUseDate: initialData.availableForUseDate ?? undefined,
+          usefulLifeYears: initialData.usefulLifeYears ?? undefined,
           rowVersion: initialData.rowVersion,
         }
       : {
@@ -166,9 +159,6 @@ export function AssetForm({
           assetTag: '',
           barcode: '',
           serialNumber: '',
-          purchaseDate: '',
-          depreciationStartDate: '',
-          acquisitionType: '',
           notes: '',
         },
   });
@@ -178,6 +168,16 @@ export function AssetForm({
     () => sortAttributeBindings(groupDetail?.attributeBindings ?? []),
     [groupDetail]
   );
+
+  // Q13: the group's default useful life prefills the field on creation, still editable.
+  useEffect(() => {
+    if (isEdit) return;
+    if (!selectedGroupId) return;
+    const current = getValues('usefulLifeYears');
+    if (current !== undefined && current !== null) return;
+    const candidate = groupDetail?.defaultUsefulLifeYears;
+    if (candidate) setValue('usefulLifeYears', candidate, { shouldDirty: false });
+  }, [selectedGroupId, groupDetail, isEdit, getValues, setValue]);
 
   const [attributeSeed, setAttributeSeed] = useState<{ key: string; values: AssetAttributeInputState }>({
     key: 'none',
@@ -206,17 +206,6 @@ export function AssetForm({
 
   const updateValueNumbers = { setValueAs: toOptionalNumber };
 
-  const tabFieldMap: Record<string, readonly string[]> = {
-    purchase: ['originalValue', 'acquisitionCost', 'purchaseDate', 'acquisitionType', 'currencyId', 'exchangeRateId'],
-    depreciation: ['depreciationStartDate', 'usefulLifeYears'],
-  };
-
-  const onInvalid = (formErrors: FieldErrors<AssetFormValues>) => {
-    const first = Object.keys(formErrors)[0];
-    const tab = Object.entries(tabFieldMap).find(([, fields]) => fields.includes(first))?.[0];
-    setActiveTab(tab ?? 'main');
-  };
-
   const submit = async (data: AssetFormValues) => {
     if (!onSubmit) return;
     clearErrors('root');
@@ -243,8 +232,6 @@ export function AssetForm({
     initialData?.locationName ?? locationOptions.find((option) => option.value === initialData?.locationId)?.label;
   const employeeLabel =
     initialData?.employeeName ?? employeeOptions.find((option) => option.value === initialData?.employeeId)?.label;
-  const currencyLabel =
-    initialData?.currencyCode ?? currencyOptions.find((option) => option.value === initialData?.currencyId)?.label;
 
   const mainCard = (
     <Card>
@@ -265,7 +252,7 @@ export function AssetForm({
             options={[{ value: '', label: 'اختر المجموعة' }, ...toOptions(categoryOptions)]}
             error={errors.assetGroupId?.message}
             required
-            disabled={isLocked}
+            disabled={isLocked || isDetail}
           />
         </Field>
         <Field detail={isDetail} label="الموقع" value={locationLabel} className={isEdit || isDetail ? 'sm:col-span-2' : 'sm:col-span-3'}>
@@ -273,7 +260,7 @@ export function AssetForm({
             label="الموقع"
             {...register('locationId', updateValueNumbers)}
             options={[{ value: '', label: 'اختر الموقع' }, ...toOptions(locationOptions)]}
-            disabled={isDetail}
+            disabled={isDetail || isLocked}
           />
         </Field>
         <Field detail={isDetail} label="الحارس" value={employeeLabel} className={isEdit || isDetail ? 'sm:col-span-2' : 'sm:col-span-3'}>
@@ -313,12 +300,45 @@ export function AssetForm({
         <Field detail={isDetail} label="الرقم التسلسلي" value={initialData?.serialNumber} ltr className={isEdit || isDetail ? 'sm:col-span-3' : 'sm:col-span-4'}>
           <Input label="الرقم التسلسلي" {...register('serialNumber')} dir="ltr" className="tabular-nums font-mono" disabled={isDetail} />
         </Field>
-        {!isDetail && isEdit && initialData!.status === 'Draft' && (
-          <Field detail={false} label="الحالة" className="sm:col-span-3">
-            <Select label="الحالة" {...register('status')} options={assetStatusOptions} error={errors.status?.message} />
-          </Field>
-        )}
-        {!isDetail && isEdit && initialData!.status !== 'Draft' && statusBadge && (
+        <Field detail={isDetail} label="الحالة الفنية" value={initialData?.condition} className="sm:col-span-3">
+          <Select
+            label="الحالة الفنية"
+            {...register('condition')}
+            options={[
+              { value: '', label: 'اختر الحالة' },
+              { value: 'Serviceable', label: 'صالح للخدمة' },
+              { value: 'NeedsRepair', label: 'يحتاج إصلاح' },
+              { value: 'OutOfService', label: 'خارج الخدمة' },
+              { value: 'Defective', label: 'معيب' },
+            ]}
+            disabled={isDetail || isLocked}
+          />
+        </Field>
+        <Field detail={isDetail} label="تاريخ الجاهزية للاستخدام" value={initialData?.availableForUseDate} className="sm:col-span-3">
+          <Controller
+            control={control}
+            name="availableForUseDate"
+            render={({ field }) => (
+              <DatePicker
+                label="تاريخ الجاهزية للاستخدام"
+                value={field.value ?? ''}
+                onChange={(value) => field.onChange(value || undefined)}
+                disabled={isDetail || isLocked}
+              />
+            )}
+          />
+        </Field>
+        <Field detail={isDetail} label="العمر الإنتاجي (سنوات)" value={initialData?.usefulLifeYears} className="sm:col-span-3">
+          <Input
+            type="number"
+            min={1}
+            label="العمر الإنتاجي"
+            {...register('usefulLifeYears', { setValueAs: (v: unknown) => (v === '' || v === null || v === undefined ? undefined : Number(v)) })}
+            error={errors.usefulLifeYears?.message}
+            disabled={isDetail || isLocked}
+          />
+        </Field>
+        {isEdit && statusBadge && (
           <div className="flex flex-col gap-1 sm:col-span-3">
             <span className="text-label-md text-[var(--color-on-surface)]">الحالة</span>
             <div className="flex min-h-[var(--density-comfortable-control-height)] items-center">
@@ -341,109 +361,36 @@ export function AssetForm({
     </Card>
   );
 
-  const purchaseCard = (
-    <Card>
-      <h3 className="mb-3 text-base font-semibold text-[var(--color-on-surface)]">معلومات الشراء والاستحواذ</h3>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-        <Field detail={isDetail} label="القيمة الأصلية" value={initialData?.originalValue} className="sm:col-span-3">
-          <Input
-            type="number"
-            step="0.01"
-            label="القيمة الأصلية"
-            {...register('originalValue', updateValueNumbers)}
-            error={errors.originalValue?.message}
-            required
-            disabled={isLocked}
-          />
-        </Field>
-        <Field detail={isDetail} label="تكلفة الاستحواذ" value={initialData?.acquisitionCost} className="sm:col-span-3">
-          <Input
-            type="number"
-            step="0.01"
-            label="تكلفة الاستحواذ"
-            {...register('acquisitionCost', updateValueNumbers)}
-            error={errors.acquisitionCost?.message}
-            disabled={isDetail || isLocked}
-          />
-        </Field>
-        <Field detail={isDetail} label="تاريخ الشراء" value={initialData?.purchaseDate} className="sm:col-span-3">
-          <Input type="date" label="تاريخ الشراء" {...register('purchaseDate')} error={errors.purchaseDate?.message} required disabled={isLocked} />
-        </Field>
-        <Field detail={isDetail} label="نوع الاستحواذ" value={initialData ? (acquisitionTypeLabels[initialData.acquisitionType as keyof typeof acquisitionTypeLabels] ?? initialData.acquisitionType) : undefined} className="sm:col-span-3">
-          <Select
-            label="نوع الاستحواذ"
-            {...register('acquisitionType')}
-            options={[{ value: '', label: 'اختر النوع' }, ...Object.entries(acquisitionTypeLabels).map(([value, label]) => ({ value, label }))]}
-            error={errors.acquisitionType?.message}
-            required
-            disabled={isDetail}
-          />
-        </Field>
-        <Field detail={isDetail} label="العملة" value={currencyLabel} className="sm:col-span-3">
-          <Select
-            label="العملة"
-            {...register('currencyId', updateValueNumbers)}
-            options={[{ value: '', label: 'اختر العملة' }, ...toOptions(currencyOptions)]}
-            error={errors.currencyId?.message}
-            required
-            disabled={isDetail}
-          />
-        </Field>
-        <Field detail={isDetail} label="سعر الصرف" value={initialData?.exchangeRate} className="sm:col-span-3">
-          <Select
-            label="سعر الصرف"
-            {...register('exchangeRateId', updateValueNumbers)}
-            options={[{ value: '', label: 'اختر سعر الصرف' }, ...toOptions(exchangeRateOptions)]}
-            disabled={isDetail}
-          />
-        </Field>
-        <DetailField label="تاريخ التفعيل" value={initialData?.activationDate} className="sm:col-span-3" />
-      </div>
-    </Card>
-  );
-
   const depreciationCard = (
     <Card>
       <h3 className="mb-3 text-base font-semibold text-[var(--color-on-surface)]">الإهلاك</h3>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-        <Field detail={isDetail} label="تاريخ بدء الإهلاك" value={initialData?.depreciationStartDate} className="sm:col-span-3">
-          <Input type="date" label="تاريخ بدء الإهلاك" {...register('depreciationStartDate')} error={errors.depreciationStartDate?.message} required disabled={isDetail} />
-        </Field>
-        <Field detail={isDetail} label="العمر الإنتاجي (سنوات)" value={initialData?.usefulLifeYears} className="sm:col-span-3">
-          <Input
-            type="number"
-            label="العمر الإنتاجي (سنوات)"
-            {...register('usefulLifeYears', updateValueNumbers)}
-            error={errors.usefulLifeYears?.message}
-            disabled={isDetail}
-          />
-        </Field>
-        {(isEdit || isDetail) && (
-          <>
-            <div className="flex flex-col gap-1 sm:col-span-3">
-              <span className="text-label-md text-[var(--color-on-surface)]">الإهلاك المتراكم</span>
-              <div className="flex min-h-[var(--density-comfortable-control-height)] items-center text-sm text-[var(--color-on-surface)]">
-                <MoneyDisplay value={initialData?.accumulatedDepreciation ?? 0} />
-              </div>
+      {(isEdit || isDetail) ? (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+          <div className="flex flex-col gap-1 sm:col-span-3">
+            <span className="text-label-md text-[var(--color-on-surface)]">الإهلاك المتراكم</span>
+            <div className="flex min-h-[var(--density-comfortable-control-height)] items-center text-sm text-[var(--color-on-surface)]">
+              <MoneyDisplay value={initialData?.valuation?.accumulatedDepreciation ?? 0} />
             </div>
-            <div className="flex flex-col gap-1 sm:col-span-3">
-              <span className="text-label-md text-[var(--color-on-surface)]">القيمة الحالية</span>
-              <div className="flex min-h-[var(--density-comfortable-control-height)] items-center text-sm text-[var(--color-on-surface)]">
-                <MoneyDisplay value={initialData?.currentValue ?? 0} />
-              </div>
+          </div>
+          <div className="flex flex-col gap-1 sm:col-span-3">
+            <span className="text-label-md text-[var(--color-on-surface)]">القيمة الحالية</span>
+            <div className="flex min-h-[var(--density-comfortable-control-height)] items-center text-sm text-[var(--color-on-surface)]">
+              <MoneyDisplay value={initialData?.valuation?.currentValue ?? 0} />
             </div>
-            <DetailField label="تاريخ آخر إهلاك" value={initialData?.lastDepreciationDate} className="sm:col-span-3" />
-            <div className="flex flex-col gap-1 sm:col-span-3">
-              <span className="text-label-md text-[var(--color-on-surface)]">مُهلاك بالكامل</span>
-              <div className="flex min-h-[var(--density-comfortable-control-height)] items-center">
-                <Badge variant={initialData?.isFullyDepreciated ? 'success' : 'default'}>
-                  {initialData?.isFullyDepreciated ? 'نعم' : 'لا'}
-                </Badge>
-              </div>
+          </div>
+          <DetailField label="تاريخ آخر إهلاك" value={initialData?.valuation?.lastDepreciationDate} className="sm:col-span-3" />
+          <div className="flex flex-col gap-1 sm:col-span-3">
+            <span className="text-label-md text-[var(--color-on-surface)]">مُهلاك بالكامل</span>
+            <div className="flex min-h-[var(--density-comfortable-control-height)] items-center">
+              <Badge variant={initialData?.valuation?.isFullyDepreciated ? 'success' : 'default'}>
+                {initialData?.valuation?.isFullyDepreciated ? 'نعم' : 'لا'}
+              </Badge>
             </div>
-          </>
-        )}
-      </div>
+          </div>
+        </div>
+      ) : (
+        <EmptyState message="تظهر معلومات الإهلاك بعد إنشاء الأصل" />
+      )}
       {(isEdit || isDetail) && (
         <div className="mt-4 border-t border-[var(--color-container-border)] pt-3">
           <AssetDepreciationTable assetId={initialData!.id} />
@@ -503,7 +450,7 @@ export function AssetForm({
               {pendingFiles.map((file, index) => (
                 <li
                   key={`${file.name}-${index}`}
-                  className="flex items-center gap-3 rounded-lg bg-[var(--color-surface-container)] p-3"
+                  className="space-y-2 rounded-lg bg-[var(--color-surface-container)] p-3"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{file.name}</p>
@@ -527,7 +474,7 @@ export function AssetForm({
     );
 
   return (
-    <form id={formId} onSubmit={handleSubmit(submit, onInvalid)} className="flex flex-col gap-4" aria-label="نموذج الأصل">
+    <form id={formId} onSubmit={handleSubmit(submit)} className="flex flex-col gap-4" aria-label="نموذج الأصل">
       {errors.root && (
         <Alert variant="error" role="alert">{errors.root.message}</Alert>
       )}
@@ -539,15 +486,8 @@ export function AssetForm({
         onChange={setActiveTab}
         tabs={[
           {
-            key: 'purchase',
-            label: 'الشراء والاستحواذ',
-            icon: <ShoppingCart size={15} />,
-            content: purchaseCard,
-          },
-          {
             key: 'depreciation',
             label: 'الإهلاك',
-            icon: <Coins size={15} />,
             content: depreciationCard,
           },
           {

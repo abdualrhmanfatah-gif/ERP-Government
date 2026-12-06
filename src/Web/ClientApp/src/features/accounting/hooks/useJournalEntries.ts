@@ -110,7 +110,7 @@ export function useApproveJournalEntry() {
 
   return useMutation({
     mutationFn: ({ id, command }: { id: number; command?: ApproveJournalEntryCommandData }) =>
-      client.approvePOST11(id, new ApproveJournalEntryCommand({ id, ...command })),
+      client.approvePOST10(id, new ApproveJournalEntryCommand({ id, ...command })),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['journalEntries'] });
       queryClient.invalidateQueries({ queryKey: ['journalEntry', variables.id] });
@@ -124,7 +124,7 @@ export function usePostJournalEntry() {
 
   return useMutation({
     mutationFn: ({ id, command }: { id: number; command?: PostJournalEntryCommandData }) =>
-      client.postPOST3(id, new PostJournalEntryCommand({ id, ...command })),
+      client.postPOST(id, new PostJournalEntryCommand({ id, ...command })),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['journalEntries'] });
       queryClient.invalidateQueries({ queryKey: ['journalEntry', variables.id] });
@@ -138,7 +138,7 @@ export function useReverseJournalEntry() {
 
   return useMutation({
     mutationFn: ({ id, command }: { id: number; command: ReverseJournalEntryCommandData }) =>
-      client.reversePOST3(id, new ReverseJournalEntryCommand({ id, ...command })),
+      client.reversePOST2(id, new ReverseJournalEntryCommand({ id, ...command })),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['journalEntries'] });
       queryClient.invalidateQueries({ queryKey: ['journalEntry', variables.id] });
@@ -152,7 +152,7 @@ export function useCancelJournalEntry() {
 
   return useMutation({
     mutationFn: ({ id, command }: { id: number; command?: CancelJournalEntryCommandData }) =>
-      client.cancelPOST7(id, new CancelJournalEntryCommand({ id, ...command })),
+      client.cancelPOST6(id, new CancelJournalEntryCommand({ id, ...command })),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['journalEntries'] });
       queryClient.invalidateQueries({ queryKey: ['journalEntry', variables.id] });

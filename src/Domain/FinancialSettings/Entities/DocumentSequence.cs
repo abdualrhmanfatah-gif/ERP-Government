@@ -3,7 +3,7 @@ using ERP_Government.Domain.FinancialSettings.Enums;
 
 namespace ERP_Government.Domain.FinancialSettings.Entities;
 
-public class DocumentSequence : BaseAuditableEntity
+public class DocumentSequence : BaseAuditableEntity<int>
 {
     public string Name { get; set; } = string.Empty;
     public string DocumentType { get; set; } = string.Empty;

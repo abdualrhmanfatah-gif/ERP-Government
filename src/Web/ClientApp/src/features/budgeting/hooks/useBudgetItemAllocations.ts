@@ -6,7 +6,7 @@ import {
 } from '../../../web-api-client';
 import { apiFetchFn } from '@/shared/api/http';
 
-const client = new BudgetItemAllocationsClient(undefined, apiFetchFn);
+const client = new BudgetItemAllocationsClient("", apiFetchFn);
 
 export function useBudgetItemAllocationsList(budgetId: number) {
   return useQuery({

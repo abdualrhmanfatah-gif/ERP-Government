@@ -30,9 +30,9 @@ export function PaymentsListPage() {
   const hasFilters = !!statusFilter || !!methodFilter;
 
   const columns: DataGridColumn<PaymentDto>[] = [
-    { header: 'رقم الدفعة', cell: (row) => <span className="font-mono">{row.paymentNumber}</span> },
+    { header: 'رقم المصروف', cell: (row) => <span className="font-mono">{row.paymentNumber}</span> },
     { header: 'رقم طلب الصرف', cell: (row) => <span className="font-mono">{row.disbursementRequestNumber}</span> },
-    { header: 'رقم أمر الدفع', cell: (row) => <span className="font-mono">{row.paymentOrderNumber}</span> },
+    { header: 'رقم أمر الصرف', cell: (row) => <span className="font-mono">{row.paymentOrderNumber}</span> },
     { header: 'المبلغ', cell: (row) => <MoneyDisplay value={row.amount} /> },
     {
       header: 'طريقة الدفع',
@@ -51,7 +51,7 @@ export function PaymentsListPage() {
 
   return (
     <Page
-      title="المدفوعات"
+      title="المصروفات"
       loading={isLoading}
       toolbar={
         <FilterBar hasFilters={hasFilters} onClear={() => { setStatusFilter(''); setMethodFilter(''); }}>
@@ -76,7 +76,7 @@ export function PaymentsListPage() {
         columns={columns}
         data={payments}
         loading={isLoading}
-        emptyMessage="لا توجد مدفوعات"
+        emptyMessage="لا توجد مصروفات"
         rowKey={(row) => row.id}
       />
     </Page>

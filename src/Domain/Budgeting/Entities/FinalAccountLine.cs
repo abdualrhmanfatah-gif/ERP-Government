@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Budgeting.Entities;
 
-public class FinalAccountLine : BaseEntity
+public class FinalAccountLine : BaseEntity<int>
 {
     public int FinalAccountId { get; set; }
     public Enums.FinalAccountLineDimension Dimension { get; set; }

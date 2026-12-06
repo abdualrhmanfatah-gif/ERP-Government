@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { AccountGroupsClient } from '../../../web-api-client';
 import { apiFetchFn } from '@/shared/api/http';
 
-const client = new AccountGroupsClient(undefined, apiFetchFn);
+const client = new AccountGroupsClient("", apiFetchFn);
 
 export function useAccountGroups() {
   return useQuery({

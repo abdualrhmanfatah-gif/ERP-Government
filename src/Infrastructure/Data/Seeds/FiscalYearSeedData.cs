@@ -10,7 +10,7 @@ public static class FiscalYearSeedData
 {
     public static List<FiscalYear> GetFiscalYears() =>
     [
-        new() { Name="السنة المالية 2025", YearNumber=2025, StartDate=new DateOnly(2025,1,1), EndDate=new DateOnly(2025,12,31), Status=FiscalYearStatus.HardClosed, IsClosed=true },
+        new() { Name="السنة المالية 2025", YearNumber=2025, StartDate=new DateOnly(2025,1,1), EndDate=new DateOnly(2025,12,31), Status=FiscalYearStatus.Open, IsClosed=false },
         new() { Name="السنة المالية 2026", YearNumber=2026, StartDate=new DateOnly(2026,1,1), EndDate=new DateOnly(2026,12,31), Status=FiscalYearStatus.Open, IsClosed=false },
     ];
 }

@@ -268,6 +268,93 @@ public static class PermissionCodes
     public const string AssetGroupsDeactivate = "AssetGroups.Deactivate";
     public const string AssetGroupsActivate = "AssetGroups.Activate";
 
+    // ─── Asset operations: the uniform lifecycle permission set (FR-111, FR-112) ──
+    // Each operation type gets the same eight codes, {Type}.{View, Prepare, Submit,
+    // Approve, ReturnForCorrection, Execute, Cancel, Reverse}, so the shared
+    // lifecycle use cases in Assets/Operations/Commands/ can be gated uniformly.
+    // The existing {Type}.View constants further down already carry these exact
+    // strings, so only the missing members are declared here; the legacy
+    // Create/Approve/Post/Execute codes are retired with their use cases in
+    // T015 and T026.
+
+    public const string AssetReceiptsView = "AssetReceipts.View";
+    public const string AssetReceiptsPrepare = "AssetReceipts.Prepare";
+    public const string AssetReceiptsSubmit = "AssetReceipts.Submit";
+    public const string AssetReceiptsApprove = "AssetReceipts.Approve";
+    public const string AssetReceiptsReturnForCorrection = "AssetReceipts.ReturnForCorrection";
+    public const string AssetReceiptsExecute = "AssetReceipts.Execute";
+    public const string AssetReceiptsCancel = "AssetReceipts.Cancel";
+    public const string AssetReceiptsReverse = "AssetReceipts.Reverse";
+
+    /// <summary>Recording an inspection result is separate from preparing a receipt (FR-030, FR-032).</summary>
+    public const string AssetReceiptsInspect = "AssetReceipts.Inspect";
+
+    public const string AssetRegistrationsView = "AssetRegistrations.View";
+    public const string AssetRegistrationsPrepare = "AssetRegistrations.Prepare";
+    public const string AssetRegistrationsSubmit = "AssetRegistrations.Submit";
+    public const string AssetRegistrationsApprove = "AssetRegistrations.Approve";
+    public const string AssetRegistrationsReturnForCorrection = "AssetRegistrations.ReturnForCorrection";
+    public const string AssetRegistrationsExecute = "AssetRegistrations.Execute";
+    public const string AssetRegistrationsCancel = "AssetRegistrations.Cancel";
+    public const string AssetRegistrationsReverse = "AssetRegistrations.Reverse";
+
+    public const string AssetTransfersPrepare = "AssetTransfers.Prepare";
+    public const string AssetTransfersSubmit = "AssetTransfers.Submit";
+    public const string AssetTransfersApprove = "AssetTransfers.Approve";
+    public const string AssetTransfersReturnForCorrection = "AssetTransfers.ReturnForCorrection";
+    public const string AssetTransfersCancel = "AssetTransfers.Cancel";
+    public const string AssetTransfersReverse = "AssetTransfers.Reverse";
+
+    public const string AssetDisposalsPrepare = "AssetDisposals.Prepare";
+    public const string AssetDisposalsSubmit = "AssetDisposals.Submit";
+    public const string AssetDisposalsReturnForCorrection = "AssetDisposals.ReturnForCorrection";
+    public const string AssetDisposalsExecute = "AssetDisposals.Execute";
+    public const string AssetDisposalsCancel = "AssetDisposals.Cancel";
+    public const string AssetDisposalsReverse = "AssetDisposals.Reverse";
+
+    public const string AssetRevaluationsPrepare = "AssetRevaluations.Prepare";
+    public const string AssetRevaluationsSubmit = "AssetRevaluations.Submit";
+    public const string AssetRevaluationsReturnForCorrection = "AssetRevaluations.ReturnForCorrection";
+    public const string AssetRevaluationsExecute = "AssetRevaluations.Execute";
+    public const string AssetRevaluationsCancel = "AssetRevaluations.Cancel";
+    public const string AssetRevaluationsReverse = "AssetRevaluations.Reverse";
+
+    public const string AssetImpairmentsPrepare = "AssetImpairments.Prepare";
+    public const string AssetImpairmentsSubmit = "AssetImpairments.Submit";
+    public const string AssetImpairmentsReturnForCorrection = "AssetImpairments.ReturnForCorrection";
+    public const string AssetImpairmentsExecute = "AssetImpairments.Execute";
+    public const string AssetImpairmentsCancel = "AssetImpairments.Cancel";
+    public const string AssetImpairmentsReverse = "AssetImpairments.Reverse";
+
+    public const string AssetDepreciationPrepare = "AssetDepreciation.Prepare";
+    public const string AssetDepreciationSubmit = "AssetDepreciation.Submit";
+    public const string AssetDepreciationApprove = "AssetDepreciation.Approve";
+    public const string AssetDepreciationReturnForCorrection = "AssetDepreciation.ReturnForCorrection";
+    public const string AssetDepreciationExecute = "AssetDepreciation.Execute";
+    public const string AssetDepreciationCancel = "AssetDepreciation.Cancel";
+    public const string AssetDepreciationReverse = "AssetDepreciation.Reverse";
+
+    public const string AssetCountsPrepare = "AssetCounts.Prepare";
+    public const string AssetCountsSubmit = "AssetCounts.Submit";
+    public const string AssetCountsApprove = "AssetCounts.Approve";
+    public const string AssetCountsReturnForCorrection = "AssetCounts.ReturnForCorrection";
+    public const string AssetCountsCancel = "AssetCounts.Cancel";
+    public const string AssetCountsReverse = "AssetCounts.Reverse";
+
+    /// <summary>
+    /// Shared read permission for cross-type operation screens: the shared list, review queue,
+    /// generic detail, journal links, and history (DEP-036). Type-specific routes keep their
+    /// exact <c>{Type}.{Action}</c> policy and handlers still filter/deny per type.
+    /// </summary>
+    public const string AssetOperationsView = "AssetOperations.View";
+
+    /// <summary>Manual re-drive of a stalled operation's outbox message (FR-014e), gated separately from execution.</summary>
+    public const string AssetOperationsReDriveProcessing = "AssetOperations.ReDriveProcessing";
+
+    // ─── Legacy operation-scoped codes ──────────────────────────────────
+    // Referenced only by the legacy use cases and endpoint groups that T015 and
+    // T026 delete.
+
     public const string AssetTransfersView = "AssetTransfers.View";
     public const string AssetTransfersCreate = "AssetTransfers.Create";
     public const string AssetTransfersExecute = "AssetTransfers.Execute";
@@ -290,12 +377,22 @@ public static class PermissionCodes
     public const string AssetDepreciationView = "AssetDepreciation.View";
     public const string AssetDepreciationRun = "AssetDepreciation.Run";
     public const string AssetDepreciationPost = "AssetDepreciation.Post";
-    public const string AssetDepreciationImport = "AssetDepreciation.Import";
+
+    public const string AssetOpeningBalancesView = "AssetOpeningBalances.View";
+    public const string AssetOpeningBalancesCreate = "AssetOpeningBalances.Create";
+    public const string AssetOpeningBalancesUpdate = "AssetOpeningBalances.Update";
+    public const string AssetOpeningBalancesApprove = "AssetOpeningBalances.Approve";
+    public const string AssetOpeningBalancesImport = "AssetOpeningBalances.Import";
 
     public const string AssetCountsView = "AssetCounts.View";
     public const string AssetCountsCreate = "AssetCounts.Create";
     public const string AssetCountsExecute = "AssetCounts.Execute";
     public const string AssetCountsReview = "AssetCounts.Review";
+
+    public const string AssetRecognitionsView = "AssetRecognitions.View";
+    public const string AssetRecognitionsCreate = "AssetRecognitions.Create";
+    public const string AssetRecognitionsApprove = "AssetRecognitions.Approve";
+
 
     // ─── Inventory ────────────────────────────────────────────────────
     public const string ItemsView = "Items.View";

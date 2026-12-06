@@ -3,7 +3,7 @@ using ERP_Government.Domain.FinancialSettings.Enums;
 
 namespace ERP_Government.Domain.FinancialSettings.Entities;
 
-public class FiscalYear : BaseAuditableEntity
+public class FiscalYear : BaseAuditableEntity<int>
 {
     public string Name { get; set; } = string.Empty;
     public int YearNumber { get; set; }

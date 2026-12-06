@@ -1,83 +1,139 @@
-# Research: إدخال الأصول الافتتاحية (063-opening-assets-import)
+# Research: الأصول الافتتاحية ومجمع الإهلاك المشتق (063-opening-assets-import)
 
-**Date**: 2026-09-20
-**Spec**: [spec.md](spec.md)
+**Date**: 2026-09-20 | **Spec**: [spec.md](spec.md) | **Plan**: [plan.md](plan.md) | **Decision record**: DEP-032
 
-## D1 — DEP-032 verification (pre-work gate)
+## D1 — تدقيق DEP-032 (بوابة ما قبل العمل)
 
-**Decision**: DEP-032 is fully implemented in code and schema; no remediation required before this feature.
+**القرار**: إزالة الحقول المخزنة منفَّذة فعلاً؛ لا بقايا إلزامية قبل البناء، ويقتصر التدقيق على تأكيدها في المهام.
 
-**Evidence**:
-- `src/Domain/Assets/Entities/Asset.cs` — no `AccumulatedDepreciation` / `CurrentValue` / `IsFullyDepreciated` columns (only `OriginalValue`, dates, `LastDepreciationDate` event-date).
-- `src/Domain/Assets/Entities/DepreciationScheduleLine.cs` — retains only `OpeningAccumulatedDepreciation` + `Amount` (+ keys, dates, `Method`).
-- Migrations (`InitialCreate`, ModelSnapshot, Designer) — zero hits for `DepreciationSchedules`, `TotalDepreciation`, `ClosingBookValue`, `DepreciationBase`.
-- Remaining `DepreciationCalculationResult` fields (`DepreciationBase`, `OpeningBookValue`, …) are transient preview-time calculations, explicitly allowed by DEP-032 §"Final Field Decisions".
-- All readers derive via `IAssetValuationService`: `RunDepreciationCommand`, `PreviewDepreciationCommand`, `GetAssetByIdQuery`, disposal commands, `AssetDisposedHandler`.
+**الأدلة**:
+- `src/Domain/Assets/Entities/Asset.cs:8-39` — لا `AccumulatedDepreciation`/`CurrentValue`/`IsFullyDepreciated`.
+- `src/Domain/Assets/Entities/DepreciationScheduleLine.cs:5-19` — فقط `OpeningAccumulatedDepreciation` و`Amount` (بجانب المفاتيح والتواريخ و`Method`).
+- `src/Infrastructure/Data/Configurations/Assets/AssetConfiguration.cs:34-38` — لا أعمدة مشتقة؛ `decimal(23,2)` للقيمة الأصلية.
+- `src/Application/Common/Services/AssetValuationService.cs:26-32` — التجميع الحالي من السطور المرحّلة، وينقصه الرصيد الافتتاحي (العمل المتبقي).
+- القراء يمرّون جميعاً عبر `IAssetValuationService` (Run/Preview/GetAssetById/Disposal/Impairment).
 
-**Alternatives considered**: none — verification only.
+**البدائل**: لا شيء — تحقق فقط.
 
-## D2 — Opening-batch modeling vs unique indexes
+## D2 — تمييز الدفعة الافتتاحية بنوع دورة (إعادة قرار بعد مراجعة)
 
-**Constraint** (verified in code):
-- `AssetDepreciationRunConfiguration.cs:21` — unique `(FiscalYearId, FiscalPeriodId)`: one run per period.
-- `DepreciationScheduleLineConfiguration.cs:31` — unique `(AssetId, FiscalPeriodId)` globally.
-- `FiscalPeriod` has no opening-period concept; `PeriodNumber > 0` enforced (`CreateFiscalPeriodCommand.cs:57-58`); periods 1–12 cover the year contiguously with a non-overlap validator — a dedicated `FiscalPeriods` row has no valid dates.
+**القيود المتحقق منها**:
+- `AssetDepreciationRunConfiguration.cs:20` — فريد `(FiscalYearId, FiscalPeriodId)` حاليًا (بعد العودة عن `RunKind`).
+- `DepreciationScheduleLineConfiguration.cs:31` — فريد `(AssetId, FiscalPeriodId)`.
+- `FiscalPeriod` بلا مفهوم افتتاحي، والفترات متجاورة 1–12 مع تحقق عدم التداخل (`BulkGeneratePeriodsCommand.cs:52`, `CreateFiscalPeriodCommand.cs:71-98`).
 
-**Decision**: add a `RunKind` discriminator to `AssetDepreciationRun` (`Periodic = 0`, `Opening = 1`, default `Periodic`), extend the run unique index to `(FiscalYearId, FiscalPeriodId, RunKind)`, and scope the line unique index to `(AssetId, FiscalPeriodId, DepreciationRunId)`. The user's "dedicated opening batch that never collides with periodic runs" is satisfied logically: at most one opening run + one periodic run per period, and at most one line of each kind per asset+period. Duplicate protection is preserved (still a single periodic run per period).
+**القرار (يُلغي العودة السابقة)**: يُعاد إدخال `AssetDepreciationRunKind` (`Periodic = 0`, `Opening = 1`) مع فهرس فريد `(FiscalYearId, FiscalPeriodId, RunKind)` للدورة وفهرس فريد `(AssetId, FiscalPeriodId, DepreciationRunId)` للسطر. يختار المستخدم سنة وفترة قائمتين، ويشترط الخادم انتماء الفترة للسنة و`OpeningDate` داخل حدودها؛ ويمكن للدفعة الافتتاحية مشاركة أول فترة تشغيلية مع الإهلاك الدوري دون حجبها.
 
-**Alternatives considered**:
-- Dedicated `FiscalPeriods` row — rejected: no valid non-overlapping dates exist within a fully-covered fiscal year; would require calendar surgery + validator changes.
-- Reuse period 1 for the opening batch — rejected: consumes period 1's single-run slot, blocking periodic depreciation for all assets (including newly acquired ones) in that period.
-- No run table for opening (opening only on periodic lines / journal) — rejected: breaks DEP-032 canonical valuation rule (valuation reads schedule lines only) and loses the historical opening fact + duplicate guard.
+**سبب إعادة القرار**: البديل «فترة سابقة/مخصصة» غير قابل للتطبيق في حالتين واقعيتين: (أ) بدء التشغيل في أول يوم من السنة المالية حيث لا فترة سابقة تحتوي `OpeningDate`؛ (ب) استخدام الفترة الأولى يستهلك خانتها الوحيدة ويمنع إهلاكها الدوري. تمييز النوع يحل الحالتين بتغيير مخطط محدود ومحدّد.
 
-## D3 — Journal creation path (Constitution II + user requirement)
+**البدائل**: (أ) فترة سابقة إلزامية — مرفوضة للحالتين أعلاه؛ (ب) إسقاط تفرد الدورة كليًا — يُفقد حماية «دورة دورية واحدة لكل فترة»؛ (ج) صف فترة افتتاحية مخصص — مرفوض لعدم وجود مجال زمني غير متداخل.
 
-**Decision**: follow the established two-stage system pattern.
-- Stage A (transport): opening-batch post sets run `Posting` + adds domain event `OpeningAssetsPosted(SourceEntityId, PeriodId)` in the same `SaveChanges` → persisted by `DispatchDomainEventsInterceptor` into `OutboxMessage` (transactional outbox, `OutboxProcessorService` with retry/backoff). Satisfies Constitution II.
-- Stage B (materialization): async integration handler (mirroring `DepreciationPostedHandler.cs`) sends accounting **commands** via mediator — `CreateJournalEntryCommand` (header, `EntryType = Opening`) + one `CreateJournalEntryLineCommand` per **aggregated** line — then the entry follows the standard `Submit → Approve → Post` lifecycle with all posting gates (balance, period lock, year open, postable accounts). Satisfies the user's "approved accounting command path". Idempotency via the existing `FindExistingEntryAsync` pattern (run→entry link + line back-reference).
-- Journal lines are **aggregated by `(AccountId, CurrencyId)`** (debit per group asset account, credit per group accumulated-depreciation account, single credit to the opening-equity account) instead of per-asset lines — standard opening-entry shape (cf. `JournalEntrySeedData` blueprint) and avoids N+1 command fan-out on bulk imports.
-- On journal `Posted`, a finalizer (mirroring `JournalEntryPostedHandler.cs:37`) flips the opening run to `Posted`, sets imported assets `Draft → Active`, and stamps `LastDepreciationDate = OpeningDate`.
+## D3 — صيغة التقييم وتنفيذها المجمّع
 
-**Alternatives considered**:
-- Direct `DbContext` entity construction in the handler (periodic-flow style) — rejected: user explicitly required the accounting command path; commands also give validation + audit behavior for free.
-- `PostDepreciationCommand` reuse — rejected per spec FR-008: opening amounts must never post as depreciation expense.
+**القرار**: `AccumulatedDepreciation = OpeningSeed + SUM(Amount)` للسطور المؤهلة: دورة `Posted`، `DepreciationDate <= asOfDate`، و`OpeningSeed` من أول سطر مرتب بـ`(DepreciationDate, Id)`. يُنفَّذ بلا استعلام لكل أصل: استعلام واحد يُسقط السطور المؤهلة لمجموعة المعرّفات ثم تجميع في الذاكرة (أو استعلامان مجمّعان: مجموع + مفتاح أول سطر). تُكرَّر القاعدة لكل مسارات القراءة.
 
-## D4 — Opening-balances equity account setting
+**الثابت الهيكلي**: لا يمكن لسطر دوري أن يسبق السطر الافتتاحي لأن الأصول لا تصبح `Active` إلا بعد ترحيل قيد الافتتاح (`DepreciationEligibilityFilter.cs:9` يشترط `Active`، و`RunDepreciationCommand.cs:51-55`).
 
-**Constraint**: no key-value settings table exists; FinancialSettings exposes 6 typed entities (`IApplicationDbContext.cs:24-29`). Precedent for GL-account configuration is a nullable `AccountId` FK on the owning entity (cf. 4 account FKs on `AssetGroup`).
+**البدائل**: جمع `ClosingAccumulatedDepreciation` — العمود أُزيل (DEP-032)؛ جمع لقطات كل سطر — يكرر العدّ (مرفوض في DEP-032).
 
-**Decision**: new typed single-row settings entity in FinancialSettings, e.g. `AssetOpeningSettings { OpeningBalancesEquityAccountId FK→Account (Restrict), IsActive, RowVersion }`, resolved transaction-time like other settings (cf. `IExchangeRateResolver`, period-lock checks). Rationale: the equity account is org-level (seed uses one account, `2822`), not per-asset-group, and matches the user's "system settings" answer.
+## D4 — مسار إنشاء القيد الافتتاحي والإنهاء
 
-**Alternatives considered**: per-`AssetGroup` nullable FK (consistent with the 4 asset accounts) — rejected: wrong granularity for a single balancing equity account; would allow divergent equity accounts per group.
+**القرار (وفق استيضاح Q1 = B + معالجة مراجعة)**:
+1. أمر `CreateOpeningJournalEntryCommand` (الدفعة `Draft` — أو `Posting` وفق قواعد الاسترداد في D17 — سطور > 0، الحسابات محلولة، بصمة مدخلات مطابقة): يضبط `Status = Posting` ويضيف `OpeningAssetsPosted` (outbox) في نفس المعاملة.
+2. معالج تكامل غير متزامن يحوّل الحدث إلى **أمر محاسبي داخلي موثوق** `CreateSystemJournalEntryCommand` (جديد في Accounting): لا يحمل `[Authorize]` ولا يتطلب مستخدم HTTP، ويضبط `IsSystemGenerated = true` و`CreatedBy = "System"`، ويقبل سطوراً مجمّعة بـ`(AccountId, CurrencyId)` موسومة بـ`AssetDepreciationRunId` — لأن `CreateJournalEntryCommand`/`CreateJournalEntryLineCommand` الحاليين للمستخدم التفاعلي (`[Authorize]`, `IsSystemGenerated = false`, بلا وسوم) ولا يصلحان للاستدعاء من معالج الـoutbox.
+3. التجميع: مدين حساب تكلفة المجموعة، دائن حساب مجمع إهلاك المجموعة، دائن الحساب 2822؛ **تُسقَط الأطراف الصفرية بعد التجميع** ويُرفض القيد إن لم يتبقَّ طرف غير صفري (D15). Idempotency بالربط `run.JournalEntryId` + البحث بـ`AssetDepreciationRunId`/`DepreciationScheduleLineId` على السطور (نمط `DepreciationPostedHandler.cs:86-100`).
+4. يمر القيد بمسارات الإرسال/الموافقة/الترحيل القائمة (`SubmitJournalEntryCommand` → `ApproveJournalEntryCommand` → `PostJournalEntryCommand`) بصلاحيات المحاسبة.
+5. يُمدَّد `JournalEntryPostedHandler.cs` للإنهاء: إذا كانت الدورة `RunKind == Opening` → `run.Status = Posted`، والأصول `Draft → Active`، و`ActivationDate = OpeningDate`. لا يُضبط `LastDepreciationDate` (ليس إهلاكاً؛ يُستخدم للعرض فقط في `PreviewDepreciationCommand.cs:80`). ويُحدَّد الكشف بـ`RunKind` بدل استنتاج الطريقة من السطور.
 
-## D5 — Excel/CSV import (new capability)
+**البدائل**: (أ) ترحيل تلقائي فوري — رُفض باستيضاح Q1؛ (ب) استدعاء أوامر المستخدم من المعالج — غير قابل للعمل (مصادقة + `IsSystemGenerated=false`)؛ (ج) كتابة `JournalEntry` مباشرة في المعالج — مرفوضة لصالح الأمر المنظومي الموثوق.
 
-**Constraint**: no file-import intake exists in Web/Application (verified: `IFormFile` only in `Documents.cs:81` attachment plumbing; `ClosedXML` only in exporters; `CsvHelper` zero hits).
+## D5 — حلّ الحسابات
 
-**Decision**: new intake reusing proven pieces — multipart upload endpoint (`IFormFile`, `RequireAuthorization`, `DisableAntiforgery` per `Documents.cs:29-31,81`) → ClosedXML parse service in Infrastructure (package already referenced) → `…/import/file/preview` returns row-level errors + totals without persisting → confirm/save reuses the same batch validator as manual import. Template download via the existing Excel exporter. No new NuGet packages.
+**القرار**: حساب تكلفة الأصل = `AssetGroup.AssetAccountId`، مجمع الإهلاك = `AssetGroup.AccumulatedDepreciationAccountId` (قائمان ومستخدمان في `DepreciationPostedHandler.cs:48-49`). حساب الأرصدة الافتتاحية يُحلّ بكود فريد `2822` من `Accounts` نشطاً وقابلاً للترحيل (`AccountConfiguration.cs:32` فريد الكود؛ البذرة `AccountSeedData.cs:125`)، ويُعرَّف الكود كثابت نطاق واحد (`OpeningBalancesAccount.EquityAccountCode`). غيابه/عدم قابليته للترحيل ⇒ رمز مستقر بلا إنشاء قيد.
 
-**Alternatives considered**: CSV-only via manual parsing — rejected: Excel is the business standard here and ClosedXML is already a dependency.
+**البدائل**: كيان `AssetOpeningSettings` — حُذف بقرار المستخدم؛ حساب على مستوى المجموعة — مرفوض لاختلاف الحبيبية وسابق رفضه بحثياً.
 
-## D6 — Permissions
+## D6 — هوية الأصل ومنع التكرار
 
-**Decision**: `AssetDepreciation.Import = "AssetDepreciation.Import"` in the Assets block of `PermissionCodes.cs` (auto-registered as policy via the `PermissionCodes.All` loop in `Web/DependencyInjection.cs:45-55`; enforced at startup by `AuthorizationStartupValidator`). One permission covers the whole import operation (create assets + opening run + entry) for clean separation of duties; handler-level `[Authorize]` mirrors `RunDepreciationCommand.cs:15`.
+**القرار (وفق استيضاح Q2)**: يلزم لكل صف واحد على الأقل من `AssetTag`/`Barcode`/`SerialNumber`؛ ويُرفض التكرار **بعد تطبيع** (إزالة الفراغات الطرفية + مقارنة غير حساسة لحالة الأحرف — `ToUpperInvariant` عند المقارنة وإسقاط المجموعات) داخل الدفعة ومع `Assets` القائمة. تُكرَّر التحققات الداخلية الموجودة في `CreateAssetCommand.cs:92-117`. قاعدة «دفعة واحدة لكل فترة» حماية إضافية (D2) لا بديل.
 
-**Alternatives considered**: `Assets.OpeningImport` — rejected: splits the operation across families although its lifecycle (run/post/finalize) lives entirely in the depreciation area.
+**البدائل**: قيد فريد على القيم المطبَّعة على مستوى قاعدة البيانات — يتطلب أعمدة محسوبة/ترتيباً ويؤثر في كل مسارات إنشاء الأصول؛ مرفوض دفعة أولى (التحقق التطبيقي يطابق النمط القائم)؛ حقل «رمز قديم» — لم يُطلب.
 
-## D7 — Valuation formula (FR-011)
+## D7 — دورة حياة الدفعة المسودة (تعديل/حذف/قفل)
 
-**Decision**: `AccumulatedDepreciation = OpeningAccumulatedDepreciation` of the **first** posted line ordered by `(DepreciationDate, Id)` `+ SUM(Amount)` of all posted lines with `DepreciationDate <= asOfDate`. No double counting: later lines carry cumulative opening snapshots which are ignored; only `Amount`s accumulate. Invariant guaranteeing "first line = opening line": imported assets stay `Draft` until the opening entry posts and activates them, and `RunDepreciationCommand` only processes `Active` assets — so no periodic line can predate an asset's opening line.
+**القرار (وفق استيضاح Q3 = A)**: `UpdateOpeningAssetsCommand` يطابق الصفوف بـ`AssetId` (صفوف جديدة بلا معرّف) ويطبّق: تحديث الأصل، إنشاء أصول/سطور للجديد، حذف المزال (سطر + قيم الخصائص ثم الأصل) — كل ذلك ذريّاً في معاملة واحدة وبعد معاينة مطابقة. `DeleteOpeningBatchCommand` يحذف الدفعة المسودة بالكامل قبل إنشاء القيد. يُشترط: `Status == Draft` و`JournalEntryId == null`. بعد إنشاء القيد: رفض التعديل/الحذف.
 
-**Alternatives considered**: summing `ClosingAccumulatedDepreciation` — rejected: column removed by DEP-032; summing per-line closings would multiply-count.
+**البدائل**: استبدال كامل بإعادة الإنشاء — يُغيّر أكواد الأصول ويُلغي استقرارها؛ لا تعديل — رُفض باستيضاح Q3.
 
-## D8 — Currency
+## D8 — المعاينة والإجماليات
 
-**Decision**: opening journal lines carry the asset's `CurrencyId` with `ExchangeRate` resolved at `OpeningDate` via `IExchangeRateResolver` (Official rate type); base-currency balancing stays ephemeral at post time via `ICurrencyConversionService`, unchanged. (Improvement over the periodic handler's hardcoded `ExchangeRate = 1`, required for correct foreign-asset opening balances.)
+**القرار**: `PreviewOpeningAssetsCommand` (بلا حفظ) يتحقق صفاً صفاً ويعيد `RowError {rowIndex, field, code, messageAr}` + الإجماليات (عدد، إجمالي التكلفة، إجمالي الافتتاحي، إجمالي صافي القيمة، الصحيح/الخاطئ) والقيم المشتقة لكل صف (`ResidualValue`, `NetBookValue`, `IsFullyDepreciated`) + **بصمة مدخلات `inputHash`** محسوبة على الرأس والصفوف المطبَّعة. يرفض الحفظ/التحديث إذا غابت البصمة أو اختلفت (`Assets.OpeningPreviewStale`)، مع إعادة تحقق خادمية كاملة عند الحفظ (FR-015). نفس الأمر يخدم المعاينة اليدوية ومعاينة الملف (P2). الحفظ يستدعي `ImportOpeningAssetsCommand` مرة واحدة للدفعة كاملة.
 
-## D9 — Sequences and constants
+**البدائل**: حفظ مباشر بلا معاينة — يخالف FR-014/015؛ معاينة عميل فقط — تخالف المبدأ III؛ رمز معاينة موقّع (HMAC) — أمن أقوى لكنه يتطلب مفتاحاً وإدارة صلاحية ولا يضيف حماية صحة لأن الخادم يعيد التحقق كاملاً، فاختيرت البصمة مع إعادة التحقق.
 
-**Decision**: reuse document keys — opening runs take `DEP-######` (`AssetDepreciationRun` key), the opening entry takes `JRN-######` (`JournalEntry` key); no `PrefixMap`/seed changes. New `DepreciationMethods` constants class in `Domain/Assets/Constants` (mirroring `AssetAcquisitionTypes`) holding `OpeningBalance`; existing free-text group methods untouched.
+## D9 — استيراد الملف والقالب (P2)
 
-## Open minor point (deferred to tasks)
+**القرار**: واجهة `IOpeningAssetsFileService` في Application، تنفيذ في Infrastructure باستخدام ClosedXML الموجود (`ExcelReportExporter.cs` سابق استخدام): قراءة `.xlsx`، وCSV بتحليل مباشر (بلا حزم جديدة)، وإنتاج قالب `.xlsx` بعناوين عربية. نقطة نهاية multipart بنمط `src/Web/Endpoints/Documents/Documents.cs:81` مع `DisableAntiforgery`؛ **وتعيد المعاينة الصفوف المحلّلة `parsedItems` مع الإجماليات والأخطاء و`templateVersion`** ليعرضها المستخدم ويصحح الخاطئ ثم يرسلها إلى أمر الاستيراد (وإلا تعذّر الحفظ بعد التصحيح)، مع `inputHash` مطابق.
 
-- Exact finalizer placement for run→`Posted` + bulk activation (extend `JournalEntryPostedHandler` vs dedicated handler) — internal structure, no spec impact.
+**البدائل**: CsvHelper — حزمة جديدة مرفوضة؛ تجاهل الملف — يخالف استيضاح النطاق (مع ملاحظة تعارض نص DEP-032 المذكورة في spec assumptions).
+
+## D10 — الصلاحيات
+
+**القرار**: إضافة `AssetDepreciationImport = "AssetDepreciation.Import"` إلى `PermissionCodes.cs` (تُسجّل آلياً عبر `PermissionCodes.All` في `Web/DependencyInjection.cs` ويتحقق منها `AuthorizationStartupValidator`)، وتُطلَب على كل نقاط الدفعة وحالات الاستخدام، وتُضاف إلى خريطة صلاحيات الواجهة. الترحيل المحاسبي بصلاحيات المحاسبة القائمة (وفق Q1=B).
+
+**البدائل**: صلاحيات منفصلة عرض/إدخال/إنشاء قيد — رُفضت للتبسيط كما في DEP-032 («صلاحية واحدة ما لم يتطلب النموذج الأمني غير ذلك»).
+
+## D11 — الواجهة الأمامية
+
+**القرار**: `features/assets/opening-assets/` (hooks + pages + shared) ومسارات `/assets/opening-assets`, `/assets/opening-assets/import`, `/assets/opening-assets/:id`، وعنصر تنقل «الأصول الافتتاحية». إعادة استخدام حقول/خطافات الأصل دون نموذج الإنشاء الكامل؛ شبكة صفوف متجاوبة ومحرر صف ضيق؛ شريط إجماليات دائم؛ تعطيل الحفظ حتى معاينة مطابقة؛ حالات (تحميل/فراغ/خطأ/صلاحية/إنشاء/نجاح/فشل). القيم المشتقة في قائمة الأصول تُضاف إلى استجابة القائمة (استدعاء `GetValuesAsync` لمعرّفات الصفحة مرة واحدة — `GetAssetsQuery.cs:59-69`). التسمية «مجمع الإهلاك» و`StatusBadge` وRTL والوضع الداكن والتوكينات.
+
+**البدائل**: صفحة تحرير كاملة منفصلة — تتجاوز الأنماط القائمة؛ `AssetForm` الكامل — غير مناسب (تبويبات/مرفقات).
+
+## D12 — الاختبارات والتحقق
+
+**القرار**:
+- وحدة: تحديث/توسيع `AssetValuationServiceTests` (بذرة أول سطر، `asOfDate`، عدم جمع اللقطات، استبعاد المسودة)، اختبارات أمر الاستيراد/التحديث/الحذف، تطبيع الهوية، معاينة وإجماليات.
+- وظيفية (Docker + Respawn): استيراد → أصول مسودة وسطور، تكرار/تحققات، إنشاء مسودة القيد عبر outbox، دورة الإرسال/الاعتماد/الترحيل، البوابات (فترة مقفلة/حساب غير قابل للترحيل/عدم توازن)، الإنهاء (Posted + تفعيل)، إعادة المحاولة بلا تكرار، العملات.
+- قبول (Playwright): رحلة افتتاح كاملة عبر الواجهة + رفض التكرار + قائمة/تفاصيل.
+- واجهة: `npm run lint` + `design:check` + رحلة القبول (لا مشغّل وحدات — موثّق في Complexity Tracking).
+- توليد: OpenAPI ثم `npm run generate-api`.
+
+**البدائل**: الاكتفاء باختبارات الوحدة — يخالف المبدأ XI والـ Definition of Done.
+
+## D13 — رموز الأخطاء والعقود
+
+**القرار**: إضافة رموز مستقرة في `ErrorCodes.Assets`: `OpeningBatchNotFound`, `OpeningBatchLocked`, `OpeningBatchEmpty`, `InvalidOpeningBalance`, `DuplicateOpeningBalance`, `DuplicateAssetIdentifier`, `OpeningAssetIdentifierRequired`, `OpeningPeriodInvalid`, `OpeningEquityAccountNotConfigured`, `OpeningPreviewStale`, `OpeningAssetLocked`, `OpeningBatchZeroValue`, `OpeningEntryReversalNotAllowed`. رسائل عربية + `ErrorCategory` مناسب + حقل الصف/الحقل في أخطاء المعاينة، عبر عقد problem-details القائم.
+
+**البدائل**: رسائل نصية فقط — تخالف المبدأ XIII.
+
+## D14 — التسلسلات والثوابت
+
+**القرار**: إعادة استخدام المفاتيح القائمة: `"Asset"` (كود الأصل — `CreateAssetCommand.cs:42`)، `"AssetDepreciationRun"` (رقم الدفعة — `RunDepreciationCommand.cs:72`)، `"JournalEntry"` (رقم القيد). ثابت `DepreciationMethods.OpeningBalance` في `Domain/Assets/Constants` وثابت كود الحساب الافتتاحي. لا تغيير في البذور أو `PrefixMap`.
+
+**البدائل**: مفاتيح/بادئات جديدة — تتطلب تعديل البذور بلا حاجة.
+
+## D15 — الأصول والقيم الصفرية محاسبياً
+
+**القيود المتحقق منها**: `CreateJournalEntryLineCommand.cs:54-55` يرفض سطراً مدينه ودائنه صفر، و`JournalEntry` يتطلب سطراً واحداً على الأقل.
+
+**القرار**: يُقبل الأصل ذو `OriginalValue = 0` بشرط أن يكون `OpeningAccumulatedDepreciation = 0` (فتكون كل قيمه صفراً) ولا يُنتج أي طرف محاسبي؛ وبعد **تجميع** سطور القيد تُسقَط الأطراف الصفرية (مثل طرف حساب الأرصدة الافتتاحية لأصل متهالك كلياً)، ويُرفض إنشاء القيد إذا لم يتبقَّ أي طرف غير صفري برمز `Assets.OpeningBatchZeroValue`. يبقى الأصل سجلاً رئيسياً قابلاً للتفعيل (ويُستبعد من الإهلاك الدوري).
+
+**البدائل**: رفض الأصل الصفري كلياً — يمنع إدخال أصول رمزية/تذكارية مشروعة؛ تمرير أطراف صفرية — يرفضه أمر سطر القيد ويتعارض مع صحة القيد.
+
+## D16 — قفل الأصول الافتتاحية أمام المسارات العادية
+
+**القيود المتحقق منها**: `UpdateAssetCommand.cs:40-45` يسمح `Draft → Active`، و`DeactivateAssetCommand` يغيّر الحالة مباشرة، ولا قيد حالي يمنع تعديل أصل مرتبط بدفعة.
+
+**القرار**: في `UpdateAssetCommand` (والمسارات المشابهة كإلغاء التفعيل): إذا كان للأصل سطر افتتاحي (`Method = OpeningBalance`) في دورة بحالة غير `Posted` → يُرفض أي انتقال إلى `Active` وأي تعديل على الحقول الجوهرية (المجموعة، القيمة الأصلية، التواريخ، العملة) برمز `Assets.OpeningAssetLocked`؛ بعد `Posted` تعود الصيانة الطبيعية. الكشف باستعلام مجمّع على `DepreciationScheduleLines` + `AssetDepreciationRuns.RunKind`.
+
+**البدائل**: الاعتماد على الواجهة فقط — يخالف المبدأ III (الخادم هو المرجع)؛ قفل دائم بعد الافتتاح — يمنع الصيانة المشروعة.
+
+## D17 — الاسترداد ومنع عكس قيود الافتتاح
+
+**القيود المتحقق منها**: `EntryStatus` يشمل `Cancelled`/`Reversed`، و`CancelJournalEntryCommand` و`ReverseJournalEntryCommand` موجودان، ولا حدث نطاق للإلغاء.
+
+**القرار**:
+- **استرداد `Posting`**: إعادة استدعاء `CreateOpeningJournalEntryCommand` على دفعة `Posting` مدعومة: إذا كان `JournalEntryId` فارغاً (فشل تسليم outbox) → إعادة إصدار الحدث (المعالج idempotent)؛ إذا كان القيد المرتبط `Cancelled` → تُعاد الدفعة إلى `Draft` مع تفريغ الربط ثم تُنشأ مسودة جديدة؛ إذا كان القيد في Draft/Submitted/Approved/Posted → نجاح idempotent بلا إصدار جديد. لا تبقى دفعة عالقة، والواجهة تعرض حالة القيد لتوجيه الإجراء.
+- **منع العكس**: في `ReverseJournalEntryCommand`، إذا كان القيد مرتبطاً بدفعة افتتاحية (`AssetDepreciationRunId` على سطوره أو `RunKind = Opening`) → يُرفض برمز `Assets.OpeningEntryReversalNotAllowed`، لأن عكسه يخالف سجل الأصول بلا آلية مزامنة. التصحيحات بقيد تسوية يدوي موثّق.
+
+**البدائل**: عكس منظومي يعيد الدفعة ويلغي السطور — يوسّع النطاق ويحتاج تصميم أثر على الأصول النشطة؛ تجاهل العكس — يسمح بتباعد الأستاذ عن سجل الأصول (رفضته المراجعة).

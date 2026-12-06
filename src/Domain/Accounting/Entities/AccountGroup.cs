@@ -7,7 +7,7 @@ namespace ERP_Government.Domain.Accounting.Entities;
 /// <summary>
 /// Account groups (Assets, Liabilities, Equity, Revenue, Expenses) per schema table 35.
 /// </summary>
-public class AccountGroup : BaseAuditableEntity
+public class AccountGroup : BaseAuditableEntity<int>
 {
     public string Code { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;

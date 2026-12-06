@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Inventory.Entities;
 
-public class ItemUnit : BaseAuditableEntity
+public class ItemUnit : BaseAuditableEntity<int>
 {
     public int ItemId { get; set; }
     public int UnitId { get; set; }

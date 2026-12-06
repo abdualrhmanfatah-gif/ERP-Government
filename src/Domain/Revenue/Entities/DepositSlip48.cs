@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Revenue.Entities;
 
-public class DepositSlip48 : BaseAuditableEntity
+public class DepositSlip48 : BaseAuditableEntity<int>
 {
     public string SlipNumber { get; set; } = string.Empty;
     public DateOnly SlipDate { get; set; }

@@ -7,7 +7,7 @@ namespace ERP_Government.Domain.Accounting.Entities;
 /// <summary>
 /// Recurring entries generated automatically on schedule per schema table 45.
 /// </summary>
-public class RecurringEntry : BaseAuditableEntity
+public class RecurringEntry : BaseAuditableEntity<int>
 {
     public string EntryNumber { get; set; } = string.Empty;
     public int? TemplateId { get; set; }

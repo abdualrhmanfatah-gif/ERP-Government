@@ -10,7 +10,7 @@ import {
 import { DepositSlipForm } from '../components/DepositSlipForm';
 import { apiFetchFn } from '@/shared/api/http';
 
-const client = new DepositSlipsClient(undefined, apiFetchFn);
+const client = new DepositSlipsClient("", apiFetchFn);
 
 type DepositSlipFormType = 'Form47' | 'Form48';
 

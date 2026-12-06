@@ -31,10 +31,10 @@ import type {
   UpdateProjectCommand,
 } from './types';
 
-const orgUnits = new OrganizationalUnitsClient(undefined, apiFetchFn);
-const employees = new EmployeesClient(undefined, apiFetchFn);
-const costCenters = new CostCentersClient(undefined, apiFetchFn);
-const projects = new ProjectsClient(undefined, apiFetchFn);
+const orgUnits = new OrganizationalUnitsClient("", apiFetchFn);
+const employees = new EmployeesClient("", apiFetchFn);
+const costCenters = new CostCentersClient("", apiFetchFn);
+const projects = new ProjectsClient("", apiFetchFn);
 
 // Generated processors treat date fields as Date objects: requests are formatted
 // with local date components and responses are parsed into Date. The feature

@@ -1,7 +1,8 @@
 using ERP_Government.Application.Assets.Assets.Common;
 using ERP_Government.Application.Common.Models;
-using ERP_Government.Domain.Assets.Entities;
 using ERP_Government.Application.Common.Security;
+using ERP_Government.Domain.Assets.Entities;
+using ERP_Government.Domain.Assets.Enums;
 
 namespace ERP_Government.Application.Assets.Assets.Queries.GetAssets;
 
@@ -26,13 +27,15 @@ public class GetAssetsQueryHandler(
             .Include(a => a.AssetGroup)
             .Include(a => a.Location)
             .Include(a => a.Employee)
-            .Include(a => a.Currency)
-            .Include(a => a.ExchangeRate);
+            .Include(a => a.Department);
 
         if (!string.Equals(request.Status, "All", StringComparison.OrdinalIgnoreCase) &&
             !string.IsNullOrWhiteSpace(request.Status))
         {
-            query = query.Where(a => a.Status == request.Status);
+            // The filter arrives as the same name the projection emits, so the card
+            // list keeps filtering by status without a legacy value mapping.
+            if (Enum.TryParse<AssetAssetStatus>(request.Status, ignoreCase: true, out var status))
+                query = query.Where(a => a.Status == status);
         }
 
         if (request.AssetGroupId.HasValue)

@@ -1,7 +1,7 @@
 import { RecurringEntriesClient } from '../../../../web-api-client';
 import { apiFetchFn } from '@/shared/api/http';
 
-export const recurringEntriesClient = new RecurringEntriesClient(undefined, apiFetchFn);
+export const recurringEntriesClient = new RecurringEntriesClient("", apiFetchFn);
 
 export interface RecurringEntryListFilters {
   isActive?: boolean;

@@ -30,12 +30,12 @@ public class CheckConfiguration : IEntityTypeConfiguration<Check>
         builder.HasOne(c => c.ReceiptVoucher)
             .WithMany(v => v.Checks)
             .HasForeignKey(c => c.ReceiptVoucherId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(c => c.DepositSlip48)
             .WithMany(s => s.Checks)
             .HasForeignKey(c => c.DepositSlip48Id)
-            .OnDelete(DeleteBehavior.SetNull);
+            .OnDelete(DeleteBehavior.ClientNoAction);
 
         builder.HasOne(c => c.ReplacementVoucher)
             .WithMany()

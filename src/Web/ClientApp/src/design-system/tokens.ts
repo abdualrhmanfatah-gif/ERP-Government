@@ -383,7 +383,7 @@ export const fontWeight = {
   thin: '100',
   extralight: '200',
   light: '300',
-  normal: '400',
+  normal: '500',
   medium: '500',
   semibold: '600',
   bold: '700',

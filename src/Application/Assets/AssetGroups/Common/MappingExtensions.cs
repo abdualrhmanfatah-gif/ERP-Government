@@ -27,7 +27,7 @@ public record AssetGroupDetailResponse(
     bool IsActive,
     string AssetCategory,
     bool IsDepreciable,
-    string DepreciationMethod,
+    AssetDepreciationMethod DepreciationMethod,
     decimal? DepreciationRate,
     int? DefaultUsefulLifeYears,
     decimal? ResidualValuePercentage,

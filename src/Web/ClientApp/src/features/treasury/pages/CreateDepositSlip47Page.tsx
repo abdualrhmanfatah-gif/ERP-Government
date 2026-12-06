@@ -8,8 +8,8 @@ import { ReceiptVouchersClient, DepositSlipsClient, PaymentMethod, ReceiptVouche
 import { formatDate } from '@/shared/utils/formatters';
 import { apiFetchFn } from '@/shared/api/http';
 
-const receiptClient = new ReceiptVouchersClient(undefined, apiFetchFn);
-const depositClient = new DepositSlipsClient(undefined, apiFetchFn);
+const receiptClient = new ReceiptVouchersClient("", apiFetchFn);
+const depositClient = new DepositSlipsClient("", apiFetchFn);
 
 export default function CreateDepositSlip47Page() {
   const navigate = useNavigate();

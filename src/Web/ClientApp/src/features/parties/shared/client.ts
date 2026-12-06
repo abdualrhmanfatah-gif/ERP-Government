@@ -3,7 +3,7 @@ import type { CreatePartyRequest, UpdatePartyRequest } from '../../../web-api-cl
 import { apiFetchFn } from '@/shared/api/http';
 import type { PartyFilters, CreatePartyCommand, UpdatePartyCommand } from './types';
 
-const client = new PartiesClient(undefined, apiFetchFn);
+const client = new PartiesClient("", apiFetchFn);
 
 export const partiesKeys = {
   all: ['parties'] as const,

@@ -37,6 +37,9 @@ public class CreateAccountCommandHandler(
         if (accountGroup is null)
             return Result.Failure(["Account group not found."]);
 
+        if (!accountGroup.IsActive)
+            return Result.Failure(["Cannot add an account to an inactive account group."]);
+
         if (request.ParentId.HasValue)
         {
             var parent = await context.Accounts

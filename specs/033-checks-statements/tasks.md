@@ -18,10 +18,10 @@
 
 **Purpose**: Project initialization and basic structure for the checks lifecycle feature
 
-- [X] T001 Add `CheckDetailDto` to `src/Application/Revenue/Common/DTOs/ReceiptVoucherDtos.cs`
+- [X] T001 Add `CheckDetailDto` to `src/Application/Revenue/Common/DTOs/RevenueDtos.cs` (DTOs consolidated; former `ReceiptVoucherDtos.cs` no longer exists)
 - [X] T002 Add `ChecksReplace` permission code to `src/Application/Common/Security/PermissionCodes.cs`
 - [X] T003 Register `ChecksReplace` policy in `src/Web/DependencyInjection.cs`
-- [X] T004 [P] Seed `CheckCleared` posting rule in `src/Infrastructure/Data/Seeds/PostingRuleSeedData.cs`
+- [ ] T004 [P] Seed `CheckCleared` posting rule in `src/Infrastructure/Data/Seeds/PostingRuleSeedData.cs`
 
 ---
 
@@ -77,7 +77,7 @@
 
 ### Implementation for User Story 2
 
-- [X] T015 [US2] Rebuild `ClearCheckCommand` handler in `src/Application/Revenue/Commands/Checks/ClearCheck/ClearCheckCommand.cs` — fix date validation (D6), cancelled-voucher guard (D7), concurrency pattern (D10), remove any divergence
+- [ ] T015 [US2] Rebuild `ClearCheckCommand` handler in `src/Application/Revenue/Commands/Checks/ClearCheck/ClearCheckCommand.cs` — fix date validation (D6), cancelled-voucher guard (D7), concurrency pattern (D10), remove any divergence
 - [X] T016 [US2] Rebuild `ClearCheckCommand` validator in `src/Application/Revenue/Commands/Checks/ClearCheck/ClearCheckCommandValidator.cs`
 - [X] T017 [US2] Fix clear endpoint policy in `src/Web/Endpoints/Revenue/Checks.cs`
 
@@ -103,7 +103,7 @@
 
 ### Implementation for User Story 3
 
-- [X] T023 [US3] Rebuild `BounceCheckCommand` handler in `src/Application/Revenue/Commands/Checks/BounceCheck/BounceCheckCommand.cs` — remove auto-create voucher (D1), remove DepositSlipId reset (D2), add date validation (D6), cancelled-voucher guard (D7), fix concurrency (D10)
+- [ ] T023 [US3] Rebuild `BounceCheckCommand` handler in `src/Application/Revenue/Commands/Checks/BounceCheck/BounceCheckCommand.cs` — remove auto-create voucher (D1), remove DepositSlipId reset (D2), add date validation (D6), cancelled-voucher guard (D7), fix concurrency (D10)
 - [X] T024 [US3] Rebuild `BounceCheckCommand` validator in `src/Application/Revenue/Commands/Checks/BounceCheck/BounceCheckCommandValidator.cs`
 - [X] T025 [US3] Rebuild `ReplaceCheckCommand` handler in `src/Application/Revenue/Commands/Checks/ReplaceCheck/ReplaceCheckCommand.cs` — create replacement voucher (D4, D11), use IDocumentSequenceService (D3), create new Check row when method=Check, add double-replace guard (FR-005), cancelled-voucher guard, fix concurrency (D10)
 - [X] T026 [US3] Rebuild `ReplaceCheckCommand` validator in `src/Application/Revenue/Commands/Checks/ReplaceCheck/ReplaceCheckCommandValidator.cs`
@@ -123,14 +123,14 @@
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
 
-- [X] T028 [P] [US4] Functional test: cleared checks appear in monthly statement clearings tab in `tests/Application.FunctionalTests/Revenue/`
-- [X] T029 [P] [US4] Functional test: month with no clearings returns empty clearings list, not error in `tests/Application.FunctionalTests/Revenue/`
+- [ ] T028 [P] [US4] Functional test: cleared checks appear in monthly statement clearings tab in `tests/Application.FunctionalTests/Revenue/`
+- [ ] T029 [P] [US4] Functional test: month with no clearings returns empty clearings list, not error in `tests/Application.FunctionalTests/Revenue/`
 
 ### Implementation for User Story 4
 
-- [X] T030 [US4] Verify `GetMonthlyStatementQuery` clearings projection handles empty state correctly in `src/Application/Revenue/Queries/Statements/GetMonthlyStatement/GetMonthlyStatementQuery.cs`
-- [X] T031 [P] [US4] Add clearings tab UI to monthly statement page in `src/Web/ClientApp/src/features/treasury/statements/`
-- [X] T032 [US4] Verify empty clearings renders empty table (not blank screen) in `src/Web/ClientApp/src/features/treasury/statements/`
+- [ ] T030 [US4] Verify `GetMonthlyStatementQuery` clearings projection handles empty state correctly in `src/Application/Revenue/Queries/Statements/GetMonthlyStatement/GetMonthlyStatementQuery.cs`
+- [ ] T031 [P] [US4] Add clearings tab UI to monthly statement page in `src/Web/ClientApp/src/features/treasury/statements/`
+- [ ] T032 [US4] Verify empty clearings renders empty table (not blank screen) in `src/Web/ClientApp/src/features/treasury/statements/`
 
 **Checkpoint**: Statement clearings tab shows cleared checks or empty state
 
@@ -161,8 +161,8 @@
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [X] T041 Run full 5-project backend test suite: `dotnet test tests/Domain.UnitTests && dotnet test tests/Application.UnitTests && dotnet test tests/Application.FunctionalTests && dotnet test tests/Infrastructure.IntegrationTests && dotnet test tests/Web.AcceptanceTests`
-- [X] T042 Validate quickstart.md scenarios against implementation
+- [ ] T041 Run full 5-project backend test suite: `dotnet test tests/Domain.UnitTests && dotnet test tests/Application.UnitTests && dotnet test tests/Application.FunctionalTests && dotnet test tests/Infrastructure.IntegrationTests && dotnet test tests/Web.AcceptanceTests` — blocked by NU1109 package downgrade in tests
+- [ ] T042 Validate quickstart.md scenarios against implementation
 - [X] T043 Run frontend lint + build: `cd src/Web/ClientApp && npm run lint && npm run build`
 - [X] T044 Regenerate NSwag API client: `cd src/Web/ClientApp && npm run generate-api`
 

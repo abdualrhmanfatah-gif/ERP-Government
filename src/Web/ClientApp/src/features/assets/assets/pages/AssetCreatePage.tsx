@@ -4,8 +4,6 @@ import { useCreateAsset } from '../hooks/useAssets';
 import { useAssetGroupsList } from '../../asset-groups/hooks/useAssetGroups';
 import { AssetForm } from '../components/AssetForm';
 import { useEmployees } from '@/features/organization/hooks';
-import { useCurrenciesList } from '@/features/financial-settings/hooks/useCurrencies';
-import { useExchangeRatesList } from '@/features/financial-settings/hooks/useExchangeRates';
 import { useActiveLocations } from '@/features/inventory/locations/hooks/useLocations';
 import { documentsClient } from '@/features/documents/shared/client';
 import { notify } from '@/features/notifications/notify';
@@ -16,15 +14,11 @@ export function AssetCreatePage() {
   const { data: assetGroups = [] } = useAssetGroupsList({ isActive: true });
   const { data: employees = [] } = useEmployees();
   const { data: locations = [] } = useActiveLocations();
-  const { data: currencies = [] } = useCurrenciesList(true);
-  const { data: exchangeRates = [] } = useExchangeRatesList({ isActive: true });
   const createAsset = useCreateAsset();
 
   const groupOptions = assetGroups.map(g => ({ value: g.id, label: `${g.code} - ${g.name}` }));
   const employeeOptions = employees.map((e: { id: number; name: string }) => ({ value: e.id, label: e.name }));
   const locationOptions = locations.map((l) => ({ value: l.id, label: l.breadcrumb ? `${l.breadcrumb}/${l.code} - ${l.name}` : `${l.code} - ${l.name}` }));
-  const currencyOptions = currencies.map((c) => ({ value: c.id, label: `${c.code} - ${c.name}` }));
-  const exchangeRateOptions = exchangeRates.map((r) => ({ value: r.id, label: `${r.currencyCode} - ${r.rate}` }));
 
   return (
     <Page
@@ -49,8 +43,6 @@ export function AssetCreatePage() {
         categoryOptions={groupOptions}
         locationOptions={locationOptions}
         employeeOptions={employeeOptions}
-        currencyOptions={currencyOptions}
-        exchangeRateOptions={exchangeRateOptions}
         isPending={createAsset.isPending}
         onCancel={() => navigate('/assets')}
         onSubmit={async (data, attributeValues, files) => {
@@ -62,9 +54,6 @@ export function AssetCreatePage() {
             assetTag: data.assetTag || undefined,
             barcode: data.barcode || undefined,
             serialNumber: data.serialNumber || undefined,
-            exchangeRateId: data.exchangeRateId || undefined,
-            acquisitionCost: data.acquisitionCost || undefined,
-            usefulLifeYears: data.usefulLifeYears || undefined,
             notes: data.notes || undefined,
             attributeValues,
           } as unknown as Record<string, unknown>);

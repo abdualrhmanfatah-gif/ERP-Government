@@ -27,7 +27,8 @@ public class DisbursementRequests : IEndpointGroup
             .Produces<Application.Payments.Common.DTOs.DisbursementRequestDetailDto?>();
         group.MapPost("/", HandleCreate)
             .RequireAuthorization(PermissionCodes.DisbursementRequestsCreate)
-            .Produces<Application.Payments.Common.DTOs.DisbursementRequestDto>();
+            .Produces<Application.Payments.Common.DTOs.DisbursementRequestDto>(StatusCodes.Status201Created)
+            .Produces(StatusCodes.Status400BadRequest);
         group.MapPatch("/{id:int}", HandleUpdate)
             .RequireAuthorization(PermissionCodes.DisbursementRequestsUpdate)
             .Produces<Application.Payments.Common.DTOs.DisbursementRequestDto>();

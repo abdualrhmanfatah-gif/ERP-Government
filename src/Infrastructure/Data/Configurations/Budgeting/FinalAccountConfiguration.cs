@@ -25,5 +25,15 @@ public class FinalAccountConfiguration : IEntityTypeConfiguration<FinalAccount>
             .WithMany()
             .HasForeignKey(e => e.FiscalYearId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(e => e.Fund)
+            .WithMany()
+            .HasForeignKey(e => e.FundId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(e => e.YearClosingRun)
+            .WithMany()
+            .HasForeignKey(e => e.YearClosingRunId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

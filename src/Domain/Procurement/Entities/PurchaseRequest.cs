@@ -3,7 +3,7 @@ using ERP_Government.Domain.Procurement.Enums;
 
 namespace ERP_Government.Domain.Procurement.Entities;
 
-public class PurchaseRequest : BaseAuditableEntity
+public class PurchaseRequest : BaseAuditableEntity<int>
 {
     public string RequestNumber { get; set; } = string.Empty;
     public DateTime RequestDate { get; set; }

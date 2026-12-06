@@ -1,149 +1,179 @@
-# Tasks: إدخال الأصول الافتتاحية (Opening Assets Import)
+# Tasks: الأصول الافتتاحية ومجمع الإهلاك المشتق
+
+> **⚠️ SUPERSEDED**: جميع المهام في هذا الملف مستبدلة بمجموعة 064-asset-recognition-separation. لا تنفيذ لأي مهمة هنا. راجع [064/tasks.md](../064-asset-recognition-separation/tasks.md) للمهام النافذة.
 
 **Input**: Design documents from `/specs/063-opening-assets-import/`
-**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/, quickstart.md
-**Tests**: MANDATORY — Constitution XI requires TDD (red-green) for every behavior; test tasks are not optional.
-**Organization**: Grouped by user story; each story independently testable. TDD order inside every story: tests FAIL first, then implementation, then green.
+
+**Prerequisites**: [plan.md](plan.md) (required), [spec.md](spec.md) (required), [research.md](research.md), [data-model.md](data-model.md), [contracts/api.md](contracts/api.md), [quickstart.md](quickstart.md)
+
+**Tests**: إلزامية (المبدأ XI — TDD غير قابل للتفاوض). تُكتب اختبارات كل سلوك أولاً وتُشاهد فاشلة قبل التنفيذ، ولا تُضعَّف/تُحذف/تُستثنى للوصول إلى الأخضر.
+
+**Organization**: المهام مجمّعة حسب قصة المستخدم لتمكين التنفيذ والاختبار المستقلين.
+
+**Review fixes incorporated**: نوع الدورة (`RunKind`)، أمر محاسبي داخلي موثوق، وسم السطور بالدفعة، استرداد `Posting` ومنع العكس، قفل الأصول الافتتاحية، بصمة المعاينة، صفوف الملف المحلّلة، قواعد القيم الصفرية، فصل واجهات الإهلاك الدوري.
 
 ## Format: `[ID] [P?] [Story] Description`
 
-- **[P]**: parallelizable (different files, no dependencies)
-- **[Story]**: US1–US4 map to spec.md user stories
-- Exact file paths in every description
+- **[P]**: يمكن التنفيذ بالتوازي (ملفات مختلفة، بلا اعتماد على مهام غير مكتملة)
+- **[Story]**: قصة المستخدم (US1..US4)
+- كل مهمة تحمل مسار ملفات دقيقاً
+
+## Path Conventions
+
+مستودع Clean Architecture أحادي: `src/` و`tests/` من الجذر؛ الواجهة داخل `src/Web/ClientApp/src/`.
 
 ---
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-**Purpose**: Governance gate + clean baseline before any code
+**Purpose**: تدقيق بوابة DEP-032 وخط أساس نظيف
 
-- [X] T001 Write DEP-033 decision record from research.md (D2–D9) in docs/decision-records/DEP-033-opening-assets-import.md; must read Accepted before implementation tasks begin
-- [X] T002 Verify DEP-032 baseline: `dotnet build` clean plus existing asset valuation/depreciation suites green via `dotnet test tests/Application.UnitTests --filter "FullyQualifiedName~AssetValuation|FullyQualifiedName~AssetDepreciationRun"`
+- [ ] T001 تدقيق اكتمال إزالة الحقول المخزنة (FR-001، D1): تأكد بـ`rg` من عدم وجود `AccumulatedDepreciation`/`CurrentValue`/`IsFullyDepreciated` كحقول مخزّنة أو كتابات في `src/Domain/Assets/Entities/Asset.cs`، `src/Domain/Assets/Entities/AssetDepreciationRun.cs`، `src/Infrastructure/Data/Configurations/Assets/AssetConfiguration.cs`، `src/Application/Assets/Assets/Commands/CreateAsset/CreateAssetCommand.cs`، `src/Application/Assets/Assets/Commands/UpdateAsset/UpdateAssetCommand.cs`، وسجّل الأدلة
+- [ ] T002 خط أساس نظيف: شغّل `dotnet build` و`dotnet test tests\Application.UnitTests\Application.UnitTests.csproj` وتأكد من اللون الأخضر قبل أي تعديل
+
+**Checkpoint**: البوابة واضحة والخط الأساسي أخضر
 
 ---
 
 ## Phase 2: Foundational (Blocking Prerequisites)
 
-**Purpose**: Domain/schema/shared building blocks every story needs
+**Purpose**: الثوابت والنوع والحدث والصلاحية والرموز والأمر المحاسبي الداخلي وأساس المخطط
 
-**⚠️ CRITICAL**: No user-story work until this phase is complete
+**⚠️ CRITICAL**: لا تبدأ أي قصة قبل إكمال هذه المرحلة
 
-- [ ] T003 [P] Create `AssetDepreciationRunKind` enum (`Periodic = 0`, `Opening = 1`) in src/Domain/Assets/Enums/AssetDepreciationRunKind.cs
-- [ ] T004 [P] Create `DepreciationMethods` constants with `OpeningBalance` in src/Domain/Assets/Constants/DepreciationMethods.cs
-- [ ] T005 [P] Create `OpeningAssetsPosted` outbox event (mirrors `DepreciationPosted`) in src/Domain/Events/Assets/OpeningAssetsPosted.cs
-- [ ] T006 [P] Create `AssetOpeningSettings` entity (`OpeningBalancesEquityAccountId` FK, `IsActive`, `RowVersion`) in src/Domain/FinancialSettings/Entities/AssetOpeningSettings.cs
-- [ ] T007 Add `RunKind` (default `Periodic`) to `AssetDepreciationRun` in src/Domain/Assets/Entities/AssetDepreciationRun.cs (depends on T003)
-- [ ] T008 [P] Update EF config: `RunKind` column + unique index `(FiscalYearId, FiscalPeriodId, RunKind)` in src/Infrastructure/Data/Configurations/Assets/AssetDepreciationRunConfiguration.cs
-- [ ] T009 [P] Update EF config: scoped unique index `(AssetId, FiscalPeriodId, DepreciationRunId)` in src/Infrastructure/Data/Configurations/Assets/DepreciationScheduleLineConfiguration.cs
-- [ ] T010 [P] Add EF config for settings + DbSets: new src/Infrastructure/Data/Configurations/FinancialSettings/AssetOpeningSettingsConfiguration.cs; edit src/Infrastructure/Data/ApplicationDbContext.cs and src/Application/Common/Interfaces/IApplicationDbContext.cs
-- [ ] T011 Re-baseline `InitialCreate` via scripts/reset-ef-database.ps1 (local dev only — destroys local DB) then `dotnet build` clean (depends on T007–T010)
-- [ ] T012 [P] Add `AssetDepreciation.Import = "AssetDepreciation.Import"` to the Assets block in src/Application/Common/Security/PermissionCodes.cs
-- [ ] T013 [P] Add opening-import error codes (duplicate opening, invalid opening row, missing equity setting) to the Assets group in src/Application/Common/Errors/ErrorCodes.cs
-- [ ] T014 [P] Seed default `AssetOpeningSettings` row: new src/Infrastructure/Data/Seeds/AssetOpeningSettingsSeedData.cs wired in src/Infrastructure/Data/ApplicationDbContextInitialiser.cs
+- [ ] T003 [P] تعريف ثابت طريقة الرصيد الافتتاحي في `src/Domain/Assets/Constants/DepreciationMethods.cs` (`OpeningBalance`) وفق FR-010 وD14
+- [ ] T004 [P] تعريف ثابت كود حساب الأرصدة الافتتاحية في `src/Domain/Assets/Constants/OpeningBalancesAccount.cs` (`EquityAccountCode = "2822"`) وفق D5
+- [ ] T005 [P] إضافة `AssetDepreciationRunKind` (`Periodic`/`Opening`) في `src/Domain/Assets/Enums/AssetDepreciationRunKind.cs`، وخاصية `RunKind` في `src/Domain/Assets/Entities/AssetDepreciationRun.cs`، وتعديل الفهارس في `src/Infrastructure/Data/Configurations/Assets/AssetDepreciationRunConfiguration.cs` (`(FY, Period, RunKind)` فريد) و`src/Infrastructure/Data/Configurations/Assets/DepreciationScheduleLineConfiguration.cs` (`(AssetId, Period, RunId)` فريد) وفق FR-013 وD2
+- [ ] T006 [P] إضافة حدث النطاق `OpeningAssetsPosted` في `src/Domain/Events/Assets/OpeningAssetsPosted.cs` بالشكل `{ SourceEntityId, PeriodId, OccurredAt }` مع `IHasSourceEntity`
+- [ ] T007 [P] إضافة الصلاحية `AssetDepreciationImport = "AssetDepreciation.Import"` في `src/Application/Common/Security/PermissionCodes.cs` وفق D10
+- [ ] T008 [P] إضافة رموز الأخطاء في قسم `Assets` داخل `src/Application/Common/Errors/ErrorCodes.cs`: `OpeningBatchNotFound`, `OpeningBatchLocked`, `OpeningBatchEmpty`, `InvalidOpeningBalance`, `DuplicateOpeningBalance`, `DuplicateAssetIdentifier`, `OpeningAssetIdentifierRequired`, `OpeningPeriodInvalid`, `OpeningEquityAccountNotConfigured`, `OpeningPreviewStale`, `OpeningAssetLocked`, `OpeningBatchZeroValue`, `OpeningEntryReversalNotAllowed` وفق D13
+- [ ] T009 [P] اختبارات RED للأمر المحاسبي المنظومي في `tests/Application.UnitTests/Accounting/JournalEntries/CreateSystemJournalEntryCommandTests.cs`: بلا مستخدم HTTP، `IsSystemGenerated = true`، وسوم `AssetDepreciationRunId`، رفض الأطراف الصفرية/قيد بلا سطور، وبوابات الفترة/السنة (FR-017، D4)
+- [ ] T010 تنفيذ `CreateSystemJournalEntryCommand` في `src/Application/Accounting/Commands/JournalEntries/CreateSystemJournalEntry/CreateSystemJournalEntryCommand.cs`: بلا `[Authorize]`، منظومي، يقبل سطوراً مجمّعة موسومة، ويرفض الصفري/الفارغ (D4)
+- [ ] T011 إعادة تأسيس المخطط محلياً بعد T005: `dotnet build` ثم `.\scripts\reset-ef-database.ps1` (محلي/قابل للإتلاف فقط) والتحقق من احتواء `InitialCreate` على `RunKind` والفهارس الجديدة، بلا تحرير يدوي لملفات `src/Infrastructure/Data/Migrations/` وفق D2/AGENTS.md
 
-**Checkpoint**: Foundation ready — `dotnet build` clean, migration re-baselined, stories can proceed
+**Checkpoint**: الأساس جاهز — يمكن بدء القصص
 
 ---
 
-## Phase 3: User Story 1 — عرض القيمة المتراكمة الصحيحة (Priority: P1) ⭐ MVP
+## Phase 3: User Story 1 - مجمع إهلاك مشتق من الحقائق المرحّلة (Priority: P1) 🎯 MVP
 
-**Goal**: Valuation adds the first posted line's opening balance to posted amounts (spec FR-011, research D7)
+**Goal**: قيمة المجمع = رصيد أول سطر مرحّل + مجموع المبالغ المرحّلة حتى `asOfDate`، وتُعرض مشتقة في قائمة الأصول وتفاصيلها بلا حقل مخزّن.
 
-**Independent Test**: Standard example — asset 100,000 / opening 40,000 / periodic 2,000 → accumulated 42,000, net book 58,000; legacy assets without opening lines value identically to today
+**Independent Test**: مثال 100,000 / رصيد افتتاحي 40,000 / إهلاك دوري 2,000 ⇒ 42,000 و58,000؛ مع استبعاد المسودة وعدم جمع اللقطات اللاحقة و`asOf` قبل الافتتاح = 0.
 
-### Tests for User Story 1 (TDD — write FIRST, FAIL before implementation)
+### Tests for User Story 1 (إلزامية — اكتبها أولاً وتأكد من فشلها)
 
-- [ ] T015 [P] [US1] Unit tests: standard example, first-line-only rule, `asOfDate` exclusion, draft-line exclusion, legacy parity in tests/Application.UnitTests/Assets/Depreciation/OpeningBalanceValuationTests.cs
+- [ ] T012 [P] [US1] توسيع اختبارات خدمة التقييم (RED) في `tests/Application.UnitTests/Assets/AssetValuationServiceTests.cs`: بذرة أول سطر مرحّل، تجاهل اللقطات اللاحقة، `asOfDate` قبل الافتتاح = 0، استبعاد Draft/Posting (حالات الدورة الفعلية فقط)، المثال القياسي وفق FR-002..FR-005
 
 ### Implementation for User Story 1
 
-- [ ] T016 [US1] Modify `GetValuesAsync` (opening from first posted line by `(DepreciationDate, Id)` + `SUM(Amount)`) in src/Application/Common/Services/AssetValuationService.cs (depends on T015)
-- [ ] T017 [US1] Run green: new tests plus existing suites via `dotnet test tests/Application.UnitTests --filter "FullyQualifiedName~Valuation"` (depends on T016)
+- [ ] T013 [US1] تنفيذ البذرة الافتتاحية في `src/Application/Common/Services/AssetValuationService.cs`: أول سطر مؤهل مرتب بـ`(DepreciationDate, Id)` + مجموع `Amount`، قراءة مجمّعة بلا استعلام لكل أصل مع الحفاظ على منطق إعادة التقييم/الاضمحلال (FR-002..FR-005، D3)
+- [ ] T014 [P] [US1] إضافة العمودين المشتقين إلى قائمة الأصول: `src/Application/Assets/Assets/Common/AssetResponse.cs` و`src/Application/Assets/Assets/Common/MappingExtensions.cs` و`src/Application/Assets/Assets/Queries/GetAssets/GetAssetsQuery.cs` (استدعاء `GetValuesAsync` واحد للصفحة)، وتحديث `tests/Application.UnitTests/Assets/Assets/Queries/GetAssets/GetAssetsQueryTests.cs` وفق FR-023/SC-007
+- [ ] T015 [US1] التحقق من مستهلكي التقييم وتثبيت السلوك: `src/Application/Assets/Depreciation/Run/Commands/RunDepreciationCommand.cs`، `src/Application/Assets/Depreciation/Run/Commands/PreviewDepreciationCommand.cs`، `src/Application/Assets/Assets/Queries/GetAssetById/GetAssetByIdQuery.cs`، `src/Application/Assets/AssetTransactions/Disposals/Commands/CreateAssetDisposalCommand.cs`، `src/Application/Assets/AssetTransactions/Disposals/Commands/ApproveAssetDisposalCommand.cs`، وإضافة تأكيد في `tests/Application.UnitTests/Assets/Depreciation/AssetDepreciationRunTests.cs`
 
-**Checkpoint**: US1 independently functional — correct values with zero schema/behavior change for legacy data
+**Checkpoint**: US1 قابلة للاختبار وحدها
 
 ---
 
-## Phase 4: User Story 2 — إدخال دفعة الأرصدة الافتتاحية (Priority: P1)
+## Phase 4: User Story 2 - إدخال دفعة الأرصدة الافتتاحية يدوياً (Priority: P1)
 
-**Goal**: Manual-grid batch import → Draft assets + one Opening run + zero-amount opening lines + reviewable totals (spec FR-001–FR-006, FR-012, FR-014)
+**Goal**: إنشاء/تعديل/حذف دفعة افتتاحية عبر واجهة عربية مع معاينة خادمية موثّقة ببصمة وإجماليات، وقفل الأصول الافتتاحية أمام المسارات العادية، وفصل واجهات الإهلاك الدوري.
 
-**Independent Test**: Save a valid batch → Draft assets with per-asset opening lines and correct totals, no journal entry yet; invalid rows rejected with Arabic field errors; duplicate opening rejected
+**Independent Test**: حفظ دفعة صحيحة ينتج أصولاً مسودة وسطراً افتتاحياً (`Amount = 0`, `Method = OpeningBalance`) بلا قيد؛ ورفض كل تحققات FR-011/012 وبصمة المعاينة القديمة وقفل الأصل الافتتاحي.
 
-### Tests for User Story 2 (TDD — write FIRST, FAIL before implementation)
+### Tests for User Story 2 (إلزامية — اكتبها أولاً وتأكد من فشلها)
 
-- [ ] T018 [P] [US2] Validator unit tests (negative opening, exceeds depreciable base, `OpeningDate < DepreciationStartDate`, duplicate opening) in tests/Application.UnitTests/Assets/Depreciation/Opening/ImportOpeningAssetsValidatorTests.cs
-- [ ] T019 [P] [US2] Functional import test (Draft assets + opening run + lines + totals; fully-depreciated asset accepted) in tests/Application.FunctionalTests/Assets/Opening/ImportOpeningAssetsTests.cs (requires Docker)
+- [ ] T016 [P] [US2] اختبارات تحقق الصف والهوية (RED) في `tests/Application.UnitTests/Assets/OpeningAssets/OpeningAssetItemValidatorTests.cs`: FR-011، إلزام أحد المعرّفات، التطبيع ومنع التكرار داخل الدفعة وفق FR-012/D6
+- [ ] T017 [P] [US2] اختبارات المعاينة (RED) في `tests/Application.UnitTests/Assets/OpeningAssets/PreviewOpeningAssetsCommandTests.cs`: الإجماليات، أخطاء الصف/الحقل، القيم المشتقة، `inputHash` وبطلانها عند تغيّر المدخلات وفق FR-014/FR-015/D8
+- [ ] T018 [P] [US2] اختبارات أوامر الدفعة (RED) في `tests/Application.UnitTests/Assets/OpeningAssets/OpeningBatchCommandsTests.cs`: إنشاء/تعديل/حذف، قفل بعد القيد، رفض بصمة قديمة، قبول أصل صفري بشرط صفرية رصيده، قواعد الفترة وفق FR-009/FR-012/FR-013/FR-031/FR-035
+- [ ] T019 [P] [US2] اختبارات قفل الأصل الافتتاحي (RED) في `tests/Application.UnitTests/Assets/Assets/Commands/UpdateAsset/OpeningAssetLockTests.cs`: رفض `Draft → Active` وتعديل الحقول الجوهرية قبل ترحيل القيد، وسماح الصيانة بعده وفق FR-032/D16
 
 ### Implementation for User Story 2
 
-- [ ] T020 [US2] Implement `ImportOpeningAssetsCommand` + handler + FluentValidation validator (single transaction, scoped-index guards) in src/Application/Assets/Depreciation/Opening/Commands/ImportOpeningAssets/ImportOpeningAssetsCommand.cs (depends on T018)
-- [ ] T021 [P] [US2] Implement totals + row-error preview query (no persistence) in src/Application/Assets/Depreciation/Opening/Queries/PreviewOpeningImport/PreviewOpeningImportQuery.cs
-- [ ] T022 [P] [US2] Implement opening-batch detail query in src/Application/Assets/Depreciation/Opening/Queries/GetOpeningRunById/GetOpeningRunByIdQuery.cs
-- [ ] T023 [US2] Implement endpoints `POST /import/preview`, `POST /import`, `GET /{id}` with `RequireAuthorization(AssetDepreciation.Import)` in src/Web/Endpoints/Assets/AssetDepreciationOpening.cs (depends on T020–T022)
-- [ ] T024 [US2] Build Arabic RTL import screen (editable grid + review totals + row errors, React Query hooks, design tokens only, light/dark) under src/Web/ClientApp/src/features/assets/opening/ (depends on T023 + regenerated client)
-- [ ] T025 [US2] Regenerate OpenAPI + API client (`dotnet build src/Web/Web.csproj -p:OpenApiGenerateDocumentsOnBuild=true`, then `npm run generate-api` in src/Web/ClientApp) and run `npm run lint` — verify src/Web/ClientApp/src/web-api-client.ts only via regeneration, never hand-edit
-- [ ] T026 [US2] Add frontend tests for the import screen in the configured runner, colocated under src/Web/ClientApp/src/features/assets/opening/
-- [ ] T027 [US2] Run green: `dotnet test tests/Application.UnitTests --filter "FullyQualifiedName~Opening"` plus functional `dotnet test tests/Application.FunctionalTests --filter "FullyQualifiedName~Opening.Import"` (depends on T020–T026)
+- [ ] T020 [P] [US2] DTOs وأدوات مشتركة في `src/Application/Assets/OpeningAssets/Common/OpeningAssetItem.cs`، `src/Application/Assets/OpeningAssets/Common/OpeningAssetIdentifierNormalizer.cs`، `src/Application/Assets/OpeningAssets/Common/OpeningBatchTotals.cs`، `src/Application/Assets/OpeningAssets/Common/OpeningInputHash.cs` وفق data-model
+- [ ] T021 [P] [US2] مُحقّق الصف والرأس في `src/Application/Assets/OpeningAssets/Common/OpeningAssetItemValidator.cs` + تحقق الفترة (`OpeningDate` داخل حدودها) وفق FR-011..FR-013
+- [ ] T022 [US2] أمر المعاينة في `src/Application/Assets/OpeningAssets/Commands/PreviewOpeningAssets/PreviewOpeningAssetsCommand.cs` (بلا حفظ؛ `rowErrors` + الإجماليات + القيم المشتقة + `inputHash`) وفق contracts/api.md
+- [ ] T023 [US2] أمر الاستيراد في `src/Application/Assets/OpeningAssets/Commands/ImportOpeningAssets/ImportOpeningAssetsCommand.cs`: معاملة واحدة، تسلسل `"Asset"`/`"AssetDepreciationRun"`، `RunKind = Opening`، إعادة استخدام `src/Application/Assets/AssetAttributes/Values/AttributeValueValidator.cs`، وقواعد القيم الصفرية وفق FR-007..FR-010/FR-035/D15
+- [ ] T024 [US2] أمر التعديل في `src/Application/Assets/OpeningAssets/Commands/UpdateOpeningAssets/UpdateOpeningAssetsCommand.cs`: مطابقة `assetId`، إضافة/تحديث/حذف ذري، `RowVersion`، بصمة مطابقة، وقفل `Draft && JournalEntryId == null` وفق FR-031/D7
+- [ ] T025 [US2] أمر الحذف في `src/Application/Assets/OpeningAssets/Commands/DeleteOpeningBatch/DeleteOpeningBatchCommand.cs` (مسودة فقط قبل القيد) وفق FR-031
+- [ ] T026 [US2] حارس قفل الأصول الافتتاحية في `src/Application/Assets/Assets/Commands/UpdateAsset/UpdateAssetCommand.cs` (ورفض الحالة المشابهة في `src/Application/Assets/Assets/Commands/DeactivateAsset/DeactivateAssetCommand.cs` إن انطبق): منع التفعيل/التعديل الجوهري قبل ترحيل القيد برمز `Assets.OpeningAssetLocked` وفق FR-032/D16
+- [ ] T027 [P] [US2] استعلامات القائمة والتفاصيل في `src/Application/Assets/OpeningAssets/Queries/GetOpeningBatches/GetOpeningBatchesQuery.cs` و`src/Application/Assets/OpeningAssets/Queries/GetOpeningBatchById/GetOpeningBatchByIdQuery.cs` (فلترة `RunKind = Opening`، الإجماليات من السطور، وحالة القيد) وفق FR-026/FR-027
+- [ ] T028 [US2] نقاط النهاية في `src/Web/Endpoints/Assets/OpeningAssets.cs` مع `RoutePrefix = "/api/AssetDepreciation/Opening"` و`RequireAuthorization(PermissionCodes.AssetDepreciationImport)` (preview/create/update/delete/list/detail + أخطاء البصمة/الصفري) وفق contracts/api.md
+- [ ] T029 [US2] اختبارات وظيفية (Docker) في `tests/Application.FunctionalTests/Assets/OpeningAssets/OpeningBatchCommandTests.cs`: إنشاء/تعديل/حذف، تكرار مطبَّع، بصمة قديمة، قفل الأصل قبل القيد، وفصل القوائم عن الإهلاك الدوري وفق FR-011..FR-014/FR-032
+- [ ] T030 [P] [US2] خطافات React Query في `src/Web/ClientApp/src/features/assets/opening-assets/hooks/useOpeningAssets.ts` (قائمة/تفاصيل/معاينة/طفرات + حفظ `inputHash` وإبطال الاستعلامات)
+- [ ] T031 [US2] صفحة القائمة في `src/Web/ClientApp/src/features/assets/opening-assets/pages/OpeningBatchesPage.tsx` (الأعمدة والفلاتر و`StatusBadge` عربي) وفق FR-026
+- [ ] T032 [US2] صفحة الإدخال/التعديل في `src/Web/ClientApp/src/features/assets/opening-assets/pages/OpeningImportPage.tsx` ومكوّناتها في `.../shared/` (رأس، شبكة/محرر صف، شريط إجماليات، أخطاء صف/حقل، تعطيل الحفظ حتى بصمة مطابقة، إضافة/حذف) وفق FR-014/FR-015/FR-027
+- [ ] T033 [US2] فصل واجهات الإهلاك الدوري وتوحيد المصطلح: فلترة `RunKind = Periodic` في `src/Application/Assets/Depreciation/Queries/GetDepreciationRuns/GetDepreciationRunsQuery.cs`، وعرض السطر الافتتاحي «رصيد افتتاحي» وتوحيد «مجمع الإهلاك» في `src/Web/ClientApp/src/features/assets/asset-depreciation/pages/` و`src/Web/ClientApp/src/features/assets/assets/components/AssetDepreciationTable.tsx` وفق FR-026/FR-028
+- [ ] T034 [US2] تسجيل المسارات والتنقل والصلاحية: `src/Web/ClientApp/src/app/routes.tsx`، `src/Web/ClientApp/src/layouts/navigation.ts`، `src/Web/ClientApp/src/shared/constants/permissions.ts` وفق FR-025
+- [ ] T035 [US2] إعادة توليد العقد والعميل (`dotnet build src/Web/Web.csproj -p:OpenApiGenerateDocumentsOnBuild=true` ثم `npm run generate-api`) والتزام `src/web-api-client.ts` + `npm run lint`/`design:check`/`design:typography` من `src/Web/ClientApp`
 
-**Checkpoint**: US1 + US2 independently functional — import works, values display correctly
+**Checkpoint**: US2 قابلة للاختبار وحدها
 
 ---
 
-## Phase 5: User Story 3 — القيد الافتتاحي والترحيل والتفعيل (Priority: P1)
+## Phase 5: User Story 3 - القيد الافتتاحي والترحيل والتفعيل (Priority: P1)
 
-**Goal**: Post batch → outbox event → aggregated balanced Opening entry via accounting commands → standard journal lifecycle → run Posted + assets Active (spec FR-007–FR-010, FR-013; research D3, D8)
+**Goal**: إنشاء مسودة قيد افتتاحي عبر outbox والأمر المنظومي، مع استرداد صريح، ثم دورة الإرسال/الموافقة/الترحيل، وبعد الترحيل: الدفعة `Posted` والأصول `Active`، ومنع عكس قيد الافتتاح.
 
-**Independent Test**: Posting yields a balanced Opening entry (debits = opening + net-book credits); locked-period post rejected with stable code; retry never duplicates the entry; afterwards run is Posted and assets Active with `LastDepreciationDate = OpeningDate`
+**Independent Test**: ترحيل دفعة ينتج قيداً متوازناً بمبالغها بلا مصروف إهلاك، وتنتهي `Posted` والأصول `Active`؛ إعادة الطلب لا تكرر القيد، والقيد الملغى يعيد الدفعة `Draft`، والعكس مرفوض.
 
-### Tests for User Story 3 (TDD — write FIRST, FAIL before implementation)
+### Tests for User Story 3 (إلزامية — اكتبها أولاً وتأكد من فشلها)
 
-- [ ] T028 [P] [US3] Functional post test (balanced entry, posting-gate rejection, idempotent retry, finalization incl. foreign-currency conversion) in tests/Application.FunctionalTests/Assets/Opening/PostOpeningRunTests.cs (requires Docker)
+- [ ] T036 [P] [US3] اختبارات أمر إنشاء القيد والاسترداد (RED) في `tests/Application.UnitTests/Assets/OpeningAssets/CreateOpeningJournalEntryCommandTests.cs`: القيود، `Posting`، الحدث، وإعادة الطلب على `Posting` (بلا قيد/قيد ملغى/قيد قائم) وفق FR-017/FR-033/D17
+- [ ] T037 [P] [US3] اختبارات معالج الحدث (RED) في `tests/Application.UnitTests/Assets/OpeningAssets/OpeningAssetsPostedHandlerTests.cs`: مسودة قيد منظومية، تجميع `(AccountId, CurrencyId)`، وسم `AssetDepreciationRunId`، إسقاط الصفري، idempotency وفق FR-017/FR-035/D4
+- [ ] T038 [P] [US3] اختبارات الإنهاء (RED) في `tests/Application.UnitTests/Assets/OpeningAssets/JournalEntryPostedHandlerTests.cs`: كشف `RunKind = Opening`، تفعيل `Draft → Active` و`ActivationDate = OpeningDate`، وبقاء سلوك الدورية وفق FR-021
+- [ ] T039 [P] [US3] اختبارات منع العكس (RED) في `tests/Application.UnitTests/Accounting/JournalEntries/ReverseJournalEntryOpeningTests.cs`: رفض عكس قيد مرتبط بدفعة برمز مستقر وفق FR-034/D17
+- [ ] T040 [P] [US3] اختبار رفض الدفعات الافتتاحية في الدوري (RED) في `tests/Application.UnitTests/Assets/Depreciation/PostDepreciationCommandTests.cs` وفق FR-022
 
 ### Implementation for User Story 3
 
-- [ ] T029 [US3] Implement `PostOpeningRunCommand` (Draft + unlocked/active period + Open year + totals > 0 → `Posting` + `OpeningAssetsPosted` event, same transaction) in src/Application/Assets/Depreciation/Opening/Commands/PostOpeningRun/PostOpeningRunCommand.cs (depends on T028)
-- [ ] T030 [US3] Implement `OpeningAssetsPostedHandler`: idempotency check (FindExistingEntry pattern) then Draft `Opening` entry via `CreateJournalEntryCommand` + aggregated `CreateJournalEntryLineCommand`s by `(AccountId, CurrencyId)` with resolver-based FX in src/Application/Accounting/Integration/Assets/OpeningAssetsPostedHandler.cs (depends on T029)
-- [ ] T031 [US3] Extend finalization on journal Posted (run → `Posted`, imported assets → `Active`, `LastDepreciationDate = OpeningDate`) in src/Application/Accounting/Integration/Assets/JournalEntryPostedHandler.cs (depends on T030)
-- [ ] T032 [US3] Wire `POST /{id}/post` + frontend post/review actions in src/Web/Endpoints/Assets/AssetDepreciationOpening.cs and src/Web/ClientApp/src/features/assets/opening/, then regen client + `npm run lint` (depends on T029–T031)
-- [ ] T033 [US3] Run green: `dotnet test tests/Application.FunctionalTests --filter "FullyQualifiedName~Opening.Post"` (depends on T029–T032)
+- [ ] T041 [US3] أمر إنشاء القيد في `src/Application/Assets/OpeningAssets/Commands/CreateOpeningJournalEntry/CreateOpeningJournalEntryCommand.cs`: تحقق كامل، حلّ الحسابات (المجموعة + 2822)، وجود طرف غير صفري، `Posting` + الحدث، واسترداد `Posting` (قيد ملغى → `Draft`) وفق FR-016..FR-018/FR-033/FR-035
+- [ ] T042 [US3] معالج outbox في `src/Application/Accounting/Integration/Assets/OpeningAssetsPostedHandler.cs`: بناء المسودة عبر `CreateSystemJournalEntryCommand` بتجميع `(AccountId, CurrencyId)`، وسم `AssetDepreciationRunId`، إسقاط الصفري، حلّ السعر عند `OpeningDate`، وidempotency وفق FR-017..FR-019/D4
+- [ ] T043 [US3] تمديد الإنهاء في `src/Application/Accounting/Integration/Assets/JournalEntryPostedHandler.cs`: كشف `RunKind = Opening`، تفعيل الأصول و`ActivationDate = OpeningDate`، دون المساس بمسار الدورية وفق FR-021
+- [ ] T044 [US3] حارس منع العكس في `src/Application/Accounting/Commands/JournalEntries/ReverseJournalEntry/ReverseJournalEntryCommand.cs` برمز `Assets.OpeningEntryReversalNotAllowed` وفق FR-034/D17
+- [ ] T045 [US3] رفض الدفعات الافتتاحية في `src/Application/Assets/Depreciation/Post/Commands/PostDepreciationCommand.cs` (وفق `RunKind`/وسم الطريقة) برمز مستقر وفق FR-022
+- [ ] T046 [US3] نقطة نهاية إنشاء القيد `POST /{id}/create-entry` في `src/Web/Endpoints/Assets/OpeningAssets.cs` وفق contracts/api.md (نفس ملف T028 — تسلسل إلزامي)
+- [ ] T047 [US3] صفحة التفاصيل في `src/Web/ClientApp/src/features/assets/opening-assets/pages/OpeningBatchDetailPage.tsx`: الحالة/الفترة/الإجماليات/الأسطر/حالة القيد (مسودة/مُرسل/معتمد/مُرحَّل/ملغى)، إجراء الإنشاء للمسودة، وإجراء الاسترداد عند الملغى، وروابط لمعاينة القيد وبطاقة الأصل وفق FR-027/FR-033
+- [ ] T048 [US3] اختبارات وظيفية شاملة (Docker) في `tests/Application.FunctionalTests/Assets/OpeningAssets/OpeningAssetsPostingTests.cs`: استيراد ← قيد ← إرسال/موافقة/ترحيل ← `Posted` + `Active`؛ استرداد قيد ملغى؛ منع العكس؛ منع التفعيل قبل الترحيل؛ بوابات (فترة مقفلة/حساب/توازن)؛ idempotent؛ عملة؛ أول إهلاك دوري من البذرة وفق SC-002/SC-003/SC-006
+- [ ] T049 [US3] رحلة القبول (Reqnroll + Playwright) في `tests/Web.AcceptanceTests/Features/OpeningAssets.feature` و`tests/Web.AcceptanceTests/StepDefinitions/OpeningAssetsStepDefinitions.cs` وفق SC-001/SC-002/SC-004
+- [ ] T050 [US3] إعادة توليد العقد والعميل والتزام `src/web-api-client.ts` + `npm run lint` من `src/Web/ClientApp`
 
-**Checkpoint**: US1–US3 independently functional — full lifecycle from import to active depreciating assets
+**Checkpoint**: P1 مكتمل — الدورة الكاملة مع الاسترداد والحمايات
 
 ---
 
-## Phase 6: User Story 4 — استيراد الأصول الافتتاحية من ملف (Priority: P2)
+## Phase 6: User Story 4 - استيراد الأصول الافتتاحية من ملف (Priority: P2)
 
-**Goal**: Excel/CSV upload → parse → preview with row errors → confirm reuses batch validation + downloadable template (spec FR-002; research D5)
+**Goal**: رفع Excel/CSV بنموذج تنزيل، بمعاينة تعيد الصفوف المحلّلة والأخطاء والإجماليات قبل الحفظ، ثم حفظ دفعة واحدة.
 
-**Independent Test**: 100-row clean file saves in one batch; file with errors reports every row/field in Arabic before anything persists; fixing and re-uploading saves without duplicating clean rows
+**Independent Test**: ملف صحيح بـ100 سطر يُحفظ دفعة واحدة؛ وملف بأخطاء يبيّن كل الأخطاء ويعيد الصفوف المحلّلة للتصحيح دون إعادة إدخال الصفوف الصحيحة.
 
-### Tests for User Story 4 (TDD — write FIRST, FAIL before implementation)
+### Tests for User Story 4 (إلزامية — اكتبها أولاً وتأكد من فشلها)
 
-- [ ] T034 [P] [US4] Excel-reader unit tests (valid rows, per-row errors, malformed file, missing column) in tests/Application.UnitTests/Assets/Depreciation/Opening/OpeningAssetsExcelReaderTests.cs
-- [ ] T035 [P] [US4] Functional file-import test (upload → preview errors → fix → single save) in tests/Application.FunctionalTests/Assets/Opening/ImportOpeningAssetsFileTests.cs (requires Docker)
+- [ ] T051 [P] [US4] اختبارات المحلل (RED) في `tests/Infrastructure.IntegrationTests/Assets/OpeningAssetsFileServiceTests.cs`: قراءة xlsx/csv، ترويسة/عمود/قيمة غير صحيحة، `parsedItems` و`templateVersion`، وتوليد القالب وفق FR-030/SC-005
 
 ### Implementation for User Story 4
 
-- [ ] T036 [US4] Define `IOpeningAssetsFileReader` abstraction (Application-owned) in src/Application/Assets/Depreciation/Opening/Import/IOpeningAssetsFileReader.cs (depends on T034)
-- [ ] T037 [US4] Implement ClosedXML reader + DI registration (no new packages) in src/Infrastructure/Services/OpeningAssetsExcelReader.cs (depends on T036)
-- [ ] T038 [US4] Add `POST /import/file/preview` (multipart, `DisableAntiforgery`) + `GET /import/template` in src/Web/Endpoints/Assets/AssetDepreciationOpening.cs (depends on T037)
-- [ ] T039 [US4] Add upload + template-download UI with Arabic error display, plus frontend tests, regen client, `npm run lint` under src/Web/ClientApp/src/features/assets/opening/ (depends on T038)
-- [ ] T040 [US4] Run green: unit suite tests/Application.UnitTests/Assets/Depreciation/Opening/OpeningAssetsExcelReaderTests.cs + functional suite tests/Application.FunctionalTests/Assets/Opening/ImportOpeningAssetsFileTests.cs (depends on T036–T039)
+- [ ] T052 [P] [US4] واجهة الخدمة في `src/Application/Assets/OpeningAssets/Common/IOpeningAssetsFileService.cs` (قراءة/قالب + `parsedItems` + أخطاء الصفوف) وفق D9
+- [ ] T053 [US4] التنفيذ في `src/Infrastructure/Services/OpeningAssetsFileService.cs` باستخدام ClosedXML الموجود (بلا حزم جديدة) وتسجيله في `src/Infrastructure/DependencyInjection.cs` وفق D9
+- [ ] T054 [US4] نقاط النهاية `POST /import/file/preview` و`GET /import/template` في `src/Web/Endpoints/Assets/OpeningAssets.cs` (multipart بنمط `src/Web/Endpoints/Documents/Documents.cs`، ونفس ملف T046 — تسلسل إلزامي) وفق contracts/api.md
+- [ ] T055 [US4] اختبار وظيفي (Docker) في `tests/Application.FunctionalTests/Assets/OpeningAssets/OpeningAssetsFileImportTests.cs`: معاينة ملف (بلا حفظ) ثم حفظ بنفس أمر الاستيراد مع بصمة مطابقة
+- [ ] T056 [P] [US4] واجهة الرفع/القالب في `src/Web/ClientApp/src/features/assets/opening-assets/` (دمج الرفع في `OpeningImportPage.tsx` أو `components/OpeningFileImport.tsx`، وعرض `parsedItems` وتصحيحها) وفق FR-030
+- [ ] T057 [US4] إعادة توليد العميل والتزام `src/web-api-client.ts` + `npm run lint`/`design:check` من `src/Web/ClientApp`
 
-**Checkpoint**: All user stories independently functional
+**Checkpoint**: P2 يعمل دون كسر القصص السابقة
 
 ---
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-**Purpose**: Docs, verification gates, and Definition of Done per AGENTS.md
+**Purpose**: تحققات نهائية عابرة للقصص
 
-- [ ] T041 [P] Update schema docs for new/changed tables in docs/database-schema.md
-- [ ] T042 [P] Mark DEP-033 Accepted and tick off tasks in specs/063-opening-assets-import/tasks.md
-- [ ] T043 Execute quickstart.md scenarios 1–3 end-to-end and record evidence in specs/063-opening-assets-import/quickstart.md
-- [ ] T044 Full verification: `dotnet build` clean, `dotnet test tests/Application.UnitTests`, `dotnet test tests/Application.FunctionalTests`, import-journey acceptance suite in tests/Web.AcceptanceTests (requires Docker)
-- [ ] T045 [P] Run frontend `design:check` (tokens/typography) and `npm run lint` for the new screen in src/Web/ClientApp
+- [ ] T058 [P] تأكيد أساس المخطط: `InitialCreate` يحوي `RunKind` والفهارس الجديدة، و`git status` لا يظهر تحريراً يدوياً في `src/Infrastructure/Data/Migrations/`، ولا انحرافاً غير مقصود في `src/Infrastructure/Data/Migrations/ApplicationDbContextModelSnapshot.cs`
+- [ ] T059 تشغيل سيناريوهات [quickstart.md](quickstart.md) (المثال القياسي، الدفعة الكاملة، الرفض، العملات، الملف، الاسترداد، منع العكس) وتوثيق النتائج
+- [ ] T060 [P] فحص أداء: `src/Application/Assets/Assets/Queries/GetAssets/GetAssetsQuery.cs` يستدعي التقييم مرة واحدة للصفحة، و`src/Application/Assets/OpeningAssets/Queries/GetOpeningBatches/GetOpeningBatchesQuery.cs` يحسب الإجماليات باستعلام مجمّع (بلا N+1) وفق SC-007
+- [ ] T061 [P] تحقق تتبّع DEP-032: كل تعديلات القرار (نوع الدورة، نطاق الملف P2، الأمر المنظومي، الاسترداد ومنع العكس، قفل الأصول) ممثّلة في الكود والاختبارات وفي `docs/decision-records/DEP-032-remove-computed-depreciation-fields.md`
+- [ ] T062 البوابات النهائية: `dotnet build`، `dotnet test tests\Application.UnitTests`، `dotnet test tests\Application.FunctionalTests`، `dotnet test tests\Web.AcceptanceTests`، و`npm run lint`/`design:check`، ثم علّم مهام `tasks.md` المكتملة
 
 ---
 
@@ -151,43 +181,55 @@
 
 ### Phase Dependencies
 
-- **Setup (Phase 1)**: no dependencies — start immediately; T001 (DEP-033 Accepted) gates implementation phases
-- **Foundational (Phase 2)**: depends on Setup — BLOCKS all user stories
-- **User Stories (Phases 3–6)**: depend on Foundational; story order US1 → US2 → US3 → US4 (priority + data flow)
-- **Polish (Phase 7)**: depends on all shipped stories
+- **Setup (Phase 1)**: بلا اعتماد — يبدأ فوراً
+- **Foundational (Phase 2)**: يعتمد على Setup — يحجب كل القصص (ويشمل تغيير المخطط والأمر المنظومي)
+- **User Stories (Phase 3+)**: تعتمد على Foundational
+  - US1 مستقلة تماماً
+  - US2 مستقلة عن US1 (تُضاف أعمدة القائمة في T014 فقط)
+  - US3 تعتمد وظيفياً على US2 للاختبار الشامل (T048)، وكودها في ملفات مختلفة
+  - US4 تعتمد على US2 (تعيد استخدام أمر الاستيراد والمعاينة)
+- **Polish**: يعتمد على القصص المرغوبة
 
 ### User Story Dependencies
 
-- **US1 (P1)**: after Foundational only — no story dependencies; behavior-preserving for legacy data
-- **US2 (P1)**: after Foundational; uses US1 formula for displayed totals (independently testable on stored lines/totals)
-- **US3 (P1)**: after US2 (needs a saved opening batch to post)
-- **US4 (P2)**: after US2 (reuses batch validation + persistence)
+- **US1 (P1)**: بلا اعتماد
+- **US2 (P1)**: بلا اعتماد على US1
+- **US3 (P1)**: تحتاج US2 وظيفياً للاختبار الشامل، والكود مستقل
+- **US4 (P2)**: تحتاج US2
 
 ### Within Each User Story
 
-- Tests FAIL first (red), then implementation (green), then refactor — never weaken/skip/delete tests
-- Commands/validators before endpoints; endpoints before UI; client regen + lint before done
-- `git status` clean of unrelated files before finishing; never commit unless explicitly asked
+- الاختبارات تُكتب وتُشاهد فاشلة قبل التنفيذ (المبدأ XI)
+- DTOs/التحقق قبل الأوامر؛ الأوامر قبل الاستعلامات/النقاط؛ النقاط قبل توليد العميل
+- `src/Web/Endpoints/Assets/OpeningAssets.cs`: T028 → T046 → T054 (تسلسل إلزامي)
+- `src/Application/Assets/Assets/Commands/UpdateAsset/UpdateAssetCommand.cs`: T026 بعد T019 (اختبارات أولاً)
 
 ### Parallel Opportunities
 
-- Phase 2: T003–T006, T008–T010, T012–T014 can run in parallel (different files)
-- Per story: validator/reader/handler unit tests [P] run parallel with each other
-- US1 can be built in parallel with Phase 2 tail (different files) once T003–T011 shape is fixed — preferred: sequential
-- T041, T042, T045 can run in parallel in Phase 7
+- Phase 2: T003–T010 كلها [P] (T011 بعد T005)
+- US1: T012 وT014 [P]
+- US2: T016–T019 [P] للاختبارات، ثم T020/T021 [P]، ثم T027/T030 [P]
+- US3: T036–T040 [P] للاختبارات، ثم T041–T045 بملفات مختلفة بعد التأسيس
+- US4: T051/T052 [P]
+- Polish: T058/T060/T061 [P]
 
 ---
 
 ## Parallel Example: User Story 2
 
 ```text
-Parallel batch 1 (tests, all [P]):
-Task: "Validator unit tests in tests/Application.UnitTests/Assets/Depreciation/Opening/ImportOpeningAssetsValidatorTests.cs"
-Task: "Functional import test in tests/Application.FunctionalTests/Assets/Opening/ImportOpeningAssetsTests.cs"
+# اختبارات RED معاً:
+T016 OpeningAssetItemValidatorTests.cs
+T017 PreviewOpeningAssetsCommandTests.cs
+T018 OpeningBatchCommandsTests.cs
+T019 OpeningAssetLockTests.cs
 
-Parallel batch 2 (queries, all [P], after tests):
-Task: "Preview query in .../Opening/Queries/PreviewOpeningImport/PreviewOpeningImportQuery.cs"
-Task: "Detail query in .../Opening/Queries/GetOpeningRunById/GetOpeningRunByIdQuery.cs"
+# أدوات مشتركة معاً:
+T020 OpeningAssets/Common (DTOs + Normalizer + Totals + InputHash)
+T021 OpeningAssetItemValidator.cs
+
+# بعد الأوامر:
+T027 Queries + T030 Frontend hooks (ملفات مختلفة)
 ```
 
 ---
@@ -196,31 +238,29 @@ Task: "Detail query in .../Opening/Queries/GetOpeningRunById/GetOpeningRunByIdQu
 
 ### MVP First (User Story 1 Only)
 
-1. Complete Phase 1 (Setup) + Phase 2 (Foundational)
-2. Complete Phase 3 (US1 valuation)
-3. **STOP and VALIDATE**: standard-example valuation + legacy parity, independently
-4. Deploy/demo if ready — zero user-facing change, correctness unlocked
+1. Phase 1 + Phase 2 (إلزامية — تشمل المخطط والأمر المنظومي)
+2. Phase 3 (US1) — صحة الحساب المشتق
+3. توقف وتحقق: `dotnet test tests\Application.UnitTests`
+4. العرض/الدمج إن كان الحساب وحده ذا قيمة
 
 ### Incremental Delivery
 
-1. Setup + Foundational → foundation ready
-2. + US1 → correct values (MVP)
-3. + US2 → import + review (usable with manual journal posting path if needed)
-4. + US3 → one-click post + activation (full lifecycle)
-5. + US4 → bulk file intake (scale)
+1. الأساس ← US1 (MVP للصحة) ← US2 (إدخال + حمايات) ← US3 (قيد/ترحيل/استرداد/منع عكس = إصدار P1 كامل) ← US4 (P2 ملفات)
+2. كل قصة تُختبر مستقلة قبل الانتقال
+3. لا تُدمج قصة قبل خضرة اختباراتها وعدم كسر سابقاتها
 
 ### Parallel Team Strategy
 
-1. Team completes Setup + Foundational together
-2. Then: Developer A → US1 + US3 (valuation + posting chain); Developer B → US2 + US4 (import surfaces)
-3. US3 starts after US2's command contract (T020) is fixed; US4 after T020–T022
+1. الفريق ينهي Setup + Foundational
+2. بعدها: مطور A للـUS1، مطور B للـUS2، مطور C للـUS3 (بتنسيق `OpeningAssets.cs`)، ثم US4
 
 ---
 
 ## Notes
 
-- [P] = different files, no dependencies; [USx] = story traceability
-- 45 tasks total: Setup 2 · Foundational 12 · US1 3 · US2 10 · US3 6 · US4 7 · Polish 5
-- Functional tests need Docker (Aspire SQL Server container); unit tests run anywhere
-- `reset-ef-database.ps1` is local-dev only — never against a shared database
-- Stop at any checkpoint to validate the story independently
+- [P] = ملفات مختلفة بلا اعتماد على مهام غير مكتملة
+- تسميات [US#] للربط بالمواصفة
+- لا تُضعَّف/تُحذف/تُستثنى اختبارات للوصول إلى الأخضر (المبدأ XI)
+- لا تحرير يدوي لـ`web-api-client.ts` ولا ملفات `Migrations`/`Designer`/`ModelSnapshot`
+- إعادة تأسيس المخطط (T011) محلية فقط وقابلة للإتلاف وفق DEP-032
+- بعد كل نقطة توقف: تحقق مستقل، ثم أكمل

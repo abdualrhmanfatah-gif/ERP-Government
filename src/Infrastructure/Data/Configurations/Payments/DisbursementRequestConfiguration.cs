@@ -59,7 +59,7 @@ public class DisbursementRequestConfiguration : IEntityTypeConfiguration<Disburs
         builder.HasOne<ERP_Government.Domain.Accounting.Entities.JournalEntry>()
             .WithMany()
             .HasForeignKey(e => e.AccrualJournalEntryId)
-            .OnDelete(DeleteBehavior.SetNull)
+            .OnDelete(DeleteBehavior.ClientNoAction)
             .IsRequired(false);
     }
 }

@@ -3,7 +3,7 @@ using ERP_Government.Domain.Revenue.Enums;
 
 namespace ERP_Government.Domain.Revenue.Entities;
 
-public class Check : BaseAuditableEntity
+public class Check : BaseAuditableEntity<int>
 {
     public int ReceiptVoucherId { get; set; }
     public string BankName { get; set; } = string.Empty;

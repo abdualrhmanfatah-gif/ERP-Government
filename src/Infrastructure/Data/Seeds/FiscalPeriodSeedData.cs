@@ -12,13 +12,13 @@ public static class FiscalPeriodSeedData
         var periods = new List<FiscalPeriod>();
         
 
-        // 2025 — all locked
+        // 2025 — all unlocked
         for (int m =1; m <=12; m++)
         {
             var start = new DateOnly(2025, m,1);
             var end = start.AddMonths(1).AddDays(-1);
             var name = GetMonthName(m) + " 2025";
-            periods.Add(new() { FiscalYearId=1, PeriodNumber=m, Name=name, StartDate=start, EndDate=end, IsLockedForPosting=true });
+            periods.Add(new() { FiscalYearId=1, PeriodNumber=m, Name=name, StartDate=start, EndDate=end, IsLockedForPosting=false });
         }
 
         // 2026 — all unlocked

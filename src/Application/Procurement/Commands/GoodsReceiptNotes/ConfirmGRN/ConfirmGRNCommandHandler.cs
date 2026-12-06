@@ -1,3 +1,4 @@
+using ERP_Government.Application.Common.Errors;
 using ERP_Government.Application.Common.Interfaces;
 using ERP_Government.Application.FinancialSettings.Common.Services;
 using ERP_Government.Application.Parties.Common;
@@ -34,10 +35,25 @@ public class ConfirmGRNCommandHandler(
             .ToListAsync(cancellationToken);
         var poDetailById = poDetails.ToDictionary(d => d.Id);
 
+        // FR-035a/FR-035b: a non-stock-managed item (a building) has no inventory
+        // movement, so it is received on the asset side by direct acquisition. If it
+        // were also allowed through a goods receipt it would be counted twice, so the
+        // stock path refuses it here.
+        var nonStockManagedItemIds = await context.Items
+            .Where(i => entity.Details.Select(d => d.ItemId).Contains(i.Id) && !i.IsStockManaged)
+            .Select(i => i.Id)
+            .ToListAsync(cancellationToken);
+
         var acceptedByLine = new Dictionary<int, decimal>();
 
         foreach (var grnDetail in entity.Details)
         {
+            if (nonStockManagedItemIds.Contains(grnDetail.ItemId))
+                return Result.Failure(
+                    ErrorCodes.Assets.ItemIsStockManaged,
+                    ErrorCategory.BusinessRule,
+                    "الصنف غير مخزني؛ يجب استلامه في الأصول بالاكتساب المباشر");
+
             if (!poDetailById.TryGetValue(grnDetail.PurchaseOrderDetailId, out var poDetail))
                 return Result.Failure(["بند أمر الشراء المرتبط بالإشعار غير موجود."]);
 

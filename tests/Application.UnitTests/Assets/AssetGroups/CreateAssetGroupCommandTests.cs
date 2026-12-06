@@ -1,6 +1,7 @@
 using ERP_Government.Application.Assets.AssetGroups.Commands.CreateAssetGroup;
 using ERP_Government.Application.Common.Interfaces;
 using ERP_Government.Domain.Assets.Entities;
+using ERP_Government.Domain.Assets.Enums;
 using ERP_Government.Application.UnitTests.Accounting;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
@@ -56,7 +57,7 @@ public class CreateAssetGroupCommandTests
             ParentAssetGroupId: null,
             AssetCategory: "ComputerEquipment",
             IsDepreciable: true,
-            DepreciationMethod: "StraightLine",
+            DepreciationMethod: AssetDepreciationMethod.StraightLine,
             DepreciationRate: 20m,
             DefaultUsefulLifeYears: 5,
             ResidualValuePercentage: 10m,
@@ -85,7 +86,7 @@ public class CreateAssetGroupCommandTests
             ParentAssetGroupId: null,
             AssetCategory: "ComputerEquipment",
             IsDepreciable: true,
-            DepreciationMethod: "StraightLine",
+            DepreciationMethod: AssetDepreciationMethod.StraightLine,
             DepreciationRate: null,
             DefaultUsefulLifeYears: null,
             ResidualValuePercentage: null,
@@ -112,7 +113,7 @@ public class CreateAssetGroupCommandTests
             ParentAssetGroupId: 0,
             AssetCategory: "ComputerEquipment",
             IsDepreciable: true,
-            DepreciationMethod: "StraightLine",
+            DepreciationMethod: AssetDepreciationMethod.StraightLine,
             DepreciationRate: null,
             DefaultUsefulLifeYears: null,
             ResidualValuePercentage: null,
@@ -142,7 +143,7 @@ public class CreateAssetGroupCommandTests
             ParentAssetGroupId: 3,
             AssetCategory: "ComputerEquipment",
             IsDepreciable: true,
-            DepreciationMethod: "StraightLine",
+            DepreciationMethod: AssetDepreciationMethod.StraightLine,
             DepreciationRate: null,
             DefaultUsefulLifeYears: null,
             ResidualValuePercentage: null,

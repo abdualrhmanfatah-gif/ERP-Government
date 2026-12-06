@@ -1,3 +1,5 @@
+using ERP_Government.Domain.Security.Enums;
+
 namespace ERP_Government.Application.Security.Common;
 
 public interface IApprovalService
@@ -13,6 +15,14 @@ public interface IApprovalService
     /// <param name="reason">Optional reason (required for rejection)</param>
     /// <param name="evaluationResults">Rule evaluation results from IApprovalRuleEvaluationService</param>
     /// <param name="ct">Cancellation token</param>
+    /// <param name="approvalStep">
+    /// The review cycle the decision belongs to. Every resubmission starts a new cycle
+    /// (FR-013b), so the cycles stay tellable apart in the permanent record instead of
+    /// all reading back as step one.
+    /// </param>
+    /// <param name="action">The action the decision represents. Every row persisted without one
+    /// read back as <see cref="ApprovalAction.Submit"/>, which made a return-for-correction
+    /// indistinguishable from a submission in the decision history.</param>
     Task<ApprovalResult> ValidateAndRecordAsync(
         string documentType,
         int documentId,
@@ -20,5 +30,7 @@ public interface IApprovalService
         string decision,
         string? reason,
         IReadOnlyList<ApprovalRuleResult> evaluationResults,
-        CancellationToken ct);
+        CancellationToken ct,
+        int approvalStep = 1,
+        ApprovalAction action = ApprovalAction.Submit);
 }

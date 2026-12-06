@@ -178,9 +178,13 @@ public static class RolePermissionSeedData
         var asstMgr = roles.First(r => r.Code == "ASST_MGR");
         foreach (var p in allPerms.Where(p =>
             p.Code.StartsWith("Assets.") || p.Code.StartsWith("AssetGroups.") ||
+            p.Code.StartsWith("AssetOperations.") ||
+            p.Code.StartsWith("AssetReceipts.") || p.Code.StartsWith("AssetRegistrations.") ||
             p.Code.StartsWith("AssetTransfers.") || p.Code.StartsWith("AssetDisposals.") ||
             p.Code.StartsWith("AssetRevaluations.") || p.Code.StartsWith("AssetImpairments.") ||
             p.Code.StartsWith("AssetDepreciation.") || p.Code.StartsWith("AssetCounts.") ||
+            p.Code.StartsWith("AssetRecognitions.") ||
+            p.Code.StartsWith("AssetOpeningBalances.") ||
             p.Code == "Documents.View" ||
             p.Code.StartsWith("Reports.")))
             rolePerms.Add(new RolePermission { RoleId = asstMgr.Id, PermissionId = p.Id });
@@ -301,16 +305,23 @@ public static class RolePermissionSeedData
             // Checks
             Make("Checks.View"), Make("Checks.Clear"), Make("Checks.Bounce"), Make("Checks.Replace"),
 
-            // Assets
-            Make("Assets.View"), Make("Assets.Create"), Make("Assets.Update"),
-            Make("AssetGroups.View"), Make("AssetGroups.Create"), Make("AssetGroups.Update"),
-            Make("AssetTransfers.View"), Make("AssetTransfers.Create"), Make("AssetTransfers.Execute"),
-            Make("AssetDisposals.View"), Make("AssetDisposals.Create"), Make("AssetDisposals.Approve"), Make("AssetDisposals.Post"),
-            Make("AssetRevaluations.View"), Make("AssetRevaluations.Create"), Make("AssetRevaluations.Approve"), Make("AssetRevaluations.Post"),
-            Make("AssetImpairments.View"), Make("AssetImpairments.Create"), Make("AssetImpairments.Approve"), Make("AssetImpairments.Post"),
-            Make("AssetDepreciation.View"), Make("AssetDepreciation.Run"), Make("AssetDepreciation.Post"),
-            Make("AssetCounts.View"), Make("AssetCounts.Create"), Make("AssetCounts.Execute"), Make("AssetCounts.Review"),
-
+            // Assets - card, groups, and the uniform operation lifecycle set (FR-111, FR-112).
+            // AssetImprovements.* is gone: it had no PermissionCodes constant and no backend
+            // implementation (research D10), so its rows were dangling grants.
+            Make("Assets.Create"), Make("Assets.Update"), Make("Assets.View"),
+            Make("AssetGroups.Activate"), Make("AssetGroups.Create"), Make("AssetGroups.Deactivate"), Make("AssetGroups.Update"), Make("AssetGroups.View"),
+            Make("AssetOperations.ReDriveProcessing"),
+            Make("AssetOperations.View"),
+            Make("AssetReceipts.Approve"), Make("AssetReceipts.Cancel"), Make("AssetReceipts.Execute"), Make("AssetReceipts.Inspect"), Make("AssetReceipts.Prepare"), Make("AssetReceipts.ReturnForCorrection"), Make("AssetReceipts.Reverse"), Make("AssetReceipts.Submit"), Make("AssetReceipts.View"),
+            Make("AssetRegistrations.Approve"), Make("AssetRegistrations.Cancel"), Make("AssetRegistrations.Execute"), Make("AssetRegistrations.Prepare"), Make("AssetRegistrations.ReturnForCorrection"), Make("AssetRegistrations.Reverse"), Make("AssetRegistrations.Submit"), Make("AssetRegistrations.View"),
+            Make("AssetTransfers.Approve"), Make("AssetTransfers.Cancel"), Make("AssetTransfers.Create"), Make("AssetTransfers.Execute"), Make("AssetTransfers.Prepare"), Make("AssetTransfers.ReturnForCorrection"), Make("AssetTransfers.Reverse"), Make("AssetTransfers.Submit"), Make("AssetTransfers.View"),
+            Make("AssetDisposals.Approve"), Make("AssetDisposals.Cancel"), Make("AssetDisposals.Create"), Make("AssetDisposals.Execute"), Make("AssetDisposals.Post"), Make("AssetDisposals.Prepare"), Make("AssetDisposals.ReturnForCorrection"), Make("AssetDisposals.Reverse"), Make("AssetDisposals.Submit"), Make("AssetDisposals.View"),
+            Make("AssetRevaluations.Approve"), Make("AssetRevaluations.Cancel"), Make("AssetRevaluations.Create"), Make("AssetRevaluations.Execute"), Make("AssetRevaluations.Post"), Make("AssetRevaluations.Prepare"), Make("AssetRevaluations.ReturnForCorrection"), Make("AssetRevaluations.Reverse"), Make("AssetRevaluations.Submit"), Make("AssetRevaluations.View"),
+            Make("AssetImpairments.Approve"), Make("AssetImpairments.Cancel"), Make("AssetImpairments.Create"), Make("AssetImpairments.Execute"), Make("AssetImpairments.Post"), Make("AssetImpairments.Prepare"), Make("AssetImpairments.ReturnForCorrection"), Make("AssetImpairments.Reverse"), Make("AssetImpairments.Submit"), Make("AssetImpairments.View"),
+            Make("AssetDepreciation.Approve"), Make("AssetDepreciation.Cancel"), Make("AssetDepreciation.Execute"), Make("AssetDepreciation.Post"), Make("AssetDepreciation.Prepare"), Make("AssetDepreciation.ReturnForCorrection"), Make("AssetDepreciation.Reverse"), Make("AssetDepreciation.Run"), Make("AssetDepreciation.Submit"), Make("AssetDepreciation.View"),
+            Make("AssetCounts.Approve"), Make("AssetCounts.Cancel"), Make("AssetCounts.Create"), Make("AssetCounts.Execute"), Make("AssetCounts.Prepare"), Make("AssetCounts.ReturnForCorrection"), Make("AssetCounts.Reverse"), Make("AssetCounts.Review"), Make("AssetCounts.Submit"), Make("AssetCounts.View"),
+            Make("AssetRecognitions.Approve"), Make("AssetRecognitions.Create"), Make("AssetRecognitions.View"),
+            Make("AssetOpeningBalances.Approve"), Make("AssetOpeningBalances.Create"), Make("AssetOpeningBalances.Import"), Make("AssetOpeningBalances.Update"), Make("AssetOpeningBalances.View"),
             // Inventory
             Make("Items.View"), Make("Items.Create"), Make("Items.Update"),
             Make("ItemCategories.View"), Make("ItemCategories.Create"), Make("ItemCategories.Update"),

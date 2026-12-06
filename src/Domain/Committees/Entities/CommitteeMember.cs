@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Committees.Entities;
 
-public class CommitteeMember : BaseAuditableEntity
+public class CommitteeMember : BaseAuditableEntity<int>
 {
     public int CommitteeId { get; set; }
     public int? EmployeeId { get; set; }

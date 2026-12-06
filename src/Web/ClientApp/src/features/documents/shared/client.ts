@@ -11,7 +11,7 @@ import type {
   AttachmentGateCheckResponse,
 } from './types';
 
-const generatedClient = new DocumentsClient(undefined, apiFetchFn);
+const generatedClient = new DocumentsClient("", apiFetchFn);
 
 async function throwFromResponse(response: Response): Promise<never> {
   const text = await response.text();

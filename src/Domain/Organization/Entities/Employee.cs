@@ -3,7 +3,7 @@ using ERP_Government.Domain.Organization.Enums;
 
 namespace ERP_Government.Domain.Organization.Entities;
 
-public class Employee : BaseAuditableEntity
+public class Employee : BaseAuditableEntity<int>
 {
     public string EmployeeNumber { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;

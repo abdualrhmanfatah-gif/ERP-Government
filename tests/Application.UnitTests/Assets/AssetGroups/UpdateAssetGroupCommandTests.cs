@@ -1,6 +1,7 @@
 using ERP_Government.Application.Assets.AssetGroups.Commands.UpdateAssetGroup;
 using ERP_Government.Application.Common.Interfaces;
 using ERP_Government.Domain.Assets.Entities;
+using ERP_Government.Domain.Assets.Enums;
 using ERP_Government.Application.UnitTests.Accounting;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
@@ -49,7 +50,7 @@ public class UpdateAssetGroupCommandTests
             ParentAssetGroupId = null,
             AssetCategory = "Building",
             IsDepreciable = true,
-            DepreciationMethod = "StraightLine",
+            DepreciationMethod = AssetDepreciationMethod.StraightLine,
             RowVersion = [1, 2, 3, 4, 5, 6, 7, 8]
         });
         _contextMock.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()))
@@ -62,7 +63,7 @@ public class UpdateAssetGroupCommandTests
             ParentAssetGroupId: null,
             AssetCategory: "Building",
             IsDepreciable: true,
-            DepreciationMethod: "StraightLine",
+            DepreciationMethod: AssetDepreciationMethod.StraightLine,
             DepreciationRate: null,
             DefaultUsefulLifeYears: null,
             ResidualValuePercentage: null,
@@ -91,7 +92,7 @@ public class UpdateAssetGroupCommandTests
             ParentAssetGroupId = null,
             AssetCategory = "Building",
             IsDepreciable = true,
-            DepreciationMethod = "StraightLine",
+            DepreciationMethod = AssetDepreciationMethod.StraightLine,
             RowVersion = [1, 2, 3, 4, 5, 6, 7, 8]
         });
 
@@ -102,7 +103,7 @@ public class UpdateAssetGroupCommandTests
             ParentAssetGroupId: null,
             AssetCategory: "Building",
             IsDepreciable: true,
-            DepreciationMethod: "StraightLine",
+            DepreciationMethod: AssetDepreciationMethod.StraightLine,
             DepreciationRate: null,
             DefaultUsefulLifeYears: null,
             ResidualValuePercentage: null,
@@ -130,7 +131,7 @@ public class UpdateAssetGroupCommandTests
             ParentAssetGroupId: null,
             AssetCategory: "Building",
             IsDepreciable: true,
-            DepreciationMethod: "StraightLine",
+            DepreciationMethod: AssetDepreciationMethod.StraightLine,
             DepreciationRate: null,
             DefaultUsefulLifeYears: null,
             ResidualValuePercentage: null,
@@ -158,7 +159,7 @@ public class UpdateAssetGroupCommandTests
             ParentAssetGroupId = null,
             AssetCategory = "Building",
             IsDepreciable = true,
-            DepreciationMethod = "StraightLine",
+            DepreciationMethod = AssetDepreciationMethod.StraightLine,
             RowVersion = [1, 2, 3, 4, 5, 6, 7, 8]
         });
         _contextMock.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()))
@@ -171,7 +172,7 @@ public class UpdateAssetGroupCommandTests
             ParentAssetGroupId: null,
             AssetCategory: "Building",
             IsDepreciable: true,
-            DepreciationMethod: "StraightLine",
+            DepreciationMethod: AssetDepreciationMethod.StraightLine,
             DepreciationRate: null,
             DefaultUsefulLifeYears: null,
             ResidualValuePercentage: null,

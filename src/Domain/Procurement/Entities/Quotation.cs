@@ -3,7 +3,7 @@ using ERP_Government.Domain.Procurement.Enums;
 
 namespace ERP_Government.Domain.Procurement.Entities;
 
-public class Quotation : BaseAuditableEntity
+public class Quotation : BaseAuditableEntity<int>
 {
     public string QuotationNumber { get; set; } = string.Empty;
     public int SupplierPartyId { get; set; }

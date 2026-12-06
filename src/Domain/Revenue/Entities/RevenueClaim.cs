@@ -4,7 +4,7 @@ using ERP_Government.Domain.Revenue.Enums;
 
 namespace ERP_Government.Domain.Revenue.Entities;
 
-public class RevenueClaim : BaseAuditableEntity
+public class RevenueClaim : BaseAuditableEntity<int>
 {
     public string ClaimNumber { get; set; } = string.Empty;
     public DateOnly ClaimDate { get; set; }

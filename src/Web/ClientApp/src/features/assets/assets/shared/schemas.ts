@@ -9,19 +9,13 @@ export const createAssetSchema = z.object({
   assetTag: z.string().max(50).optional(),
   barcode: z.string().max(100).optional(),
   serialNumber: z.string().max(100).optional(),
-  currencyId: z.number().min(1),
-  exchangeRateId: z.number().optional(),
-  originalValue: z.number({ required_error: 'القيمة الأصلية مطلوبة', invalid_type_error: 'القيمة الأصلية مطلوبة' }).min(0, 'القيمة الأصلية مطلوبة'),
-  acquisitionCost: z.number().min(0).optional(),
-  purchaseDate: z.string().min(1, 'تاريخ الشراء مطلوب'),
-  depreciationStartDate: z.string().min(1, 'تاريخ بدء الإهلاك مطلوب'),
-  acquisitionType: z.string().min(1, 'نوع الاستحواذ مطلوب'),
-  usefulLifeYears: z.number().int().min(1).optional(),
   notes: z.string().max(2000).optional(),
+  condition: z.enum(['Serviceable', 'NeedsRepair', 'OutOfService', 'Defective']).optional(),
+  availableForUseDate: z.string().optional(),
+  usefulLifeYears: z.number().int().min(1, 'العمر الإنتاجي يجب أن يكون أكبر من صفر').optional(),
 });
 
 export const updateAssetSchema = createAssetSchema.extend({
-  status: z.string().optional(),
   rowVersion: z.string().min(1, 'إصدار السطر مطلوب'),
 });
 

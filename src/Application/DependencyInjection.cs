@@ -1,6 +1,8 @@
 using System.Reflection;
 using ERP_Government.Application.Accounting.Common.Interfaces;
 using ERP_Government.Application.Accounting.Common.Services;
+using ERP_Government.Application.Assets.Common.Services;
+using ERP_Government.Application.Assets.Operations.Common;
 
 using ERP_Government.Application.Common.Behaviours;
 using ERP_Government.Application.Common.Interfaces;
@@ -36,5 +38,9 @@ public static class DependencyInjection
         builder.Services.AddScoped<IBudgetAvailabilityService, BudgetAvailabilityService>();
         builder.Services.AddScoped<ERP_Government.Application.Revenue.Common.Services.RevenueJournalEntryService>();
         builder.Services.AddScoped<IAssetValuationService, AssetValuationService>();
+        builder.Services.AddScoped<IInitialSourceGuardService, InitialSourceGuardService>();
+        builder.Services.AddScoped<IAssetOperationPostingMessage, AssetOperationPostingMessage>();
+        builder.Services.AddScoped<AssetOperationAccessFilter>();
+
     }
 }

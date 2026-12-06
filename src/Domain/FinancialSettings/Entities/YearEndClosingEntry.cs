@@ -3,7 +3,7 @@ using ERP_Government.Domain.FinancialSettings.Enums;
 
 namespace ERP_Government.Domain.FinancialSettings.Entities;
 
-public class YearEndClosingEntry : BaseAuditableEntity
+public class YearEndClosingEntry : BaseAuditableEntity<int>
 {
     public string ClosingEntryNumber { get; set; } = string.Empty;
     public int FiscalYearId { get; set; }

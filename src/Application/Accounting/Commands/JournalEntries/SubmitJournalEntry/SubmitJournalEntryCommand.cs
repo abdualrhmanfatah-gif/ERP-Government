@@ -23,6 +23,10 @@ public class SubmitJournalEntryCommandHandler(
         if (entity is null)
             return Result.Failure(["Journal entry not found."]);
 
+        // Optimistic concurrency check (T021)
+        if (entity.RowVersion.Length > 0 && !entity.RowVersion.SequenceEqual(request.RowVersion))
+            return Result.Failure(["Conflict: journal entry was modified by another user. Reload and retry."]);
+
         // Validate lifecycle: only Draft entries can be submitted
         if (entity.EntryStatus != EntryStatus.Draft)
             return Result.Failure(["Only draft journal entries can be submitted."]);

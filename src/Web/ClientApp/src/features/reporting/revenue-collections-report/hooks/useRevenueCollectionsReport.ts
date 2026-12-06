@@ -9,8 +9,8 @@ import { reportingKeys } from '@/shared/api/query-keys';
 import type { RevenueCollectionsFilters } from '../shared/types';
 import { apiFetchFn } from '@/shared/api/http';
 
-const reportsClient = new RevenueCollectionsReportsClient(undefined, apiFetchFn);
-const fiscalYearsClient = new FiscalYearsClient(undefined, apiFetchFn);
+const reportsClient = new RevenueCollectionsReportsClient("", apiFetchFn);
+const fiscalYearsClient = new FiscalYearsClient("", apiFetchFn);
 
 export function useRevenueCollectionsReport(filters: RevenueCollectionsFilters | null) {
   return useQuery({

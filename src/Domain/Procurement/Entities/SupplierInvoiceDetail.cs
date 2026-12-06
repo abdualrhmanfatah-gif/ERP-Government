@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Procurement.Entities;
 
-public class SupplierInvoiceDetail : BaseAuditableEntity
+public class SupplierInvoiceDetail : BaseAuditableEntity<int>
 {
     public int SupplierInvoiceId { get; set; }
     public int PurchaseOrderDetailId { get; set; }

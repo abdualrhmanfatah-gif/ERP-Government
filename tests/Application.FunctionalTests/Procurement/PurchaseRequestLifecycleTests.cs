@@ -45,7 +45,7 @@ public class PurchaseRequestLifecycleTests : TestBase
     private async Task<int> CreatePR(string? notes = null, PurchaseRequestPriority priority = PurchaseRequestPriority.Normal)
     {
         var result = await TestApp.SendAsync(new CreatePurchaseRequestCommand(
-            DateTime.UtcNow, null, null, null, priority, notes,
+            DateTime.UtcNow, null, null, null, "Test Requester", priority, notes,
             [new PurchaseRequestLineDto(_itemId, _unitId, 10, 100m, null)]));
         result.Succeeded.ShouldBeTrue();
         return result.Value;
@@ -57,15 +57,15 @@ public class PurchaseRequestLifecycleTests : TestBase
         var prId = await CreatePR("Full lifecycle test");
 
         var pr = await TestApp.SendAsync(new GetPurchaseRequestByIdQuery(prId));
-        pr.Status.ShouldBe(PurchaseRequestStatus.Draft);
+        pr.Value!.Status.ShouldBe(PurchaseRequestStatus.Draft);
 
         await TestApp.SendAsync(new SubmitPurchaseRequestCommand(prId));
         pr = await TestApp.SendAsync(new GetPurchaseRequestByIdQuery(prId));
-        pr.Status.ShouldBe(PurchaseRequestStatus.Submitted);
+        pr.Value!.Status.ShouldBe(PurchaseRequestStatus.Submitted);
 
         await TestApp.SendAsync(new ApprovePurchaseRequestCommand(prId));
         pr = await TestApp.SendAsync(new GetPurchaseRequestByIdQuery(prId));
-        pr.Status.ShouldBe(PurchaseRequestStatus.Approved);
+        pr.Value!.Status.ShouldBe(PurchaseRequestStatus.Approved);
     }
 
     [Test]
@@ -75,11 +75,11 @@ public class PurchaseRequestLifecycleTests : TestBase
 
         await TestApp.SendAsync(new SubmitPurchaseRequestCommand(prId));
         var pr = await TestApp.SendAsync(new GetPurchaseRequestByIdQuery(prId));
-        pr.Status.ShouldBe(PurchaseRequestStatus.Submitted);
+        pr.Value!.Status.ShouldBe(PurchaseRequestStatus.Submitted);
 
         await TestApp.SendAsync(new RejectPurchaseRequestCommand(prId, "Budget not available"));
         pr = await TestApp.SendAsync(new GetPurchaseRequestByIdQuery(prId));
-        pr.Status.ShouldBe(PurchaseRequestStatus.Rejected);
+        pr.Value!.Status.ShouldBe(PurchaseRequestStatus.Rejected);
     }
 
     [Test]
@@ -97,13 +97,13 @@ public class PurchaseRequestLifecycleTests : TestBase
         var prId = await CreatePR("Edit test");
 
         await TestApp.SendAsync(new UpdatePurchaseRequestCommand(
-            prId, DateTime.UtcNow, null, null, null,
+            prId, DateTime.UtcNow, null, null, null, "Test Requester",
             PurchaseRequestPriority.Urgent, "Updated notes",
             [new UpdatePurchaseRequestLineDto(null, _itemId, _unitId, 20, 150m, null)]));
 
         var pr = await TestApp.SendAsync(new GetPurchaseRequestByIdQuery(prId));
-        pr.Priority.ShouldBe(PurchaseRequestPriority.Urgent);
-        pr.Notes.ShouldBe("Updated notes");
+        pr.Value!.Priority.ShouldBe(PurchaseRequestPriority.Urgent);
+        pr.Value.Notes.ShouldBe("Updated notes");
     }
 
     [Test]
@@ -113,10 +113,10 @@ public class PurchaseRequestLifecycleTests : TestBase
         await TestApp.SendAsync(new SubmitPurchaseRequestCommand(prId));
 
         var submitted = await TestApp.SendAsync(new GetPurchaseRequestsQuery(Status: PurchaseRequestStatus.Submitted));
-        submitted.Value.Items.ShouldContain(x => x.Id == prId);
+        submitted.Value!.Items.ShouldContain(x => x.Id == prId);
 
         var draft = await TestApp.SendAsync(new GetPurchaseRequestsQuery(Status: PurchaseRequestStatus.Draft));
-        draft.Value.Items.ShouldNotContain(x => x.Id == prId);
+        draft.Value!.Items.ShouldNotContain(x => x.Id == prId);
     }
 
     [Test]
@@ -125,7 +125,7 @@ public class PurchaseRequestLifecycleTests : TestBase
         var prId = await CreatePR("Priority filter", PurchaseRequestPriority.Urgent);
 
         var urgent = await TestApp.SendAsync(new GetPurchaseRequestsQuery(Priority: PurchaseRequestPriority.Urgent));
-        urgent.Value.Items.ShouldContain(x => x.Id == prId);
+        urgent.Value!.Items.ShouldContain(x => x.Id == prId);
 
         var low = await TestApp.SendAsync(new GetPurchaseRequestsQuery(Priority: PurchaseRequestPriority.Low));
         low.Value!.Items.ShouldNotContain(x => x.Id == prId);

@@ -19,6 +19,7 @@ export default defineConfig({
   },
   server: {
     port: parseInt(process.env.PORT!),
+    strictPort: true,
     proxy: {
       '/api': proxyOptions,
       '/openapi': proxyOptions,

@@ -47,10 +47,11 @@ internal class TestAsyncQueryProvider<TEntity> : IAsyncQueryProvider
             var result = Expression.Lambda(syncExpression).Compile().DynamicInvoke();
             return WrapResult<TResult>(result);
         }
-        catch
+        catch (Exception instrProbe)
         {
-            // Expression needs the inner provider (e.g. IQueryable-backed queries)
-            return _inner.Execute<TResult>(syncExpression);
+            object? pr = null;
+            try { pr = Expression.Lambda(syncExpression).Compile().DynamicInvoke(); } catch { }
+            throw new System.ApplicationException($"###PROBE2 TResult={typeof(TResult).Name} resultType={pr?.GetType().FullName ?? "null"} :: {instrProbe.GetType().Name}: {instrProbe.Message}", instrProbe);
         }
     }
 
@@ -65,13 +66,18 @@ internal class TestAsyncQueryProvider<TEntity> : IAsyncQueryProvider
         if (taskType.IsGenericType && taskType.GetGenericTypeDefinition() == typeof(Task<>))
         {
             var elementType = taskType.GetGenericArguments()[0];
-            var converted = result is not null
-                ? Convert.ChangeType(result, elementType)
-                : (elementType.IsValueType ? Activator.CreateInstance(elementType) : null);
-            return (TResult)typeof(Task)
-                .GetMethod(nameof(Task.FromResult))!
-                .MakeGenericMethod(elementType)
-                .Invoke(null, new[] { converted })!;
+
+            // Convert.ChangeType cannot unbox to Nullable<T> (requires IConvertible), e.g. a
+            // boxed DateOnly arriving for Task<DateOnly?>. Compile the conversion instead via
+            // Expression.Convert, which handles Nullable and reference types alike.
+            var param = Expression.Parameter(typeof(object), "value");
+            var fromResult = typeof(Task)
+                .GetMethods()
+                .Single(m => m.Name == nameof(Task.FromResult) && m.GetParameters().Length == 1)
+                .MakeGenericMethod(elementType);
+            var call = Expression.Call(fromResult, Expression.Convert(param, elementType));
+            var wrapper = Expression.Lambda(call, param).Compile();
+            return (TResult)wrapper.DynamicInvoke(result)!;
         }
 
         throw new InvalidOperationException(

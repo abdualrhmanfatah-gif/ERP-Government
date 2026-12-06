@@ -33,7 +33,7 @@ public class BackgroundJobExecutionLogConfiguration : IEntityTypeConfiguration<B
         builder.HasOne(e => e.JobInstance)
             .WithMany(i => i.ExecutionLogs)
             .HasForeignKey(e => e.JobInstanceId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.Ignore(e => e.DomainEvents);
     }

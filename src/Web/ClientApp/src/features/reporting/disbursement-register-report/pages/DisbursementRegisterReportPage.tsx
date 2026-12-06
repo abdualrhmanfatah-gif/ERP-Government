@@ -51,7 +51,7 @@ export default function DisbursementRegisterReportPage() {
     { header: 'الحالة', cell: (row) => <Badge variant="outline">{statusLabels[row.status ?? ''] ?? row.status}</Badge> },
     { header: 'الصندوق', cell: (row) => <span dir="ltr" className="text-sm">{row.fundCode ?? '—'}</span> },
     { header: 'المعتمد', cell: (row) => <span className="text-sm">{row.approverName ?? '—'}</span> },
-    { header: 'تاريخ الدفع', cell: (row) => <span className="text-sm">{row.paidAt ? new Date(row.paidAt).toLocaleDateString('ar-YE') : '—'}</span> },
+    { header: 'تاريخ الصرف', cell: (row) => <span className="text-sm">{row.paidAt ? new Date(row.paidAt).toLocaleDateString('ar-YE') : '—'}</span> },
   ];
 
   const isPartialData = defaultYear?.status === 'Open' && validFilters !== null;
@@ -145,7 +145,7 @@ export default function DisbursementRegisterReportPage() {
                     <MoneyDisplay value={totals.totalAmount ?? 0} />
                   </span>
                   <span className="flex items-center gap-1">
-                    <span className="text-muted-foreground font-normal">المدفوع:</span>
+                    <span className="text-muted-foreground font-normal">المصروف:</span>
                     <MoneyDisplay value={totals.paidAmount ?? 0} />
                   </span>
                 </div>

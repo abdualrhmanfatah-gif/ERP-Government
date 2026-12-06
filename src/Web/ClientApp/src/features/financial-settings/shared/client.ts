@@ -36,12 +36,12 @@ import type {
   ActivateDeactivateCommand,
 } from './types';
 
-const fiscalYears = new FiscalYearsClient(undefined, apiFetchFn);
-const fiscalPeriods = new FiscalPeriodsClient(undefined, apiFetchFn);
-const documentSequences = new DocumentSequencesClient(undefined, apiFetchFn);
-const currencies = new CurrenciesClient(undefined, apiFetchFn);
-const exchangeRates = new ExchangeRatesClient(undefined, apiFetchFn);
-const closingEntries = new ClosingEntriesClient(undefined, apiFetchFn);
+const fiscalYears = new FiscalYearsClient("", apiFetchFn);
+const fiscalPeriods = new FiscalPeriodsClient("", apiFetchFn);
+const documentSequences = new DocumentSequencesClient("", apiFetchFn);
+const currencies = new CurrenciesClient("", apiFetchFn);
+const exchangeRates = new ExchangeRatesClient("", apiFetchFn);
+const closingEntries = new ClosingEntriesClient("", apiFetchFn);
 
 // Command objects are plain feature types; the generated processors serialize the
 // runtime shape, so extra/renamed optional fields (e.g. rowVersion) are preserved.

@@ -9,6 +9,10 @@
 /* Run: npx tsx src/design-system/generate-tokens.ts                             */
 @import './design-system/tokens.css.scss';
 
+body {
+  font-weight: var(--font-weight-normal);
+}
+
 /* ── Component Styles ─────────────────────────────────────────────────────────── */
 /* These styles consume CSS variables defined in tokens.css.scss.                 */
 /* Do NOT add hard-coded design values here.                                      */

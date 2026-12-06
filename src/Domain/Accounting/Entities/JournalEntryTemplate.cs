@@ -6,7 +6,7 @@ namespace ERP_Government.Domain.Accounting.Entities;
 /// <summary>
 /// Reusable journal entry templates per schema table 43.
 /// </summary>
-public class JournalEntryTemplate : BaseAuditableEntity
+public class JournalEntryTemplate : BaseAuditableEntity<int>
 {
     public string TemplateName { get; set; } = string.Empty;
     public string? Description { get; set; }

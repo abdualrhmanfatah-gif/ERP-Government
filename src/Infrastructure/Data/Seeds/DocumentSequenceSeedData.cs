@@ -35,14 +35,14 @@ public static class DocumentSequenceSeedData
         new() { Name="تسلسل حوافظ الشيكات 48", DocumentType="DepositSlip48", FiscalYearId=2, CurrentNumber=1, ResetPolicy=ResetPolicy.Yearly },
 
         // ═══════════════════════════════════════════════════════════════
-        // Asset Management (DEP-030)
+        // Asset Management (DEP-034)
+        //
+        // One sequence for the unified operation record, not one per type
+        // (FR-011): the number lives on AssetOperations, so per-type numbers
+        // would contradict the model. DEP-030's per-type rows (TRF, DSP, REV,
+        // IMP, CNT, DEP) are removed.
         // ═══════════════════════════════════════════════════════════════
         new() { Name="تسلسل الأصول", DocumentType="Asset", FiscalYearId=2, CurrentNumber=100, ResetPolicy=ResetPolicy.Yearly },
-        new() { Name="تسلسل نقل الأصول", DocumentType="AssetTransfer", FiscalYearId=2, CurrentNumber=50, ResetPolicy=ResetPolicy.Yearly },
-        new() { Name="تسلسل تخلص الأصول", DocumentType="AssetDisposal", FiscalYearId=2, CurrentNumber=50, ResetPolicy=ResetPolicy.Yearly },
-        new() { Name="تسلسل إعادة تقييم الأصول", DocumentType="AssetRevaluation", FiscalYearId=2, CurrentNumber=50, ResetPolicy=ResetPolicy.Yearly },
-        new() { Name="تسلسل هبوط قيمة الأصول", DocumentType="AssetImpairment", FiscalYearId=2, CurrentNumber=50, ResetPolicy=ResetPolicy.Yearly },
-        new() { Name="تسلسل جرد الأصول الفعلي", DocumentType="AssetPhysicalCount", FiscalYearId=2, CurrentNumber=50, ResetPolicy=ResetPolicy.Yearly },
-        new() { Name="تسلسل جولات الإهلاك", DocumentType="AssetDepreciationRun", FiscalYearId=2, CurrentNumber=1, ResetPolicy=ResetPolicy.Yearly },
+        new() { Name="تسلسل عمليات الأصول", DocumentType="AssetOperation", FiscalYearId=2, CurrentNumber=1, ResetPolicy=ResetPolicy.Yearly },
     ];
 }

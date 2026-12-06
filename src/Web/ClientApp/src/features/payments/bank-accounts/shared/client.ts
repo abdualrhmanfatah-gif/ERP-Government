@@ -1,7 +1,7 @@
 import { BankAccountsClient } from '../../../../web-api-client';
 import { apiFetchFn } from '@/shared/api/http';
 
-const client = new BankAccountsClient(undefined, apiFetchFn);
+const client = new BankAccountsClient("", apiFetchFn);
 
 export const bankAccountsClient = {
   list: () => client.bankAccountsAll(),

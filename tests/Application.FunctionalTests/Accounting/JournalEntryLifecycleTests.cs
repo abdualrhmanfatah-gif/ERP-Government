@@ -40,10 +40,10 @@ public class JournalEntryLifecycleTests : TestBase
         result.Value.ShouldBeGreaterThan(0);
 
         var entry = await TestApp.SendAsync(new GetJournalEntryByIdQuery { Id = result.Value });
-        entry.ShouldNotBeNull();
-        entry.EntryNumber.ShouldStartWith("JRN-");
-        entry.EntryStatus.ShouldBe("Draft");
-        entry.Narration.ShouldBe("Test lifecycle entry");
+        entry.Succeeded.ShouldBeTrue();
+        entry.Value!.EntryNumber.ShouldStartWith("JRN-");
+        entry.Value.EntryStatus.ShouldBe("Draft");
+        entry.Value.Narration.ShouldBe("Test lifecycle entry");
     }
 
     [Test]
@@ -75,8 +75,8 @@ public class JournalEntryLifecycleTests : TestBase
         submitResult.Succeeded.ShouldBeTrue();
 
         var entry = await TestApp.SendAsync(new GetJournalEntryByIdQuery { Id = createResult.Value });
-        entry.ShouldNotBeNull();
-        entry.EntryStatus.ShouldBe("Submitted");
+        entry.Succeeded.ShouldBeTrue();
+        entry.Value!.EntryStatus.ShouldBe("Submitted");
     }
 
     [Test]
@@ -134,8 +134,8 @@ public class JournalEntryLifecycleTests : TestBase
         cancelResult.Succeeded.ShouldBeTrue();
 
         var entry = await TestApp.SendAsync(new GetJournalEntryByIdQuery { Id = createResult.Value });
-        entry.ShouldNotBeNull();
-        entry.EntryStatus.ShouldBe("Cancelled");
+        entry.Succeeded.ShouldBeTrue();
+        entry.Value!.EntryStatus.ShouldBe("Cancelled");
     }
 
     [Test]

@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Committees.Entities;
 
-public class Committee : BaseAuditableEntity
+public class Committee : BaseAuditableEntity<int>
 {
     public string CommitteeNumber { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;

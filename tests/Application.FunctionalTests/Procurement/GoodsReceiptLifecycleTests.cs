@@ -78,23 +78,21 @@ public class GoodsReceiptLifecycleTests : TestBase
         {
             Code = "LOC-GR-01",
             Name = "GRN Location",
-            WarehouseId = _warehouseId,
             IsActive = true
         };
         await TestApp.AddAsync(location);
         _locationId = location.Id;
 
         var prResult = await TestApp.SendAsync(new CreatePurchaseRequestCommand(
-            DateTime.UtcNow, null, null, null, PurchaseRequestPriority.Normal, "PR for GRN",
+            DateTime.UtcNow, null, null, null, "GRN Requester", PurchaseRequestPriority.Normal, "PR for GRN",
             [new PurchaseRequestLineDto(_itemId, _unitId, 10, 100m, null)]));
         prResult.Succeeded.ShouldBeTrue();
 
         var prDetail = await TestApp.SendAsync(new ERP_Government.Application.Procurement.Queries.PurchaseRequests.GetPurchaseRequestById.GetPurchaseRequestByIdQuery(prResult.Value));
-        _prDetailId = prDetail.Details.First().Id;
+        _prDetailId = prDetail.Value!.Lines.First().Id;
 
         var qResult = await TestApp.SendAsync(new CreateQuotationCommand(
             _supplierId, DateTime.UtcNow, null, null, null, null, null, null, null, null, null, null,
-            null, null, null, null, null,
             [new QuotationLineDto(_prDetailId, _itemId, _unitId, 10, 100m, null, null, null)]));
         qResult.Succeeded.ShouldBeTrue();
         await TestApp.SendAsync(new SubmitQuotationCommand(qResult.Value));
@@ -106,12 +104,12 @@ public class GoodsReceiptLifecycleTests : TestBase
         var poResult = await TestApp.SendAsync(new CreatePurchaseOrderCommand(
             prResult.Value, qResult.Value, _supplierId, null, null, null, null, null, null, null, null,
             [new PurchaseOrderLineDto(
-                _prDetailId, null, _itemId, _unitId, 10, 100m, null, null, null, null)]));
+                null, _prDetailId, null, _itemId, _unitId, 10, 100m, null, null, null, null)]));
         poResult.Succeeded.ShouldBeTrue();
         _poId = poResult.Value;
 
         var poDetail = await TestApp.SendAsync(new ERP_Government.Application.Procurement.Queries.PurchaseOrders.GetPurchaseOrderById.GetPurchaseOrderByIdQuery(_poId));
-        _poDetailId = poDetail.Details.First().Id;
+        _poDetailId = poDetail.Value!.Lines.First().Id;
 
         await TestApp.SendAsync(new SubmitPurchaseOrderCommand(_poId));
         await TestApp.SendAsync(new ApprovePurchaseOrderCommand(_poId));
@@ -129,11 +127,11 @@ public class GoodsReceiptLifecycleTests : TestBase
         var grnId = createResult.Value;
 
         var grn = await TestApp.SendAsync(new GetGRNByIdQuery(grnId));
-        grn.Status.ShouldBe(GRNStatus.Draft);
+        grn.Value!.Status.ShouldBe(GRNStatus.Draft);
 
         await TestApp.SendAsync(new ConfirmGRNCommand(grnId));
         grn = await TestApp.SendAsync(new GetGRNByIdQuery(grnId));
-        grn.Status.ShouldBe(GRNStatus.Confirmed);
+        grn.Value!.Status.ShouldBe(GRNStatus.Confirmed);
     }
 
     [Test]
@@ -148,7 +146,7 @@ public class GoodsReceiptLifecycleTests : TestBase
 
         await TestApp.SendAsync(new RejectGRNCommand(grnId, "Quality issues"));
         var grn = await TestApp.SendAsync(new GetGRNByIdQuery(grnId));
-        grn.Status.ShouldBe(GRNStatus.Rejected);
+        grn.Value!.Status.ShouldBe(GRNStatus.Rejected);
     }
 
     [Test]
@@ -162,9 +160,9 @@ public class GoodsReceiptLifecycleTests : TestBase
         await TestApp.SendAsync(new ConfirmGRNCommand(grnId));
 
         var confirmed = await TestApp.SendAsync(new GetGRNsQuery(Status: GRNStatus.Confirmed));
-        confirmed.Value.Items.ShouldContain(x => x.Id == grnId);
+        confirmed.Value!.Items.ShouldContain(x => x.Id == grnId);
 
         var draft = await TestApp.SendAsync(new GetGRNsQuery(Status: GRNStatus.Draft));
-        draft.Value.Items.ShouldNotContain(x => x.Id == grnId);
+        draft.Value!.Items.ShouldNotContain(x => x.Id == grnId);
     }
 }

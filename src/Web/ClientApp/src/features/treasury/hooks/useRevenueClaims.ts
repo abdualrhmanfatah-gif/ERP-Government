@@ -7,7 +7,7 @@ import {
 } from '@/web-api-client';
 import { apiFetchFn } from '@/shared/api/http';
 
-const client = new RevenueClaimsClient(undefined, apiFetchFn);
+const client = new RevenueClaimsClient("", apiFetchFn);
 
 export function useRevenueClaims(filters?: {
   partyId?: number;

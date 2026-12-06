@@ -1,213 +1,200 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Eye, Play } from 'lucide-react';
-import { Alert, Button, Card, CardContent, CardHeader, CardTitle, DataGrid, DatePicker, Grid, MoneyDisplay, Page, Select, Stack, StatusBadge, Textarea } from '@/components/ui';
-import { useFiscalPeriodsList } from '@/features/financial-settings/hooks/useFiscalPeriods';
-import { useFiscalYearsList } from '@/features/financial-settings/hooks/useFiscalYears';
-import { getAssetStatusBadge } from '@/features/assets/shared/status';
-import { MetaItem } from '@/components/MetaItem';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { DataGrid } from '@/components/ui/DataGrid';
+import { DatePicker } from '@/components/ui/DatePicker';
+import { Page } from '@/components/ui/Page';
+import { Select } from '@/components/ui/Select';
 import { getQueryErrorMessage } from '@/shared/api/query-error';
-import { handleLifecycleError } from '@/shared/api/result-to-ui';
+import { formatCurrency } from '@/shared/utils/formatters';
+import { useAssetGroupsList } from '../../asset-groups/hooks/useAssetGroups';
+import {
+  depreciationMethodLabels,
+  labelFor,
+  missedPeriodsPolicyLabels,
+  optionsFor,
+} from '../../operations/shared/enums';
+import type { DepreciationPreviewResult } from '../../operations/shared/types';
 import { usePreviewDepreciation, useRunDepreciation } from '../hooks/useDepreciation';
-import { missedPeriodsPolicyOptions, type PreviewDepreciationResult, type PreviewScheduleLine } from '../shared/types';
-import { formatPercent } from '@/shared/utils/formatters';
+
+const today = () => new Date().toISOString().slice(0, 10);
+const startOfMonth = () => `${today().slice(0, 8)}01`;
 
 export function DepreciationRunPage() {
   const navigate = useNavigate();
-  const [fiscalYearId, setFiscalYearId] = useState(0);
-  const [fiscalPeriodId, setFiscalPeriodId] = useState(0);
-  const [depreciationDate, setDepreciationDate] = useState('');
-  const [missedPeriodsPolicy, setMissedPeriodsPolicy] = useState('CurrentPeriodOnly');
-  const [notes, setNotes] = useState('');
-  const [preview, setPreview] = useState<PreviewDepreciationResult | null>(null);
+  const preview = usePreviewDepreciation();
+  const run = useRunDepreciation();
+  const { data: groups } = useAssetGroupsList({ isActive: true });
 
-  const { data: fiscalYears = [] } = useFiscalYearsList(true);
-  const { data: periods = [] } = useFiscalPeriodsList(fiscalYearId);
-  const previewDepreciation = usePreviewDepreciation();
-  const runDepreciation = useRunDepreciation();
+  const [form, setForm] = useState({
+    periodFrom: startOfMonth(),
+    periodTo: today(),
+    missedPeriodsPolicy: 'CurrentPeriodOnly',
+    assetGroupId: '',
+  });
+  const [touched, setTouched] = useState(false);
+  const [result, setResult] = useState<DepreciationPreviewResult | null>(null);
 
-  const canRun = fiscalYearId > 0 && fiscalPeriodId > 0 && !!depreciationDate;
-  const fiscalYearName = fiscalYears.find((year) => year.id === fiscalYearId)?.name ?? '-';
+  const set = (field: keyof typeof form, value: string) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    setResult(null);
+  };
 
-  function resetPreview() {
-    previewDepreciation.reset();
-    setPreview(null);
-  }
+  const fromError = touched && !form.periodFrom ? 'بداية الفترة مطلوبة' : undefined;
+  const toError = touched && !form.periodTo ? 'نهاية الفترة مطلوبة' : undefined;
 
-  async function handlePreview() {
-    try {
-      const result = await previewDepreciation.mutateAsync({
-        fiscalYearId,
-        fiscalPeriodId,
-        depreciationDate,
-        missedPeriodsPolicy,
-      });
-      setPreview(result);
-    } catch {
-      setPreview(null);
-    }
-  }
+  const buildBody = () => ({
+    periodFrom: form.periodFrom,
+    periodTo: form.periodTo,
+    missedPeriodsPolicy: form.missedPeriodsPolicy || undefined,
+    assetGroupId: form.assetGroupId ? Number(form.assetGroupId) : undefined,
+  });
 
-  async function handleRun() {
-    try {
-      const result = await runDepreciation.mutateAsync({
-        fiscalYearId,
-        fiscalPeriodId,
-        depreciationDate,
-        missedPeriodsPolicy,
-        notes: notes || undefined,
-      }) as { runId?: number };
-      if (result?.runId) navigate(`/assets/depreciation/${result.runId}`);
-      else navigate('/assets/depreciation');
-    } catch (err) {
-      handleLifecycleError(err);
-    }
-  }
+  const onPreview = (event: FormEvent) => {
+    event.preventDefault();
+    setTouched(true);
+    if (!form.periodFrom || !form.periodTo) return;
+    preview.mutate(buildBody(), { onSuccess: (data) => setResult(data) });
+  };
+
+  const onRun = () => {
+    run.mutate(buildBody(), {
+      onSuccess: (data) => navigate(`/assets/depreciation/${data.assetOperationId}`),
+    });
+  };
 
   return (
     <Page
-      title="تشغيل إهلاك الأصول"
-      description="إنشاء عملية إهلاك دورية لجميع الأصول المستحقة"
-      breadcrumbs={[{ label: 'إهلاك الأصول', path: '/assets/depreciation' }, { label: 'تشغيل الإهلاك' }]}
+      title="تشغيل الإهلاك"
+      description="راجع المعاينة المحسوبة على الخادم قبل إنشاء مسودة التشغيل."
       maxWidth="full"
       onBack={() => navigate('/assets/depreciation')}
-      actions={
-        <div className="flex gap-2">
-          <Button variant="ghost" type="button" onClick={() => navigate('/assets/depreciation')}>
-            إلغاء
-          </Button>
-          <Button
-            variant="primary"
-            type="button"
-            icon={<Play size={16} />}
-            loading={runDepreciation.isPending}
-            disabled={!canRun}
-            onClick={handleRun}
-          >
-            تشغيل الإهلاك
-          </Button>
-        </div>
-      }
     >
-      <Stack gap="md">
-      <Card padding="sm">
-        <CardHeader className="p-0 pb-2">
-          <CardTitle className="text-lg">بيانات العملية</CardTitle>
-        </CardHeader>
-        <CardContent className="p-0">
-          <Grid columns={4} gap="sm">
-            <Select
-              label="السنة المالية"
+      <form onSubmit={onPreview} noValidate className="flex flex-col gap-4">
+        <Card padding="md">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+            <DatePicker
+              label="من فترة"
+              value={form.periodFrom}
+              onChange={(value) => set('periodFrom', value)}
+              error={fromError}
               required
-              value={fiscalYearId || ''}
-              onChange={(event) => {
-                setFiscalYearId(Number(event.target.value));
-                setFiscalPeriodId(0);
-                setDepreciationDate('');
-                resetPreview();
-              }}
-              options={[{ value: '', label: 'اختر السنة المالية' }, ...fiscalYears.map((year) => ({ value: String(year.id), label: year.name }))]}
-            />
-            <Select
-              label="الفترة المالية"
-              required
-              disabled={!fiscalYearId}
-              value={fiscalPeriodId || ''}
-              onChange={(event) => {
-                const id = Number(event.target.value);
-                setFiscalPeriodId(id);
-                const period = periods.find((item) => item.id === id);
-                setDepreciationDate(period?.endDate ?? '');
-                resetPreview();
-              }}
-              options={[
-                { value: '', label: 'اختر الفترة المالية' },
-                ...periods.map((period) => ({
-                  value: String(period.id),
-                  label: `${period.periodNumber} - ${period.name}`,
-                  disabled: period.isLockedForPosting || !period.isActive,
-                })),
-              ]}
             />
             <DatePicker
-              label="تاريخ الإهلاك"
+              label="إلى فترة"
+              value={form.periodTo}
+              onChange={(value) => set('periodTo', value)}
+              error={toError}
               required
-              value={depreciationDate}
-              onChange={(value) => {
-                setDepreciationDate(value);
-                resetPreview();
-              }}
             />
             <Select
               label="سياسة الفترات الفائتة"
-              value={missedPeriodsPolicy}
-              onChange={(event) => {
-                setMissedPeriodsPolicy(event.target.value);
-                resetPreview();
-              }}
-              options={missedPeriodsPolicyOptions}
+              value={form.missedPeriodsPolicy}
+              onChange={(event) => set('missedPeriodsPolicy', event.target.value)}
+              options={optionsFor(missedPeriodsPolicyLabels)}
             />
-            <div className="col-span-4">
-              <Textarea label="ملاحظات" value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={500} rows={2} />
-            </div>
-          </Grid>
-        </CardContent>
-      </Card>
+            <Select
+              label="مجموعة الأصول"
+              value={form.assetGroupId}
+              onChange={(event) => set('assetGroupId', event.target.value)}
+              options={[
+                { value: '', label: 'كل المجموعات' },
+                ...(groups ?? []).map((group) => ({
+                  value: String(group.id),
+                  label: `${group.code} — ${group.name}`,
+                })),
+              ]}
+            />
+          </div>
+          <div className="mt-4 flex justify-end">
+            <Button type="submit" variant="outline" loading={preview.isPending}>
+              معاينة الإهلاك
+            </Button>
+          </div>
+        </Card>
+      </form>
 
-      <Card padding="sm">
-        <CardHeader className="flex flex-row items-center justify-between p-0 pb-2">
-          <CardTitle className="text-lg">معاينة الإهلاك</CardTitle>
-          <Button
-            variant="outline"
-            size="sm"
-            type="button"
-            icon={<Eye size={16} />}
-            loading={previewDepreciation.isPending}
-            disabled={!canRun}
-            onClick={handlePreview}
-          >
-            معاينة
-          </Button>
-        </CardHeader>
-        <CardContent className="p-0">
-          {previewDepreciation.isError && (
-            <Alert variant="error">{getQueryErrorMessage(previewDepreciation.error)}</Alert>
-          )}
-          {preview && (
-            <div className="mb-4 flex flex-wrap items-center gap-6">
-              <MetaItem label="عدد الأصول" value={preview.totalAssets} />
-              <MetaItem label="إجمالي الإهلاك المتوقع" value={<MoneyDisplay value={preview.totalDepreciation} />} />
-            </div>
-          )}
-          <DataGrid<PreviewScheduleLine>
-            data={preview?.lines ?? []}
+      {preview.error ? (
+        <p role="alert" className="text-body-sm text-[var(--color-error)]">
+          {getQueryErrorMessage(preview.error)}
+        </p>
+      ) : null}
+
+      {result ? (
+        <Card padding="none">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+            <p className="text-body-sm text-[var(--color-on-surface-variant)]">
+              إجمالي السطور: {result.totalCount} — المستبعدة: {result.skippedCount}
+            </p>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={onRun}
+              loading={run.isPending}
+              disabled={result.lines.length === 0}
+            >
+              تشغيل الإهلاك
+            </Button>
+          </div>
+          <DataGrid
+            data={result.lines}
             rowKey={(row) => row.assetId}
-            emptyMessage="اضغط «معاينة» لعرض أسطر الإهلاك المستحقة"
+            emptyMessage="لا توجد سطور قابلة للإهلاك في هذه الفترة"
             columns={[
-              { id: 'assetCode', accessorKey: 'assetCode', header: 'كود الأصل', width: 120, cell: (row) => <span dir="ltr" className="font-mono">{row.assetCode}</span> },
-              { id: 'assetName', accessorKey: 'assetName', header: 'الأصل' },
-              { id: 'days', accessorKey: 'days', header: 'الأيام', width: 80, align: 'right' },
-              { id: 'rate', accessorKey: 'rate', header: 'النسبة', width: 90, align: 'right', cell: (row) => formatPercent(row.rate) },
-              { id: 'amount', accessorKey: 'amount', header: 'إهلاك الفترة', align: 'right', cell: (row) => <MoneyDisplay value={row.amount} /> },
-              { id: 'originalValue', accessorKey: 'originalValue', header: 'القيمة الأصلية', align: 'right', cell: (row) => <MoneyDisplay value={row.originalValue} /> },
-              { id: 'accumulatedDepreciation', accessorKey: 'accumulatedDepreciation', header: 'مجمع الإهلاك الافتتاحي', align: 'right', cell: (row) => <MoneyDisplay value={row.accumulatedDepreciation} /> },
-              { id: 'openingBookValue', accessorKey: 'openingBookValue', header: 'القيمة الدفترية الافتتاحية', align: 'right', cell: (row) => <MoneyDisplay value={row.openingBookValue} /> },
+              { id: 'assetCode', accessorKey: 'assetCode', header: 'كود الأصل', width: 130 },
+              { id: 'assetName', accessorKey: 'assetName', header: 'اسم الأصل' },
               {
-                id: 'assetStatus',
-                accessorKey: 'assetStatus',
-                header: 'حالة الأصل',
-                width: 110,
-                cell: (row) => {
-                  const badge = getAssetStatusBadge(row.assetStatus);
-                  return <StatusBadge variant={badge.variant}>{badge.label}</StatusBadge>;
-                },
+                id: 'method',
+                accessorKey: 'method',
+                header: 'طريقة الإهلاك',
+                cell: (row) => labelFor(depreciationMethodLabels, row.method),
               },
-              { id: 'fiscalYear', header: 'السنة المالية', width: 120, cell: () => fiscalYearName },
+              {
+                id: 'calculationFrom',
+                accessorKey: 'calculationFrom',
+                header: 'من',
+                width: 110,
+                cell: (row) => row.calculationFrom,
+              },
+              {
+                id: 'calculationTo',
+                accessorKey: 'calculationTo',
+                header: 'إلى',
+                width: 110,
+                cell: (row) => row.calculationTo,
+              },
+              {
+                id: 'carryingAmountBefore',
+                header: 'القيمة الدفترية قبل',
+                align: 'left',
+                width: 170,
+                cell: (row) => formatCurrency(row.carryingAmountBefore),
+              },
+              {
+                id: 'residualValue',
+                header: 'القيمة المتبقية',
+                align: 'left',
+                width: 150,
+                cell: (row) => formatCurrency(row.residualValue),
+              },
+              {
+                id: 'amount',
+                header: 'مبلغ الإهلاك',
+                align: 'left',
+                width: 150,
+                cell: (row) => formatCurrency(row.amount),
+              },
             ]}
           />
-        </CardContent>
-      </Card>
-      </Stack>
+        </Card>
+      ) : null}
+
+      {run.error ? (
+        <p role="alert" className="text-body-sm text-[var(--color-error)]">
+          {getQueryErrorMessage(run.error)}
+        </p>
+      ) : null}
     </Page>
   );
 }

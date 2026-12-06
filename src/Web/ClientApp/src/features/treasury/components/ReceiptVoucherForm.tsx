@@ -17,7 +17,7 @@ import { paymentMethodLabels } from '../shared/types';
 import type { LineFormRow, CheckFormRow } from '../shared/types';
 import { apiFetchFn } from '@/shared/api/http';
 
-const collectionOrdersClient = new CollectionOrdersClient(undefined, apiFetchFn);
+const collectionOrdersClient = new CollectionOrdersClient("", apiFetchFn);
 
 interface ReceiptVoucherFormProps {
   onSubmit: (dto: CreateReceiptVoucherCommand) => void;

@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Payments.Entities;
 
-public class DisbursementRequest : BaseAuditableEntity
+public class DisbursementRequest : BaseAuditableEntity<int>
 {
     public string RequestNumber { get; set; } = string.Empty;
     public int RequestedById { get; set; }

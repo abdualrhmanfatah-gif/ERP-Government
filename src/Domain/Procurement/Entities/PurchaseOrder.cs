@@ -3,7 +3,7 @@ using ERP_Government.Domain.Procurement.Enums;
 
 namespace ERP_Government.Domain.Procurement.Entities;
 
-public class PurchaseOrder : BaseAuditableEntity
+public class PurchaseOrder : BaseAuditableEntity<int>
 {
     public string PONumber { get; set; } = string.Empty;
     public DateTime PODate { get; set; }

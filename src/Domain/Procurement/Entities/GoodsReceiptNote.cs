@@ -3,7 +3,7 @@ using ERP_Government.Domain.Procurement.Enums;
 
 namespace ERP_Government.Domain.Procurement.Entities;
 
-public class GoodsReceiptNote : BaseAuditableEntity
+public class GoodsReceiptNote : BaseAuditableEntity<int>
 {
     public string GRNNumber { get; set; } = string.Empty;
     public DateTime GRNDate { get; set; }

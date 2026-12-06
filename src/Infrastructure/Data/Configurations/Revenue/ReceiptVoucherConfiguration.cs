@@ -44,16 +44,16 @@ public class ReceiptVoucherConfiguration : IEntityTypeConfiguration<ReceiptVouch
         builder.HasOne(v => v.DepositSlip47)
             .WithMany(s => s.ReceiptVouchers)
             .HasForeignKey(v => v.DepositSlip47Id)
-            .OnDelete(DeleteBehavior.SetNull);
+            .OnDelete(DeleteBehavior.ClientNoAction);
 
         builder.HasMany(v => v.Lines)
             .WithOne(l => l.ReceiptVoucher)
             .HasForeignKey(l => l.ReceiptVoucherId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasMany(v => v.Checks)
             .WithOne(c => c.ReceiptVoucher)
             .HasForeignKey(c => c.ReceiptVoucherId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -3,7 +3,7 @@ using ERP_Government.Domain.Procurement.Enums;
 
 namespace ERP_Government.Domain.Procurement.Entities;
 
-public class PurchaseOrderDetail : BaseAuditableEntity
+public class PurchaseOrderDetail : BaseAuditableEntity<int>
 {
     public int PurchaseOrderId { get; set; }
     public int PurchaseRequestDetailId { get; set; }
@@ -13,6 +13,7 @@ public class PurchaseOrderDetail : BaseAuditableEntity
     public decimal OrderedQuantity { get; set; }
     public decimal ReceivedQuantity { get; set; }
     public decimal RemainingQuantity { get; set; }
+    public decimal AssetUnitsConsumedBase { get; set; }
     public decimal UnitPrice { get; set; }
     public decimal? DiscountPercent { get; set; }
     public decimal? DiscountAmount { get; set; }

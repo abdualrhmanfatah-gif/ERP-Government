@@ -3,7 +3,7 @@ using ERP_Government.Domain.Procurement.Enums;
 
 namespace ERP_Government.Domain.Procurement.Entities;
 
-public class SupplierInvoice : BaseAuditableEntity
+public class SupplierInvoice : BaseAuditableEntity<int>
 {
     public string InvoiceNumber { get; set; } = string.Empty;
     public string SupplierInvoiceNumber { get; set; } = string.Empty;

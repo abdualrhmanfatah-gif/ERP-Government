@@ -25,7 +25,7 @@ export function PaymentOrdersListPage() {
 
   const columns: DataGridColumn<PaymentOrderDto>[] = [
     {
-      header: 'رقم أمر الدفع',
+      header: 'رقم أمر الصرف',
       cell: (row) => (
         <Button
           variant="link"
@@ -50,11 +50,11 @@ export function PaymentOrdersListPage() {
 
   return (
     <Page
-      title="أوامر الدفع"
+      title="أوامر الصرف"
       actions={
         <Button variant="primary" size="sm" onClick={() => navigate('/payments/payment-orders/create')}>
           <Plus size={16} className="ms-1" />
-          أمر دفع جديد
+          أمر صرف جديد
         </Button>
       }
       toolbar={
@@ -73,7 +73,7 @@ export function PaymentOrdersListPage() {
         columns={columns}
         data={orders ?? []}
         loading={isLoading}
-        emptyMessage="لا توجد أوامر دفع بعد"
+        emptyMessage="لا توجد أوامر صرف بعد"
         rowKey={(row) => row.id}
         onRowClick={(row) => navigate(`/payments/payment-orders/${row.id}`)}
       />

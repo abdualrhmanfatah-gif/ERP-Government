@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Banking.Entities;
 
-public class BankReconciliation : BaseAuditableEntity
+public class BankReconciliation : BaseAuditableEntity<int>
 {
     public int BankAccountId { get; set; }
     public int StatementId { get; set; }

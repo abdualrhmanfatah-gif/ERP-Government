@@ -4,10 +4,11 @@ using ERP_Government.Application.Assets.Assets.Commands.DeactivateAsset;
 using ERP_Government.Application.Assets.Assets.Commands.UpdateAsset;
 using ERP_Government.Application.Assets.Assets.Common;
 using ERP_Government.Application.Assets.Assets.Queries.GetAssetById;
+using ERP_Government.Application.Assets.Assets.Queries.GetAssetHistory;
 using ERP_Government.Application.Assets.Assets.Queries.GetAssets;
-using ERP_Government.Application.Assets.Traceability.Queries;
 using ERP_Government.Application.Common.Models;
 using ERP_Government.Application.Common.Security;
+using ERP_Government.Domain.Assets.Enums;
 using ERP_Government.Web.Infrastructure;
 
 namespace ERP_Government.Web.Endpoints.Assets;
@@ -22,9 +23,10 @@ public class Assets : IEndpointGroup
         group.MapGet("/{id:int}", HandleGetById)
             .RequireAuthorization(PermissionCodes.AssetsView)
             .Produces<AssetDetailResponse?>();
-        group.MapGet("/{id:int}/transactions", HandleGetHistory)
+        group.MapGet("/{id:int}/history", HandleGetHistory)
             .RequireAuthorization(PermissionCodes.AssetsView)
-            .Produces<List<TransactionSummaryResponse>>();
+            .Produces<List<AssetHistoryEntryResponse>>()
+            .WithName("Assets_GetHistory");
         group.MapPost("/", HandleCreate)
             .RequireAuthorization(PermissionCodes.AssetsCreate)
             .Produces<int>();
@@ -57,9 +59,10 @@ public class Assets : IEndpointGroup
         return result.Succeeded ? Results.Ok(result.Value) : result.ToProblemDetails();
     }
 
-    private static async Task<IResult> HandleGetHistory(ISender sender, int id)
+    private static async Task<IResult> HandleGetHistory(
+        ISender sender, int id, DateOnly? asOf = null)
     {
-        var result = await sender.Send(new GetAssetHistoryQuery(id));
+        var result = await sender.Send(new GetAssetHistoryQuery(id, asOf));
         return result.Succeeded ? Results.Ok(result.Value) : result.ToProblemDetails();
     }
 
@@ -89,7 +92,7 @@ public class Assets : IEndpointGroup
     private static async Task<IResult> HandleDeactivate(
         ISender sender, int id, DeactivateAssetRequest request)
     {
-        var result = await sender.Send(new DeactivateAssetCommand(id, request.RowVersion));
+        var result = await sender.Send(new DeactivateAssetCommand(id, request.Reason, request.RowVersion));
         return result.Succeeded ? Results.Ok() : result.ToProblemDetails();
     }
 }
@@ -103,22 +106,22 @@ public record CreateAssetRequest(
     string? AssetTag,
     string? Barcode,
     string? SerialNumber,
-    int CurrencyId,
-    int? ExchangeRateId,
-    decimal OriginalValue,
-    decimal? AcquisitionCost,
-    DateOnly PurchaseDate,
-    DateOnly DepreciationStartDate,
-    string AcquisitionType,
+    string? Condition,
+    DateOnly? AvailableForUseDate,
     int? UsefulLifeYears,
     string? Notes,
     List<AssetAttributeValueRequest>? AttributeValues)
 {
     public CreateAssetCommand ToCommand() => new(
         Name, Description, AssetGroupId, LocationId, EmployeeId,
-        AssetTag, Barcode, SerialNumber, CurrencyId, ExchangeRateId, OriginalValue, AcquisitionCost,
-        PurchaseDate, DepreciationStartDate, AcquisitionType, UsefulLifeYears, Notes,
+        AssetTag, Barcode, SerialNumber,
+        ParseCondition(Condition),
+        AvailableForUseDate,
+        UsefulLifeYears, Notes,
         AttributeValues?.Select(v => v.ToInput()).ToList());
+
+    internal static AssetCondition? ParseCondition(string? value) =>
+        Enum.TryParse<AssetCondition>(value, ignoreCase: true, out var parsed) ? parsed : null;
 }
 
 public record UpdateAssetRequest(
@@ -131,23 +134,19 @@ public record UpdateAssetRequest(
     string? AssetTag,
     string? Barcode,
     string? SerialNumber,
-    int CurrencyId,
-    int? ExchangeRateId,
-    decimal OriginalValue,
-    decimal? AcquisitionCost,
-    DateOnly PurchaseDate,
-    DateOnly DepreciationStartDate,
-    string AcquisitionType,
+    string? Condition,
+    DateOnly? AvailableForUseDate,
     int? UsefulLifeYears,
     string? Notes,
-    string? Status,
     byte[] RowVersion,
     List<AssetAttributeValueRequest>? AttributeValues)
 {
     public UpdateAssetCommand ToCommand() => new(
         Id, Name, Description, AssetGroupId, LocationId, EmployeeId,
-        AssetTag, Barcode, SerialNumber, CurrencyId, ExchangeRateId, OriginalValue, AcquisitionCost,
-        PurchaseDate, DepreciationStartDate, AcquisitionType, UsefulLifeYears, Notes, Status, RowVersion,
+        AssetTag, Barcode, SerialNumber,
+        CreateAssetRequest.ParseCondition(Condition),
+        AvailableForUseDate,
+        UsefulLifeYears, Notes, RowVersion,
         AttributeValues?.Select(v => v.ToInput()).ToList());
 }
 
@@ -163,4 +162,4 @@ public record AssetAttributeValueRequest(
         AssetAttributeDefinitionId, TextValue, IntegerValue, DecimalValue, DateValue, BooleanValue);
 }
 
-public record DeactivateAssetRequest(byte[] RowVersion);
+public record DeactivateAssetRequest(string? Reason, byte[] RowVersion);

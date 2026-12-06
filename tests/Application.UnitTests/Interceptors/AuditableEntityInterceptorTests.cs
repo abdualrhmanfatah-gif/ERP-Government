@@ -429,4 +429,188 @@ public class AuditableEntityInterceptorTests
         auditTrail.NewValues.ShouldNotContain("LastModified");
         auditTrail.NewValues.ShouldNotContain("LastModifiedBy");
     }
+
+    [Test]
+    public async Task SaveChanges_LongEntity_JournalEntryLine_AuditsFieldsAndLargeLongDocumentId()
+    {
+        using var context = CreateContext();
+        const long largeId = 5_000_000_123L;
+
+        var line = new Domain.Accounting.Entities.JournalEntryLine
+        {
+            Id = largeId,
+            JournalEntryId = 10,
+            Sequence = 1,
+            AccountId = 20,
+            CurrencyId = 1,
+            ExchangeRate = 1m,
+            Debit = 250m,
+            Credit = 0m,
+            Description = "Initial line"
+        };
+
+        context.JournalEntryLines.Add(line);
+        await context.SaveChangesAsync();
+
+        line.Created.ShouldBe(_fixedTime);
+        line.CreatedBy.ShouldBe("42");
+        line.LastModified.ShouldBe(_fixedTime);
+        line.LastModifiedBy.ShouldBe("42");
+
+        var createTrail = context.AuditTrails
+            .FirstOrDefault(a => a.DocumentType == nameof(Domain.Accounting.Entities.JournalEntryLine) && a.Action == AuditAction.Create);
+
+        createTrail.ShouldNotBeNull();
+        createTrail.DocumentId.ShouldBe(largeId);
+        createTrail.DocumentKey.ShouldBe(largeId.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        createTrail.NewValues.ShouldNotBeNull();
+        createTrail.NewValues.ShouldContain("Initial line");
+
+        context.ChangeTracker.Clear();
+
+        var loaded = await context.JournalEntryLines.FindAsync(largeId);
+        loaded.ShouldNotBeNull();
+        loaded.Debit = 500m;
+        loaded.Description = "Adjusted line";
+        await context.SaveChangesAsync();
+
+        var updateTrail = context.AuditTrails
+            .FirstOrDefault(a => a.DocumentType == nameof(Domain.Accounting.Entities.JournalEntryLine) && a.Action == AuditAction.Update);
+
+        updateTrail.ShouldNotBeNull();
+        updateTrail.DocumentId.ShouldBe(largeId);
+        updateTrail.DocumentKey.ShouldBe(largeId.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        updateTrail.OldValues.ShouldNotBeNull();
+        updateTrail.OldValues.ShouldContain("250");
+        updateTrail.NewValues.ShouldNotBeNull();
+        updateTrail.NewValues.ShouldContain("500");
+        updateTrail.FieldChanges.ShouldNotBeNull();
+        updateTrail.FieldChanges.ShouldContain("Debit");
+        updateTrail.FieldChanges.ShouldContain("Description");
+
+        context.ChangeTracker.Clear();
+
+        var toDelete = await context.JournalEntryLines.FindAsync(largeId);
+        toDelete.ShouldNotBeNull();
+        context.JournalEntryLines.Remove(toDelete);
+        await context.SaveChangesAsync();
+
+        var deleteTrail = context.AuditTrails
+            .FirstOrDefault(a => a.DocumentType == nameof(Domain.Accounting.Entities.JournalEntryLine) && a.Action == AuditAction.Delete);
+
+        deleteTrail.ShouldNotBeNull();
+        deleteTrail.DocumentId.ShouldBe(largeId);
+        deleteTrail.DocumentKey.ShouldBe(largeId.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        deleteTrail.OldValues.ShouldNotBeNull();
+        deleteTrail.OldValues.ShouldContain("Adjusted line");
+    }
+
+    [Test]
+    public async Task SaveChanges_Notification_SkipsAuditTrailForCreateReadAndDelete_AuditsContentUpdate()
+    {
+        using var context = CreateContext();
+
+        var notification = new Notification
+        {
+            Id = 9_000_000_001L,
+            UserId = 42,
+            NotificationType = NotificationType.Info,
+            Title = "Original Title",
+            Message = "Original Message",
+            Priority = NotificationPriority.Normal,
+            IsRead = false
+        };
+
+        context.Notifications.Add(notification);
+        await context.SaveChangesAsync();
+
+        notification.Created.ShouldBe(_fixedTime);
+        notification.CreatedBy.ShouldBe("42");
+        notification.LastModified.ShouldBe(_fixedTime);
+        notification.LastModifiedBy.ShouldBe("42");
+
+        (await context.AuditTrails.CountAsync(a => a.DocumentType == nameof(Notification))).ShouldBe(0);
+
+        context.ChangeTracker.Clear();
+
+        // Routine read-state update: stamps LastModified, emits NO AuditTrail row
+        var loaded = await context.Notifications.FindAsync(notification.Id);
+        loaded.ShouldNotBeNull();
+        loaded.IsRead = true;
+        loaded.ReadAt = _fixedTime.AddMinutes(5);
+        await context.SaveChangesAsync();
+
+        loaded.LastModified.ShouldBe(_fixedTime);
+        loaded.LastModifiedBy.ShouldBe("42");
+        (await context.AuditTrails.CountAsync(a => a.DocumentType == nameof(Notification))).ShouldBe(0);
+
+        context.ChangeTracker.Clear();
+
+        // Significant content/priority update: emits AuditTrail row, excluding IsRead/ReadAt
+        var loadedForEdit = await context.Notifications.FindAsync(notification.Id);
+        loadedForEdit.ShouldNotBeNull();
+        loadedForEdit.Title = "Urgent Title";
+        loadedForEdit.Priority = NotificationPriority.High;
+        await context.SaveChangesAsync();
+
+        var updateTrail = await context.AuditTrails
+            .FirstOrDefaultAsync(a => a.DocumentType == nameof(Notification) && a.Action == AuditAction.Update);
+        updateTrail.ShouldNotBeNull();
+        updateTrail.DocumentId.ShouldBe(notification.Id);
+        updateTrail.DocumentKey.ShouldBe(notification.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        updateTrail.FieldChanges.ShouldNotBeNull();
+        updateTrail.FieldChanges.ShouldContain("Title");
+        updateTrail.FieldChanges.ShouldContain("Priority");
+
+        context.ChangeTracker.Clear();
+
+        // Routine delete: emits NO AuditTrail row
+        var loadedForDelete = await context.Notifications.FindAsync(notification.Id);
+        loadedForDelete.ShouldNotBeNull();
+        context.Notifications.Remove(loadedForDelete);
+        await context.SaveChangesAsync();
+
+        (await context.AuditTrails.CountAsync(a => a.DocumentType == nameof(Notification) && a.Action == AuditAction.Delete)).ShouldBe(0);
+    }
+
+    [Test]
+    public async Task SaveChanges_CompositeKey_RolePermission_StoresFullCompositeDocumentKeyAndNullDocumentId()
+    {
+        using var context = CreateContext();
+
+        var rolePermission = new RolePermission
+        {
+            RoleId = 7,
+            PermissionId = 99
+        };
+
+        context.RolePermissions.Add(rolePermission);
+        await context.SaveChangesAsync();
+
+        rolePermission.Created.ShouldBe(_fixedTime);
+        rolePermission.CreatedBy.ShouldBe("42");
+        rolePermission.LastModified.ShouldBe(_fixedTime);
+        rolePermission.LastModifiedBy.ShouldBe("42");
+
+        var createTrail = await context.AuditTrails
+            .FirstOrDefaultAsync(a => a.DocumentType == nameof(RolePermission) && a.Action == AuditAction.Create);
+
+        createTrail.ShouldNotBeNull();
+        createTrail.DocumentId.ShouldBeNull();
+        createTrail.DocumentKey.ShouldBe("RoleId=7;PermissionId=99");
+
+        context.ChangeTracker.Clear();
+
+        var loaded = await context.RolePermissions.FindAsync(7, 99);
+        loaded.ShouldNotBeNull();
+        context.RolePermissions.Remove(loaded);
+        await context.SaveChangesAsync();
+
+        var deleteTrail = await context.AuditTrails
+            .FirstOrDefaultAsync(a => a.DocumentType == nameof(RolePermission) && a.Action == AuditAction.Delete);
+
+        deleteTrail.ShouldNotBeNull();
+        deleteTrail.DocumentId.ShouldBeNull();
+        deleteTrail.DocumentKey.ShouldBe("RoleId=7;PermissionId=99");
+    }
 }

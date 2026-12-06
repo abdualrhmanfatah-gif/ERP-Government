@@ -6,7 +6,7 @@ namespace ERP_Government.Domain.BackgroundJobs.Entities;
 /// <summary>
 /// Per-attempt audit trail. Multiple rows per BackgroundJobInstance (one per retry attempt).
 /// </summary>
-public class BackgroundJobExecutionLog : BaseAuditableEntity
+public class BackgroundJobExecutionLog : BaseEntity<int>
 {
     public int JobInstanceId { get; set; }
 

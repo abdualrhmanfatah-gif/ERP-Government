@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { AccountsClient } from '../../../web-api-client';
 import { apiFetchFn } from '@/shared/api/http';
 
-const client = new AccountsClient(undefined, apiFetchFn);
+const client = new AccountsClient("", apiFetchFn);
 
 export function useAccountDetail(id: number | null) {
   return useQuery({

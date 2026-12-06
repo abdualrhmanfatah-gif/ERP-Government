@@ -2,8 +2,8 @@ using ERP_Government.Application.Assets.Assets.Common;
 using ERP_Government.Application.Common.Errors;
 using ERP_Government.Application.Common.Interfaces;
 using ERP_Government.Application.Common.Models;
-using ERP_Government.Domain.Assets.Entities;
 using ERP_Government.Application.Common.Security;
+using ERP_Government.Domain.Assets.Entities;
 
 namespace ERP_Government.Application.Assets.Assets.Queries.GetAssetById;
 
@@ -23,15 +23,14 @@ public class GetAssetByIdQueryHandler(
             .Include(a => a.Location)
             .Include(a => a.Employee!)
             .ThenInclude(e => e.OrganizationalUnit)
-            .Include(a => a.Currency)
-            .Include(a => a.ExchangeRate)
+            .Include(a => a.Department)
             .FirstOrDefaultAsync(a => a.Id == request.Id, cancellationToken);
 
         if (entity is null)
             return Result<AssetDetailResponse>.Failure(
                 ErrorCodes.Assets.AssetNotFound,
                 ErrorCategory.NotFound,
-                $"الأصل بالمعرف {request.Id} غير موجود");
+                $"Asset with ID {request.Id} not found");
 
         var attributeValues = await context.AssetAttributeValues
             .Include(v => v.AssetAttributeDefinition)
@@ -51,15 +50,10 @@ public class GetAssetByIdQueryHandler(
                 .Where(u => auditUserIds.Contains(u.Id))
                 .ToDictionaryAsync(u => u.Id, u => u.Login, cancellationToken);
 
-        var response = entity.ToDetailResponse(attributeValues);
-
+        // The valuation is derived, never stored; the card persists no balance.
         var valuation = await valuationService.GetValueAsync(request.Id, ct: cancellationToken);
-        response = response with
-        {
-            AccumulatedDepreciation = valuation.AccumulatedDepreciation,
-            CurrentValue = valuation.CurrentValue,
-            IsFullyDepreciated = valuation.IsFullyDepreciated
-        };
+
+        var response = entity.ToDetailResponse(attributeValues, valuation);
 
         if (entity.CreatedBy is not null
             && int.TryParse(entity.CreatedBy, out var createdById)

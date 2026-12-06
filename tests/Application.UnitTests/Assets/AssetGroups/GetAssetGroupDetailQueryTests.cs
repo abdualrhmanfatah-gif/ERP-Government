@@ -1,6 +1,7 @@
 using ERP_Government.Application.Assets.AssetGroups.Queries.GetAssetGroupDetail;
 using ERP_Government.Application.Common.Interfaces;
 using ERP_Government.Domain.Assets.Entities;
+using ERP_Government.Domain.Assets.Enums;
 using ERP_Government.Application.UnitTests.Accounting;
 using Moq;
 using NUnit.Framework;
@@ -33,7 +34,7 @@ public class GetAssetGroupDetailQueryTests
             ParentAssetGroupId = null,
             AssetCategory = "Building",
             IsDepreciable = true,
-            DepreciationMethod = "StraightLine",
+            DepreciationMethod = AssetDepreciationMethod.StraightLine,
             DepreciationRate = 10m,
             DefaultUsefulLifeYears = 10,
             ResidualValuePercentage = 5m,
@@ -52,7 +53,7 @@ public class GetAssetGroupDetailQueryTests
 
         result.Succeeded.ShouldBeTrue();
         result.Value!.Code.ShouldBe("AG-001");
-        result.Value.DepreciationMethod.ShouldBe("StraightLine");
+        result.Value.DepreciationMethod.ShouldBe(AssetDepreciationMethod.StraightLine);
         result.Value.RowVersion.ShouldNotBeNull();
     }
 

@@ -3,7 +3,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Revenue.Entities;
 
-public class ReceiptVoucherLine : BaseAuditableEntity
+public class ReceiptVoucherLine : BaseAuditableEntity<int>
 {
     public int ReceiptVoucherId { get; set; }
     public int RevenueAccountId { get; set; }

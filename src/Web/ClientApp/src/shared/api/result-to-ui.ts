@@ -29,13 +29,23 @@ export function handleApiError<T extends FieldValues>(
   }
 
   if (normalized.errors && Object.keys(normalized.errors).length > 0) {
-    for (const [field, messages] of Object.entries(normalized.errors)) {
-      const formField = field as Path<T>;
-      setError(formField, {
-        message: messages.join(', '),
-      });
+    // الخادم يعيد إما مصفوفة رسائل مسطحة (Result errors) أو قاموس حقول (ModelState).
+    if (Array.isArray(normalized.errors)) {
+      const messages = normalized.errors.filter((m) => typeof m === 'string' && m.length > 0);
+      if (messages.length > 0) {
+        setError('root' as Path<T>, { message: messages.join('\n') });
+        return;
+      }
+    } else {
+      let mapped = false;
+      for (const [field, value] of Object.entries(normalized.errors)) {
+        const messages = typeof value === 'string' ? [value] : Array.isArray(value) ? value : [];
+        if (messages.length === 0) continue;
+        setError(field as Path<T>, { message: messages.join(', ') });
+        mapped = true;
+      }
+      if (mapped) return;
     }
-    return;
   }
 
   if (normalized.message) {
@@ -70,7 +80,10 @@ export function handleLifecycleError(err: unknown): void {
   }
 
   const messages = normalized.errors
-    ? Object.values(normalized.errors).flat()
+    ? (Array.isArray(normalized.errors)
+        ? normalized.errors.filter((m) => typeof m === 'string')
+        : Object.values(normalized.errors).flat()
+      ).filter((m) => typeof m === 'string' && m.length > 0)
     : [normalized.message || 'حدث خطأ غير متوقع'];
 
   notify({

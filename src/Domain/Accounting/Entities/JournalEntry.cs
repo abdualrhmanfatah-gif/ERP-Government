@@ -5,7 +5,7 @@ using ERP_Government.Domain.Security.Entities;
 
 namespace ERP_Government.Domain.Accounting.Entities;
 
-public class JournalEntry : BaseAuditableEntity
+public class JournalEntry : BaseAuditableEntity<int>
 {
     public string EntryNumber { get; set; } = string.Empty;
     public string? Ref { get; set; }
@@ -24,6 +24,19 @@ public class JournalEntry : BaseAuditableEntity
     public int? CancelledById { get; set; }
     public DateTimeOffset? CancelledAt { get; set; }
     public bool IsSystemGenerated { get; set; }
+
+    // Source identity (D04)
+    public string? SourceType { get; set; }
+    public int? SourceId { get; set; }
+    public int? SourceAttempt { get; set; }
+    public string? SourceOperation { get; set; }
+
+    // Posting snapshot — frozen conversion facts (D04)
+    public PostingSnapshot? PostingSnapshot { get; set; }
+
+    // Content hash at approval time (T020) — detects tampering before posting
+    public string? ApprovedLinesHash { get; set; }
+
     public byte[] RowVersion { get; set; } = [];
 
     // Self-referential

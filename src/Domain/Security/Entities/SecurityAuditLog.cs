@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Security.Entities;
 
-public class SecurityAuditLog : BaseLongEntity, IImmutableEntity
+public class SecurityAuditLog : BaseEntity<long>, IImmutableEntity
 {
     public string EventCategory { get; set; } = string.Empty;
     public string Action { get; set; } = string.Empty;

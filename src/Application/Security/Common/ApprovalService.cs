@@ -1,6 +1,7 @@
 using System.Text.Json;
 using ERP_Government.Application.Common.Interfaces;
 using ERP_Government.Domain.Security.Entities;
+using ERP_Government.Domain.Security.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace ERP_Government.Application.Security.Common;
@@ -15,7 +16,9 @@ public class ApprovalService(
         string decision,
         string? reason,
         IReadOnlyList<ApprovalRuleResult> evaluationResults,
-        CancellationToken ct)
+        CancellationToken ct,
+        int approvalStep = 1,
+        ApprovalAction action = ApprovalAction.Submit)
     {
         var errors = new List<string>();
 
@@ -42,6 +45,8 @@ public class ApprovalService(
         {
             DocumentType = documentType,
             DocumentId = documentId,
+            ApprovalStep = approvalStep,
+            Action = action,
             ApproverUserId = executingUserId,
             RequiredRole = matchedRole ?? string.Empty,
             Decision = decision,

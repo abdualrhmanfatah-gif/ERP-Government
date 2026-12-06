@@ -32,6 +32,13 @@ public class StockTransactionConfiguration : IEntityTypeConfiguration<StockTrans
         builder.Property(e => e.Quantity)
             .HasColumnType("decimal(18,6)");
 
+        // Issued-for-assets units, in base units — the atomic claim counter used by
+        // asset receipt execution (FR-030). GRN flows never touch it, and its row
+        // update is what reservations the concurrent executions against.
+        builder.Property(e => e.AssetUnitsConsumedBase)
+            .HasColumnType("decimal(18,6)")
+            .HasDefaultValue(0m);
+
         builder.Property(e => e.UnitCost)
             .HasColumnType("decimal(23,6)");
 

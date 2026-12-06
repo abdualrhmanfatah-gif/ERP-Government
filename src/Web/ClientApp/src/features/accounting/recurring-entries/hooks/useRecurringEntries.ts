@@ -51,7 +51,7 @@ export function usePauseRecurringEntry() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, data }: { id: number; data: PauseRecurringEntryCommand }) =>
-      recurringEntriesClient.recurringEntriesPOST2(id, data),
+      recurringEntriesClient.pause(id, data),
     onSuccess: (_result, variables) => {
       queryClient.invalidateQueries({ queryKey: recurringEntryKeys.detail(variables.id) });
       queryClient.invalidateQueries({ queryKey: recurringEntryKeys.lists() });
@@ -63,7 +63,7 @@ export function useResumeRecurringEntry() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, data }: { id: number; data: ResumeRecurringEntryCommand }) =>
-      recurringEntriesClient.recurringEntriesPOST3(id, data),
+      recurringEntriesClient.resume(id, data),
     onSuccess: (_result, variables) => {
       queryClient.invalidateQueries({ queryKey: recurringEntryKeys.detail(variables.id) });
       queryClient.invalidateQueries({ queryKey: recurringEntryKeys.lists() });
@@ -75,7 +75,7 @@ export function useCancelRecurringEntry() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, data }: { id: number; data: CancelRecurringEntryCommand }) =>
-      recurringEntriesClient.recurringEntriesPOST4(id, data),
+      recurringEntriesClient.cancelPOST7(id, data),
     onSuccess: (_result, variables) => {
       queryClient.invalidateQueries({ queryKey: recurringEntryKeys.detail(variables.id) });
       queryClient.invalidateQueries({ queryKey: recurringEntryKeys.lists() });

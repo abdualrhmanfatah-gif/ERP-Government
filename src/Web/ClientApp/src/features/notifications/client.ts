@@ -5,7 +5,7 @@ import {
 import { apiFetchFn } from '@/shared/api/http';
 import type { NotificationDto, PaginatedResult, UnreadCountDto } from './types';
 
-const client = new NotificationsClient(undefined, apiFetchFn);
+const client = new NotificationsClient("", apiFetchFn);
 
 function toNotificationDto(dto: GeneratedNotificationDto): NotificationDto {
   return {

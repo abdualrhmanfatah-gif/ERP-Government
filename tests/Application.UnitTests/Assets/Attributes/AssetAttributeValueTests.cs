@@ -49,10 +49,8 @@ public class AssetAttributeValueTests
     private CreateAssetCommand CreateCommand(params AttributeValueInput[] values) => new(
         Name: "أصل بمواصفات", Description: null, AssetGroupId: 1,
         LocationId: null, EmployeeId: null,
-        AssetTag: null, Barcode: null, SerialNumber: null, CurrencyId: 1, ExchangeRateId: null,
-        OriginalValue: 100m, AcquisitionCost: null,
-        PurchaseDate: new DateOnly(2026, 1, 1), DepreciationStartDate: new DateOnly(2026, 2, 1),
-        AcquisitionType: "Purchase", UsefulLifeYears: 5, Notes: null,
+        AssetTag: null, Barcode: null, SerialNumber: null,
+        Condition: null, AvailableForUseDate: null, UsefulLifeYears: 5, Notes: null,
         AttributeValues: values.ToList());
 
     [TestCase("DEVICE_TYPE", AssetAttributeDataType.Text)]
@@ -149,8 +147,7 @@ public class AssetAttributeValueTests
     {
         _context.Assets.Add(new Asset
         {
-            Id = 5, Code = "AST-5", Name = "أصل", AssetGroupId = 1, CurrencyId = 1,
-            OriginalValue = 100m, Status = "Draft", RowVersion = [1]
+            Id = 5, Code = "AST-5", Name = "أصل", AssetGroupId = 1, Status = AssetAssetStatus.Draft, RowVersion = [1]
         });
         _context.AssetAttributeValues.Add(new AssetAttributeValue
         {
@@ -163,11 +160,8 @@ public class AssetAttributeValueTests
         var result = await handler.Handle(new UpdateAssetCommand(
             Id: 5, Name: "أصل", Description: null, AssetGroupId: 1,
             LocationId: null, EmployeeId: null,
-            AssetTag: null, Barcode: null, SerialNumber: null, CurrencyId: 1, ExchangeRateId: null,
-            OriginalValue: 100m, AcquisitionCost: null,
-            PurchaseDate: new DateOnly(2026, 1, 1), DepreciationStartDate: new DateOnly(2026, 2, 1),
-            AcquisitionType: "Purchase", UsefulLifeYears: null, Notes: null,
-            Status: null, RowVersion: [1],
+            AssetTag: null, Barcode: null, SerialNumber: null,
+            Condition: null, AvailableForUseDate: null, UsefulLifeYears: null, Notes: null, RowVersion: [1],
             AttributeValues:
             [
                 new AttributeValueInput(1, "أزرق", null, null, null, null),

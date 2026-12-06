@@ -13,7 +13,7 @@ import type { PartyResponse } from '@/features/parties/shared/types';
 import type { RevenueClaimDto } from '../../shared/types';
 import { apiFetchFn } from '@/shared/api/http';
 
-const client = new RevenueClaimsClient(undefined, apiFetchFn);
+const client = new RevenueClaimsClient("", apiFetchFn);
 
 export default function RevenueClaimsListPage() {
   const navigate = useNavigate();

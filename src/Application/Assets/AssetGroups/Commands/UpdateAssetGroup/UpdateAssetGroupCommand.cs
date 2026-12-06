@@ -2,6 +2,7 @@ using ERP_Government.Application.Assets.AssetGroups.Common;
 using ERP_Government.Application.Common.Errors;
 using ERP_Government.Application.Common.Models;
 using ERP_Government.Domain.Assets.Entities;
+using ERP_Government.Domain.Assets.Enums;
 using FluentValidation;
 using ERP_Government.Application.Common.Security;
 
@@ -15,7 +16,7 @@ public record UpdateAssetGroupCommand(
     int? ParentAssetGroupId,
     string AssetCategory,
     bool IsDepreciable,
-    string DepreciationMethod,
+    AssetDepreciationMethod DepreciationMethod,
     decimal? DepreciationRate,
     int? DefaultUsefulLifeYears,
     decimal? ResidualValuePercentage,
@@ -92,7 +93,7 @@ public class UpdateAssetGroupCommandValidator : AbstractValidator<UpdateAssetGro
             .NotEmpty().WithMessage("فئة الأصول مطلوبة");
 
         RuleFor(x => x.DepreciationMethod)
-            .NotEmpty().WithMessage("طريقة الإهلاك مطلوبة");
+            .IsInEnum().WithMessage("طريقة الإهلاك مطلوبة");
 
         RuleFor(x => x.RowVersion)
             .NotEmpty().WithMessage("RowVersion مطلوب");

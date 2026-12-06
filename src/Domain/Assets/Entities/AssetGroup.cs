@@ -1,9 +1,10 @@
 using ERP_Government.Domain.Accounting.Entities;
+using ERP_Government.Domain.Assets.Enums;
 using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Assets.Entities;
 
-public class AssetGroup : BaseAuditableEntity
+public class AssetGroup : BaseAuditableEntity<int>
 {
     public string Code { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
@@ -13,7 +14,9 @@ public class AssetGroup : BaseAuditableEntity
     public int? AccumulatedDepreciationAccountId { get; set; }
     public int? DepreciationExpenseAccountId { get; set; }
     public int? DisposalAccountId { get; set; }
-    public string DepreciationMethod { get; set; } = string.Empty;
+    public int? AccumulatedImpairmentAccountId { get; set; }
+    /// <summary>Default depreciation method (data-model §2.2).</summary>
+    public AssetDepreciationMethod DepreciationMethod { get; set; } = AssetDepreciationMethod.StraightLine;
     public decimal? DepreciationRate { get; set; }
     public int? DefaultUsefulLifeYears { get; set; }
     public decimal? ResidualValuePercentage { get; set; }
@@ -27,4 +30,5 @@ public class AssetGroup : BaseAuditableEntity
     public Account? AccumulatedDepreciationAccount { get; set; }
     public Account? DepreciationExpenseAccount { get; set; }
     public Account? DisposalAccount { get; set; }
+    public Account? AccumulatedImpairmentAccount { get; set; }
 }

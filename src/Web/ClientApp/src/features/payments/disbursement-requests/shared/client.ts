@@ -18,7 +18,7 @@ import type {
   DisbursementRequestListItem,
 } from './types';
 
-const client = new DisbursementRequestsClient(undefined, apiFetchFn);
+const client = new DisbursementRequestsClient("", apiFetchFn);
 
 // Generated processors convert date fields to Date; the feature contract exposes
 // "yyyy-MM-dd" strings, so normalize at this boundary.

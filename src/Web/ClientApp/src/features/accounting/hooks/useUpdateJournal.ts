@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { JournalsClient, UpdateJournalCommand } from '../../../web-api-client';
 import { apiFetchFn } from '@/shared/api/http';
 
-const client = new JournalsClient(undefined, apiFetchFn);
+const client = new JournalsClient("", apiFetchFn);
 
 export function useUpdateJournal() {
   const qc = useQueryClient();

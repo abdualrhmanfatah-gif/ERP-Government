@@ -45,13 +45,13 @@ export function RecordPaymentDialog({ open, onOpenChange, paymentOrderId, amount
     setErrors({});
     try {
       await recordPayment.mutateAsync(parsed.data);
-      notify({ type: 'success', title: 'تم تسجيل الدفع بنجاح' });
+      notify({ type: 'success', title: 'تم تسجيل المصروف بنجاح' });
       onOpenChange(false);
     } catch (err: unknown) {
       console.error('[RecordPayment] Raw error:', err);
       const response = err && typeof err === 'object' && 'response' in err ? (err as { response: unknown }).response : undefined;
       console.error('[RecordPayment] err.response:', response);
-      let msg = 'فشل تسجيل الدفع';
+      let msg = 'فشل تسجيل المصروف';
       try {
         const raw = typeof response === 'string' ? response : JSON.stringify(response ?? (err instanceof Error ? err.message : ''));
         const body = JSON.parse(raw);
@@ -65,12 +65,12 @@ export function RecordPaymentDialog({ open, onOpenChange, paymentOrderId, amount
     <Dialog
       open={open}
       onClose={() => onOpenChange(false)}
-      title="تسجيل الدفع"
+      title="تسجيل المصروف"
       footer={
         <>
           <Button variant="outline" onClick={() => onOpenChange(false)}>إلغاء</Button>
           <Button onClick={handleSubmit} disabled={recordPayment.isPending} loading={recordPayment.isPending}>
-            تأكيد الدفع
+            تأكيد المصروف
           </Button>
         </>
       }

@@ -1,4 +1,6 @@
-﻿using System.Text.Json;
+﻿using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 using ERP_Government.Application.Accounting.Common;
 using ERP_Government.Application.Accounting.Common.Interfaces;
 using ERP_Government.Application.Common.Interfaces;
@@ -51,6 +53,14 @@ public class PostJournalEntryCommandHandler(
 
         if (journalEntryLines.Count == 0)
             return Result.Failure(["Journal entry must have at least one line."]);
+
+        // Validate lines haven't been tampered with since approval (T020)
+        if (entity.ApprovedLinesHash is not null)
+        {
+            var currentHash = ComputeLinesHash(journalEntryLines);
+            if (currentHash != entity.ApprovedLinesHash)
+                return Result.Failure(["Journal entry lines have been modified since approval. Please re-approve before posting."]);
+        }
 
         // Validate fiscal period is open (FR-003, R2)
         var period = await context.FiscalPeriods
@@ -123,6 +133,24 @@ public class PostJournalEntryCommandHandler(
         entity.PostingDate = entity.DocumentDate;
         entity.PostedAt = DateTimeOffset.UtcNow;
 
+        // Freeze PostingSnapshot atomically with Posted status (D04/P0)
+        entity.PostingSnapshot = new PostingSnapshot
+        {
+            SchemaVersion = 1,
+            BaseCurrencyId = baseCurrencyId,
+            EffectiveDate = effectiveDate,
+            Lines = journalEntryLines.Select((line, i) => new PostingSnapshotLine
+            {
+                JournalEntryLineId = line.Id,
+                CurrencyId = line.CurrencyId,
+                OriginalAmount = line.Debit > 0 ? line.Debit : line.Credit,
+                BaseCurrencyId = baseCurrencyId,
+                ExchangeRate = conversionResults[i].Rate ?? 1m,
+                ExchangeRateDate = conversionResults[i].ResolvedRateDate ?? effectiveDate,
+                BaseAmount = conversionResults[i].BaseDebit > 0 ? conversionResults[i].BaseDebit : conversionResults[i].BaseCredit
+            }).ToList()
+        };
+
         // AccountBalances removed (DEP-026) — balances computed live from JournalEntryLines at query time
 
         // Raised on successful post to complete the posting pipeline (DEC-6)
@@ -131,7 +159,11 @@ public class PostJournalEntryCommandHandler(
             SourceEntityId = entity.Id,
             OccurredAt = DateTimeOffset.UtcNow,
             JournalEntryId = entity.Id,
-            JournalId = entity.JournalId
+            JournalId = entity.JournalId,
+            SourceType = entity.SourceType,
+            SourceId = entity.SourceId,
+            SourceAttempt = entity.SourceAttempt,
+            SourceOperation = entity.SourceOperation
         });
 
         await context.SaveChangesAsync(cancellationToken);
@@ -199,6 +231,28 @@ public class PostJournalEntryCommandHandler(
         };
 
         context.SecurityAuditLogs.Add(log);
+    }
+
+    private static string ComputeLinesHash(List<JournalEntryLine> lines)
+    {
+        var sb = new StringBuilder();
+        foreach (var line in lines)
+        {
+            sb.Append(line.AccountId);
+            sb.Append('|');
+            sb.Append(line.CurrencyId);
+            sb.Append('|');
+            sb.Append(line.Debit);
+            sb.Append('|');
+            sb.Append(line.Credit);
+            sb.Append('|');
+            sb.Append(line.CostCenterId?.ToString() ?? "");
+            sb.Append(';');
+        }
+
+        using var sha256 = SHA256.Create();
+        var hash = sha256.ComputeHash(Encoding.UTF8.GetBytes(sb.ToString()));
+        return Convert.ToBase64String(hash);
     }
 }
 

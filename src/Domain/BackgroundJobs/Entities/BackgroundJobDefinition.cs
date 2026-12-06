@@ -6,7 +6,7 @@ namespace ERP_Government.Domain.BackgroundJobs.Entities;
 /// <summary>
 /// Registered job type metadata. One row per job type. Seeded at startup from DI-registered IBackgroundJob implementations.
 /// </summary>
-public class BackgroundJobDefinition : BaseAuditableEntity
+public class BackgroundJobDefinition : BaseAuditableEntity<int>
 {
     /// <summary>CLR full type name (unique).</summary>
     public string TypeName { get; set; } = string.Empty;

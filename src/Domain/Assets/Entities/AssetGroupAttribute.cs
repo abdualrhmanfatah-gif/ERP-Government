@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Assets.Entities;
 
-public class AssetGroupAttribute : BaseEntity
+public class AssetGroupAttribute
 {
     public int AssetGroupId { get; set; }
     public int AssetAttributeDefinitionId { get; set; }

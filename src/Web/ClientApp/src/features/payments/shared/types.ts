@@ -50,7 +50,7 @@ export const paymentOrderStatusLabels: Record<PaymentOrderStatus, string> = {
   [PaymentOrderStatus.Submitted]: 'مرسلة',
   [PaymentOrderStatus.Approved]: 'موافق عليها',
   [PaymentOrderStatus.SentToTreasury]: 'مرسلة للخزينة',
-  [PaymentOrderStatus.Paid]: 'مدفوعة',
+  [PaymentOrderStatus.Paid]: 'مصروفة',
   [PaymentOrderStatus.Cancelled]: 'ملغاة',
   [PaymentOrderStatus.Rejected]: 'مرفوضة',
   [PaymentOrderStatus.Voided]: 'ملغاة نهائياً',

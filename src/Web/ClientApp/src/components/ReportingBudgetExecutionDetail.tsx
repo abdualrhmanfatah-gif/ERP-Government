@@ -22,8 +22,8 @@ const encumbranceStatusLabels: Record<string, string> = {
 const paymentStatusLabels: Record<string, string> = {
   Approved: 'معتمد',
   SentToTreasury: 'مُرسل للخزينة',
-  Paid: 'مدفوع',
-  PartiallyPaid: 'مدفوع جزئياً',
+  Paid: 'مصروف',
+  PartiallyPaid: 'مصروف جزئياً',
 };
 
 export function ReportingBudgetExecutionDetail({
@@ -90,10 +90,10 @@ export function ReportingBudgetExecutionDetail({
             },
             {
               key: 'payments',
-              label: `مدفوعات (${detail.payments.length})`,
+              label: `مصروفات (${detail.payments.length})`,
               content:
                 detail.payments.length === 0 ? (
-                  <EmptyState message="لا توجد مدفوعات لهذا البند" />
+                  <EmptyState message="لا توجد مصروفات لهذا البند" />
                 ) : (
                   <table className="w-full text-sm">
                     <thead>

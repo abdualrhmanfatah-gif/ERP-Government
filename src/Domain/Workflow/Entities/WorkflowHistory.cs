@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Workflow.Entities;
 
-public class WorkflowHistory : BaseEntity
+public class WorkflowHistory : BaseEntity<int>
 {
     public int WorkflowInstanceId { get; set; }
     public int StepId { get; set; }

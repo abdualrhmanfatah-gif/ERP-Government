@@ -7,7 +7,7 @@ import {
 } from '@/web-api-client';
 import { apiFetchFn } from '@/shared/api/http';
 
-const client = new CollectionOrdersClient(undefined, apiFetchFn);
+const client = new CollectionOrdersClient("", apiFetchFn);
 
 export function useCollectionOrders(filters?: {
   revenueClaimId?: number;

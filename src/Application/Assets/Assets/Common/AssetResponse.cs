@@ -2,6 +2,11 @@ using ERP_Government.Domain.Assets.Enums;
 
 namespace ERP_Government.Application.Assets.Assets.Common;
 
+/// <summary>
+/// Asset card projections. Deliberately carry <em>no</em> stored financial field:
+/// the card owns no balance, so every amount comes from the derived valuation
+/// snapshot (FR-005, FR-016).
+/// </summary>
 public record AssetResponse(
     int Id,
     string Code,
@@ -9,14 +14,16 @@ public record AssetResponse(
     int AssetGroupId,
     string? AssetGroupName,
     string Status,
+    AssetCondition? Condition,
+    DateOnly? AvailableForUseDate,
     string? LocationName,
     string? EmployeeName,
-    string? CurrencyCode,
-    decimal? ExchangeRate,
-    decimal OriginalValue,
-    DateOnly? PurchaseDate,
     string? AssetTag,
+    string? Barcode,
+    string? SerialNumber,
     bool IsActive,
+    int? CurrentDepartmentId,
+    string? CurrentDepartment,
     byte[] RowVersion);
 
 public record AssetDetailResponse(
@@ -26,6 +33,7 @@ public record AssetDetailResponse(
     string? Description,
     int AssetGroupId,
     string? AssetGroupName,
+    int? ItemId,
     int? LocationId,
     string? LocationName,
     int? EmployeeId,
@@ -33,32 +41,39 @@ public record AssetDetailResponse(
     string? AssetTag,
     string? Barcode,
     string? SerialNumber,
-    int CurrencyId,
-    string? CurrencyCode,
-    int? ExchangeRateId,
-    decimal? ExchangeRate,
-    decimal OriginalValue,
-    decimal? AcquisitionCost,
-    decimal AccumulatedDepreciation,
-    decimal CurrentValue,
-    bool IsFullyDepreciated,
-    DateOnly? PurchaseDate,
-    DateOnly? ActivationDate,
-    DateOnly? DepreciationStartDate,
-    DateOnly? LastDepreciationDate,
     string Status,
-    string AcquisitionType,
+    AssetCondition? Condition,
+    DateOnly? AvailableForUseDate,
+    DateOnly? DepreciationStartDate,
     int? UsefulLifeYears,
     string? Notes,
     bool IsActive,
+    int? CurrentDepartmentId,
+    string? CurrentDepartment,
+    AssetValuationResponse? Valuation,
     byte[] RowVersion,
     DateTimeOffset Created,
     string? CreatedBy,
     DateTimeOffset LastModified,
     string? LastModifiedBy,
-    int? CurrentDepartmentId,
-    string? CurrentDepartment,
     List<AssetAttributeValueResponse> AttributeValues);
+
+/// <summary>
+/// Mirrors <c>Domain.Common.AssetValuation</c> so the API contract stays
+/// independent of the domain record. Never persisted (FR-005).
+/// </summary>
+public record AssetValuationResponse(
+    bool HasRecognizedSource,
+    DateOnly? InitialRecognitionDate,
+    int? BaseCurrencyId,
+    decimal GrossRegistrationAmount,
+    decimal NetRevaluation,
+    decimal AccumulatedDepreciation,
+    decimal AccumulatedImpairment,
+    decimal CurrentValue,
+    DateOnly? LastDepreciationDate,
+    bool IsFullyDepreciated,
+    bool HasPendingPosting);
 
 public record AssetAttributeValueResponse(
     int AssetAttributeDefinitionId,

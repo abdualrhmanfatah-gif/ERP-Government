@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Budgeting.Entities;
 
-public class FinalAccount : BaseAuditableEntity
+public class FinalAccount : BaseAuditableEntity<int>
 {
     public int FiscalYearId { get; set; }
     public int FundId { get; set; }

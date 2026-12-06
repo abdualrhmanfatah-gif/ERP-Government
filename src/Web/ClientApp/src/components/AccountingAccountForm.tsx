@@ -12,6 +12,9 @@ import { Alert } from '@/components/ui/Alert';
 
 interface AccountFormProps {
   initialData?: AccountDto;
+  defaultGroupId?: number;
+  defaultNormalBalance?: string;
+  lockGroup?: boolean;
   accountGroups: AccountGroupDto[];
   parentAccounts: AccountDto[];
   onSubmit: (data: AccountFormData) => Promise<unknown>;
@@ -20,7 +23,18 @@ interface AccountFormProps {
   loading?: boolean;
 }
 
-export function AccountForm({ initialData, accountGroups, parentAccounts, onSubmit, onSuccess, onCancel, loading }: AccountFormProps) {
+export function AccountForm({
+  initialData,
+  defaultGroupId,
+  defaultNormalBalance,
+  lockGroup,
+  accountGroups,
+  parentAccounts,
+  onSubmit,
+  onSuccess,
+  onCancel,
+  loading,
+}: AccountFormProps) {
   const [submitting, setSubmitting] = useState(false);
   const { register, handleSubmit, watch, setValue, setError, formState: { errors } } = useForm<AccountFormData>({
     resolver: zodResolver(accountSchema),
@@ -30,7 +44,7 @@ export function AccountForm({ initialData, accountGroups, parentAccounts, onSubm
       description: initialData.description ?? '',
       accountGroupId: initialData.accountGroupId ?? 0,
       parentId: initialData.parentId ?? null,
-      normalBalance: initialData.normalBalance === 'credit' ? 1 : 0,
+      normalBalance: initialData.normalBalance?.toLowerCase() === 'credit' ? 1 : 0,
       isPostable: initialData.isPostable ?? true,
       isReconcilable: initialData.isReconcilable ?? false,
       currencyId: initialData.currencyId ?? null,
@@ -39,9 +53,9 @@ export function AccountForm({ initialData, accountGroups, parentAccounts, onSubm
       code: '',
       name: '',
       description: '',
-      accountGroupId: 0,
+      accountGroupId: defaultGroupId ?? 0,
       parentId: null,
-      normalBalance: 0,
+      normalBalance: defaultNormalBalance?.toLowerCase() === 'credit' ? 1 : 0,
       isPostable: true,
       isReconcilable: false,
       currencyId: null,
@@ -54,7 +68,13 @@ export function AccountForm({ initialData, accountGroups, parentAccounts, onSubm
   const handleFormSubmit = async (data: AccountFormData) => {
     setSubmitting(true);
     try {
-      await onSubmit(data);
+      // الخيار "— بدون —" يصل كنص فارغ فيحوّله zod إلى 0؛ 0 ليس معرّف حساب صالحًا
+      // فيرفضه الخادم ("Parent account not found") — نستبعده قبل الإرسال.
+      await onSubmit({
+        ...data,
+        parentId: data.parentId || undefined,
+        currencyId: data.currencyId || undefined,
+      });
       onSuccess?.();
     } catch (err) {
       handleApiError(err, setError);
@@ -86,6 +106,7 @@ export function AccountForm({ initialData, accountGroups, parentAccounts, onSubm
           <Select
             label="المجموعة"
             {...register('accountGroupId')}
+            disabled={lockGroup}
             options={accountGroups.map((g) => ({ value: String(g.id), label: g.name ?? '' }))}
             error={errors.accountGroupId?.message}
           />

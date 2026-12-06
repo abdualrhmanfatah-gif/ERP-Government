@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ReceiptVouchersClient, PaymentMethod, ReceiptVoucherStatus } from '../../../web-api-client';
 import { apiFetchFn } from '@/shared/api/http';
 
-const client = new ReceiptVouchersClient(undefined, apiFetchFn);
+const client = new ReceiptVouchersClient("", apiFetchFn);
 
 export function useEligibleVouchers(formType: 'Form47' | 'Form48') {
   const targetMethod = formType === 'Form47' ? PaymentMethod.Cash : PaymentMethod.Check;

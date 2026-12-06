@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Budgeting.Entities;
 
-public class BudgetItemMonthlyPlan : BaseAuditableEntity
+public class BudgetItemMonthlyPlan : BaseAuditableEntity<int>
 {
     public int BudgetItemId { get; set; }
     public int FiscalPeriodId { get; set; }

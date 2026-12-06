@@ -60,6 +60,9 @@ public class ItemConfiguration : IEntityTypeConfiguration<Item>
         builder.Property(e => e.RowVersion)
             .IsRowVersion();
 
+        builder.Property(e => e.IsStockManaged)
+            .HasDefaultValue(true);
+
         builder.HasIndex(e => e.Code)
             .IsUnique();
 

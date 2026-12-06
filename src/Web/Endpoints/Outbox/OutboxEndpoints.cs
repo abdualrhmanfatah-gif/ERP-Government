@@ -1,3 +1,5 @@
+using System.Globalization;
+using ERP_Government.Application.Common.Errors;
 using ERP_Government.Application.Common.Interfaces;
 using ERP_Government.Application.Common.Security;
 using ERP_Government.Domain.Common;
@@ -9,6 +11,15 @@ namespace ERP_Government.Web.Endpoint.Outbox;
 
 public class OutboxEndpoints : IEndpointGroup
 {
+    /// <summary>
+    /// Deliberately generic. <c>OutboxMessage.ErrorMessage</c> holds the raw
+    /// <c>ex.Message</c>, which for a <c>DbUpdateException</c> or a SQL timeout
+    /// embeds table, column, constraint, and connection detail. That text is
+    /// logged with the message id by <c>OutboxProcessorService</c> and stays
+    /// reachable by <c>TraceId</c>, but it is never returned here (FR-014i).
+    /// </summary>
+    private const string SafeFailureMessage = "تعذّر ترحيل الرسالة بعد استنفاد المحاولات. راجع سجل النظام باستخدام رمز التتبع.";
+
     public static string? RoutePrefix => "/api/outbox";
 
     public static void Map(RouteGroupBuilder groupBuilder)
@@ -49,7 +60,10 @@ public class OutboxEndpoints : IEndpointGroup
                 TypeName = m.TypeName,
                 AggregateId = m.AggregateId,
                 RetryCount = m.RetryCount,
-                ErrorMessage = m.ErrorMessage,
+                ErrorCode = ErrorCodes.Common.OutboxDeliveryFailed,
+                Message = SafeFailureMessage,
+                TraceId = m.Id.ToString(CultureInfo.InvariantCulture),
+                LastAttemptAt = m.LastAttemptAt,
                 CreatedAt = m.CreatedAt
             })
             .ToListAsync(cancellationToken);
@@ -104,6 +118,7 @@ public class OutboxEndpoints : IEndpointGroup
         message.RetryCount = 0;
         message.ErrorMessage = null;
         message.NextRetryAt = null;
+        message.LeaseExpiry = null;
 
         await context.SaveChangesAsync(cancellationToken);
 
@@ -127,7 +142,23 @@ public class FailedOutboxMessageDto
     public string TypeName { get; set; } = string.Empty;
     public string? AggregateId { get; set; }
     public int RetryCount { get; set; }
-    public string? ErrorMessage { get; set; }
+
+    /// <summary>Stable code for the failure. Never the raw exception text.</summary>
+    public string ErrorCode { get; set; } = string.Empty;
+
+    /// <summary>Safe Arabic message for the operator. Never the raw exception text.</summary>
+    public string Message { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The outbox message id, logged alongside the raw exception by
+    /// <c>OutboxProcessorService</c>. Quote this to a developer and the
+    /// exception can be found; the raw text itself is never returned (FR-014i).
+    /// </summary>
+    public string TraceId { get; set; } = string.Empty;
+
+    /// <summary>When the last attempt was claimed; null before the first attempt.</summary>
+    public DateTimeOffset? LastAttemptAt { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 }
 

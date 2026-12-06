@@ -10,7 +10,7 @@ import {
 import { apiFetchFn } from '@/shared/api/http';
 import { api } from '@/shared/api';
 
-const client = new EncumbrancesClient(undefined, apiFetchFn);
+const client = new EncumbrancesClient("", apiFetchFn);
 
 export function useEncumbrancesList(filters?: {
   budgetId?: number;
@@ -71,7 +71,7 @@ export const useReverseEncumbrance = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, ...data }: Record<string, unknown> & { id: number }) =>
-      client.reversePATCH2(id, new ReverseEncumbranceRequest(data)),
+      client.reversePATCH(id, new ReverseEncumbranceRequest(data)),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['encumbrances'] });
     },

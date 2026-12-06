@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Payments.Entities;
 
-public class Payment : BaseAuditableEntity
+public class Payment : BaseAuditableEntity<int>
 {
     public string PaymentNumber { get; set; } = string.Empty;
     public int PaymentOrderId { get; set; }

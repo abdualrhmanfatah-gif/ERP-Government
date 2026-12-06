@@ -1,74 +1,112 @@
+using ERP_Government.Application.Common.Interfaces;
 using ERP_Government.Application.Common.Models;
-using ERP_Government.Domain.Assets.Entities;
-using ERP_Government.Domain.Assets.Enums;
 using ERP_Government.Application.Common.Security;
-using Microsoft.EntityFrameworkCore;
+using ERP_Government.Domain.Assets.Enums;
 
 namespace ERP_Government.Application.Assets.Depreciation.Queries.GetDepreciationRuns;
 
+/// <summary>
+/// The depreciation runs list (contracts §3.8): paged, filterable by status, fiscal
+/// period, date range, and operation number, permission-gated by
+/// <c>AssetDepreciation.View</c> (FR-077).
+/// </summary>
 [Authorize(Policy = PermissionCodes.AssetDepreciationView)]
 public record GetDepreciationRunsQuery(
-    int? FiscalYearId = null,
-    string? Status = null,
+    string? Search = null,
+    AssetOperationStatus? Status = null,
+    int? FiscalPeriodId = null,
+    DateOnly? FromDate = null,
+    DateOnly? ToDate = null,
     int Page = 1,
-    int PageSize = 20) : IRequest<PaginatedList<DepreciationRunResponse>>;
+    int PageSize = 20) : IRequest<PaginatedList<DepreciationRunListResponse>>;
 
-public record DepreciationRunResponse(
-    int Id,
-    string RunNumber,
-    string FiscalYear,
-    int PeriodNumber,
-    DateOnly DepreciationDate,
-    int AssetsCount,
-    decimal TotalDepreciation,
-    string Status,
-    int? JournalEntryId,
-    string? MissedPeriodsPolicy);
+public record DepreciationRunListResponse(
+    int AssetOperationId,
+    string OperationNumber,
+    AssetOperationStatus Status,
+    DateOnly OperationDate,
+    int? FiscalPeriodId,
+    DateOnly PeriodFrom,
+    DateOnly PeriodTo,
+    MissedPeriodsPolicy? MissedPeriodsPolicy,
+    int ProcessedAssetCount,
+    int LineCount,
+    decimal TotalAmount,
+    byte[] RowVersion);
 
-public class GetDepreciationRunsQueryHandler(IApplicationDbContext context)
-    : IRequestHandler<GetDepreciationRunsQuery, PaginatedList<DepreciationRunResponse>>
+public class GetDepreciationRunsQueryHandler(
+    IApplicationDbContext context) : IRequestHandler<GetDepreciationRunsQuery, PaginatedList<DepreciationRunListResponse>>
 {
-    public async Task<PaginatedList<DepreciationRunResponse>> Handle(GetDepreciationRunsQuery request, CancellationToken ct)
+    public async Task<PaginatedList<DepreciationRunListResponse>> Handle(
+        GetDepreciationRunsQuery request, CancellationToken cancellationToken)
     {
-        IQueryable<AssetDepreciationRun> query = context.AssetDepreciationRuns
-            .Include(r => r.FiscalYear)
-            .Include(r => r.FiscalPeriod);
-        if (request.FiscalYearId.HasValue)
-            query = query.Where(r => r.FiscalYearId == request.FiscalYearId.Value);
-        if (!string.IsNullOrWhiteSpace(request.Status)
-            && Enum.TryParse<AssetDepreciationRunStatus>(request.Status, true, out var status))
-            query = query.Where(r => r.Status == status);
+        var page = Math.Max(request.Page, 1);
+        var pageSize = Math.Clamp(request.PageSize, 1, 100);
 
-        var totalCount = await query.CountAsync(ct);
-        var items = await query
-            .OrderByDescending(r => r.DepreciationDate)
-            .Skip((request.Page - 1) * request.PageSize)
-            .Take(request.PageSize)
-            .ToListAsync(ct);
+        var query =
+            from header in context.AssetDepreciationRuns
+            join operation in context.AssetOperations
+                on header.AssetOperationId equals operation.Id
+            where operation.OperationType == AssetOperationType.Depreciation
+            select new { header, operation };
 
-        var runIds = items.Select(r => r.Id).ToList();
-        var totals = await context.DepreciationScheduleLines
-            .Where(s => runIds.Contains(s.DepreciationRunId))
-            .GroupBy(s => s.DepreciationRunId)
-            .Select(g => new { RunId = g.Key, Total = g.Sum(s => s.Amount), Count = g.Count() })
-            .ToDictionaryAsync(x => x.RunId, x => (x.Total, x.Count), ct);
-
-        var responses = items.Select(r =>
+        if (!string.IsNullOrWhiteSpace(request.Search))
         {
-            var (total, count) = totals.GetValueOrDefault(r.Id);
-            return new DepreciationRunResponse(
-                r.Id,
-                r.RunNumber,
-                r.FiscalYear!.Name,
-                r.FiscalPeriod!.PeriodNumber,
-                r.DepreciationDate,
-                count,
-                total,
-                r.Status.ToString(),
-                r.JournalEntryId,
-                r.MissedPeriodsPolicy);
-        }).ToList();
+            var search = request.Search.Trim().ToLower();
+            query = query.Where(x => x.operation.OperationNumber.ToLower().Contains(search));
+        }
 
-        return new PaginatedList<DepreciationRunResponse>(responses, totalCount, request.Page, request.PageSize);
+        if (request.Status is { } status)
+            query = query.Where(x => x.operation.Status == status);
+
+        if (request.FiscalPeriodId is { } fiscalPeriodId)
+            query = query.Where(x => x.operation.FiscalPeriodId == fiscalPeriodId);
+
+        if (request.FromDate is { } fromDate)
+            query = query.Where(x => x.operation.OperationDate >= fromDate);
+
+        if (request.ToDate is { } toDate)
+            query = query.Where(x => x.operation.OperationDate <= toDate);
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var rows = await query
+            .OrderByDescending(x => x.operation.OperationDate)
+            .ThenByDescending(x => x.operation.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        // The aggregates are computed per page so the list never loads the run's
+        // lines into memory (FR-116) and the database keeps the arithmetic.
+        var items = new List<DepreciationRunListResponse>(rows.Count);
+        foreach (var row in rows)
+        {
+            var lines = context.AssetDepreciationLines
+                .Where(l => l.AssetOperationId == row.operation.Id);
+
+            var processedAssetCount = await lines
+                .Select(l => l.AssetId)
+                .Distinct()
+                .CountAsync(cancellationToken);
+            var lineCount = await lines.CountAsync(cancellationToken);
+            var totalAmount = await lines.SumAsync(l => l.Amount, cancellationToken);
+
+            items.Add(new DepreciationRunListResponse(
+                row.operation.Id,
+                row.operation.OperationNumber,
+                row.operation.Status,
+                row.operation.OperationDate,
+                row.operation.FiscalPeriodId,
+                row.header.PeriodFrom,
+                row.header.PeriodTo,
+                row.header.MissedPeriodsPolicy,
+                processedAssetCount,
+                lineCount,
+                totalAmount,
+                row.operation.RowVersion));
+        }
+
+        return new PaginatedList<DepreciationRunListResponse>(items, totalCount, page, pageSize);
     }
 }

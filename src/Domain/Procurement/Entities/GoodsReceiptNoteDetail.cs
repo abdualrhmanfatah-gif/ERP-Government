@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Procurement.Entities;
 
-public class GoodsReceiptNoteDetail : BaseAuditableEntity
+public class GoodsReceiptNoteDetail : BaseAuditableEntity<int>
 {
     public int GRNId { get; set; }
     public int PurchaseOrderDetailId { get; set; }

@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Security.Entities;
 
-public class UserSession : BaseEntity
+public class UserSession : BaseEntity<int>
 {
     public int UserId { get; set; }
     public string SessionTokenHash { get; set; } = string.Empty;

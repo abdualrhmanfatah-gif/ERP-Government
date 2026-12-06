@@ -3,6 +3,7 @@ using ERP_Government.Application.Common.Errors;
 using ERP_Government.Application.Common.Interfaces;
 using ERP_Government.Application.UnitTests.Accounting;
 using ERP_Government.Domain.Assets.Entities;
+using ERP_Government.Domain.Assets.Enums;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using NUnit.Framework;
@@ -36,41 +37,19 @@ public class UpdateAssetCommandTests
     }
 
     [Test]
-    public void Validator_AcquisitionTypeInvalid_ReturnsError()
-    {
-        var validator = new UpdateAssetCommandValidator();
-        var command = new UpdateAssetCommand(
-            Id: 1, Name: "طابعة HP", Description: null, AssetGroupId: 1,
-            LocationId: null, EmployeeId: null,
-            AssetTag: null, Barcode: null, SerialNumber: null, CurrencyId: 1, ExchangeRateId: null,
-            OriginalValue: 1500m, AcquisitionCost: null,
-            PurchaseDate: new DateOnly(2025, 1, 15), DepreciationStartDate: new DateOnly(2025, 2, 1),
-            AcquisitionType: "شراء", UsefulLifeYears: null, Notes: null, Status: null,
-            RowVersion: [1, 2, 3, 4, 5, 6, 7, 8]);
-
-        var result = validator.Validate(command);
-
-        result.IsValid.ShouldBeFalse();
-        result.Errors.ShouldContain(e => e.PropertyName == "AcquisitionType");
-    }
-
-    [Test]
     public async Task Handle_ValidCommand_ReturnsSuccess()
     {
         var existingAsset = new Asset
         {
-            Id = 1, Code = "AST-000001", Name = "طابعة HP", Status = "Draft",
-            AssetGroupId = 1, OriginalValue = 1500m,
-            PurchaseDate = new DateOnly(2025, 1, 15), RowVersion = [1, 2, 3, 4, 5, 6, 7, 8]
+            Id = 1, Code = "AST-000001", Name = "طابعة HP", Status = AssetAssetStatus.Draft,
+            AssetGroupId = 1, RowVersion = [1, 2, 3, 4, 5, 6, 7, 8]
         };
 
         var command = new UpdateAssetCommand(
             Id: 1, Name: "طابعة HP محدثة", Description: null, AssetGroupId: 1,
             LocationId: null, EmployeeId: null,
-            AssetTag: null, Barcode: null, SerialNumber: null, CurrencyId: 1, ExchangeRateId: null,
-            OriginalValue: 1500m, AcquisitionCost: null,
-            PurchaseDate: new DateOnly(2025, 1, 15), DepreciationStartDate: new DateOnly(2025, 2, 1),
-            AcquisitionType: "Purchase", UsefulLifeYears: null, Notes: null, Status: null,
+            AssetTag: null, Barcode: null, SerialNumber: null,
+            Condition: null, AvailableForUseDate: null, UsefulLifeYears: null, Notes: null,
             RowVersion: [1, 2, 3, 4, 5, 6, 7, 8]);
 
         SetupAssetsWithFindAsync(existingAsset);
@@ -88,10 +67,8 @@ public class UpdateAssetCommandTests
         var command = new UpdateAssetCommand(
             Id: 999, Name: "طابعة HP", Description: null, AssetGroupId: 1,
             LocationId: null, EmployeeId: null,
-            AssetTag: null, Barcode: null, SerialNumber: null, CurrencyId: 1, ExchangeRateId: null,
-            OriginalValue: 1500m, AcquisitionCost: null,
-            PurchaseDate: new DateOnly(2025, 1, 15), DepreciationStartDate: new DateOnly(2025, 2, 1),
-            AcquisitionType: "Purchase", UsefulLifeYears: null, Notes: null, Status: null,
+            AssetTag: null, Barcode: null, SerialNumber: null,
+            Condition: null, AvailableForUseDate: null, UsefulLifeYears: null, Notes: null,
             RowVersion: [1, 2, 3, 4, 5, 6, 7, 8]);
 
         _contextMock.Setup(c => c.Assets).Returns(new List<Asset>().AsQueryable().BuildMockForAsync().Object);
@@ -103,50 +80,19 @@ public class UpdateAssetCommandTests
     }
 
     [Test]
-    public async Task Handle_EditOriginalValueOnActiveAsset_ReturnsFieldLockedFailure()
-    {
-        var existingAsset = new Asset
-        {
-            Id = 1, Code = "AST-000001", Name = "طابعة HP", Status = "Active",
-            AssetGroupId = 1, OriginalValue = 1500m,
-            PurchaseDate = new DateOnly(2025, 1, 15), RowVersion = [1, 2, 3, 4, 5, 6, 7, 8]
-        };
-
-        var command = new UpdateAssetCommand(
-            Id: 1, Name: "طابعة HP", Description: null, AssetGroupId: 1,
-            LocationId: null, EmployeeId: null,
-            AssetTag: null, Barcode: null, SerialNumber: null, CurrencyId: 1, ExchangeRateId: null,
-            OriginalValue: 2000m, AcquisitionCost: null,
-            PurchaseDate: new DateOnly(2025, 1, 15), DepreciationStartDate: new DateOnly(2025, 2, 1),
-            AcquisitionType: "Purchase", UsefulLifeYears: null, Notes: null, Status: null,
-            RowVersion: [1, 2, 3, 4, 5, 6, 7, 8]);
-
-        SetupAssetsWithFindAsync(existingAsset);
-        _contextMock.Setup(c => c.AssetGroups).Returns(new List<AssetGroup> { new() { Id = 1 } }.AsQueryable().BuildMockForAsync().Object);
-
-        var result = await _handler.Handle(command, CancellationToken.None);
-
-        result.Succeeded.ShouldBeFalse();
-        result.Code.ShouldBe(ErrorCodes.Assets.FieldLockedAfterActivation);
-    }
-
-    [Test]
     public async Task Handle_EditAssetGroupOnActiveAsset_ReturnsFieldLockedFailure()
     {
         var existingAsset = new Asset
         {
-            Id = 1, Code = "AST-000001", Name = "طابعة HP", Status = "Active",
-            AssetGroupId = 1, OriginalValue = 1500m,
-            PurchaseDate = new DateOnly(2025, 1, 15), RowVersion = [1, 2, 3, 4, 5, 6, 7, 8]
+            Id = 1, Code = "AST-000001", Name = "Printer HP", Status = AssetAssetStatus.Active,
+            AssetGroupId = 1, RowVersion = [1, 2, 3, 4, 5, 6, 7, 8]
         };
 
         var command = new UpdateAssetCommand(
-            Id: 1, Name: "طابعة HP", Description: null, AssetGroupId: 2,
+            Id: 1, Name: "Printer HP", Description: null, AssetGroupId: 2,
             LocationId: null, EmployeeId: null,
-            AssetTag: null, Barcode: null, SerialNumber: null, CurrencyId: 1, ExchangeRateId: null,
-            OriginalValue: 1500m, AcquisitionCost: null,
-            PurchaseDate: new DateOnly(2025, 1, 15), DepreciationStartDate: new DateOnly(2025, 2, 1),
-            AcquisitionType: "Purchase", UsefulLifeYears: null, Notes: null, Status: null,
+            AssetTag: null, Barcode: null, SerialNumber: null,
+            Condition: null, AvailableForUseDate: null, UsefulLifeYears: null, Notes: null,
             RowVersion: [1, 2, 3, 4, 5, 6, 7, 8]);
 
         SetupAssetsWithFindAsync(existingAsset);
@@ -163,18 +109,15 @@ public class UpdateAssetCommandTests
     {
         var existingAsset = new Asset
         {
-            Id = 1, Code = "AST-000001", Name = "طابعة HP", Status = "Draft",
-            AssetGroupId = 1, OriginalValue = 1500m,
-            PurchaseDate = new DateOnly(2025, 1, 15), RowVersion = [1, 2, 3, 4, 5, 6, 7, 8]
+            Id = 1, Code = "AST-000001", Name = "طابعة HP", Status = AssetAssetStatus.Draft,
+            AssetGroupId = 1, RowVersion = [1, 2, 3, 4, 5, 6, 7, 8]
         };
 
         var command = new UpdateAssetCommand(
             Id: 1, Name: "طابعة HP", Description: null, AssetGroupId: 1,
             LocationId: null, EmployeeId: null,
-            AssetTag: "TAG-EXISTING", Barcode: null, SerialNumber: null, CurrencyId: 1, ExchangeRateId: null,
-            OriginalValue: 1500m, AcquisitionCost: null,
-            PurchaseDate: new DateOnly(2025, 1, 15), DepreciationStartDate: new DateOnly(2025, 2, 1),
-            AcquisitionType: "Purchase", UsefulLifeYears: null, Notes: null, Status: null,
+            AssetTag: "TAG-EXISTING", Barcode: null, SerialNumber: null,
+            Condition: null, AvailableForUseDate: null, UsefulLifeYears: null, Notes: null,
             RowVersion: [1, 2, 3, 4, 5, 6, 7, 8]);
 
         SetupAssetsWithFindAsync(existingAsset, new Asset { Id = 2, AssetTag = "TAG-EXISTING" });
@@ -187,79 +130,19 @@ public class UpdateAssetCommandTests
     }
 
     [Test]
-    public async Task Handle_InvalidStatusTransition_ReturnsFailure()
-    {
-        var existingAsset = new Asset
-        {
-            Id = 1, Code = "AST-000001", Name = "طابعة HP", Status = "Draft",
-            AssetGroupId = 1, OriginalValue = 1500m,
-            PurchaseDate = new DateOnly(2025, 1, 15), RowVersion = [1, 2, 3, 4, 5, 6, 7, 8]
-        };
-
-        var command = new UpdateAssetCommand(
-            Id: 1, Name: "طابعة HP", Description: null, AssetGroupId: 1,
-            LocationId: null, EmployeeId: null,
-            AssetTag: null, Barcode: null, SerialNumber: null, CurrencyId: 1, ExchangeRateId: null,
-            OriginalValue: 1500m, AcquisitionCost: null,
-            PurchaseDate: new DateOnly(2025, 1, 15), DepreciationStartDate: new DateOnly(2025, 2, 1),
-            AcquisitionType: "Purchase", UsefulLifeYears: null, Notes: null, Status: "Disposed",
-            RowVersion: [1, 2, 3, 4, 5, 6, 7, 8]);
-
-        SetupAssetsWithFindAsync(existingAsset);
-        _contextMock.Setup(c => c.AssetGroups).Returns(new List<AssetGroup> { new() { Id = 1 } }.AsQueryable().BuildMockForAsync().Object);
-
-        var result = await _handler.Handle(command, CancellationToken.None);
-
-        result.Succeeded.ShouldBeFalse();
-        result.Code.ShouldBe(ErrorCodes.Assets.InvalidStatusTransition);
-    }
-
-    [Test]
-    public async Task Handle_ValidStatusTransition_ReturnsSuccess()
-    {
-        var existingAsset = new Asset
-        {
-            Id = 1, Code = "AST-000001", Name = "طابعة HP", Status = "Draft",
-            AssetGroupId = 1, OriginalValue = 1500m,
-            PurchaseDate = new DateOnly(2025, 1, 15), RowVersion = [1, 2, 3, 4, 5, 6, 7, 8]
-        };
-
-        var command = new UpdateAssetCommand(
-            Id: 1, Name: "طابعة HP", Description: null, AssetGroupId: 1,
-            LocationId: null, EmployeeId: null,
-            AssetTag: null, Barcode: null, SerialNumber: null, CurrencyId: 1, ExchangeRateId: null,
-            OriginalValue: 1500m, AcquisitionCost: null,
-            PurchaseDate: new DateOnly(2025, 1, 15), DepreciationStartDate: new DateOnly(2025, 2, 1),
-            AcquisitionType: "Purchase", UsefulLifeYears: null, Notes: null, Status: "Active",
-            RowVersion: [1, 2, 3, 4, 5, 6, 7, 8]);
-
-        SetupAssetsWithFindAsync(existingAsset);
-        _contextMock.Setup(c => c.AssetGroups).Returns(new List<AssetGroup> { new() { Id = 1 } }.AsQueryable().BuildMockForAsync().Object);
-        _contextMock.Setup(c => c.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
-
-        var result = await _handler.Handle(command, CancellationToken.None);
-
-        result.Succeeded.ShouldBeTrue();
-        existingAsset.Status.ShouldBe("Active");
-    }
-
-    [Test]
     public async Task Handle_ChangedToUnknownLocation_ReturnsLocationNotFound()
     {
         var existingAsset = new Asset
         {
-            Id = 1, Code = "AST-000001", Name = "طابعة HP", Status = "Draft",
-            AssetGroupId = 1, LocationId = null, OriginalValue = 1500m,
-            PurchaseDate = new DateOnly(2025, 1, 15), RowVersion = [1, 2, 3, 4, 5, 6, 7, 8]
+            Id = 1, Code = "AST-000001", Name = "طابعة HP", Status = AssetAssetStatus.Draft,
+            AssetGroupId = 1, LocationId = null, RowVersion = [1, 2, 3, 4, 5, 6, 7, 8]
         };
 
         var command = new UpdateAssetCommand(
             Id: 1, Name: "طابعة HP", Description: null, AssetGroupId: 1,
             LocationId: 999, EmployeeId: null,
-            AssetTag: null, Barcode: null, SerialNumber: null, CurrencyId: 1, ExchangeRateId: null,
-            OriginalValue: 1500m, AcquisitionCost: null,
-            PurchaseDate: new DateOnly(2025, 1, 15), DepreciationStartDate: new DateOnly(2025, 2, 1),
-            AcquisitionType: "Purchase", UsefulLifeYears: null, Notes: null, Status: null,
+            AssetTag: null, Barcode: null, SerialNumber: null,
+            Condition: null, AvailableForUseDate: null, UsefulLifeYears: null, Notes: null,
             RowVersion: [1, 2, 3, 4, 5, 6, 7, 8]);
 
         var assetsMock = new List<Asset> { existingAsset }.AsQueryable().BuildMockForAsync();

@@ -17,7 +17,7 @@ export function PaymentOrderCreatePage() {
 
   return (
     <Page
-      title="أمر دفع جديد"
+      title="أمر صرف جديد"
       maxWidth="lg"
       actions={
         <Button variant="ghost" size="icon" onClick={() => navigate(-1)} aria-label="العودة">

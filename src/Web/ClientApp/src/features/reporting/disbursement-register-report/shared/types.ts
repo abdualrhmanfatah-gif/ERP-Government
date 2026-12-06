@@ -28,6 +28,6 @@ export const statusLabels: Record<string, string> = {
   Draft: 'مسودة',
   Submitted: 'مُقدّم',
   Approved: 'معتمد',
-  Paid: 'مدفوع',
+  Paid: 'مصروف',
   Rejected: 'مرفوض',
 };

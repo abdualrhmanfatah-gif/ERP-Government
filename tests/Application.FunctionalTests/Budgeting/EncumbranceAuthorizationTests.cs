@@ -40,10 +40,19 @@ public class EncumbranceAuthorizationTests : TestBase
         await TestApp.AddAsync(item);
         _budgetItemId = item.Id;
 
+        var allocation = new BudgetItemAllocation
+        {
+            BudgetId = _budgetId,
+            BudgetItemId = _budgetItemId,
+            ProposedAmount = 50000m,
+            ApprovedAmount = 50000m
+        };
+        await TestApp.AddAsync(allocation);
+
         var txResult = await TestApp.SendAsync(new CreateBudgetTransactionCommand(
-            _budgetId, BudgetTransactionType.InitialAppropriation,
-            DateOnly.FromDateTime(DateTime.UtcNow), "PO", 1, "Seed appropriation",
-            [new BudgetTransactionLineRequest(_budgetItemId, TransactionDirection.Increase, 50000m, null)]));
+            allocation.Id, BudgetTransactionType.InitialAppropriation,
+            DateOnly.FromDateTime(DateTime.UtcNow), 50000m, TransactionDirection.Increase,
+            "PO", 1, "Seed appropriation"));
         txResult.Succeeded.ShouldBeTrue();
 
         var tx = await TestApp.FindAsync<BudgetTransaction>(txResult.Value);

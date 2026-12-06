@@ -11,7 +11,7 @@ import {
 } from '../../../web-api-client';
 import { apiFetchFn } from '@/shared/api/http';
 
-const client = new ReceiptVouchersClient(undefined, apiFetchFn);
+const client = new ReceiptVouchersClient("", apiFetchFn);
 
 export function useReceiptVouchers(filters?: {
   collectionOrderId?: number;

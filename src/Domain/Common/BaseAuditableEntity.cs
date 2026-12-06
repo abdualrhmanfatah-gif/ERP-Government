@@ -1,6 +1,6 @@
 ﻿namespace ERP_Government.Domain.Common;
 
-public abstract class BaseAuditableEntity : BaseEntity
+public abstract class BaseAuditableEntity<TKey> : BaseEntity<TKey>, IAuditableEntity
 {
     public DateTimeOffset Created { get; set; }
 

@@ -26,6 +26,11 @@ public class BudgetItemMonthlyPlanConfiguration : IEntityTypeConfiguration<Budge
 
         builder.HasIndex(e => e.BudgetItemId);
 
+        builder.HasOne(e => e.BudgetItem)
+            .WithMany()
+            .HasForeignKey(e => e.BudgetItemId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.Ignore(e => e.DomainEvents);
     }
 }

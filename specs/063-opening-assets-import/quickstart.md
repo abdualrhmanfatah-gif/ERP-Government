@@ -1,38 +1,96 @@
-# Quickstart: إدخال الأصول الافتتاحية (063-opening-assets-import)
+# Quickstart: الأصول الافتتاحية ومجمع الإهلاك المشتق (063-opening-assets-import)
 
-Validation guide — proves the feature end-to-end. Implementation bodies live in `tasks.md`/code, not here.
+دليل تشغيل وتحقق من الصيغة النهائية. لا يحتوي كود تنفيذ — التفاصيل في [data-model.md](data-model.md) و[contracts/api.md](contracts/api.md).
 
 ## Prerequisites
 
-- Docker running; `dotnet build` clean; local DB migrated + seeded (FY 2026 open, period 1 unlocked).
-- User with `AssetDepreciation.Import` (+ journal submit/approve/post) permissions.
-- Regenerated API client after contract changes (see contracts/api.md).
+- Docker يعمل (Aspire يشغّل SQL Server في حاوية).
+- SDK .NET 10 وحزم الواجهة مثبتة (`npm install` في `src/Web/ClientApp` إن لزم).
+- قاعدة محلية قابلة للإتلاف فقط (بيانات التطوير الحالية مخصصة للإتلاف وفق DEP-032).
 
-## Scenario 1 — دفعة يدوية كاملة (المثال القياسي)
+## Run
 
-1. `POST /import/preview` with 3 items: A (100,000 / opening 40,000), B (50,000 / opening 0), C (30,000 / opening 30,000 = fully depreciated).
-   Expect: totals `{ 180,000 / 70,000 / 110,000 }`, no row errors.
-2. `POST /import` → Expect: `runNumber = DEP-######`, 3 Draft assets, 3 opening lines (`Amount = 0`, `Method = OpeningBalance`).
-3. `POST /{id}/post` → journal `Submit → Approve → Post`.
-   Expect: balanced `Opening` entry (debits 180,000 = credits 70,000 + 110,000); run `Posted`; assets `Active`; `LastDepreciationDate = OpeningDate`.
-4. Open asset A detail → Expect: accumulated 40,000, current value 60,000.
-5. Run next periodic depreciation including A → Expect first periodic amount computed from base 40,000 (e.g. 2,000); valuation becomes 42,000 / 58,000.
-6. Asset C never appears in periodic runs (ineligible, still `Active`).
+```powershell
+dotnet run --project src\AppHost    # SQL Server container + Web API + frontend (Vite)
+```
 
-## Scenario 2 — ملف بأخطاء
+واجهة القبول/التحقق النهائي:
 
-1. `GET /import/template`, fill 5 rows with 2 errors (negative opening; `OpeningDate < DepreciationStartDate`).
-2. `POST /import/file/preview` → Expect: both errors reported with row + field, in Arabic; nothing persisted.
-3. Fix, re-preview clean, `POST /import` → saved once (no duplicates on retry).
+```powershell
+dotnet build
+dotnet test tests\Application.UnitTests
+dotnet test tests\Application.FunctionalTests        # Docker مطلوب
+dotnet test tests\Web.AcceptanceTests                # Playwright + رحلة الواجهة
+```
 
-## Scenario 3 — منع التكرار والتعارض
+بعد أي تغيير في نقاط النهاية (سلسلة توليد متتالية):
 
-1. Re-import an asset that already has an opening balance → Expect rejection (stable error code).
-2. Periodic run in the same fiscal period as the opening run → Expect both runs coexist (opening + periodic), each asset with ≤ 2 lines.
+```powershell
+dotnet build src\Web\Web.csproj -p:OpenApiGenerateDocumentsOnBuild=true
+npm run generate-api          # من src\Web\ClientApp
+npm run lint
+npm run design:check
+```
 
-## Regression gates
+## Scenario 1 — القيمة المشتقة (FR-002..FR-005، SC-001)
 
-- `dotnet build` clean (warnings are errors).
-- `dotnet test tests/Application.UnitTests` — valuation math (first-line-only opening, `asOfDate`, draft exclusion).
-- Functional tests (Docker) — full lifecycle incl. balanced entry, posting-gate rejections, idempotent retry.
-- `npm run lint` in `ClientApp`; RTL + light/dark verified on the import screen.
+1. أنشئ دفعة افتتاحية لأصل بقيمة 100,000 ورصيد افتتاحي 40,000 (`OpeningDate` داخل الفترة المختارة).
+2. أنشئ القيد ثم أكمل الإرسال/الموافقة/الترحيل.
+3. **النتيجة المتوقعة**: مجمع الإهلاك = 40,000، صافي القيمة = 60,000 في بطاقة الأصل وقائمته وسجل الإهلاك.
+4. نفّذ/حاكِ إهلاكاً دورياً مرحّلاً بمبلغ 2,000.
+5. **النتيجة المتوقعة**: المجمع = 42,000 والصافي = 58,000؛ ولا ظهور لأي عمود مخزّن في `Assets`.
+6. أعد قراءة التقييم بتاريخ اعتبار قبل `OpeningDate` ⇒ المجمع 0.
+
+## Scenario 2 — دفعة يدوية كاملة (FR-007..FR-016، FR-021، SC-002..SC-004)
+
+1. افتح `/assets/opening-assets/import`، أدخل رأس الدفعة وصفّين صحيحين (لكل صف وسم أو باركود أو رقم تسلسلي).
+2. اطلب المعاينة ⇒ إجماليات وقيم مشتقة مطابقة، و`validRows = 2`.
+3. احفظ الدفعة ⇒ أصول بحالة مسودة + سطر افتتاحي لكل أصل (`Amount = 0`, `Method = OpeningBalance`)، بلا قيد بعد.
+4. عدّل صفاً وأضف ثالثاً وأعد المعاينة والحفظ ⇒ تحديث ذري بالقواعد نفسها.
+5. من التفاصيل اضغط «إنشاء القيد الافتتاحي» ⇒ حالة الدفعة `Posting` ثم مسودة قيد بنوع Opening.
+6. أكمل الإرسال/الموافقة/الترحيل من شاشات المحاسبة.
+7. **النتيجة المتوقعة**: الدفعة `Posted`، الأصول `Active`، قيد متوازن: مدين 100,000 (تكلفة) / دائن 40,000 (مجمع) / دائن 60,000 (2822) لكل مجموعة عملة، وبلا أي مصروف إهلاك.
+8. أول دورة إهلاك دورية تالية تحتسب من الرصيد الافتتاحي الصحيح.
+
+## Scenario 3 — الرفض والتحققات (FR-011، FR-012، FR-016، FR-031، SC-008)
+
+| المحاولة | المتوقع |
+|----------|---------|
+| رصيد سالب أو > `OriginalValue − ResidualValue` | رفض الصف برمز `Assets.InvalidOpeningBalance` ورسالة عربية تحدد الصف/الحقل |
+| `OpeningDate` قبل `DepreciationStartDate` أو خارج الفترة | رفض الصف/الرأس |
+| صف بلا وسم/باركود/رقم تسلسلي | رفض برمز `Assets.OpeningAssetIdentifierRequired` |
+| تكرار مطبَّع (مسافات/حالة أحرف) داخل الدفعة أو مع أصل قائم | رفض برمز `Assets.DuplicateAssetIdentifier` |
+| تعديل/حذف بعد إنشاء القيد | رفض برمز `Assets.OpeningBatchLocked` |
+| حفظ بمعاينة قديمة أو نقر متكرر | رفض برمز `Assets.OpeningPreviewStale` بلا حفظ/لا تكرار (SC-008) |
+| فترة لا تنتمي للسنة أو `OpeningDate` خارج حدودها | رفض برمز `Assets.OpeningPeriodInvalid` |
+| دفعة كلها صفرية بعد التجميع | رفض إنشاء القيد برمز `Assets.OpeningBatchZeroValue` |
+| تفعيل/تعديل أصل افتتاحي من الشاشة العادية قبل الترحيل | رفض برمز `Assets.OpeningAssetLocked` |
+| محاولة عكس قيد افتتاحي مرحّل | رفض برمز `Assets.OpeningEntryReversalNotAllowed` |
+| ترحيل بفترة مقفلة/حساب غير قابل للترحيل | رفض برمز مستقر بلا أثر جزئي |
+
+## Scenario 4 — العملات والقيد المتوازن (FR-019، SC-003)
+
+1. أدرج أصلين بعملتين مختلفتين في دفعة واحدة (سعر صرف صالح على `OpeningDate`).
+2. أنشئ القيد وأكمل ترحيله.
+3. **النتيجة المتوقعة**: السطور تحمل العملات والأسعار، والتوازن بالعملة الأساس 100%، ولا يظهر الاختلاف بسبب أسعار الصرف.
+
+## Scenario 5 — استيراد ملف (P2) (FR-030، SC-005)
+
+1. نزّل القالب من `/import/template`.
+2. ارفع ملفاً صحيحاً (100 سطر) ⇒ معاينة بالإجماليات ثم حفظ دفعة واحدة.
+3. ارفع ملفاً بأخطاء ⇒ عرض كل الأخطاء (صف/حقل) والصفوف المحلّلة `parsedItems` قبل أي حفظ، وتصحيحها لا يستلزم إعادة الصفوف الصحيحة.
+
+## Scenario 6 — إعادة المحاولة والاسترداد (FR-033، SC-008)
+
+1. أوقف/أعد تشغيل المعالجة بعد «إنشاء القيد الافتتاحي» (محاكاة انقطاع تسليم outbox).
+2. **النتيجة المتوقعة**: إعادة الطلب idempotent ولا قيد ثانٍ لنفس الدفعة (ربط `JournalEntryId`/وسم `AssetDepreciationRunId`).
+3. ألغِ قيد الدفعة قبل ترحيله من شاشات المحاسبة ثم أعد «إنشاء القيد الافتتاحي».
+4. **النتيجة المتوقعة**: تعود الدفعة إلى `Draft` ثم تُنشأ مسودة قيد جديدة، دون بقاء دفعة عالقة.
+5. حاول عكس قيد افتتاحي مرحّل ⇒ رفض برمز `Assets.OpeningEntryReversalNotAllowed`.
+
+## Definition of Done (مختصر)
+
+- `dotnet build` نظيف، والاختبارات الوحدوية والوظيفية والقبول تعمل.
+- OpenAPI وعميل TypeScript مُولَّدان ومُلتزمان؛ `npm run lint` و`design:check` يمران.
+- أساس المخطط الجديد (`RunKind` + الفهارس) مُعاد تأسيسه محلياً في `InitialCreate`، ولا تحرير يدوي لملفات `Migrations`/`Designer`/`ModelSnapshot`.
+- تحديث `tasks.md` وعلّم المهام المكتملة؛ تعديلات DEP-032 (نوع الدورة، نطاق الملف، الأمر المنظومي، الاسترداد ومنع العكس) ممثّلة في الكود.

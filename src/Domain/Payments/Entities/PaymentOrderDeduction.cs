@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Payments.Entities;
 
-public class PaymentOrderDeduction : BaseAuditableEntity
+public class PaymentOrderDeduction : BaseAuditableEntity<int>
 {
     public int PaymentOrderId { get; set; }
     public int LineNumber { get; set; }

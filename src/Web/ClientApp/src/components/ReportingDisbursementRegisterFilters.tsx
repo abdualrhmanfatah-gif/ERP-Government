@@ -13,7 +13,7 @@ const statusOptions = [
   { value: 'Draft', label: 'مسودة' },
   { value: 'Submitted', label: 'مُقدّم' },
   { value: 'Approved', label: 'معتمد' },
-  { value: 'Paid', label: 'مدفوع' },
+  { value: 'Paid', label: 'مصروف' },
   { value: 'Rejected', label: 'مرفوض' },
 ];
 

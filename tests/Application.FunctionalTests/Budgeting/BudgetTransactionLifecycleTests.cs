@@ -18,6 +18,8 @@ public class BudgetTransactionLifecycleTests : TestBase
     private int _budgetId;
     private int _budgetItemId1;
     private int _budgetItemId2;
+    private int _allocationId1;
+    private int _allocationId2;
 
     [SetUp]
     public async Task SeedTestData()
@@ -50,18 +52,35 @@ public class BudgetTransactionLifecycleTests : TestBase
         };
         await TestApp.AddAsync(item2);
         _budgetItemId2 = item2.Id;
+
+        var allocation1 = new BudgetItemAllocation
+        {
+            BudgetId = _budgetId,
+            BudgetItemId = item1.Id,
+            ProposedAmount = 50000m,
+            ApprovedAmount = 50000m
+        };
+        await TestApp.AddAsync(allocation1);
+        _allocationId1 = allocation1.Id;
+
+        var allocation2 = new BudgetItemAllocation
+        {
+            BudgetId = _budgetId,
+            BudgetItemId = item2.Id,
+            ProposedAmount = 30000m,
+            ApprovedAmount = 30000m
+        };
+        await TestApp.AddAsync(allocation2);
+        _allocationId2 = allocation2.Id;
     }
 
     [Test]
     public async Task FullLifecycle_DraftToPosted_ShouldCompleteWithTimestamps()
     {
         var createResult = await TestApp.SendAsync(new CreateBudgetTransactionCommand(
-            _budgetId, BudgetTransactionType.InitialAppropriation,
-            DateOnly.FromDateTime(DateTime.UtcNow), "PO", 1, "Initial appropriation",
-            [
-                new BudgetTransactionLineRequest(_budgetItemId1, TransactionDirection.Increase, 50000m, "Line 1"),
-                new BudgetTransactionLineRequest(_budgetItemId2, TransactionDirection.Increase, 30000m, "Line 2")
-            ]));
+            _allocationId1, BudgetTransactionType.InitialAppropriation,
+            DateOnly.FromDateTime(DateTime.UtcNow), 50000m, TransactionDirection.Increase,
+            "PO", 1, "Initial appropriation"));
         createResult.Succeeded.ShouldBeTrue();
         var transactionId = createResult.Value;
 
@@ -100,11 +119,9 @@ public class BudgetTransactionLifecycleTests : TestBase
     public async Task FullLifecycle_ShouldCreateApprovalHistoryForEachTransition()
     {
         var createResult = await TestApp.SendAsync(new CreateBudgetTransactionCommand(
-            _budgetId, BudgetTransactionType.InitialAppropriation,
-            DateOnly.FromDateTime(DateTime.UtcNow), null, null, "Approval history test",
-            [
-                new BudgetTransactionLineRequest(_budgetItemId1, TransactionDirection.Increase, 10000m, null)
-            ]));
+            _allocationId1, BudgetTransactionType.InitialAppropriation,
+            DateOnly.FromDateTime(DateTime.UtcNow), 10000m, TransactionDirection.Increase,
+            null, null, "Approval history test"));
         createResult.Succeeded.ShouldBeTrue();
         var transactionId = createResult.Value;
 
@@ -133,11 +150,9 @@ public class BudgetTransactionLifecycleTests : TestBase
     public async Task Cancel_FromSubmitted_ShouldTransitionToRejected()
     {
         var createResult = await TestApp.SendAsync(new CreateBudgetTransactionCommand(
-            _budgetId, BudgetTransactionType.InitialAppropriation,
-            DateOnly.FromDateTime(DateTime.UtcNow), null, null, "Cancel test",
-            [
-                new BudgetTransactionLineRequest(_budgetItemId1, TransactionDirection.Increase, 5000m, null)
-            ]));
+            _allocationId1, BudgetTransactionType.InitialAppropriation,
+            DateOnly.FromDateTime(DateTime.UtcNow), 5000m, TransactionDirection.Increase,
+            null, null, "Cancel test"));
         createResult.Succeeded.ShouldBeTrue();
         var transactionId = createResult.Value;
 
@@ -165,11 +180,9 @@ public class BudgetTransactionLifecycleTests : TestBase
     public async Task Post_ShouldGenerateTransactionNumber()
     {
         var createResult = await TestApp.SendAsync(new CreateBudgetTransactionCommand(
-            _budgetId, BudgetTransactionType.InitialAppropriation,
-            DateOnly.FromDateTime(DateTime.UtcNow), null, null, "Number test",
-            [
-                new BudgetTransactionLineRequest(_budgetItemId1, TransactionDirection.Increase, 1000m, null)
-            ]));
+            _allocationId1, BudgetTransactionType.InitialAppropriation,
+            DateOnly.FromDateTime(DateTime.UtcNow), 1000m, TransactionDirection.Increase,
+            null, null, "Number test"));
         createResult.Succeeded.ShouldBeTrue();
         var transactionId = createResult.Value;
 

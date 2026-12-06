@@ -15,7 +15,7 @@ const paymentStatusLabels: Record<string, string> = {
   Draft: 'مسودة',
   Submitted: 'مُقدّم',
   Approved: 'معتمد',
-  Paid: 'مدفوع',
+  Paid: 'مصروف',
   Rejected: 'مرفوض',
 };
 
@@ -49,16 +49,16 @@ export function ReportingDisbursementRegisterDetail({
             <div><span className="text-muted-foreground">الحالة:</span> <Badge variant="outline">{paymentStatusLabels[detail.status ?? ''] ?? detail.status}</Badge></div>
             <div><span className="text-muted-foreground">الصندوق:</span> {detail.fundCode ?? '—'}</div>
             {detail.approverName && <div><span className="text-muted-foreground">المعتمد:</span> {detail.approverName}</div>}
-            {detail.paidAt && <div><span className="text-muted-foreground">تاريخ الدفع:</span> {new Date(detail.paidAt).toLocaleDateString('ar-YE')}</div>}
+            {detail.paidAt && <div><span className="text-muted-foreground">تاريخ الصرف:</span> {new Date(detail.paidAt).toLocaleDateString('ar-YE')}</div>}
           </div>
-          <h4 className="mb-2 text-sm font-medium">المدفوعات</h4>
+          <h4 className="mb-2 text-sm font-medium">المصروفات</h4>
           {!detail.payments || detail.payments.length === 0 ? (
-            <EmptyState message="لا توجد مدفوعات لهذا الأمر" />
+            <EmptyState message="لا توجد مصروفات لهذا الأمر" />
           ) : (
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b text-start">
-                  <th scope="col" className="py-2 text-start font-medium">رقم الدفعة</th>
+                  <th scope="col" className="py-2 text-start font-medium">رقم المصروف</th>
                   <th scope="col" className="py-2 text-start font-medium">التاريخ</th>
                   <th scope="col" className="py-2 text-start font-medium">المبلغ</th>
                   <th scope="col" className="py-2 text-start font-medium">الحالة</th>

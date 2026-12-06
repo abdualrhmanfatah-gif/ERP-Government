@@ -40,10 +40,19 @@ public class EncumbranceReversalTests : TestBase
         await TestApp.AddAsync(item);
         _budgetItemId = item.Id;
 
+        var allocation = new BudgetItemAllocation
+        {
+            BudgetId = _budgetId,
+            BudgetItemId = _budgetItemId,
+            ProposedAmount = 100000m,
+            ApprovedAmount = 100000m
+        };
+        await TestApp.AddAsync(allocation);
+
         var txResult = await TestApp.SendAsync(new CreateBudgetTransactionCommand(
-            _budgetId, BudgetTransactionType.InitialAppropriation,
-            DateOnly.FromDateTime(DateTime.UtcNow), "PO", 1, "Seed appropriation",
-            [new BudgetTransactionLineRequest(_budgetItemId, TransactionDirection.Increase, 100000m, null)]));
+            allocation.Id, BudgetTransactionType.InitialAppropriation,
+            DateOnly.FromDateTime(DateTime.UtcNow), 100000m, TransactionDirection.Increase,
+            "PO", 1, "Seed appropriation"));
         txResult.Succeeded.ShouldBeTrue();
 
         var tx = await TestApp.FindAsync<BudgetTransaction>(txResult.Value);

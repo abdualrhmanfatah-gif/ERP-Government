@@ -171,7 +171,7 @@ export function PaymentOrderForm({
   });
 
   const allocationDetailId = isDetail && initialData?.budgetItemAllocationId ? initialData.budgetItemAllocationId : 0;
-  const allocationClient = useMemo(() => new BudgetItemAllocationsClient(undefined, apiFetchFn), []);
+  const allocationClient = useMemo(() => new BudgetItemAllocationsClient("", apiFetchFn), []);
   const { data: allocationDetail } = useQuery({
     queryKey: ['payment-order-allocation-detail', allocationDetailId],
     queryFn: () => allocationClient.budgetItemAllocationsGET(allocationDetailId),
@@ -326,7 +326,7 @@ export function PaymentOrderForm({
             description: d.description,
           })),
         } as Record<string, unknown>);
-        notify({ type: 'success', title: 'تم إنشاء أمر الدفع بنجاح' });
+        notify({ type: 'success', title: 'تم إنشاء أمر الصرف بنجاح' });
         onSaved?.();
       }
     } catch (err: unknown) {
@@ -341,7 +341,7 @@ export function PaymentOrderForm({
     <form
       id={isDetail ? 'payment-order-detail-form' : 'payment-order-form'}
       onSubmit={handleSubmit(onSubmit)}
-      aria-label={isDetail ? 'تفاصيل أمر الدفع' : 'إنشاء أمر دفع'}
+      aria-label={isDetail ? 'تفاصيل أمر الصرف' : 'إنشاء أمر صرف'}
     >
       <input
         type="hidden"
@@ -352,7 +352,7 @@ export function PaymentOrderForm({
       {/* ── Header ─────────────────────────────────────────────────── */}
       <Card variant="default" padding="none">
         <div className="px-4 py-2.5 border-b border-[var(--color-outline-variant)] bg-[var(--color-surface-container-low)]">
-          <h2 className="text-sm font-bold text-[var(--color-on-surface)]">بيانات أمر الدفع</h2>
+          <h2 className="text-sm font-bold text-[var(--color-on-surface)]">بيانات أمر الصرف</h2>
         </div>
         <div className="p-4 space-y-3">
           {/* Row 1: dates + fund */}

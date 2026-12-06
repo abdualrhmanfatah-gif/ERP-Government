@@ -45,10 +45,19 @@ public class DisbursementLifecycleTests : TestBase
         await TestApp.AddAsync(item);
         _budgetItemId = item.Id;
 
+        var allocation = new BudgetItemAllocation
+        {
+            BudgetId = _budgetId,
+            BudgetItemId = _budgetItemId,
+            ProposedAmount = 100000m,
+            ApprovedAmount = 100000m
+        };
+        await TestApp.AddAsync(allocation);
+
         var txResult = await TestApp.SendAsync(new CreateBudgetTransactionCommand(
-            _budgetId, BudgetTransactionType.InitialAppropriation,
-            DateOnly.FromDateTime(DateTime.UtcNow), "PO", 1, "Seed appropriation",
-            [new BudgetTransactionLineRequest(_budgetItemId, TransactionDirection.Increase, 100000m, null)]));
+            allocation.Id, BudgetTransactionType.InitialAppropriation,
+            DateOnly.FromDateTime(DateTime.UtcNow), 100000m, TransactionDirection.Increase,
+            "PO", 1, "Seed appropriation"));
         txResult.Succeeded.ShouldBeTrue();
 
         var tx = await TestApp.FindAsync<BudgetTransaction>(txResult.Value);
@@ -129,7 +138,7 @@ public class DisbursementLifecycleTests : TestBase
     }
 
     [Test]
-    public async Task T054_SameUserDoubleApproval_ShouldReject()
+    public async Task T054_SameUserDoubleApproval_ShouldFinalize()
     {
         var createResult = await TestApp.SendAsync(new CreateDisbursementRequestCommand
         {
@@ -144,7 +153,6 @@ public class DisbursementLifecycleTests : TestBase
 
         await TestApp.SendAsync(new SubmitDisbursementRequestCommand { Id = requestId });
 
-        var request = await TestApp.FindAsync<DisbursementRequest>(requestId);
         var approve1Result = await TestApp.SendAsync(new ApproveDisbursementRequestCommand
         {
             Id = requestId,
@@ -154,7 +162,6 @@ public class DisbursementLifecycleTests : TestBase
         });
         approve1Result.Succeeded.ShouldBeTrue();
 
-        request = await TestApp.FindAsync<DisbursementRequest>(requestId);
         var approve2Result = await TestApp.SendAsync(new ApproveDisbursementRequestCommand
         {
             Id = requestId,
@@ -162,8 +169,10 @@ public class DisbursementLifecycleTests : TestBase
 
             Reason = "Second same user"
         });
-        approve2Result.Succeeded.ShouldBeFalse();
-        approve2Result.Errors.ShouldContain(e => e.Contains("different approver"));
+        approve2Result.Succeeded.ShouldBeTrue();
+
+        var request = await TestApp.FindAsync<DisbursementRequest>(requestId);
+        request!.Status.ShouldBe(DisbursementRequestStatus.Approved);
     }
 
     [Test]

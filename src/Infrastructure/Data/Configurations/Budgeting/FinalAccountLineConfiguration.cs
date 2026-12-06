@@ -46,6 +46,6 @@ public class FinalAccountLineConfiguration : IEntityTypeConfiguration<FinalAccou
         builder.HasOne(e => e.FinalAccount)
             .WithMany(f => f.Lines)
             .HasForeignKey(e => e.FinalAccountId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

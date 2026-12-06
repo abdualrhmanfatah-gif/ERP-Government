@@ -39,6 +39,21 @@ public class BudgetConfiguration : IEntityTypeConfiguration<Budget>
 
         builder.HasIndex(e => e.FundId);
 
+        builder.HasOne(e => e.BudgetType)
+            .WithMany()
+            .HasForeignKey(e => e.BudgetTypeId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(e => e.FiscalYear)
+            .WithMany()
+            .HasForeignKey(e => e.FiscalYearId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(e => e.Fund)
+            .WithMany()
+            .HasForeignKey(e => e.FundId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.Ignore(e => e.DomainEvents);
     }
 }

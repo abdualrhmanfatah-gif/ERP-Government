@@ -10,7 +10,6 @@ public class AssetGroupAttributeConfiguration : IEntityTypeConfiguration<AssetGr
     {
         builder.ToTable("AssetGroupAttributes");
 
-        builder.Ignore(e => e.Id);
         builder.HasKey(e => new { e.AssetGroupId, e.AssetAttributeDefinitionId });
 
         builder.HasOne(e => e.AssetGroup)

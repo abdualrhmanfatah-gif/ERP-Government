@@ -109,6 +109,17 @@ public class CheckDto
     public DateTimeOffset Created { get; init; }
 }
 
+public class CheckDetailDto
+{
+    public int CheckId { get; init; }
+    public string BankName { get; init; } = string.Empty;
+    public string CheckNumber { get; init; } = string.Empty;
+    public DateOnly CheckDate { get; init; }
+    public decimal Amount { get; init; }
+    public CheckStatus Status { get; init; }
+    public DateTimeOffset? ClearedAt { get; init; }
+}
+
 public class CreateCheckDto
 {
     public string BankName { get; init; } = string.Empty;

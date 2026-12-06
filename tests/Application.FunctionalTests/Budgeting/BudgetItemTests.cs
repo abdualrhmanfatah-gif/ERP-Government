@@ -226,7 +226,7 @@ public class BudgetItemTests : TestBase
             budgetId, "DEL-ND", "Non-Draft Item", null, null, null, null, null, null, null));
 
         // Submit budget to move out of Draft
-        var budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        var budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         await TestApp.SendAsync(new SubmitBudgetCommand(budgetId, budget.RowVersion));
 
         var deleteResult = await TestApp.SendAsync(new DeleteBudgetItemCommand(item.Value));

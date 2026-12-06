@@ -158,7 +158,7 @@ export function BudgetExecutionChart({ items, currencyCode }: BudgetExecutionCha
   const dataNote = missingPaidData
     ? 'تعذر عرض قيم المنصرف لبعض البنود'
     : data.length > 0 && paidTotal === 0
-      ? 'لا توجد مدفوعات منفذة مسجلة على هذه البنود حتى تاريخ البيانات'
+      ? 'لا توجد مصروفات منفذة مسجلة على هذه البنود حتى تاريخ البيانات'
       : null;
 
   return (

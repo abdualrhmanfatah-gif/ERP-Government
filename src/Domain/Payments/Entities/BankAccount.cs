@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Payments.Entities;
 
-public class BankAccount : BaseAuditableEntity
+public class BankAccount : BaseAuditableEntity<int>
 {
     public string Name { get; set; } = string.Empty;
     public string BankName { get; set; } = string.Empty;

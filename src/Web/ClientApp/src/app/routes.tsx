@@ -48,21 +48,34 @@ import { AssetCreatePage } from '../features/assets/assets/pages/AssetCreatePage
 import { AssetDetailPage } from '../features/assets/assets/pages/AssetDetailPage';
 import { AssetEditPage } from '../features/assets/assets/pages/AssetEditPage';
 
+import { ReceiptsListPage } from '../features/assets/asset-receipts/pages/ReceiptsListPage';
+import { ReceiptCreatePage } from '../features/assets/asset-receipts/pages/ReceiptCreatePage';
+import { ReceiptDetailPage } from '../features/assets/asset-receipts/pages/ReceiptDetailPage';
+import { RegistrationsListPage } from '../features/assets/asset-registrations/pages/RegistrationsListPage';
+import { RegistrationCreatePage } from '../features/assets/asset-registrations/pages/RegistrationCreatePage';
+import { RegistrationDetailPage } from '../features/assets/asset-registrations/pages/RegistrationDetailPage';
 import { TransfersListPage } from '../features/assets/asset-transactions/transfers/pages/TransfersListPage';
 import { TransferDetailPage } from '../features/assets/asset-transactions/transfers/pages/TransferDetailPage';
-import { TransferCreatePage } from '../features/assets/asset-transactions/transfers/pages/TransferCreatePage';
-import { TransferEditPage } from '../features/assets/asset-transactions/transfers/pages/TransferEditPage';
+import { TransferFormPage } from '../features/assets/asset-transactions/transfers/pages/TransferFormPage';
 import { DisposalsListPage } from '../features/assets/asset-transactions/disposals/pages/DisposalsListPage';
+import { DisposalCreatePage } from '../features/assets/asset-transactions/disposals/pages/DisposalCreatePage';
 import { DisposalDetailPage } from '../features/assets/asset-transactions/disposals/pages/DisposalDetailPage';
 import { RevaluationsListPage } from '../features/assets/asset-transactions/revaluations/pages/RevaluationsListPage';
+import { RevaluationCreatePage } from '../features/assets/asset-transactions/revaluations/pages/RevaluationCreatePage';
 import { RevaluationDetailPage } from '../features/assets/asset-transactions/revaluations/pages/RevaluationDetailPage';
 import { ImpairmentsListPage } from '../features/assets/asset-transactions/impairments/pages/ImpairmentsListPage';
+import { ImpairmentCreatePage } from '../features/assets/asset-transactions/impairments/pages/ImpairmentCreatePage';
 import { ImpairmentDetailPage } from '../features/assets/asset-transactions/impairments/pages/ImpairmentDetailPage';
 import { DepreciationListPage } from '../features/assets/asset-depreciation/pages/DepreciationListPage';
 import { DepreciationRunPage } from '../features/assets/asset-depreciation/pages/DepreciationRunPage';
 import { DepreciationDetailPage } from '../features/assets/asset-depreciation/pages/DepreciationDetailPage';
 import { CountsListPage } from '../features/assets/asset-counts/pages/CountsListPage';
+import { CountCreatePage } from '../features/assets/asset-counts/pages/CountCreatePage';
 import { CountDetailPage } from '../features/assets/asset-counts/pages/CountDetailPage';
+import { OperationsListPage } from '../features/assets/operations/pages/OperationsListPage';
+import { ReviewQueuePage } from '../features/assets/operations/pages/ReviewQueuePage';
+import { ProcessingMonitorPage } from '../features/assets/operations/pages/ProcessingMonitorPage';
+import { OperationDetailPage } from '../features/assets/operations/pages/OperationDetailPage';
 import FiscalYearsListPage from '../features/financial-settings/fiscal-years/pages/FiscalYearsListPage';
 import FiscalYearDetailPage from '../features/financial-settings/fiscal-years/pages/FiscalYearDetailPage';
 import FiscalYearCreatePage from '../features/financial-settings/fiscal-years/pages/FiscalYearCreatePage';
@@ -568,36 +581,123 @@ export const AppRoutes: RouteConfig[] = [
     protected: true,
     requiredPermission: 'Assets.Update',
   },
-  // Assets — Transfers (US3)
+  // Assets — Shared operations (US1, US9, US10)
+  {
+    path: '/assets/operations',
+    element: <OperationsListPage />,
+    label: 'عمليات الأصول',
+    protected: true,
+    requiredPermission: 'AssetOperations.View',
+  },
+  {
+    path: '/assets/operations/review',
+    element: <ReviewQueuePage />,
+    label: 'قائمة المراجعة',
+    protected: true,
+    requiredPermission: 'AssetOperations.View',
+  },
+  {
+    path: '/assets/operations/processing',
+    element: <ProcessingMonitorPage />,
+    label: 'متابعة الترحيل',
+    protected: true,
+    requiredPermission: 'AssetOperations.ReDriveProcessing',
+  },
+  {
+    path: '/assets/operations/:id',
+    element: <OperationDetailPage />,
+    label: 'تفاصيل العملية',
+    protected: true,
+    requiredPermission: 'AssetOperations.View',
+  },
+  // Assets — Receipts (US2)
+  {
+    path: '/assets/receipts',
+    element: <ReceiptsListPage />,
+    label: 'إيصالات الاستلام',
+    protected: true,
+    requiredPermission: 'AssetReceipts.View',
+  },
+  {
+    path: '/assets/receipts/create',
+    element: <ReceiptCreatePage />,
+    label: 'إيصال استلام جديد',
+    protected: true,
+    requiredPermission: 'AssetReceipts.Prepare',
+  },
+  {
+    path: '/assets/receipts/:id',
+    element: <ReceiptDetailPage />,
+    label: 'تفاصيل إيصال الاستلام',
+    protected: true,
+    requiredPermission: 'AssetReceipts.View',
+  },
+  {
+    path: '/assets/receipts/:id/edit',
+    element: <ReceiptDetailPage />,
+    label: 'تعديل إيصال الاستلام',
+    protected: true,
+    requiredPermission: 'AssetReceipts.Prepare',
+  },
+  // Assets — Registrations (US3)
+  {
+    path: '/assets/registrations',
+    element: <RegistrationsListPage />,
+    label: 'تسجيل الأصول',
+    protected: true,
+    requiredPermission: 'AssetRegistrations.View',
+  },
+  {
+    path: '/assets/registrations/create',
+    element: <RegistrationCreatePage />,
+    label: 'تسجيل أصول جديد',
+    protected: true,
+    requiredPermission: 'AssetRegistrations.Prepare',
+  },
+  {
+    path: '/assets/registrations/:id',
+    element: <RegistrationDetailPage />,
+    label: 'تفاصيل تسجيل الأصل',
+    protected: true,
+    requiredPermission: 'AssetRegistrations.View',
+  },
+  {
+    path: '/assets/registrations/:id/edit',
+    element: <RegistrationDetailPage />,
+    label: 'تعديل تسجيل الأصل',
+    protected: true,
+    requiredPermission: 'AssetRegistrations.Prepare',
+  },
+  // Assets — Transfers (US4)
   {
     path: '/assets/transfers',
     element: <TransfersListPage />,
-    label: 'نقل الأصول',
+    label: 'تحويل الأصول',
     protected: true,
     requiredPermission: 'AssetTransfers.View',
   },
   {
     path: '/assets/transfers/create',
-    element: <TransferCreatePage />,
-    label: 'نقل جديد',
+    element: <TransferFormPage mode="create" />,
+    label: 'تحويل أصول جديد',
     protected: true,
-    requiredPermission: 'AssetTransfers.Create',
+    requiredPermission: 'AssetTransfers.Prepare',
   },
   {
     path: '/assets/transfers/:id',
     element: <TransferDetailPage />,
-    label: 'تفاصيل النقل',
+    label: 'تفاصيل التحويل',
     protected: true,
     requiredPermission: 'AssetTransfers.View',
   },
   {
     path: '/assets/transfers/:id/edit',
-    element: <TransferEditPage />,
-    label: 'تعديل النقل',
+    element: <TransferFormPage mode="edit" />,
+    label: 'تعديل التحويل',
     protected: true,
-    requiredPermission: 'AssetTransfers.Create',
+    requiredPermission: 'AssetTransfers.Prepare',
   },
-  // Assets — Depreciation (US4)
+  // Assets — Depreciation (US5)
   {
     path: '/assets/depreciation',
     element: <DepreciationListPage />,
@@ -615,95 +715,116 @@ export const AppRoutes: RouteConfig[] = [
   {
     path: '/assets/depreciation/:id',
     element: <DepreciationDetailPage />,
-    label: 'تفاصيل الإهلاك',
+    label: 'تفاصيل تشغيل الإهلاك',
     protected: true,
     requiredPermission: 'AssetDepreciation.View',
   },
-  // Assets — Disposals (US5)
+  // Assets — Disposals (US6)
   {
     path: '/assets/disposals',
     element: <DisposalsListPage />,
-    label: 'التخلص',
+    label: 'استبعاد الأصول',
     protected: true,
     requiredPermission: 'AssetDisposals.View',
   },
   {
     path: '/assets/disposals/create',
-    element: <DisposalDetailPage />,
-    label: 'تخلص جديد',
+    element: <DisposalCreatePage />,
+    label: 'استبعاد أصول جديد',
     protected: true,
-    requiredPermission: 'AssetDisposals.Create',
+    requiredPermission: 'AssetDisposals.Prepare',
   },
   {
     path: '/assets/disposals/:id',
     element: <DisposalDetailPage />,
-    label: 'تفاصيل التخلص',
+    label: 'تفاصيل الاستبعاد',
     protected: true,
     requiredPermission: 'AssetDisposals.View',
   },
-  // Assets — Revaluations (US6)
+  {
+    path: '/assets/disposals/:id/edit',
+    element: <DisposalDetailPage />,
+    label: 'تعديل الاستبعاد',
+    protected: true,
+    requiredPermission: 'AssetDisposals.Prepare',
+  },
+  // Assets — Revaluations (US7)
   {
     path: '/assets/revaluations',
     element: <RevaluationsListPage />,
-    label: 'التقييمات',
+    label: 'إعادة تقييم الأصول',
     protected: true,
     requiredPermission: 'AssetRevaluations.View',
   },
   {
     path: '/assets/revaluations/create',
-    element: <RevaluationDetailPage />,
-    label: 'تقييم جديد',
+    element: <RevaluationCreatePage />,
+    label: 'إعادة تقييم جديدة',
     protected: true,
-    requiredPermission: 'AssetRevaluations.Create',
+    requiredPermission: 'AssetRevaluations.Prepare',
   },
   {
     path: '/assets/revaluations/:id',
     element: <RevaluationDetailPage />,
-    label: 'تفاصيل التقييم',
+    label: 'تفاصيل إعادة التقييم',
     protected: true,
     requiredPermission: 'AssetRevaluations.View',
   },
-  // Assets — Impairments (US7)
+  {
+    path: '/assets/revaluations/:id/edit',
+    element: <RevaluationDetailPage />,
+    label: 'تعديل إعادة التقييم',
+    protected: true,
+    requiredPermission: 'AssetRevaluations.Prepare',
+  },
+  // Assets — Impairments (US8)
   {
     path: '/assets/impairments',
     element: <ImpairmentsListPage />,
-    label: 'الإنخفاض',
+    label: 'هبوط قيمة الأصول',
     protected: true,
     requiredPermission: 'AssetImpairments.View',
   },
   {
     path: '/assets/impairments/create',
-    element: <ImpairmentDetailPage />,
-    label: 'إنخفاض جديد',
+    element: <ImpairmentCreatePage />,
+    label: 'هبوط قيمة جديد',
     protected: true,
-    requiredPermission: 'AssetImpairments.Create',
+    requiredPermission: 'AssetImpairments.Prepare',
   },
   {
     path: '/assets/impairments/:id',
     element: <ImpairmentDetailPage />,
-    label: 'تفاصيل الإنخفاض',
+    label: 'تفاصيل هبوط القيمة',
     protected: true,
     requiredPermission: 'AssetImpairments.View',
   },
-  // Assets — Counts (US8)
+  {
+    path: '/assets/impairments/:id/edit',
+    element: <ImpairmentDetailPage />,
+    label: 'تعديل هبوط القيمة',
+    protected: true,
+    requiredPermission: 'AssetImpairments.Prepare',
+  },
+  // Assets — Counts (US9)
   {
     path: '/assets/counts',
     element: <CountsListPage />,
-    label: 'الجرد',
+    label: 'الجرد الفعلي',
     protected: true,
     requiredPermission: 'AssetCounts.View',
   },
   {
     path: '/assets/counts/create',
-    element: <CountDetailPage />,
-    label: 'جرد جديد',
+    element: <CountCreatePage />,
+    label: 'جرد فعلي جديد',
     protected: true,
-    requiredPermission: 'AssetCounts.Create',
+    requiredPermission: 'AssetCounts.Prepare',
   },
   {
     path: '/assets/counts/:id',
     element: <CountDetailPage />,
-    label: 'تفاصيل الجرد',
+    label: 'تفاصيل الجرد وخطوطه',
     protected: true,
     requiredPermission: 'AssetCounts.View',
   },
@@ -1030,21 +1151,21 @@ export const AppRoutes: RouteConfig[] = [
   {
     path: '/payments/payment-orders',
     element: <PaymentOrdersListPage />,
-    label: 'أوامر الدفع',
+    label: 'أوامر الصرف',
     protected: true,
     requiredPermission: 'PaymentOrders.View',
   },
   {
     path: '/payments/payment-orders/create',
     element: <PaymentOrderCreatePage />,
-    label: 'أمر دفع جديد',
+    label: 'أمر صرف جديد',
     protected: true,
     requiredPermission: 'PaymentOrders.Create',
   },
   {
     path: '/payments/payment-orders/:id',
     element: <PaymentOrderDetailPage />,
-    label: 'تفاصيل أمر الدفع',
+    label: 'تفاصيل أمر الصرف',
     protected: true,
     requiredPermission: 'PaymentOrders.View',
   },
@@ -1072,14 +1193,14 @@ export const AppRoutes: RouteConfig[] = [
   {
     path: '/payments/payments',
     element: <PaymentsListPage />,
-    label: 'المدفوعات',
+    label: 'المصروفات',
     protected: true,
     requiredPermission: 'Payments.View',
   },
   {
     path: '/payments/payments/:id',
     element: <PaymentSuccessPage />,
-    label: 'تفاصيل الدفعة',
+    label: 'تفاصيل المصروف',
     protected: true,
     requiredPermission: 'Payments.View',
   },

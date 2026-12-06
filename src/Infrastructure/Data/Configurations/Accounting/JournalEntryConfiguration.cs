@@ -33,8 +33,35 @@ public class JournalEntryConfiguration : IEntityTypeConfiguration<JournalEntry>
         builder.Property(e => e.ReversalReason)
             .HasMaxLength(500);
 
+        builder.Property(e => e.SourceType)
+            .HasMaxLength(50);
+
+        builder.Property(e => e.SourceOperation)
+            .HasMaxLength(50);
+
+        builder.Property(e => e.ApprovedLinesHash)
+            .HasMaxLength(100);
+
         builder.Property(e => e.RowVersion)
             .IsRowVersion();
+
+        builder.OwnsOne(e => e.PostingSnapshot, ps =>
+        {
+            ps.ToJson();
+            ps.Property(p => p.SchemaVersion);
+            ps.Property(p => p.BaseCurrencyId);
+            ps.Property(p => p.EffectiveDate);
+            ps.OwnsMany(p => p.Lines, line =>
+            {
+                line.Property(l => l.JournalEntryLineId);
+                line.Property(l => l.CurrencyId);
+                line.Property(l => l.OriginalAmount).HasColumnType("decimal(23,2)");
+                line.Property(l => l.BaseCurrencyId);
+                line.Property(l => l.ExchangeRate).HasPrecision(18, 6);
+                line.Property(l => l.ExchangeRateDate);
+                line.Property(l => l.BaseAmount).HasColumnType("decimal(23,2)");
+            });
+        });
 
         builder.HasIndex(e => e.EntryNumber)
             .IsUnique();
@@ -61,6 +88,11 @@ public class JournalEntryConfiguration : IEntityTypeConfiguration<JournalEntry>
             .WithMany()
             .HasForeignKey(e => e.ReversalOfId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // Source identity unique index (D04) - prevents duplicate journal entries for same source
+        builder.HasIndex(e => new { e.SourceType, e.SourceId, e.SourceAttempt, e.SourceOperation })
+            .IsUnique()
+            .HasFilter("[SourceType] IS NOT NULL AND [SourceId] IS NOT NULL AND [SourceAttempt] IS NOT NULL AND [SourceOperation] IS NOT NULL");
 
         // Same-module FK
         builder.HasOne(e => e.Journal)

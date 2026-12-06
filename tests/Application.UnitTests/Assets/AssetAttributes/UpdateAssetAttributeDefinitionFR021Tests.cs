@@ -39,8 +39,7 @@ public class UpdateAssetAttributeDefinitionFR021Tests
             });
         _context.Assets.Add(new Asset
         {
-            Id = 10, Code = "AST-10", Name = "أصل", AssetGroupId = 1, CurrencyId = 1,
-            OriginalValue = 100m, Status = "Draft", RowVersion = [1]
+            Id = 10, Code = "AST-10", Name = "أصل", AssetGroupId = 1, Status = AssetAssetStatus.Draft, RowVersion = [1]
         });
         _context.AssetAttributeValues.Add(new AssetAttributeValue
         {

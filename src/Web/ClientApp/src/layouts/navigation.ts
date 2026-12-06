@@ -76,11 +76,11 @@ export const moduleGroups: ModuleGroup[] = [
     ],
   },
   {
-    label: 'المدفوعات',
+    label: 'المصروفات',
     items: [
-      { path: '/payments/payment-orders', label: 'أوامر الدفع', permission: 'PaymentOrders.View' },
+      { path: '/payments/payment-orders', label: 'أوامر الصرف', permission: 'PaymentOrders.View' },
       { path: '/payments/disbursement-requests', label: 'طلبات الصرف', permission: 'DisbursementRequests.View' },
-      { path: '/payments/payments', label: 'المدفوعات', permission: 'Payments.View' },
+      { path: '/payments/payments', label: 'المصروفات', permission: 'Payments.View' },
     ],
   },
   {
@@ -110,13 +110,22 @@ export const moduleGroups: ModuleGroup[] = [
     items: [
       { path: '/assets', label: 'سجل الأصول', permission: 'Assets.View' },
       { path: '/assets/asset-groups', label: 'مجموعات الأصول', permission: 'AssetGroups.View' },
-      { path: '/assets/attributes', label: 'تعريفات المواصفات', permission: 'AssetGroups.View' },
-      { path: '/assets/transfers', label: 'نقل الأصول', permission: 'AssetTransfers.View' },
+      { path: '/assets/attributes', label: 'خصائص الأصول', permission: 'AssetGroups.View' },
+      { path: '/assets/operations', label: 'عمليات الأصول', permission: 'AssetOperations.View' },
+      { path: '/assets/operations/review', label: 'قائمة المراجعة', permission: 'AssetOperations.View' },
+      {
+        path: '/assets/operations/processing',
+        label: 'متابعة الترحيل',
+        permission: 'AssetOperations.ReDriveProcessing',
+      },
+      { path: '/assets/receipts', label: 'إيصالات الاستلام', permission: 'AssetReceipts.View' },
+      { path: '/assets/registrations', label: 'تسجيل الأصول', permission: 'AssetRegistrations.View' },
+      { path: '/assets/transfers', label: 'تحويل الأصول', permission: 'AssetTransfers.View' },
       { path: '/assets/depreciation', label: 'الإهلاك', permission: 'AssetDepreciation.View' },
-      { path: '/assets/disposals', label: 'التخلص', permission: 'AssetDisposals.View' },
-      { path: '/assets/revaluations', label: 'التقييمات', permission: 'AssetRevaluations.View' },
-      { path: '/assets/impairments', label: 'الإنخفاض', permission: 'AssetImpairments.View' },
-      { path: '/assets/counts', label: 'الجرد', permission: 'AssetCounts.View' },
+      { path: '/assets/disposals', label: 'استبعاد الأصول', permission: 'AssetDisposals.View' },
+      { path: '/assets/revaluations', label: 'إعادة تقييم الأصول', permission: 'AssetRevaluations.View' },
+      { path: '/assets/impairments', label: 'هبوط قيمة الأصول', permission: 'AssetImpairments.View' },
+      { path: '/assets/counts', label: 'الجرد الفعلي', permission: 'AssetCounts.View' },
     ],
   },
 ];

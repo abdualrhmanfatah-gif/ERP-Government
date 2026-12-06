@@ -1,4 +1,5 @@
 using ERP_Government.Application.Assets.AssetGroups.Commands.CreateAssetGroup;
+using ERP_Government.Domain.Assets.Enums;
 using FluentValidation;
 using NUnit.Framework;
 using Shouldly;
@@ -62,9 +63,9 @@ public class CreateAssetGroupCommandValidatorTests
     }
 
     [Test]
-    public void Validate_EmptyDepreciationMethod_ShouldHaveError()
+    public void Validate_UndefinedDepreciationMethod_ShouldHaveError()
     {
-        var command = CreateValidCommand() with { DepreciationMethod = "" };
+        var command = CreateValidCommand() with { DepreciationMethod = (AssetDepreciationMethod)99 };
         var result = _validator.Validate(command);
         result.IsValid.ShouldBeFalse();
         result.Errors.ShouldContain(e => e.PropertyName == nameof(CreateAssetGroupCommand.DepreciationMethod));
@@ -85,7 +86,7 @@ public class CreateAssetGroupCommandValidatorTests
         ParentAssetGroupId: null,
         AssetCategory: "ComputerEquipment",
         IsDepreciable: true,
-        DepreciationMethod: "StraightLine",
+        DepreciationMethod: AssetDepreciationMethod.StraightLine,
         DepreciationRate: null,
         DefaultUsefulLifeYears: null,
         ResidualValuePercentage: null,

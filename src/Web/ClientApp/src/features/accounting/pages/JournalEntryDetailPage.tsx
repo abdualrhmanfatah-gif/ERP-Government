@@ -30,7 +30,7 @@ function getActionsForStatus(status: string) {
   }
 }
 
-const actionLabels: Record<string, string> = { submit: 'إرسال للمراجعة', approve: 'موافقة', post: 'تسجيل', reverse: 'عكس', cancel: 'إلغاء' };
+const actionLabels: Record<string, string> = { submit: 'إرسال للمراجعة', approve: 'موافقة', post: 'ترحيل', reverse: 'عكس', cancel: 'إلغاء' };
 
 export function JournalEntryDetailPage() {
   const { id } = useParams<{ id: string }>();

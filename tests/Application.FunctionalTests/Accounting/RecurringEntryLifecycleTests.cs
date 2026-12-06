@@ -92,7 +92,7 @@ public class RecurringEntryLifecycleTests : TestBase
 
         var paused = await TestApp.SendAsync(new GetRecurringEntryByIdQuery { Id = entryId });
         paused.ShouldNotBeNull();
-        paused.Status.ShouldBe(RecurringEntryStatus.Paused.ToString());
+        paused.Value!.Status.ShouldBe(RecurringEntryStatus.Paused.ToString());
 
         // Resume
         var resumeEntry = await TestApp.FindAsync<RecurringEntry>(entryId);
@@ -106,7 +106,7 @@ public class RecurringEntryLifecycleTests : TestBase
 
         var resumed = await TestApp.SendAsync(new GetRecurringEntryByIdQuery { Id = entryId });
         resumed.ShouldNotBeNull();
-        resumed.Status.ShouldBe(RecurringEntryStatus.Active.ToString());
+        resumed.Value!.Status.ShouldBe(RecurringEntryStatus.Active.ToString());
 
         // Cancel
         var cancelEntry = await TestApp.FindAsync<RecurringEntry>(entryId);
@@ -121,7 +121,7 @@ public class RecurringEntryLifecycleTests : TestBase
 
         var cancelled = await TestApp.SendAsync(new GetRecurringEntryByIdQuery { Id = entryId });
         cancelled.ShouldNotBeNull();
-        cancelled.Status.ShouldBe(RecurringEntryStatus.Cancelled.ToString());
+        cancelled.Value!.Status.ShouldBe(RecurringEntryStatus.Cancelled.ToString());
     }
 
     [Test]

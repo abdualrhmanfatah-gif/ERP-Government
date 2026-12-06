@@ -1,6 +1,7 @@
-﻿using ERP_Government.Domain.Accounting.Entities;
+using ERP_Government.Domain.Accounting.Entities;
 using ERP_Government.Domain.Accounting.Enums;
 using ERP_Government.Domain.Assets.Entities;
+using ERP_Government.Domain.Assets.Enums;
 using ERP_Government.Domain.Budgeting.Entities;
 using ERP_Government.Domain.Inventory.Entities;
 using ERP_Government.Domain.Constants;
@@ -10,6 +11,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace ERP_Government.Infrastructure.Data;
 
@@ -30,11 +32,16 @@ public class ApplicationDbContextInitialiser
 {
     private readonly ILogger<ApplicationDbContextInitialiser> _logger;
     private readonly ApplicationDbContext _context;
+    private readonly SeedOptions _seedOptions;
 
-    public ApplicationDbContextInitialiser(ILogger<ApplicationDbContextInitialiser> logger, ApplicationDbContext context)
+    public ApplicationDbContextInitialiser(
+        ILogger<ApplicationDbContextInitialiser> logger,
+        ApplicationDbContext context,
+        IOptions<SeedOptions> seedOptions)
     {
         _logger = logger;
         _context = context;
+        _seedOptions = seedOptions.Value;
     }
 
     public async Task InitialiseAsync()
@@ -230,8 +237,6 @@ public class ApplicationDbContextInitialiser
             await _context.SaveChangesAsync();
         }
 
-        await RetireObsoleteDepreciationRunSequenceAsync();
-
         if (!_context.DocumentSequences.Any())
         {
             var documentSequences = DocumentSequenceSeedData.GetDocumentSequences();
@@ -249,28 +254,6 @@ public class ApplicationDbContextInitialiser
                 await _context.SaveChangesAsync();
             }
         }
-    }
-
-    private async Task RetireObsoleteDepreciationRunSequenceAsync()
-    {
-        var oldSequence = await _context.DocumentSequences
-            .FirstOrDefaultAsync(s => s.DocumentType == "DepreciationRun");
-        if (oldSequence is null)
-            return;
-
-        var currentSequence = await _context.DocumentSequences
-            .FirstOrDefaultAsync(s => s.DocumentType == "AssetDepreciationRun");
-
-        if (currentSequence is null)
-        {
-            oldSequence.DocumentType = "AssetDepreciationRun";
-        }
-        else
-        {
-            _context.DocumentSequences.Remove(oldSequence);
-        }
-
-        await _context.SaveChangesAsync();
     }
 
     private async Task SeedOrganizationDataAsync()
@@ -721,15 +704,12 @@ public class ApplicationDbContextInitialiser
             .ToDictionaryAsync(e => e.EmployeeNumber, e => e.Id, StringComparer.OrdinalIgnoreCase);
         var locToId = await _context.Locations
             .ToDictionaryAsync(l => l.Code, l => l.Id, StringComparer.OrdinalIgnoreCase);
-        var currToId = await _context.Currencies
-            .ToDictionaryAsync(c => c.Code, c => c.Id, StringComparer.OrdinalIgnoreCase);
 
         var missing = new List<Asset>();
         foreach (var bp in blueprints)
         {
             if (existingCodeSet.Contains(bp.Code)) continue;
             if (!codeToGroupId.TryGetValue(bp.GroupCode, out var groupId)) continue;
-            if (!currToId.TryGetValue(bp.CurrencyCode, out var currencyId)) continue;
 
             var asset = new Asset
             {
@@ -739,16 +719,13 @@ public class ApplicationDbContextInitialiser
                 AssetGroupId = groupId,
                 LocationId = bp.LocationCode is not null && locToId.TryGetValue(bp.LocationCode, out var locId) ? locId : null,
                 EmployeeId = bp.EmployeeNumber is not null && empToId.TryGetValue(bp.EmployeeNumber, out var empId) ? empId : null,
-                CurrencyId = currencyId,
                 AssetTag = bp.AssetTag,
                 Barcode = bp.Barcode,
                 SerialNumber = bp.SerialNumber,
-                OriginalValue = bp.OriginalValue,
-                PurchaseDate = bp.PurchaseDate,
-                ActivationDate = bp.ActivationDate,
+                AvailableForUseDate = bp.AvailableForUseDate,
                 DepreciationStartDate = bp.DepreciationStartDate,
-                Status = bp.Status,
-                AcquisitionType = bp.AcquisitionType,
+                Status = Enum.TryParse<AssetAssetStatus>(bp.Status, out var status) ? status : AssetAssetStatus.Draft,
+                Condition = bp.Condition,
                 UsefulLifeYears = bp.UsefulLifeYears,
                 Notes = bp.Notes,
                 IsActive = true
@@ -895,6 +872,12 @@ public class ApplicationDbContextInitialiser
 
     private async Task SeedOpeningBalancesAsync()
     {
+        if (!_seedOptions.OpeningBalances)
+        {
+            _logger.LogDebug("Seed:OpeningBalances is disabled — skipping opening-balance journal entry seeding.");
+            return;
+        }
+
         if (_context.JournalEntries.Any(e => e.EntryType == MoveEntryType.Opening))
             return;
 

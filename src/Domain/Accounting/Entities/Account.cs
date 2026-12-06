@@ -6,7 +6,7 @@ namespace ERP_Government.Domain.Accounting.Entities;
 /// <summary>
 /// Chart of Accounts per schema table 36.
 /// </summary>
-public class Account : BaseAuditableEntity
+public class Account : BaseAuditableEntity<int>
 {
     public string Code { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;

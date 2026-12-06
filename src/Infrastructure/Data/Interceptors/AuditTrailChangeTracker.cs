@@ -14,10 +14,10 @@ public static class AuditTrailChangeTracker
 
     private static readonly HashSet<string> ExcludedProperties = new()
     {
-        nameof(BaseAuditableEntity.Created),
-        nameof(BaseAuditableEntity.CreatedBy),
-        nameof(BaseAuditableEntity.LastModified),
-        nameof(BaseAuditableEntity.LastModifiedBy)
+        nameof(IAuditableEntity.Created),
+        nameof(IAuditableEntity.CreatedBy),
+        nameof(IAuditableEntity.LastModified),
+        nameof(IAuditableEntity.LastModifiedBy)
     };
 
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -29,21 +29,21 @@ public static class AuditTrailChangeTracker
     /// <summary>
     /// Captures all property values from an entity entry as a JSON string.
     /// Used for INSERT (NewValues) and DELETE (OldValues).
-    /// Excludes navigation properties, RowVersion, and audit fields.
+    /// Excludes navigation properties, RowVersion, audit fields, and policy-excluded properties.
     /// </summary>
-    public static string? CaptureValues(EntityEntry entry)
+    public static string? CaptureValues(EntityEntry entry, IAuditTrailPolicy? policy = null)
     {
-        var properties = GetAuditableProperties(entry);
+        var properties = GetAuditableProperties(entry, policy);
         return SerializeProperties(properties);
     }
 
     /// <summary>
     /// Compares OriginalValues vs CurrentValues for a Modified entry.
     /// Returns (oldValues, newValues, fieldChanges, changeSummary) for changed properties only.
-    /// Returns nulls if no actual changes detected.
+    /// Returns null if no actual auditable changes detected.
     /// </summary>
     public static (string? OldValues, string? NewValues, string? FieldChanges, string? ChangeSummary)?
-        CaptureChanges(EntityEntry entry)
+        CaptureChanges(EntityEntry entry, IAuditTrailPolicy? policy = null)
     {
         var oldDict = new Dictionary<string, object?>();
         var newDict = new Dictionary<string, object?>();
@@ -51,7 +51,7 @@ public static class AuditTrailChangeTracker
 
         foreach (var property in entry.Properties)
         {
-            if (ShouldExcludeProperty(property)) continue;
+            if (ShouldExcludeProperty(property, policy)) continue;
 
             var oldVal = property.OriginalValue;
             var newVal = property.CurrentValue;
@@ -75,7 +75,7 @@ public static class AuditTrailChangeTracker
     }
 
     /// <summary>
-    /// Builds a human-readable change summary: "Field1: Old1 → New1, Field2: Old2 → New2"
+    /// Builds a human-readable change summary: "Field1: Old1 -> New1, Field2: Old2 -> New2"
     /// </summary>
     public static string BuildChangeSummary(Dictionary<string, Dictionary<string, object?>> fieldChanges)
     {
@@ -87,18 +87,21 @@ public static class AuditTrailChangeTracker
         }));
     }
 
-    private static IEnumerable<PropertyEntry> GetAuditableProperties(EntityEntry entry)
+    private static IEnumerable<PropertyEntry> GetAuditableProperties(EntityEntry entry, IAuditTrailPolicy? policy)
     {
-        return entry.Properties.Where(p => !ShouldExcludeProperty(p));
+        return entry.Properties.Where(p => !ShouldExcludeProperty(p, policy));
     }
 
-    private static bool ShouldExcludeProperty(PropertyEntry property)
+    private static bool ShouldExcludeProperty(PropertyEntry property, IAuditTrailPolicy? policy)
     {
         // Exclude RowVersion (concurrency token)
         if (property.Metadata.IsConcurrencyToken) return true;
 
         // Exclude audit fields managed by the interceptor itself
         if (ExcludedProperties.Contains(property.Metadata.Name)) return true;
+
+        // Exclude entity-policy-filtered properties (e.g. Notification.IsRead / ReadAt)
+        if (policy is not null && policy.IsPropertyExcludedFromAuditTrail(property.Metadata.Name)) return true;
 
         return false;
     }

@@ -64,7 +64,7 @@ public class CreateAccrualEntryTests
         var expenseAccount = expenseValid ? new Account
         {
             Id = ExpenseAccountId,
-            Code = "352216",
+            Code = "36216",
             Name = "مساعدات مرضية",
             IsPostable = true,
             IsActive = true

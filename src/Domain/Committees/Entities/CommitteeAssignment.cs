@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Committees.Entities;
 
-public class CommitteeAssignment : BaseAuditableEntity
+public class CommitteeAssignment : BaseAuditableEntity<int>
 {
     public int CommitteeId { get; set; }
     public Enums.CommitteeAssignmentType AssignmentType { get; set; }

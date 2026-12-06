@@ -3,11 +3,12 @@ using ERP_Government.Domain.Security.Enums;
 
 namespace ERP_Government.Domain.Security.Entities;
 
-public class AuditTrail : BaseLongEntity, IImmutableEntity
+public class AuditTrail : BaseEntity<long>, IImmutableEntity
 {
     public string EventCategory { get; set; } = string.Empty;
     public string? DocumentType { get; set; }
-    public int? DocumentId { get; set; }
+    public long? DocumentId { get; set; }
+    public string? DocumentKey { get; set; }
     public AuditAction Action { get; set; }
     public int? UserId { get; set; }
     public bool Success { get; set; } = true;

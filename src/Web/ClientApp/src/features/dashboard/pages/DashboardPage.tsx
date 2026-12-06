@@ -342,7 +342,7 @@ export function DashboardPage() {
             metric={fin.paidAmount}
             icon={<Receipt size={18} />}
             iconClassName="text-[var(--color-warning)]"
-            hint="المدفوعات المنفذة منذ بداية السنة حتى نهاية الفترة"
+            hint="المصروفات المنفذة منذ بداية السنة حتى نهاية الفترة"
             notConfiguredHint="لا توجد موازنة معتمدة"
             onClick={() => navigate('/reporting/budget-execution')}
           />

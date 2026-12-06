@@ -13,9 +13,9 @@ import { reportingKeys } from '@/shared/api/query-keys';
 import type { FinancialStatementFilters, GeneralLedgerFilters } from '../shared/types';
 import { apiFetchFn } from '@/shared/api/http';
 
-const reportsClient = new ReportsClient(undefined, apiFetchFn);
-const fiscalYearsClient = new FiscalYearsClient(undefined, apiFetchFn);
-const fiscalPeriodsClient = new FiscalPeriodsClient(undefined, apiFetchFn);
+const reportsClient = new ReportsClient("", apiFetchFn);
+const fiscalYearsClient = new FiscalYearsClient("", apiFetchFn);
+const fiscalPeriodsClient = new FiscalPeriodsClient("", apiFetchFn);
 
 export function useBalanceSheet(filters: FinancialStatementFilters | null) {
   return useQuery({

@@ -1,6 +1,6 @@
 import { useParams, useNavigate } from 'react-router-dom';
-import { Pencil, Power, PowerOff, Layers, BookOpen, Check, X } from 'lucide-react';
-import { Page, StatusBadge, DataGrid, Button, Card, EmptyState, ConfirmDialog } from '@/components/ui';
+import { Pencil, Power, PowerOff, Layers, BookOpen, Check, X, Plus } from 'lucide-react';
+import { Page, StatusBadge, DataGrid, Button, Card, EmptyState, ConfirmDialog, Dialog } from '@/components/ui';
 import { useAccountGroupDetail } from '../hooks/useAccountGroupDetail';
 import { useToggleAccountGroupActive } from '../hooks/useToggleAccountGroupActive';
 import { usePermission } from '@/shared/hooks/usePermission';
@@ -8,7 +8,9 @@ import { PERMISSIONS } from '@/shared/constants/permissions';
 import { notify } from '@/features/notifications/notify';
 import { useState } from 'react';
 import { AccountGroupForm } from '@/components/AccountingAccountGroupForm';
+import { AccountForm } from '@/components/AccountingAccountForm';
 import { useUpdateAccountGroup } from '../hooks/useUpdateAccountGroup';
+import { useCreateAccount } from '../../hooks/useCreateAccount';
 import { getActiveStatusLabel } from '@/shared/constants/labels';
 import { getQueryErrorMessage } from '@/shared/api/query-error';
 
@@ -19,10 +21,13 @@ export function AccountGroupDetailPage() {
   const { data, isLoading, error, refetch } = useAccountGroupDetail(numericId);
   const toggleMut = useToggleAccountGroupActive();
   const updateMut = useUpdateAccountGroup();
+  const createAccountMut = useCreateAccount();
   const [showEdit, setShowEdit] = useState(false);
+  const [showCreateAccount, setShowCreateAccount] = useState(false);
   const [confirmToggle, setConfirmToggle] = useState(false);
 
   const { hasPermission: canEdit } = usePermission(PERMISSIONS.Accounting.ChartOfAccounts.Edit);
+  const { hasPermission: canCreate } = usePermission(PERMISSIONS.Accounting.ChartOfAccounts.Create);
 
   if (isLoading) {
     return <Page title="" loading />;
@@ -199,13 +204,25 @@ export function AccountGroupDetailPage() {
 
       {/* Accounts Section */}
       <Card>
-        <div className="flex items-center gap-2 mb-4">
-          <div className="flex items-center justify-center size-8 rounded-lg bg-[var(--color-primary-container)]">
-            <BookOpen size={16} className="text-[var(--color-on-primary-container)]" />
+        <div className="flex items-center justify-between gap-2 mb-4">
+          <div className="flex items-center gap-2">
+            <div className="flex items-center justify-center size-8 rounded-lg bg-[var(--color-primary-container)]">
+              <BookOpen size={16} className="text-[var(--color-on-primary-container)]" />
+            </div>
+            <h3 className="font-semibold text-[var(--color-on-surface)]">
+              الحسابات المرتبطة ({data.accounts.length})
+            </h3>
           </div>
-          <h3 className="font-semibold text-[var(--color-on-surface)]">
-            الحسابات المرتبطة ({data.accounts.length})
-          </h3>
+          {canCreate && g.isActive && (
+            <Button
+              variant="primary"
+              size="sm"
+              icon={<Plus size={14} />}
+              onClick={() => setShowCreateAccount(true)}
+            >
+              إضافة حساب
+            </Button>
+          )}
         </div>
         {data.accounts.length === 0 ? (
           <EmptyState message="لا توجد حسابات مرتبطة" />
@@ -213,6 +230,29 @@ export function AccountGroupDetailPage() {
           <DataGrid data={data.accounts} rowKey={(row) => row.id} columns={accountColumns} />
         )}
       </Card>
+
+      <Dialog
+        open={showCreateAccount}
+        onClose={() => setShowCreateAccount(false)}
+        title={`إضافة حساب إلى مجموعة "${g.name}"`}
+      >
+        {showCreateAccount && (
+          <AccountForm
+            defaultGroupId={g.id}
+            defaultNormalBalance={g.normalBalance}
+            lockGroup
+            accountGroups={[{ id: g.id, code: g.code, name: `${g.code} — ${g.name}` }]}
+            parentAccounts={data.accounts}
+            onSubmit={async (formData) => {
+              await createAccountMut.mutateAsync(formData as Parameters<typeof createAccountMut.mutateAsync>[0]);
+              notify({ type: 'success', title: 'تم إنشاء الحساب بنجاح' });
+            }}
+            onSuccess={() => setShowCreateAccount(false)}
+            onCancel={() => setShowCreateAccount(false)}
+            loading={createAccountMut.isPending}
+          />
+        )}
+      </Dialog>
 
       <ConfirmDialog
         open={confirmToggle}

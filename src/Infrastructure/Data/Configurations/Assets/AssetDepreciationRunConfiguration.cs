@@ -1,30 +1,30 @@
 using ERP_Government.Domain.Assets.Entities;
+using ERP_Government.Domain.Assets.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace ERP_Government.Infrastructure.Data.Configurations.Assets;
 
+/// <summary>
+/// data-model §10.1. The primary key is the operation id: number, status, and
+/// fiscal period are not repeated here (FR-077).
+/// </summary>
 public class AssetDepreciationRunConfiguration : IEntityTypeConfiguration<AssetDepreciationRun>
 {
     public void Configure(EntityTypeBuilder<AssetDepreciationRun> builder)
     {
         builder.ToTable("AssetDepreciationRuns");
-        builder.HasKey(e => e.Id);
 
-        builder.Property(e => e.RunNumber).HasMaxLength(30).IsRequired();
-        builder.Property(e => e.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
-        builder.Property(e => e.RunKind).HasConversion<string>().HasMaxLength(20).IsRequired();
-        builder.Property(e => e.Notes).HasMaxLength(500);
-        builder.Property(e => e.PostedBy).HasMaxLength(450);
-        builder.Property(e => e.RowVersion).IsRowVersion();
+        builder.HasKey(e => e.AssetOperationId);
 
-        builder.HasIndex(e => e.RunNumber).IsUnique();
-        builder.HasIndex(e => new { e.FiscalYearId, e.FiscalPeriodId, e.RunKind }).IsUnique();
-        builder.HasIndex(e => e.Status);
-        builder.HasIndex(e => e.JournalEntryId).IsUnique().HasFilter("[JournalEntryId] IS NOT NULL");
+        builder.Ignore(e => e.Id);
 
-        builder.HasOne(e => e.FiscalYear).WithMany().HasForeignKey(e => e.FiscalYearId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(e => e.FiscalPeriod).WithMany().HasForeignKey(e => e.FiscalPeriodId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(e => e.JournalEntry).WithMany().HasForeignKey(e => e.JournalEntryId).OnDelete(DeleteBehavior.Restrict);
+        builder.Property(e => e.MissedPeriodsPolicy)
+            .HasConversion<int>();
+
+        builder.HasOne(e => e.AssetOperation)
+            .WithOne()
+            .HasForeignKey<AssetDepreciationRun>(e => e.AssetOperationId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

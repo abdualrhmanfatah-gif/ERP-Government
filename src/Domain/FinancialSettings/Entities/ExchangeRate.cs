@@ -3,7 +3,7 @@ using ERP_Government.Domain.FinancialSettings.Enums;
 
 namespace ERP_Government.Domain.FinancialSettings.Entities;
 
-public class ExchangeRate : BaseAuditableEntity
+public class ExchangeRate : BaseAuditableEntity<int>
 {
     public int BaseCurrencyId { get; set; }
     public Currency BaseCurrency { get; set; } = null!;

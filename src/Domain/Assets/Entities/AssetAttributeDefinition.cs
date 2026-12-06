@@ -3,7 +3,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Assets.Entities;
 
-public class AssetAttributeDefinition : BaseAuditableEntity
+public class AssetAttributeDefinition : BaseAuditableEntity<int>
 {
     public string Code { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;

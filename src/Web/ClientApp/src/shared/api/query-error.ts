@@ -121,8 +121,11 @@ export function getQueryErrorMessage(error: unknown): string {
   if (normalized.kind === 'cancelled') return '';
   if (normalized.kind === 'network') return normalized.message;
   if (normalized.errors) {
-    const messages = Object.values(normalized.errors).flat();
-    if (messages.length > 0) return messages[0];
+    const messages = (
+      Array.isArray(normalized.errors) ? normalized.errors : Object.values(normalized.errors)
+    ).flat();
+    const first = messages.find((m) => typeof m === 'string' && m.length > 0);
+    if (first) return first;
   }
   if (normalized.status === 403) return 'ليس لديك صلاحية للوصول إلى هذا المورد';
   if (normalized.status === 401) return 'يجب تسجيل الدخول أولاً';

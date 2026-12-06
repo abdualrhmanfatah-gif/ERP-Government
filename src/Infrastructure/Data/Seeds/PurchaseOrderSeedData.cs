@@ -5,6 +5,8 @@ namespace ERP_Government.Infrastructure.Data.Seeds;
 
 /// <summary>
 /// Purchase order seed data — 2 purchase orders with details.
+/// Monetary amounts (estimates, prices, totals) are zeroed: the seed carries no
+/// financial figures. Quantities and the neutral ExchangeRate = 1 (base currency) are kept.
 /// </summary>
 public static class PurchaseOrderSeedData
 {
@@ -21,7 +23,7 @@ public static class PurchaseOrderSeedData
             RequesterName = "محمد حسن",
             Priority = PurchaseRequestPriority.High,
             Status = PurchaseRequestStatus.Approved,
-            TotalEstimatedCost = 95000m,
+            TotalEstimatedCost = 0m,
             Notes = "طلب شراء أقلام حبر للمؤسسة"
         },
         new()
@@ -35,7 +37,7 @@ public static class PurchaseOrderSeedData
             RequesterName = "فاطمة علي",
             Priority = PurchaseRequestPriority.Normal,
             Status = PurchaseRequestStatus.Approved,
-            TotalEstimatedCost = 75000m,
+            TotalEstimatedCost = 0m,
             Notes = "طلب شراء كراسي مكتبية"
         },
     ];
@@ -49,8 +51,8 @@ public static class PurchaseOrderSeedData
             UnitId = 1,
             RequestedQuantity = 100,
             ApprovedQuantity = 100,
-            UnitCostEstimate = 950m,
-            TotalCostEstimate = 95000m,
+            UnitCostEstimate = 0m,
+            TotalCostEstimate = 0m,
             Notes = "أقلام حبر للمؤسسة"
         },
         new()
@@ -60,8 +62,8 @@ public static class PurchaseOrderSeedData
             UnitId = 1,
             RequestedQuantity = 50,
             ApprovedQuantity = 50,
-            UnitCostEstimate = 1500m,
-            TotalCostEstimate = 75000m,
+            UnitCostEstimate = 0m,
+            TotalCostEstimate = 0m,
             Notes = "كراسي مكتبية للأقسام"
         },
     ];
@@ -77,12 +79,12 @@ public static class PurchaseOrderSeedData
             WarehouseId = 1,
             CurrencyCode = "YER",
             ExchangeRate = 1m,
-            SubTotal = 95000m,
+            SubTotal = 0m,
             DiscountAmount = 0m,
             TaxAmount = 0m,
             ShippingCost = 0m,
             OtherCharges = 0m,
-            GrandTotal = 95000m,
+            GrandTotal = 0m,
             PaymentTerms = "الدفع خلال 30 يوماً من تاريخ الاستلام",
             DeliveryTerms = "التوصيل إلى المخزن الرئيسي",
             ExpectedDeliveryDate = new DateTime(2026, 2, 15),
@@ -98,12 +100,12 @@ public static class PurchaseOrderSeedData
             WarehouseId = 2,
             CurrencyCode = "YER",
             ExchangeRate = 1m,
-            SubTotal = 75000m,
+            SubTotal = 0m,
             DiscountAmount = 0m,
             TaxAmount = 0m,
             ShippingCost = 0m,
             OtherCharges = 0m,
-            GrandTotal = 75000m,
+            GrandTotal = 0m,
             PaymentTerms = "الدفع خلال 45 يوماً من تاريخ الاستلام",
             DeliveryTerms = "التوصيل إلى المخزن الفرعي",
             ExpectedDeliveryDate = new DateTime(2026, 3, 1),
@@ -123,14 +125,14 @@ public static class PurchaseOrderSeedData
             OrderedQuantity = 100,
             ReceivedQuantity = 0,
             RemainingQuantity = 100,
-            UnitPrice = 950m,
+            UnitPrice = 0m,
             DiscountPercent = null,
             DiscountAmount = 0m,
-            NetUnitPrice = 950m,
+            NetUnitPrice = 0m,
             TaxPercent = null,
             TaxAmount = 0m,
-            LineTotal = 95000m,
-            LineTotalWithTax = 95000m,
+            LineTotal = 0m,
+            LineTotalWithTax = 0m,
             ExpectedDeliveryDate = new DateTime(2026, 2, 15),
             Status = PurchaseOrderDetailStatus.Pending,
             Notes = "أقلام حبر للمؤسسة"
@@ -144,14 +146,14 @@ public static class PurchaseOrderSeedData
             OrderedQuantity = 50,
             ReceivedQuantity = 0,
             RemainingQuantity = 50,
-            UnitPrice = 1500m,
+            UnitPrice = 0m,
             DiscountPercent = null,
             DiscountAmount = 0m,
-            NetUnitPrice = 1500m,
+            NetUnitPrice = 0m,
             TaxPercent = null,
             TaxAmount = 0m,
-            LineTotal = 75000m,
-            LineTotalWithTax = 75000m,
+            LineTotal = 0m,
+            LineTotalWithTax = 0m,
             ExpectedDeliveryDate = new DateTime(2026, 3, 1),
             Status = PurchaseOrderDetailStatus.Pending,
             Notes = "كراسي مكتبية للأقسام"

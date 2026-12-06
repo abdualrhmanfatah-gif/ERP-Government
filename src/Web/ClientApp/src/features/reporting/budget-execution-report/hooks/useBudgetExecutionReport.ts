@@ -11,10 +11,10 @@ import { reportingKeys } from '@/shared/api/query-keys';
 import type { BudgetExecutionFilters } from '../shared/types';
 import { apiFetchFn } from '@/shared/api/http';
 
-const reportsClient = new BudgetExecutionReportsClient(undefined, apiFetchFn);
-const fiscalYearsClient = new FiscalYearsClient(undefined, apiFetchFn);
-const fundsClient = new FundsClient(undefined, apiFetchFn);
-const classificationsClient = new BudgetClassificationsClient(undefined, apiFetchFn);
+const reportsClient = new BudgetExecutionReportsClient("", apiFetchFn);
+const fiscalYearsClient = new FiscalYearsClient("", apiFetchFn);
+const fundsClient = new FundsClient("", apiFetchFn);
+const classificationsClient = new BudgetClassificationsClient("", apiFetchFn);
 
 export function useBudgetExecutionReport(filters: BudgetExecutionFilters | null) {
   return useQuery({

@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Budgeting.Entities;
 
-public class Budget : BaseAuditableEntity
+public class Budget : BaseAuditableEntity<int>
 {
     public string BudgetNumber { get; set; } = string.Empty;
     public string BudgetName { get; set; } = string.Empty;

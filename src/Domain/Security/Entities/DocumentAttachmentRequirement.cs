@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Security.Entities;
 
-public class DocumentAttachmentRequirement : BaseAuditableEntity
+public class DocumentAttachmentRequirement : BaseAuditableEntity<int>
 {
     public string DocumentType { get; set; } = string.Empty;
     public string AttachmentTypeCode { get; set; } = string.Empty;

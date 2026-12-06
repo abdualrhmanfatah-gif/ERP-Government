@@ -1,8 +1,9 @@
-﻿using ERP_Government.Application.Accounting.Common;
+using ERP_Government.Application.Accounting.Common;
 using ERP_Government.Application.Common.Security;
 using ERP_Government.Application.FinancialSettings.Common.Services;
 using ERP_Government.Domain.Accounting.Entities;
 using ERP_Government.Domain.Accounting.Enums;
+using ERP_Government.Domain.Assets.Enums;
 using ERP_Government.Domain.FinancialSettings.Enums;
 
 namespace ERP_Government.Application.Accounting.Commands.JournalEntries.ReverseJournalEntry;
@@ -28,6 +29,10 @@ public class ReverseJournalEntryCommandHandler(
 
         if (original is null)
             return Result<int>.Failure(["Journal entry not found."]);
+
+        // Optimistic concurrency check (T021)
+        if (original.RowVersion.Length > 0 && !original.RowVersion.SequenceEqual(request.RowVersion))
+            return Result<int>.Failure(["Conflict: journal entry was modified by another user. Reload and retry."]);
 
         // Validate lifecycle: only Posted entries can be reversed
         if (original.EntryStatus != EntryStatus.Posted)
@@ -81,8 +86,35 @@ public class ReverseJournalEntryCommandHandler(
             ReversalOfId = original.Id,
             ReversalReason = request.ReversalReason,
             PostedAt = DateTimeOffset.UtcNow,
-            IsSystemGenerated = true
+            IsSystemGenerated = true,
+
+            // Transfer provenance to reversal entry (T027)
+            SourceType = original.SourceType,
+            SourceId = original.SourceId,
+            SourceAttempt = original.SourceAttempt,
+            SourceOperation = "Reverse"
         };
+
+        // Transfer PostingSnapshot to reversal entry (T027)
+        if (original.PostingSnapshot is not null)
+        {
+            reversalEntry.PostingSnapshot = new PostingSnapshot
+            {
+                SchemaVersion = original.PostingSnapshot.SchemaVersion,
+                BaseCurrencyId = original.PostingSnapshot.BaseCurrencyId,
+                EffectiveDate = original.PostingSnapshot.EffectiveDate,
+                Lines = original.PostingSnapshot.Lines.Select(l => new PostingSnapshotLine
+                {
+                    JournalEntryLineId = l.JournalEntryLineId,
+                    CurrencyId = l.CurrencyId,
+                    OriginalAmount = l.OriginalAmount,
+                    BaseCurrencyId = l.BaseCurrencyId,
+                    ExchangeRate = l.ExchangeRate,
+                    ExchangeRateDate = l.ExchangeRateDate,
+                    BaseAmount = l.BaseAmount
+                }).ToList()
+            };
+        }
 
         context.JournalEntries.Add(reversalEntry);
         await context.SaveChangesAsync(cancellationToken);
@@ -108,6 +140,12 @@ public class ReverseJournalEntryCommandHandler(
 
         // Mark original as reversed
         original.EntryStatus = EntryStatus.Reversed;
+
+        // No asset special-case here (T010). Reversing an entry is a pure ledger
+        // act; an asset operation's own reversal is a *new* operation created by the
+        // assets module (FR-022a, research D16), which links back through
+        // ReversalOfOperationId. Mutating asset state from here would create a
+        // second owner of the lifecycle and a second source of truth about it.
 
         // Clear AccrualJournalEntryId if this entry was linked to a disbursement request
         var linkedDisbursementRequest = await context.DisbursementRequests

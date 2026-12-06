@@ -123,18 +123,27 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     // Module 10: Assets (Target)
     public DbSet<AssetGroup> AssetGroups => Set<AssetGroup>();
     public DbSet<Asset> Assets => Set<Asset>();
-    public DbSet<AssetTransaction> AssetTransactions => Set<AssetTransaction>();
-    public DbSet<AssetTransferDetail> AssetTransferDetails => Set<AssetTransferDetail>();
-    public DbSet<AssetDisposalDetail> AssetDisposalDetails => Set<AssetDisposalDetail>();
-    public DbSet<AssetRevaluationDetail> AssetRevaluationDetails => Set<AssetRevaluationDetail>();
-    public DbSet<AssetImpairmentDetail> AssetImpairmentDetails => Set<AssetImpairmentDetail>();
-    public DbSet<AssetDepreciationRun> AssetDepreciationRuns => Set<AssetDepreciationRun>();
-    public DbSet<DepreciationScheduleLine> DepreciationScheduleLines => Set<DepreciationScheduleLine>();
-    public DbSet<AssetPhysicalCount> AssetPhysicalCounts => Set<AssetPhysicalCount>();
-    public DbSet<AssetPhysicalCountDetail> AssetPhysicalCountDetails => Set<AssetPhysicalCountDetail>();
     public DbSet<AssetAttributeDefinition> AssetAttributeDefinitions => Set<AssetAttributeDefinition>();
     public DbSet<AssetGroupAttribute> AssetGroupAttributes => Set<AssetGroupAttribute>();
     public DbSet<AssetAttributeValue> AssetAttributeValues => Set<AssetAttributeValue>();
+    public DbSet<AssetOperation> AssetOperations => Set<AssetOperation>();
+    public DbSet<AssetReceipt> AssetReceipts => Set<AssetReceipt>();
+public DbSet<AssetReceiptLine> AssetReceiptLines => Set<AssetReceiptLine>();
+    public DbSet<AssetOperationJournalEntry> AssetOperationJournalEntries => Set<AssetOperationJournalEntry>();
+    public DbSet<AssetTransfer> AssetTransfers => Set<AssetTransfer>();
+    public DbSet<AssetTransferLine> AssetTransferLines => Set<AssetTransferLine>();
+    public DbSet<AssetDisposal> AssetDisposals => Set<AssetDisposal>();
+    public DbSet<AssetDisposalLine> AssetDisposalLines => Set<AssetDisposalLine>();
+    public DbSet<AssetCount> AssetCounts => Set<AssetCount>();
+    public DbSet<AssetCountLine> AssetCountLines => Set<AssetCountLine>();
+    public DbSet<AssetRegistration> AssetRegistrations => Set<AssetRegistration>();
+    public DbSet<AssetRegistrationLine> AssetRegistrationLines => Set<AssetRegistrationLine>();
+    public DbSet<AssetDepreciationRun> AssetDepreciationRuns => Set<AssetDepreciationRun>();
+    public DbSet<AssetDepreciationLine> AssetDepreciationLines => Set<AssetDepreciationLine>();
+    public DbSet<AssetRevaluation> AssetRevaluations => Set<AssetRevaluation>();
+    public DbSet<AssetRevaluationLine> AssetRevaluationLines => Set<AssetRevaluationLine>();
+    public DbSet<AssetImpairment> AssetImpairments => Set<AssetImpairment>();
+    public DbSet<AssetImpairmentLine> AssetImpairmentLines => Set<AssetImpairmentLine>();
 
     // Module 11: Inventory (Target)
     public DbSet<Location> Locations => Set<Location>();

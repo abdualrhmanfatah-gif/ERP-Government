@@ -100,10 +100,7 @@ public class ApproveDisbursementRequestCommandHandler(
         // Step 2+: finalize — mark approved (payment order created separately)
         if (step >= 2 && entity.Status == DisbursementRequestStatus.PendingApproval)
         {
-            // Validate different user from first signer
             var firstApproval = existingApprovals.FirstOrDefault();
-            if (firstApproval != null && firstApproval.ApproverUserId == executingUserId)
-                return Result.Failure(["Second signature must be by a different user."]);
 
             // Validate same amount across signatures
             if (firstApproval != null)

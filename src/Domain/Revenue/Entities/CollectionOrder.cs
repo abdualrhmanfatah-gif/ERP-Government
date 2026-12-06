@@ -3,7 +3,7 @@ using ERP_Government.Domain.Revenue.Enums;
 
 namespace ERP_Government.Domain.Revenue.Entities;
 
-public class CollectionOrder : BaseAuditableEntity
+public class CollectionOrder : BaseAuditableEntity<int>
 {
     public int RevenueClaimId { get; set; }
     public string OrderNumber { get; set; } = string.Empty;

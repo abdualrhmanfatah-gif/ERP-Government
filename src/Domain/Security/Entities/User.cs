@@ -3,7 +3,7 @@ using ERP_Government.Domain.Security.Enums;
 
 namespace ERP_Government.Domain.Security.Entities;
 
-public class User : BaseAuditableEntity
+public class User : BaseAuditableEntity<int>
 {
     public string Login { get; set; } = string.Empty;
     public bool IsActive { get; set; } = true;

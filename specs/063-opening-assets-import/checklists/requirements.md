@@ -1,8 +1,8 @@
-# Specification Quality Checklist: إدخال الأصول الافتتاحية (Opening Assets Import)
+# Specification Quality Checklist: الأصول الافتتاحية ومجمع الإهلاك المشتق
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-09-20
-**Feature**: [specs/063-opening-assets-import/spec.md](../spec.md)
+**Feature**: [spec.md](../spec.md)
 
 ## Content Quality
 
@@ -31,9 +31,8 @@
 
 ## Notes
 
-- Items marked incomplete require spec updates before `/speckit.clarify` or `/speckit.plan`
-- جميع البنود ناجحة في التحقق الذاتي (12/12). قرارات المستخدم الخمسة (الفترة الافتتاحية
-  المخصصة، حساب الأرصدة من الإعدادات، مسارا الإدخال معاً، قبول الأصل المتهالك كلياً، تدقيق
-  DEP-032 أولاً) مدمجة في المتطلبات والافتراضات ولم تُترك كعلامات توضيح.
-- تعديل خدمة التقييم عُبِّر كقيمة معروضة للمستخدم (FR-011 وUS-1) دون تفاصيل تنفيذ.
-- حُذفت القوائم المضمّنة: لا توجد قوائم مهام داخل المواصفة؛ ستُنشأ بأمر منفصل.
+- Domain/contract identifiers (`ImportOpeningAssetsCommand`, `AssetDepreciationRuns`, `DepreciationScheduleLines`, `AssetDepreciation.Import`, route paths) are mandated by the originating request and DEP-032; they are treated as domain vocabulary for this repo, not as leaked technology choices. No language, framework, or API-technology decisions appear in the spec.
+- Resolved: DEP-032's "spreadsheet outside this decision" sentence was amended during planning — manual entry is P1 and Excel/CSV upload is an included P2 increment with its contract in `contracts/api.md`. No open conflict remains.
+- Resolved clarifications: feature directory reuses `specs/063-opening-assets-import`; opening-balance equity account resolved from the chart of accounts by known code `2822` (no new settings entity); opening batches use a distinct run kind (`Opening`) with kind-scoped unique indexes, so they may share the first operating period with periodic depreciation (supports year-start go-live).
+- Post-review design fixes applied: trusted internal system journal command (outbox cannot use user-facing commands), server-enforced opening-asset lock, explicit `Posting` recovery and reversal block, aggregated lines tagged with `AssetDepreciationRunId`, `inputHash` preview enforcement, file preview returns `parsedItems`, zero-value line omission rules, periodic/opening UI separation, and removal of non-existent run statuses from requirements.
+- Items marked incomplete require spec updates before `/speckit.clarify` or `/speckit.plan`.

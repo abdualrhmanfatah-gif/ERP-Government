@@ -35,6 +35,7 @@ public static class DependencyInjection
 
         builder.Services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<ApplicationDbContext>());
 
+        builder.Services.Configure<SeedOptions>(builder.Configuration.GetSection("Seed"));
         builder.Services.AddScoped<ApplicationDbContextInitialiser>();
 
         // JWT Authentication
@@ -90,6 +91,12 @@ public static class DependencyInjection
         // Report Audit Service
         builder.Services.AddScoped<ERP_Government.Application.Accounting.Reports.Common.ReportAuditService>();
 
+        // Count line spreadsheet import (T077)
+        builder.Services.AddScoped<ERP_Government.Application.Assets.Counts.Common.ICountLineSpreadsheetParser,
+            ERP_Government.Infrastructure.Assets.Counts.ClosedXmlCountLineSpreadsheetParser>();
+        builder.Services.AddScoped<ERP_Government.Application.Assets.Counts.Common.ICountLineSpreadsheetTemplate,
+            ERP_Government.Infrastructure.Assets.Counts.ClosedXmlCountLineSpreadsheetParser>();
+
         // Report Exporters
         builder.Services.AddScoped<ERP_Government.Infrastructure.Services.PdfReportExporter>();
         builder.Services.AddScoped<ERP_Government.Infrastructure.Services.ExcelReportExporter>();
@@ -113,5 +120,6 @@ public static class DependencyInjection
         builder.Services.AddBackgroundJob<RecurringEntryProcessor>();
         builder.Services.AddBackgroundJob<BankStatementImportJob>();
         builder.Services.AddBackgroundJob<NotificationDispatchJob>();
+        builder.Services.AddBackgroundJob<DepreciationRunJob>();
     }
 }

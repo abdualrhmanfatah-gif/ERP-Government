@@ -25,7 +25,7 @@ public class ApprovalHistoryConfiguration : IEntityTypeConfiguration<ApprovalHis
             .IsRequired();
 
         builder.Property(e => e.Reason)
-            .HasMaxLength(500);
+            .HasMaxLength(1000);
 
         builder.Property(e => e.EvaluationSnapshot)
             .HasColumnType("nvarchar(max)");

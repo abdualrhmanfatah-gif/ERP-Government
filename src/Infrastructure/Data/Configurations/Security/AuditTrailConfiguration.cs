@@ -19,6 +19,9 @@ public class AuditTrailConfiguration : IEntityTypeConfiguration<AuditTrail>
         builder.Property(e => e.DocumentType)
             .HasMaxLength(50);
 
+        builder.Property(e => e.DocumentKey)
+            .HasMaxLength(128);
+
         builder.Property(e => e.Action)
             .HasMaxLength(20)
             .IsRequired();
@@ -42,6 +45,7 @@ public class AuditTrailConfiguration : IEntityTypeConfiguration<AuditTrail>
         builder.HasIndex(e => e.Timestamp);
         builder.HasIndex(e => e.Action);
         builder.HasIndex(e => new { e.DocumentType, e.DocumentId });
+        builder.HasIndex(e => new { e.DocumentType, e.DocumentKey });
 
         builder.HasOne(e => e.User)
             .WithMany()

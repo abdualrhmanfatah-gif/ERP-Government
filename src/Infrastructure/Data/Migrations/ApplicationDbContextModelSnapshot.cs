@@ -17,7 +17,7 @@ namespace ERP_Government.Infrastructure.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.5")
+                .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -244,6 +244,10 @@ namespace ERP_Government.Infrastructure.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("ApprovedLinesHash")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<DateTimeOffset?>("CancelledAt")
                         .HasColumnType("datetimeoffset");
 
@@ -321,6 +325,20 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
+                    b.Property<int?>("SourceAttempt")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SourceId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SourceOperation")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("SourceType")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CancelledById");
@@ -341,6 +359,10 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.HasIndex("EntryStatus", "DocumentDate")
                         .HasDatabaseName("IX_JournalEntries_EntryStatus_DocumentDate");
 
+                    b.HasIndex("SourceType", "SourceId", "SourceAttempt", "SourceOperation")
+                        .IsUnique()
+                        .HasFilter("[SourceType] IS NOT NULL AND [SourceId] IS NOT NULL AND [SourceAttempt] IS NOT NULL AND [SourceOperation] IS NOT NULL");
+
                     b.ToTable("JournalEntries", (string)null);
                 });
 
@@ -353,9 +375,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<int>("AccountId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("AssetDepreciationRunId")
                         .HasColumnType("int");
 
                     b.Property<int?>("CostCenterId")
@@ -375,9 +394,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
 
                     b.Property<decimal>("Debit")
                         .HasColumnType("decimal(23,2)");
-
-                    b.Property<int?>("DepreciationScheduleLineId")
-                        .HasColumnType("int");
 
                     b.Property<string>("Description")
                         .HasMaxLength(500)
@@ -411,13 +427,9 @@ namespace ERP_Government.Infrastructure.Data.Migrations
 
                     b.HasIndex("AccountId");
 
-                    b.HasIndex("AssetDepreciationRunId");
-
                     b.HasIndex("CostCenterId");
 
                     b.HasIndex("CurrencyId");
-
-                    b.HasIndex("DepreciationScheduleLineId");
 
                     b.HasIndex("JournalEntryId");
 
@@ -679,23 +691,15 @@ namespace ERP_Government.Infrastructure.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<decimal?>("AcquisitionCost")
-                        .HasColumnType("decimal(23,2)");
-
-                    b.Property<string>("AcquisitionType")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<DateOnly?>("ActivationDate")
-                        .HasColumnType("date");
-
                     b.Property<int>("AssetGroupId")
                         .HasColumnType("int");
 
                     b.Property<string>("AssetTag")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateOnly?>("AvailableForUseDate")
+                        .HasColumnType("date");
 
                     b.Property<string>("Barcode")
                         .HasMaxLength(100)
@@ -706,13 +710,16 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<int?>("Condition")
+                        .HasColumnType("int");
+
                     b.Property<DateTimeOffset>("Created")
                         .HasColumnType("datetimeoffset");
 
                     b.Property<string>("CreatedBy")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("CurrencyId")
+                    b.Property<int?>("DepartmentId")
                         .HasColumnType("int");
 
                     b.Property<DateOnly?>("DepreciationStartDate")
@@ -725,14 +732,11 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.Property<int?>("EmployeeId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ExchangeRateId")
-                        .HasColumnType("int");
-
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
-                    b.Property<DateOnly?>("LastDepreciationDate")
-                        .HasColumnType("date");
+                    b.Property<int?>("ItemId")
+                        .HasColumnType("int");
 
                     b.Property<DateTimeOffset>("LastModified")
                         .HasColumnType("datetimeoffset");
@@ -752,12 +756,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
-                    b.Property<decimal>("OriginalValue")
-                        .HasColumnType("decimal(23,2)");
-
-                    b.Property<DateOnly?>("PurchaseDate")
-                        .HasColumnType("date");
-
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
@@ -768,10 +766,8 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
 
                     b.Property<int?>("UsefulLifeYears")
                         .HasColumnType("int");
@@ -780,16 +776,26 @@ namespace ERP_Government.Infrastructure.Data.Migrations
 
                     b.HasIndex("AssetGroupId");
 
+                    b.HasIndex("AssetTag")
+                        .IsUnique()
+                        .HasFilter("[AssetTag] IS NOT NULL");
+
+                    b.HasIndex("Barcode")
+                        .IsUnique()
+                        .HasFilter("[Barcode] IS NOT NULL");
+
                     b.HasIndex("Code")
                         .IsUnique();
 
-                    b.HasIndex("CurrencyId");
+                    b.HasIndex("DepartmentId");
 
                     b.HasIndex("EmployeeId");
 
-                    b.HasIndex("ExchangeRateId");
+                    b.HasIndex("ItemId");
 
                     b.HasIndex("LocationId");
+
+                    b.HasIndex("SerialNumber");
 
                     b.HasIndex("Status");
 
@@ -918,7 +924,52 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.ToTable("AssetAttributeValues", (string)null);
                 });
 
-            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetDepreciationRun", b =>
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetCount", b =>
+                {
+                    b.Property<int>("AssetOperationId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("CountType")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("LocationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ResolvedScopeLabel")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("ReviewedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int?>("ReviewedById")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("SnapshotAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("StartedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("AssetOperationId");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("LocationId");
+
+                    b.HasIndex("ReviewedById");
+
+                    b.ToTable("AssetCounts", (string)null);
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetCountLine", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -926,43 +977,49 @@ namespace ERP_Government.Infrastructure.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTimeOffset>("Created")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateOnly>("DepreciationDate")
-                        .HasColumnType("date");
-
-                    b.Property<int>("FiscalPeriodId")
+                    b.Property<int?>("AssetId")
                         .HasColumnType("int");
 
-                    b.Property<int>("FiscalYearId")
+                    b.Property<int>("AssetOperationId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("JournalEntryId")
+                    b.Property<int?>("AssetRegistrationOperationId")
                         .HasColumnType("int");
 
-                    b.Property<DateTimeOffset>("LastModified")
+                    b.Property<DateTimeOffset?>("CountedAt")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<string>("LastModifiedBy")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int?>("CountedById")
+                        .HasColumnType("int");
 
-                    b.Property<string>("MissedPeriodsPolicy")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<string>("DiscrepancyNotes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
 
-                    b.Property<string>("Notes")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                    b.Property<int>("FoundState")
+                        .HasColumnType("int");
 
-                    b.Property<DateTimeOffset?>("PostedAt")
-                        .HasColumnType("datetimeoffset");
+                    b.Property<bool?>("IsMatch")
+                        .HasColumnType("bit");
 
-                    b.Property<string>("PostedBy")
-                        .HasMaxLength(450)
-                        .HasColumnType("nvarchar(450)");
+                    b.Property<int>("LineNumber")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ObservedSerialNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("PhysicalCondition")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PhysicalDepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PhysicalEmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PhysicalLocationId")
+                        .HasColumnType("int");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
@@ -970,75 +1027,259 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
-                    b.Property<string>("RunNumber")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                    b.Property<int?>("SystemCondition")
+                        .HasColumnType("int");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                    b.Property<int?>("SystemDepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SystemEmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SystemLocationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UnregisteredDescription")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("FiscalPeriodId");
+                    b.HasIndex("AssetId");
 
-                    b.HasIndex("JournalEntryId")
+                    b.HasIndex("AssetOperationId");
+
+                    b.HasIndex("AssetRegistrationOperationId");
+
+                    b.HasIndex("CountedById");
+
+                    b.HasIndex("PhysicalDepartmentId");
+
+                    b.HasIndex("PhysicalEmployeeId");
+
+                    b.HasIndex("PhysicalLocationId");
+
+                    b.HasIndex("SystemDepartmentId");
+
+                    b.HasIndex("SystemEmployeeId");
+
+                    b.HasIndex("SystemLocationId");
+
+                    b.HasIndex("AssetOperationId", "AssetId")
                         .IsUnique()
-                        .HasFilter("[JournalEntryId] IS NOT NULL");
+                        .HasFilter("[AssetId] IS NOT NULL");
 
-                    b.HasIndex("RunNumber")
+                    b.HasIndex("AssetOperationId", "LineNumber")
                         .IsUnique();
 
-                    b.HasIndex("Status");
+                    b.ToTable("AssetCountLines", (string)null);
+                });
 
-                    b.HasIndex("FiscalYearId", "FiscalPeriodId")
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetDepreciationLine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("AccumulatedDepreciationBefore")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<int>("AssetId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AssetOperationId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("CalculationFrom")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("CalculationTo")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("CarryingAmountBefore")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<decimal?>("DepreciationRate")
+                        .HasColumnType("decimal(18,10)");
+
+                    b.Property<int>("LineNumber")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Method")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int>("ProrationConvention")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("RemainingLifeMonths")
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<decimal?>("RemainingUnitsBefore")
+                        .HasColumnType("decimal(19,4)");
+
+                    b.Property<decimal>("ResidualValue")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<decimal?>("UnitsUsed")
+                        .HasColumnType("decimal(19,4)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssetId");
+
+                    b.HasIndex("AssetOperationId");
+
+                    b.HasIndex("AssetOperationId", "LineNumber")
                         .IsUnique();
+
+                    b.ToTable("AssetDepreciationLines", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AssetDepreciationLines_AmountNonNegative", "([Amount] >= 0)");
+
+                            t.HasCheckConstraint("CK_AssetDepreciationLines_RateInputs", "([Method] = 1 AND [DepreciationRate] IS NOT NULL AND [RemainingLifeMonths] IS NULL AND [UnitsUsed] IS NULL AND [RemainingUnitsBefore] IS NULL)");
+
+                            t.HasCheckConstraint("CK_AssetDepreciationLines_TimeInputs", "([Method] = 0 AND [RemainingLifeMonths] IS NOT NULL AND [DepreciationRate] IS NULL AND [UnitsUsed] IS NULL AND [RemainingUnitsBefore] IS NULL)");
+
+                            t.HasCheckConstraint("CK_AssetDepreciationLines_UnitInputs", "([Method] = 2 AND [UnitsUsed] IS NOT NULL AND [RemainingUnitsBefore] IS NOT NULL AND [RemainingLifeMonths] IS NULL AND [DepreciationRate] IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetDepreciationRun", b =>
+                {
+                    b.Property<int>("AssetOperationId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MissedPeriodsPolicy")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("PeriodFrom")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("PeriodTo")
+                        .HasColumnType("date");
+
+                    b.HasKey("AssetOperationId");
 
                     b.ToTable("AssetDepreciationRuns", (string)null);
                 });
 
-            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetDisposalDetail", b =>
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetDisposal", b =>
                 {
-                    b.Property<int>("AssetTransactionId")
+                    b.Property<int>("AssetOperationId")
                         .HasColumnType("int");
 
+                    b.Property<string>("DecisionReference")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("AssetOperationId");
+
+                    b.ToTable("AssetDisposals", (string)null);
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetDisposalLine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<decimal>("AccumulatedDepreciationAtDisposal")
-                        .HasPrecision(23, 6)
-                        .HasColumnType("decimal(23,6)");
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<decimal>("AccumulatedImpairmentAtDisposal")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<int>("AssetId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AssetOperationId")
+                        .HasColumnType("int");
 
                     b.Property<decimal>("BookValueAtDisposal")
                         .HasColumnType("decimal(23,2)");
 
-                    b.Property<string>("BuyerContact")
+                    b.Property<decimal>("DisposalCostBase")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<int>("DisposalMethod")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("ExchangeRateToBase")
+                        .HasColumnType("decimal(23,10)");
+
+                    b.Property<string>("ExclusionDocumentReference")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<string>("BuyerName")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<decimal?>("DisposalCost")
+                    b.Property<decimal>("GainOrLoss")
                         .HasColumnType("decimal(23,2)");
 
-                    b.Property<string>("DisposalMethod")
+                    b.Property<decimal>("GrossAmountAtDisposal")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<int>("LineNumber")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("NetProceedsBase")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int?>("RecipientPartyId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
-                    b.Property<decimal?>("GainOrLoss")
-                        .HasColumnType("decimal(23,2)");
-
-                    b.Property<decimal?>("NetProceeds")
-                        .HasColumnType("decimal(23,2)");
+                    b.Property<int?>("SaleCurrencyId")
+                        .HasColumnType("int");
 
                     b.Property<decimal?>("SaleProceeds")
                         .HasColumnType("decimal(23,2)");
 
-                    b.HasKey("AssetTransactionId");
+                    b.Property<decimal>("SaleProceedsBase")
+                        .HasColumnType("decimal(23,2)");
 
-                    b.ToTable("AssetDisposalDetails", (string)null);
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssetId");
+
+                    b.HasIndex("RecipientPartyId");
+
+                    b.HasIndex("SaleCurrencyId");
+
+                    b.HasIndex("AssetOperationId", "LineNumber")
+                        .IsUnique();
+
+                    b.ToTable("AssetDisposalLines", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AssetDisposalLines_AccumNotNegative", "([GrossAmountAtDisposal] >= 0 AND [AccumulatedDepreciationAtDisposal] >= 0 AND [AccumulatedImpairmentAtDisposal] >= 0 AND [DisposalCostBase] >= 0 AND [SaleProceedsBase] >= 0)");
+
+                            t.HasCheckConstraint("CK_AssetDisposalLines_GainOrLoss", "([GainOrLoss] = [SaleProceedsBase] - [DisposalCostBase] - [BookValueAtDisposal])");
+                        });
                 });
 
             modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetGroup", b =>
@@ -1050,6 +1291,9 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int?>("AccumulatedDepreciationAccountId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("AccumulatedImpairmentAccountId")
                         .HasColumnType("int");
 
                     b.Property<int?>("AssetAccountId")
@@ -1077,14 +1321,11 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.Property<int?>("DepreciationExpenseAccountId")
                         .HasColumnType("int");
 
-                    b.Property<string>("DepreciationMethod")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                    b.Property<int>("DepreciationMethod")
+                        .HasColumnType("int");
 
                     b.Property<decimal?>("DepreciationRate")
-                        .HasPrecision(18, 6)
-                        .HasColumnType("decimal(18,6)");
+                        .HasColumnType("decimal(18,10)");
 
                     b.Property<string>("Description")
                         .HasMaxLength(1000)
@@ -1126,6 +1367,8 @@ namespace ERP_Government.Infrastructure.Data.Migrations
 
                     b.HasIndex("AccumulatedDepreciationAccountId");
 
+                    b.HasIndex("AccumulatedImpairmentAccountId");
+
                     b.HasIndex("AssetAccountId");
 
                     b.HasIndex("Code")
@@ -1161,54 +1404,36 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.ToTable("AssetGroupAttributes", (string)null);
                 });
 
-            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetImpairmentDetail", b =>
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetImpairment", b =>
                 {
-                    b.Property<int>("AssetTransactionId")
+                    b.Property<int>("AssetOperationId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AssessmentBasis")
                         .HasColumnType("int");
 
                     b.Property<string>("AssessorName")
+                        .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<decimal>("CarryingAmount")
-                        .HasColumnType("decimal(23,2)");
+                    b.Property<int>("ImpairmentAction")
+                        .HasColumnType("int");
 
-                    b.Property<string>("Description")
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
-
-                    b.Property<decimal>("LossAmount")
-                        .HasColumnType("decimal(23,2)");
-
-                    b.Property<string>("Reason")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<decimal>("RecoverableAmount")
-                        .HasColumnType("decimal(23,2)");
+                    b.Property<DateOnly>("ReportDate")
+                        .HasColumnType("date");
 
                     b.Property<string>("ReportNumber")
+                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<int?>("ReversalOfTransactionId")
-                        .HasColumnType("int");
+                    b.HasKey("AssetOperationId");
 
-                    b.Property<string>("ReversalReason")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.HasKey("AssetTransactionId");
-
-                    b.HasIndex("ReversalOfTransactionId")
-                        .IsUnique()
-                        .HasFilter("[ReversalOfTransactionId] IS NOT NULL");
-
-                    b.ToTable("AssetImpairmentDetails", (string)null);
+                    b.ToTable("AssetImpairments", (string)null);
                 });
 
-            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetPhysicalCount", b =>
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetImpairmentLine", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1216,23 +1441,83 @@ namespace ERP_Government.Infrastructure.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime?>("CompletedAt")
-                        .HasColumnType("datetime2");
+                    b.Property<decimal>("AccumulatedImpairmentBefore")
+                        .HasColumnType("decimal(23,2)");
 
-                    b.Property<DateOnly>("CountDate")
-                        .HasColumnType("date");
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(23,2)");
 
-                    b.Property<string>("CountNumber")
+                    b.Property<int>("AssetId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AssetOperationId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("CarryingAmountAfter")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<decimal>("CarryingAmountBefore")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<int>("LineNumber")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Reason")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
-                    b.Property<string>("CountType")
+                    b.Property<decimal>("RecoverableAmount")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<decimal?>("RecoveryCeiling")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<decimal>("ReserveImpact")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
-                    b.Property<int?>("CountedById")
+                    b.Property<decimal>("SurplusDeficitImpact")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssetId");
+
+                    b.HasIndex("AssetOperationId");
+
+                    b.HasIndex("AssetOperationId", "LineNumber")
+                        .IsUnique();
+
+                    b.ToTable("AssetImpairmentLines", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AssetImpairmentLines_CarryingNonNegative", "([CarryingAmountAfter] >= 0)");
+
+                            t.HasCheckConstraint("CK_AssetImpairmentLines_RecoveryCeiling", "([RecoveryCeiling] IS NULL OR [CarryingAmountAfter] <= [RecoveryCeiling])");
+                        });
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetOperation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset?>("ApprovedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int?>("ApprovedById")
                         .HasColumnType("int");
 
                     b.Property<DateTimeOffset>("Created")
@@ -1241,7 +1526,13 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.Property<string>("CreatedBy")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("DepartmentId")
+                    b.Property<DateTimeOffset?>("ExecutedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int?>("ExecutedById")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FiscalPeriodId")
                         .HasColumnType("int");
 
                     b.Property<DateTimeOffset>("LastModified")
@@ -1250,19 +1541,26 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("LocationId")
-                        .HasColumnType("int");
-
                     b.Property<string>("Notes")
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
-                    b.Property<string>("ResolvedScopeLabel")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                    b.Property<DateOnly>("OperationDate")
+                        .HasColumnType("date");
 
-                    b.Property<int?>("ReviewedById")
+                    b.Property<string>("OperationNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("OperationType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int?>("ReversalOfOperationId")
                         .HasColumnType("int");
 
                     b.Property<byte[]>("RowVersion")
@@ -1271,31 +1569,365 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
-                    b.Property<DateTime?>("StartedAt")
-                        .HasColumnType("datetime2");
+                    b.Property<int?>("SourceOperationId")
+                        .HasColumnType("int");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CountNumber")
+                    b.HasIndex("ApprovedById");
+
+                    b.HasIndex("ExecutedById");
+
+                    b.HasIndex("FiscalPeriodId");
+
+                    b.HasIndex("OperationNumber")
                         .IsUnique();
 
-                    b.HasIndex("CountedById");
+                    b.HasIndex("ReversalOfOperationId")
+                        .IsUnique()
+                        .HasFilter("[ReversalOfOperationId] IS NOT NULL");
 
-                    b.HasIndex("DepartmentId");
+                    b.HasIndex("SourceOperationId");
+
+                    b.HasIndex("Status", "OperationDate");
+
+                    b.ToTable("AssetOperations", (string)null);
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetOperationJournalEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal?>("AllocatedBaseAmount")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<int?>("AllocationRole")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AssetOperationId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("AssetRegistrationLineId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("JournalEntryId")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("JournalEntryLineId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("JournalEntryType")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LinkPurpose")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssetOperationId");
+
+                    b.HasIndex("AssetRegistrationLineId");
+
+                    b.HasIndex("JournalEntryId");
+
+                    b.HasIndex("JournalEntryLineId");
+
+                    b.ToTable("AssetOperationJournalEntries", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AssetOperationJournalEntries_LinkShape", "(([LinkPurpose] = 0 AND [JournalEntryLineId] IS NULL AND [AssetRegistrationLineId] IS NULL AND [AllocationRole] IS NULL AND [AllocatedBaseAmount] IS NULL) OR ([LinkPurpose] = 1 AND [JournalEntryLineId] IS NOT NULL AND [AssetRegistrationLineId] IS NOT NULL AND [AllocationRole] IS NOT NULL AND [AllocatedBaseAmount] IS NOT NULL AND [AllocatedBaseAmount] > 0))");
+                        });
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetReceipt", b =>
+                {
+                    b.Property<int>("AssetOperationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("HandoverReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("LocationId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("ReceivedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("ReceivedByEmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SourcePartyId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SourcePurchaseOrderId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SourceType")
+                        .HasColumnType("int");
+
+                    b.HasKey("AssetOperationId");
 
                     b.HasIndex("LocationId");
 
-                    b.HasIndex("ReviewedById");
+                    b.HasIndex("ReceivedByEmployeeId");
 
-                    b.HasIndex("Status");
+                    b.HasIndex("SourcePartyId");
 
-                    b.ToTable("AssetPhysicalCounts", (string)null);
+                    b.HasIndex("SourcePurchaseOrderId");
+
+                    b.ToTable("AssetReceipts", (string)null);
                 });
 
-            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetPhysicalCountDetail", b =>
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetReceiptLine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AssetId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AssetOperationId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Condition")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("InspectedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int?>("InspectedById")
+                        .HasColumnType("int");
+
+                    b.Property<int>("InspectionStatus")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LineNumber")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("SerialNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("SourcePurchaseOrderDetailId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SourceStockTransactionId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssetId");
+
+                    b.HasIndex("AssetOperationId");
+
+                    b.HasIndex("InspectedById");
+
+                    b.HasIndex("SourcePurchaseOrderDetailId");
+
+                    b.HasIndex("SourceStockTransactionId");
+
+                    b.HasIndex("AssetOperationId", "LineNumber")
+                        .IsUnique();
+
+                    b.ToTable("AssetReceiptLines", (string)null);
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetRegistration", b =>
+                {
+                    b.Property<int>("AssetOperationId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AccountingMode")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CounterAccountId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DocumentNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("SourceType")
+                        .HasColumnType("int");
+
+                    b.HasKey("AssetOperationId");
+
+                    b.HasIndex("CounterAccountId");
+
+                    b.HasIndex("DocumentNumber");
+
+                    b.ToTable("AssetRegistrations", (string)null);
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetRegistrationLine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("AccumulatedDepreciation")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<decimal>("AccumulatedImpairment")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<DateOnly?>("AcquisitionDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("AcquisitionType")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("AdditionalCosts")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<int>("AssetId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AssetOperationId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly?>("AvailableForUseDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("BaseCurrencyId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CurrencyId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DocumentNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal?>("ExchangeRate")
+                        .HasPrecision(23, 10)
+                        .HasColumnType("decimal(23,10)");
+
+                    b.Property<DateOnly?>("ExchangeRateDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("LineNumber")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("MeasurementAmount")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<decimal?>("PurchaseCost")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<decimal?>("RecognizedCost")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<decimal?>("ResidualValueBaseAmount")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int?>("SourceAssetReceiptLineId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SourceCountLineId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SourcePartyId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssetId");
+
+                    b.HasIndex("AssetOperationId");
+
+                    b.HasIndex("BaseCurrencyId");
+
+                    b.HasIndex("CurrencyId");
+
+                    b.HasIndex("SourceAssetReceiptLineId");
+
+                    b.HasIndex("SourceCountLineId");
+
+                    b.HasIndex("SourcePartyId");
+
+                    b.HasIndex("AssetOperationId", "LineNumber")
+                        .IsUnique();
+
+                    b.ToTable("AssetRegistrationLines", (string)null);
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetRevaluation", b =>
+                {
+                    b.Property<int>("AssetOperationId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AccumulatedAmountsTreatment")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AppraiserName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("AssetGroupId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MeasurementBasis")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("ReportDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("ReportNumber")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("AssetOperationId");
+
+                    b.HasIndex("AssetGroupId");
+
+                    b.ToTable("AssetRevaluations", (string)null);
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetRevaluationLine", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1306,113 +1938,81 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.Property<int>("AssetId")
                         .HasColumnType("int");
 
-                    b.Property<int>("AssetPhysicalCountId")
+                    b.Property<int>("AssetOperationId")
                         .HasColumnType("int");
 
-                    b.Property<DateTimeOffset>("Created")
-                        .HasColumnType("datetimeoffset");
+                    b.Property<int>("LineNumber")
+                        .HasColumnType("int");
 
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<decimal>("NewAccumulatedDepreciation")
+                        .HasColumnType("decimal(23,2)");
 
-                    b.Property<string>("DiscrepancyNotes")
+                    b.Property<decimal>("NewAccumulatedImpairment")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<decimal>("NewBookValue")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<decimal>("NewGrossAmount")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<string>("Notes")
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
-                    b.Property<int>("IsFound")
-                        .HasColumnType("int");
+                    b.Property<decimal>("OldAccumulatedDepreciation")
+                        .HasColumnType("decimal(23,2)");
 
-                    b.Property<bool?>("IsMatch")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTimeOffset>("LastModified")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("LastModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("PhysicalEmployeeId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("PhysicalLocationId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("PhysicalStatus")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .IsRequired()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int?>("SystemEmployeeId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("SystemLocationId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("SystemStatus")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AssetId");
-
-                    b.HasIndex("AssetPhysicalCountId");
-
-                    b.HasIndex("PhysicalEmployeeId");
-
-                    b.HasIndex("PhysicalLocationId");
-
-                    b.HasIndex("SystemEmployeeId");
-
-                    b.HasIndex("SystemLocationId");
-
-                    b.HasIndex("AssetPhysicalCountId", "AssetId")
-                        .IsUnique();
-
-                    b.ToTable("AssetPhysicalCountDetails", (string)null);
-                });
-
-            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetRevaluationDetail", b =>
-                {
-                    b.Property<int>("AssetTransactionId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("AppraiserName")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<decimal>("NewBookValue")
+                    b.Property<decimal>("OldAccumulatedImpairment")
                         .HasColumnType("decimal(23,2)");
 
                     b.Property<decimal>("OldBookValue")
                         .HasColumnType("decimal(23,2)");
 
-                    b.Property<string>("ReportNumber")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<decimal?>("RevaluationAmount")
+                    b.Property<decimal>("OldGrossAmount")
                         .HasColumnType("decimal(23,2)");
 
-                    b.Property<string>("RevaluationMethod")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                    b.Property<decimal>("ReserveImpact")
+                        .HasColumnType("decimal(23,2)");
 
-                    b.Property<string>("RevaluationType")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                    b.Property<decimal>("RevaluationAmount")
+                        .HasColumnType("decimal(23,2)");
 
-                    b.HasKey("AssetTransactionId");
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
-                    b.ToTable("AssetRevaluationDetails", (string)null);
+                    b.Property<decimal>("SurplusDeficitImpact")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssetId");
+
+                    b.HasIndex("AssetOperationId");
+
+                    b.HasIndex("AssetOperationId", "LineNumber")
+                        .IsUnique();
+
+                    b.ToTable("AssetRevaluationLines", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AssetRevaluationLines_Revaluation", "([RevaluationAmount] = [NewBookValue] - [OldBookValue])");
+                        });
                 });
 
-            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetTransaction", b =>
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetTransfer", b =>
+                {
+                    b.Property<int>("AssetOperationId")
+                        .HasColumnType("int");
+
+                    b.HasKey("AssetOperationId");
+
+                    b.ToTable("AssetTransfers", (string)null);
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetTransferLine", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1423,79 +2023,7 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.Property<int>("AssetId")
                         .HasColumnType("int");
 
-                    b.Property<DateTimeOffset>("Created")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("CurrencyId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsPosted")
-                        .HasColumnType("bit");
-
-                    b.Property<int?>("JournalEntryId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTimeOffset>("LastModified")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("LastModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Notes")
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
-
-                    b.Property<int?>("ReferenceId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ReferenceType")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .IsRequired()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
-
-                    b.Property<DateOnly>("TransactionDate")
-                        .HasColumnType("date");
-
-                    b.Property<string>("TransactionNumber")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<int>("TransactionType")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AssetId");
-
-                    b.HasIndex("CurrencyId");
-
-                    b.HasIndex("JournalEntryId");
-
-                    b.HasIndex("Status");
-
-                    b.HasIndex("TransactionType");
-
-                    b.HasIndex("TransactionType", "TransactionNumber")
-                        .IsUnique();
-
-                    b.ToTable("AssetTransactions", (string)null);
-                });
-
-            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetTransferDetail", b =>
-                {
-                    b.Property<int>("AssetTransactionId")
+                    b.Property<int>("AssetOperationId")
                         .HasColumnType("int");
 
                     b.Property<int?>("FromDepartmentId")
@@ -1507,8 +2035,21 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.Property<int?>("FromLocationId")
                         .HasColumnType("int");
 
-                    b.Property<DateTimeOffset>("OccurredAt")
+                    b.Property<int>("LineNumber")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTimeOffset?>("OccurredAt")
                         .HasColumnType("datetimeoffset");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
                     b.Property<int?>("ToDepartmentId")
                         .HasColumnType("int");
@@ -1519,7 +2060,9 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.Property<int?>("ToLocationId")
                         .HasColumnType("int");
 
-                    b.HasKey("AssetTransactionId");
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssetId");
 
                     b.HasIndex("FromDepartmentId");
 
@@ -1533,71 +2076,10 @@ namespace ERP_Government.Infrastructure.Data.Migrations
 
                     b.HasIndex("ToLocationId");
 
-                    b.ToTable("AssetTransferDetails", (string)null);
-                });
-
-            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.DepreciationScheduleLine", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<decimal>("Amount")
-                        .HasPrecision(23, 6)
-                        .HasColumnType("decimal(23,6)");
-
-                    b.Property<int>("AssetId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTimeOffset>("Created")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateOnly>("DepreciationDate")
-                        .HasColumnType("date");
-
-                    b.Property<int>("DepreciationRunId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("FiscalPeriodId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("FiscalYearId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTimeOffset>("LastModified")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("LastModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Method")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<decimal>("OpeningAccumulatedDepreciation")
-                        .HasPrecision(23, 6)
-                        .HasColumnType("decimal(23,6)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsRequired()
-                        .HasColumnType("varbinary(max)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AssetId");
-
-                    b.HasIndex("DepreciationRunId");
-
-                    b.HasIndex("AssetId", "FiscalPeriodId")
+                    b.HasIndex("AssetOperationId", "LineNumber")
                         .IsUnique();
 
-                    b.ToTable("DepreciationScheduleLines", (string)null);
+                    b.ToTable("AssetTransferLines", (string)null);
                 });
 
             modelBuilder.Entity("ERP_Government.Domain.BackgroundJobs.Entities.BackgroundJobDefinition", b =>
@@ -1680,24 +2162,12 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.Property<DateTimeOffset?>("CompletedAt")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<DateTimeOffset>("Created")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("ErrorMessage")
                         .HasMaxLength(2147483647)
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("JobInstanceId")
                         .HasColumnType("int");
-
-                    b.Property<DateTimeOffset>("LastModified")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("LastModifiedBy")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsRequired()
@@ -3143,6 +3613,9 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .HasMaxLength(2147483647)
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTimeOffset?>("LastAttemptAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<DateTimeOffset?>("LeaseExpiry")
                         .HasColumnType("datetimeoffset");
 
@@ -3616,6 +4089,11 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsStockManaged")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
                     b.Property<string>("ItemType")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -4045,6 +4523,11 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("AssetUnitsConsumedBase")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(18,6)")
+                        .HasDefaultValue(0m);
 
                     b.Property<int?>("BinId")
                         .HasColumnType("int");
@@ -5436,6 +5919,11 @@ namespace ERP_Government.Infrastructure.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<decimal>("AssetUnitsConsumedBase")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(18,4)")
+                        .HasDefaultValue(0m);
+
                     b.Property<DateTimeOffset>("Created")
                         .HasColumnType("datetimeoffset");
 
@@ -6494,8 +6982,8 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Reason")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<string>("RequiredRole")
                         .IsRequired()
@@ -6671,8 +7159,12 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
-                    b.Property<int?>("DocumentId")
-                        .HasColumnType("int");
+                    b.Property<long?>("DocumentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("DocumentKey")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
 
                     b.Property<string>("DocumentType")
                         .HasMaxLength(50)
@@ -6722,6 +7214,8 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.HasIndex("UserId");
 
                     b.HasIndex("DocumentType", "DocumentId");
+
+                    b.HasIndex("DocumentType", "DocumentKey");
 
                     b.ToTable("AuditTrails", (string)null);
                 });
@@ -6904,9 +7398,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
 
                     b.Property<string>("CreatedBy")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("Id")
-                        .HasColumnType("int");
 
                     b.Property<DateTimeOffset>("LastModified")
                         .HasColumnType("datetimeoffset");
@@ -7661,6 +8152,62 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .HasForeignKey("ReversalOfId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.OwnsOne("ERP_Government.Domain.Accounting.Entities.PostingSnapshot", "PostingSnapshot", b1 =>
+                        {
+                            b1.Property<int>("JournalEntryId");
+
+                            b1.Property<int>("BaseCurrencyId");
+
+                            b1.Property<DateOnly>("EffectiveDate");
+
+                            b1.Property<int>("SchemaVersion");
+
+                            b1.HasKey("JournalEntryId");
+
+                            b1.ToTable("JournalEntries");
+
+                            b1
+                                .ToJson("PostingSnapshot")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.WithOwner()
+                                .HasForeignKey("JournalEntryId");
+
+                            b1.OwnsMany("ERP_Government.Domain.Accounting.Entities.PostingSnapshotLine", "Lines", b2 =>
+                                {
+                                    b2.Property<int>("PostingSnapshotJournalEntryId");
+
+                                    b2.Property<int>("__synthesizedOrdinal")
+                                        .ValueGeneratedOnAddOrUpdate();
+
+                                    b2.Property<decimal>("BaseAmount")
+                                        .HasColumnType("decimal(23,2)");
+
+                                    b2.Property<int>("BaseCurrencyId");
+
+                                    b2.Property<int?>("CurrencyId");
+
+                                    b2.Property<decimal>("ExchangeRate")
+                                        .HasPrecision(18, 6);
+
+                                    b2.Property<DateOnly>("ExchangeRateDate");
+
+                                    b2.Property<long>("JournalEntryLineId");
+
+                                    b2.Property<decimal>("OriginalAmount")
+                                        .HasColumnType("decimal(23,2)");
+
+                                    b2.HasKey("PostingSnapshotJournalEntryId", "__synthesizedOrdinal");
+
+                                    b2.ToTable("JournalEntries");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("PostingSnapshotJournalEntryId");
+                                });
+
+                            b1.Navigation("Lines");
+                        });
+
                     b.Navigation("CancelledBy");
 
                     b.Navigation("FiscalYear");
@@ -7670,6 +8217,8 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.Navigation("Period");
 
                     b.Navigation("PostedBy");
+
+                    b.Navigation("PostingSnapshot");
 
                     b.Navigation("ReversalOf");
                 });
@@ -7682,19 +8231,9 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetDepreciationRun", "AssetDepreciationRun")
-                        .WithMany()
-                        .HasForeignKey("AssetDepreciationRunId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("ERP_Government.Domain.Organization.Entities.CostCenter", "CostCenter")
                         .WithMany()
                         .HasForeignKey("CostCenterId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("ERP_Government.Domain.Assets.Entities.DepreciationScheduleLine", "DepreciationScheduleLine")
-                        .WithMany()
-                        .HasForeignKey("DepreciationScheduleLineId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("ERP_Government.Domain.Accounting.Entities.JournalEntry", "JournalEntry")
@@ -7705,11 +8244,7 @@ namespace ERP_Government.Infrastructure.Data.Migrations
 
                     b.Navigation("Account");
 
-                    b.Navigation("AssetDepreciationRun");
-
                     b.Navigation("CostCenter");
-
-                    b.Navigation("DepreciationScheduleLine");
 
                     b.Navigation("JournalEntry");
                 });
@@ -7798,20 +8333,19 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("ERP_Government.Domain.FinancialSettings.Entities.Currency", "Currency")
+                    b.HasOne("ERP_Government.Domain.Organization.Entities.OrganizationalUnit", "Department")
                         .WithMany()
-                        .HasForeignKey("CurrencyId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("ERP_Government.Domain.Organization.Entities.Employee", "Employee")
                         .WithMany()
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("ERP_Government.Domain.FinancialSettings.Entities.ExchangeRate", "ExchangeRate")
+                    b.HasOne("ERP_Government.Domain.Inventory.Entities.Item", "Item")
                         .WithMany()
-                        .HasForeignKey("ExchangeRateId")
+                        .HasForeignKey("ItemId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("ERP_Government.Domain.Inventory.Entities.Location", "Location")
@@ -7821,11 +8355,11 @@ namespace ERP_Government.Infrastructure.Data.Migrations
 
                     b.Navigation("AssetGroup");
 
-                    b.Navigation("Currency");
+                    b.Navigation("Department");
 
                     b.Navigation("Employee");
 
-                    b.Navigation("ExchangeRate");
+                    b.Navigation("Item");
 
                     b.Navigation("Location");
                 });
@@ -7849,41 +8383,163 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.Navigation("AssetAttributeDefinition");
                 });
 
-            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetDepreciationRun", b =>
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetCount", b =>
                 {
-                    b.HasOne("ERP_Government.Domain.FinancialSettings.Entities.FiscalPeriod", "FiscalPeriod")
-                        .WithMany()
-                        .HasForeignKey("FiscalPeriodId")
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetOperation", "AssetOperation")
+                        .WithOne()
+                        .HasForeignKey("ERP_Government.Domain.Assets.Entities.AssetCount", "AssetOperationId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("ERP_Government.Domain.FinancialSettings.Entities.FiscalYear", "FiscalYear")
+                    b.HasOne("ERP_Government.Domain.Organization.Entities.OrganizationalUnit", "Department")
                         .WithMany()
-                        .HasForeignKey("FiscalYearId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("ERP_Government.Domain.Accounting.Entities.JournalEntry", "JournalEntry")
-                        .WithMany()
-                        .HasForeignKey("JournalEntryId")
+                        .HasForeignKey("DepartmentId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.Navigation("FiscalPeriod");
+                    b.HasOne("ERP_Government.Domain.Inventory.Entities.Location", "Location")
+                        .WithMany()
+                        .HasForeignKey("LocationId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
-                    b.Navigation("FiscalYear");
+                    b.HasOne("ERP_Government.Domain.Security.Entities.User", "ReviewedBy")
+                        .WithMany()
+                        .HasForeignKey("ReviewedById")
+                        .OnDelete(DeleteBehavior.Restrict);
 
-                    b.Navigation("JournalEntry");
+                    b.Navigation("AssetOperation");
+
+                    b.Navigation("Department");
+
+                    b.Navigation("Location");
+
+                    b.Navigation("ReviewedBy");
                 });
 
-            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetDisposalDetail", b =>
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetCountLine", b =>
                 {
-                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetTransaction", "AssetTransaction")
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.Asset", "Asset")
                         .WithMany()
-                        .HasForeignKey("AssetTransactionId")
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetCount", "AssetCount")
+                        .WithMany()
+                        .HasForeignKey("AssetOperationId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("AssetTransaction");
+                    b.HasOne("ERP_Government.Domain.Security.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("CountedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ERP_Government.Domain.Organization.Entities.OrganizationalUnit", null)
+                        .WithMany()
+                        .HasForeignKey("PhysicalDepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ERP_Government.Domain.Organization.Entities.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("PhysicalEmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ERP_Government.Domain.Inventory.Entities.Location", "PhysicalLocation")
+                        .WithMany()
+                        .HasForeignKey("PhysicalLocationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ERP_Government.Domain.Organization.Entities.OrganizationalUnit", null)
+                        .WithMany()
+                        .HasForeignKey("SystemDepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ERP_Government.Domain.Organization.Entities.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("SystemEmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ERP_Government.Domain.Inventory.Entities.Location", "SystemLocation")
+                        .WithMany()
+                        .HasForeignKey("SystemLocationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Asset");
+
+                    b.Navigation("AssetCount");
+
+                    b.Navigation("PhysicalLocation");
+
+                    b.Navigation("SystemLocation");
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetDepreciationLine", b =>
+                {
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.Asset", "Asset")
+                        .WithMany()
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetDepreciationRun", "AssetDepreciationRun")
+                        .WithMany()
+                        .HasForeignKey("AssetOperationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Asset");
+
+                    b.Navigation("AssetDepreciationRun");
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetDepreciationRun", b =>
+                {
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetOperation", "AssetOperation")
+                        .WithOne()
+                        .HasForeignKey("ERP_Government.Domain.Assets.Entities.AssetDepreciationRun", "AssetOperationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AssetOperation");
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetDisposal", b =>
+                {
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetOperation", "AssetOperation")
+                        .WithOne()
+                        .HasForeignKey("ERP_Government.Domain.Assets.Entities.AssetDisposal", "AssetOperationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AssetOperation");
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetDisposalLine", b =>
+                {
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.Asset", "Asset")
+                        .WithMany()
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetDisposal", "AssetDisposal")
+                        .WithMany("Lines")
+                        .HasForeignKey("AssetOperationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ERP_Government.Domain.Parties.Entities.Party", null)
+                        .WithMany()
+                        .HasForeignKey("RecipientPartyId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ERP_Government.Domain.FinancialSettings.Entities.Currency", null)
+                        .WithMany()
+                        .HasForeignKey("SaleCurrencyId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Asset");
+
+                    b.Navigation("AssetDisposal");
                 });
 
             modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetGroup", b =>
@@ -7891,6 +8547,11 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.HasOne("ERP_Government.Domain.Accounting.Entities.Account", "AccumulatedDepreciationAccount")
                         .WithMany()
                         .HasForeignKey("AccumulatedDepreciationAccountId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ERP_Government.Domain.Accounting.Entities.Account", "AccumulatedImpairmentAccount")
+                        .WithMany()
+                        .HasForeignKey("AccumulatedImpairmentAccountId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("ERP_Government.Domain.Accounting.Entities.Account", "AssetAccount")
@@ -7914,6 +8575,8 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("AccumulatedDepreciationAccount");
+
+                    b.Navigation("AccumulatedImpairmentAccount");
 
                     b.Navigation("AssetAccount");
 
@@ -7943,118 +8606,211 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.Navigation("AssetGroup");
                 });
 
-            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetImpairmentDetail", b =>
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetImpairment", b =>
                 {
-                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetTransaction", "AssetTransaction")
-                        .WithMany()
-                        .HasForeignKey("AssetTransactionId")
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetOperation", "AssetOperation")
+                        .WithOne()
+                        .HasForeignKey("ERP_Government.Domain.Assets.Entities.AssetImpairment", "AssetOperationId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetTransaction", "ReversalOfTransaction")
-                        .WithMany()
-                        .HasForeignKey("ReversalOfTransactionId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("AssetTransaction");
-
-                    b.Navigation("ReversalOfTransaction");
+                    b.Navigation("AssetOperation");
                 });
 
-            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetPhysicalCount", b =>
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetImpairmentLine", b =>
                 {
-                    b.HasOne("ERP_Government.Domain.Security.Entities.User", "CountedBy")
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.Asset", "Asset")
                         .WithMany()
-                        .HasForeignKey("CountedById")
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetImpairment", "AssetImpairment")
+                        .WithMany("Lines")
+                        .HasForeignKey("AssetOperationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Asset");
+
+                    b.Navigation("AssetImpairment");
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetOperation", b =>
+                {
+                    b.HasOne("ERP_Government.Domain.Security.Entities.User", "ApprovedBy")
+                        .WithMany()
+                        .HasForeignKey("ApprovedById")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("ERP_Government.Domain.Organization.Entities.OrganizationalUnit", "Department")
+                    b.HasOne("ERP_Government.Domain.Security.Entities.User", "ExecutedBy")
                         .WithMany()
-                        .HasForeignKey("DepartmentId")
+                        .HasForeignKey("ExecutedById")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ERP_Government.Domain.FinancialSettings.Entities.FiscalPeriod", "FiscalPeriod")
+                        .WithMany()
+                        .HasForeignKey("FiscalPeriodId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetOperation", "ReversalOfOperation")
+                        .WithMany()
+                        .HasForeignKey("ReversalOfOperationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetOperation", "SourceOperation")
+                        .WithMany()
+                        .HasForeignKey("SourceOperationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ApprovedBy");
+
+                    b.Navigation("ExecutedBy");
+
+                    b.Navigation("FiscalPeriod");
+
+                    b.Navigation("ReversalOfOperation");
+
+                    b.Navigation("SourceOperation");
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetOperationJournalEntry", b =>
+                {
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetOperation", "AssetOperation")
+                        .WithMany()
+                        .HasForeignKey("AssetOperationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ERP_Government.Domain.Accounting.Entities.JournalEntry", null)
+                        .WithMany()
+                        .HasForeignKey("JournalEntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ERP_Government.Domain.Accounting.Entities.JournalEntryLine", null)
+                        .WithMany()
+                        .HasForeignKey("JournalEntryLineId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("AssetOperation");
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetReceipt", b =>
+                {
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetOperation", "AssetOperation")
+                        .WithOne()
+                        .HasForeignKey("ERP_Government.Domain.Assets.Entities.AssetReceipt", "AssetOperationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("ERP_Government.Domain.Inventory.Entities.Location", "Location")
                         .WithMany()
                         .HasForeignKey("LocationId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
-                    b.HasOne("ERP_Government.Domain.Security.Entities.User", "ReviewedBy")
+                    b.HasOne("ERP_Government.Domain.Organization.Entities.Employee", "ReceivedByEmployee")
                         .WithMany()
-                        .HasForeignKey("ReviewedById")
+                        .HasForeignKey("ReceivedByEmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ERP_Government.Domain.Parties.Entities.Party", "SourceParty")
+                        .WithMany()
+                        .HasForeignKey("SourcePartyId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.Navigation("CountedBy");
+                    b.HasOne("ERP_Government.Domain.Procurement.Entities.PurchaseOrder", "SourcePurchaseOrder")
+                        .WithMany()
+                        .HasForeignKey("SourcePurchaseOrderId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
-                    b.Navigation("Department");
+                    b.Navigation("AssetOperation");
 
                     b.Navigation("Location");
 
-                    b.Navigation("ReviewedBy");
+                    b.Navigation("ReceivedByEmployee");
+
+                    b.Navigation("SourceParty");
+
+                    b.Navigation("SourcePurchaseOrder");
                 });
 
-            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetPhysicalCountDetail", b =>
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetReceiptLine", b =>
                 {
                     b.HasOne("ERP_Government.Domain.Assets.Entities.Asset", "Asset")
                         .WithMany()
                         .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetReceipt", "AssetReceipt")
+                        .WithMany()
+                        .HasForeignKey("AssetOperationId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetPhysicalCount", "AssetPhysicalCount")
+                    b.HasOne("ERP_Government.Domain.Security.Entities.User", "InspectedBy")
                         .WithMany()
-                        .HasForeignKey("AssetPhysicalCountId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("ERP_Government.Domain.Organization.Entities.Employee", "PhysicalEmployee")
-                        .WithMany()
-                        .HasForeignKey("PhysicalEmployeeId")
+                        .HasForeignKey("InspectedById")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("ERP_Government.Domain.Inventory.Entities.Location", "PhysicalLocation")
+                    b.HasOne("ERP_Government.Domain.Procurement.Entities.PurchaseOrderDetail", "SourcePurchaseOrderDetail")
                         .WithMany()
-                        .HasForeignKey("PhysicalLocationId")
+                        .HasForeignKey("SourcePurchaseOrderDetailId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("ERP_Government.Domain.Organization.Entities.Employee", "SystemEmployee")
+                    b.HasOne("ERP_Government.Domain.Inventory.Entities.StockTransaction", "SourceStockTransaction")
                         .WithMany()
-                        .HasForeignKey("SystemEmployeeId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("ERP_Government.Domain.Inventory.Entities.Location", "SystemLocation")
-                        .WithMany()
-                        .HasForeignKey("SystemLocationId")
+                        .HasForeignKey("SourceStockTransactionId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Asset");
 
-                    b.Navigation("AssetPhysicalCount");
+                    b.Navigation("AssetReceipt");
 
-                    b.Navigation("PhysicalEmployee");
+                    b.Navigation("InspectedBy");
 
-                    b.Navigation("PhysicalLocation");
+                    b.Navigation("SourcePurchaseOrderDetail");
 
-                    b.Navigation("SystemEmployee");
-
-                    b.Navigation("SystemLocation");
+                    b.Navigation("SourceStockTransaction");
                 });
 
-            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetRevaluationDetail", b =>
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetRegistration", b =>
                 {
-                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetTransaction", "AssetTransaction")
-                        .WithMany()
-                        .HasForeignKey("AssetTransactionId")
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetOperation", "AssetOperation")
+                        .WithOne()
+                        .HasForeignKey("ERP_Government.Domain.Assets.Entities.AssetRegistration", "AssetOperationId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("AssetTransaction");
+                    b.HasOne("ERP_Government.Domain.Accounting.Entities.Account", "CounterAccount")
+                        .WithMany()
+                        .HasForeignKey("CounterAccountId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("AssetOperation");
+
+                    b.Navigation("CounterAccount");
                 });
 
-            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetTransaction", b =>
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetRegistrationLine", b =>
                 {
                     b.HasOne("ERP_Government.Domain.Assets.Entities.Asset", "Asset")
                         .WithMany()
                         .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetRegistration", "AssetRegistration")
+                        .WithMany()
+                        .HasForeignKey("AssetOperationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ERP_Government.Domain.FinancialSettings.Entities.Currency", "BaseCurrency")
+                        .WithMany()
+                        .HasForeignKey("BaseCurrencyId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -8064,72 +8820,56 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("ERP_Government.Domain.Accounting.Entities.JournalEntry", "JournalEntry")
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetReceiptLine", "SourceAssetReceiptLine")
                         .WithMany()
-                        .HasForeignKey("JournalEntryId")
+                        .HasForeignKey("SourceAssetReceiptLineId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetCountLine", "SourceCountLine")
+                        .WithMany()
+                        .HasForeignKey("SourceCountLineId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ERP_Government.Domain.Parties.Entities.Party", "SourceParty")
+                        .WithMany()
+                        .HasForeignKey("SourcePartyId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Asset");
 
+                    b.Navigation("AssetRegistration");
+
+                    b.Navigation("BaseCurrency");
+
                     b.Navigation("Currency");
 
-                    b.Navigation("JournalEntry");
+                    b.Navigation("SourceAssetReceiptLine");
+
+                    b.Navigation("SourceCountLine");
+
+                    b.Navigation("SourceParty");
                 });
 
-            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetTransferDetail", b =>
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetRevaluation", b =>
                 {
-                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetTransaction", "AssetTransaction")
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetGroup", "AssetGroup")
                         .WithMany()
-                        .HasForeignKey("AssetTransactionId")
+                        .HasForeignKey("AssetGroupId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("ERP_Government.Domain.Organization.Entities.OrganizationalUnit", "FromDepartment")
-                        .WithMany()
-                        .HasForeignKey("FromDepartmentId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetOperation", "AssetOperation")
+                        .WithOne()
+                        .HasForeignKey("ERP_Government.Domain.Assets.Entities.AssetRevaluation", "AssetOperationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
-                    b.HasOne("ERP_Government.Domain.Organization.Entities.Employee", "FromEmployee")
-                        .WithMany()
-                        .HasForeignKey("FromEmployeeId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                    b.Navigation("AssetGroup");
 
-                    b.HasOne("ERP_Government.Domain.Inventory.Entities.Location", "FromLocation")
-                        .WithMany()
-                        .HasForeignKey("FromLocationId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("ERP_Government.Domain.Organization.Entities.OrganizationalUnit", "ToDepartment")
-                        .WithMany()
-                        .HasForeignKey("ToDepartmentId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("ERP_Government.Domain.Organization.Entities.Employee", "ToEmployee")
-                        .WithMany()
-                        .HasForeignKey("ToEmployeeId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("ERP_Government.Domain.Inventory.Entities.Location", "ToLocation")
-                        .WithMany()
-                        .HasForeignKey("ToLocationId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("AssetTransaction");
-
-                    b.Navigation("FromDepartment");
-
-                    b.Navigation("FromEmployee");
-
-                    b.Navigation("FromLocation");
-
-                    b.Navigation("ToDepartment");
-
-                    b.Navigation("ToEmployee");
-
-                    b.Navigation("ToLocation");
+                    b.Navigation("AssetOperation");
                 });
 
-            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.DepreciationScheduleLine", b =>
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetRevaluationLine", b =>
                 {
                     b.HasOne("ERP_Government.Domain.Assets.Entities.Asset", "Asset")
                         .WithMany()
@@ -8137,15 +8877,75 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetDepreciationRun", "DepreciationRun")
-                        .WithMany()
-                        .HasForeignKey("DepreciationRunId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetRevaluation", "AssetRevaluation")
+                        .WithMany("Lines")
+                        .HasForeignKey("AssetOperationId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Asset");
 
-                    b.Navigation("DepreciationRun");
+                    b.Navigation("AssetRevaluation");
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetTransfer", b =>
+                {
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetOperation", "AssetOperation")
+                        .WithOne()
+                        .HasForeignKey("ERP_Government.Domain.Assets.Entities.AssetTransfer", "AssetOperationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AssetOperation");
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetTransferLine", b =>
+                {
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.Asset", "Asset")
+                        .WithMany()
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetTransfer", "AssetTransfer")
+                        .WithMany("Lines")
+                        .HasForeignKey("AssetOperationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ERP_Government.Domain.Organization.Entities.OrganizationalUnit", null)
+                        .WithMany()
+                        .HasForeignKey("FromDepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ERP_Government.Domain.Organization.Entities.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("FromEmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ERP_Government.Domain.Inventory.Entities.Location", null)
+                        .WithMany()
+                        .HasForeignKey("FromLocationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ERP_Government.Domain.Organization.Entities.OrganizationalUnit", null)
+                        .WithMany()
+                        .HasForeignKey("ToDepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ERP_Government.Domain.Organization.Entities.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("ToEmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ERP_Government.Domain.Inventory.Entities.Location", null)
+                        .WithMany()
+                        .HasForeignKey("ToLocationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Asset");
+
+                    b.Navigation("AssetTransfer");
                 });
 
             modelBuilder.Entity("ERP_Government.Domain.BackgroundJobs.Entities.BackgroundJobExecutionLog", b =>
@@ -8153,7 +8953,7 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.HasOne("ERP_Government.Domain.BackgroundJobs.Entities.BackgroundJobInstance", "JobInstance")
                         .WithMany("ExecutionLogs")
                         .HasForeignKey("JobInstanceId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("JobInstance");
@@ -8164,7 +8964,7 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.HasOne("ERP_Government.Domain.BackgroundJobs.Entities.BackgroundJobDefinition", "JobDefinition")
                         .WithMany()
                         .HasForeignKey("JobDefinitionId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("JobDefinition");
@@ -8215,19 +9015,19 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.HasOne("ERP_Government.Domain.Budgeting.Entities.BudgetType", "BudgetType")
                         .WithMany()
                         .HasForeignKey("BudgetTypeId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("ERP_Government.Domain.FinancialSettings.Entities.FiscalYear", "FiscalYear")
                         .WithMany()
                         .HasForeignKey("FiscalYearId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("ERP_Government.Domain.Budgeting.Entities.Fund", "Fund")
                         .WithMany()
                         .HasForeignKey("FundId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("BudgetType");
@@ -8242,7 +9042,7 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.HasOne("ERP_Government.Domain.Budgeting.Entities.Budget", "Budget")
                         .WithMany()
                         .HasForeignKey("BudgetId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Budget");
@@ -8272,7 +9072,7 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.HasOne("ERP_Government.Domain.Budgeting.Entities.BudgetItem", "BudgetItem")
                         .WithMany()
                         .HasForeignKey("BudgetItemId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("BudgetItem");
@@ -8336,13 +9136,13 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.HasOne("ERP_Government.Domain.Budgeting.Entities.Fund", "Fund")
                         .WithMany()
                         .HasForeignKey("FundId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("ERP_Government.Domain.Budgeting.Entities.YearClosingRun", "YearClosingRun")
                         .WithMany()
                         .HasForeignKey("YearClosingRunId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("FiscalYear");
@@ -8357,7 +9157,7 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.HasOne("ERP_Government.Domain.Budgeting.Entities.FinalAccount", "FinalAccount")
                         .WithMany("Lines")
                         .HasForeignKey("FinalAccountId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("FinalAccount");
@@ -8670,7 +9470,7 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.HasOne("ERP_Government.Domain.Accounting.Entities.JournalEntry", null)
                         .WithMany()
                         .HasForeignKey("AccrualJournalEntryId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.ClientNoAction);
                 });
 
             modelBuilder.Entity("ERP_Government.Domain.Payments.Entities.Payment", b =>
@@ -8689,7 +9489,7 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.HasOne("ERP_Government.Domain.Accounting.Entities.JournalEntry", "AccrualJournalEntry")
                         .WithMany()
                         .HasForeignKey("AccrualJournalEntryId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.ClientNoAction);
 
                     b.HasOne("ERP_Government.Domain.Payments.Entities.DisbursementRequest", "DisbursementRequest")
                         .WithMany()
@@ -8827,12 +9627,12 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.HasOne("ERP_Government.Domain.Revenue.Entities.DepositSlip48", "DepositSlip48")
                         .WithMany("Checks")
                         .HasForeignKey("DepositSlip48Id")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.ClientNoAction);
 
                     b.HasOne("ERP_Government.Domain.Revenue.Entities.ReceiptVoucher", "ReceiptVoucher")
                         .WithMany("Checks")
                         .HasForeignKey("ReceiptVoucherId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("ERP_Government.Domain.Revenue.Entities.ReceiptVoucher", "ReplacementVoucher")
@@ -8869,7 +9669,7 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.HasOne("ERP_Government.Domain.Revenue.Entities.DepositSlip47", "DepositSlip47")
                         .WithMany("ReceiptVouchers")
                         .HasForeignKey("DepositSlip47Id")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.ClientNoAction);
 
                     b.HasOne("ERP_Government.Domain.Parties.Entities.Party", "Party")
                         .WithMany()
@@ -8889,7 +9689,7 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.HasOne("ERP_Government.Domain.Revenue.Entities.ReceiptVoucher", "ReceiptVoucher")
                         .WithMany("Lines")
                         .HasForeignKey("ReceiptVoucherId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("ERP_Government.Domain.Accounting.Entities.Account", "RevenueAccount")
@@ -8972,13 +9772,13 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.HasOne("ERP_Government.Domain.Security.Entities.SecurityPermission", "Permission")
                         .WithMany()
                         .HasForeignKey("PermissionId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("ERP_Government.Domain.Security.Entities.SecurityRole", "Role")
                         .WithMany()
                         .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Permission");
@@ -9066,7 +9866,7 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.HasOne("ERP_Government.Domain.Workflow.Entities.WorkflowInstance", "WorkflowInstance")
                         .WithMany("History")
                         .HasForeignKey("WorkflowInstanceId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Step");
@@ -9097,7 +9897,7 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.HasOne("ERP_Government.Domain.Workflow.Entities.WorkflowDefinition", "Definition")
                         .WithMany("Steps")
                         .HasForeignKey("DefinitionId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("ERP_Government.Domain.Workflow.Entities.WorkflowStep", "EscalateToStep")
@@ -9111,6 +9911,26 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                 });
 
             modelBuilder.Entity("ERP_Government.Domain.Accounting.Entities.JournalEntry", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetDisposal", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetImpairment", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetRevaluation", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetTransfer", b =>
                 {
                     b.Navigation("Lines");
                 });

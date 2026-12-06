@@ -3,7 +3,7 @@ using ERP_Government.Domain.Security.Enums;
 
 namespace ERP_Government.Domain.Security.Entities;
 
-public class SecurityRole : BaseAuditableEntity
+public class SecurityRole : BaseAuditableEntity<int>
 {
     public string Code { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;

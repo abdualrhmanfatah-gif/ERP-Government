@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Procurement.Entities;
 
-public class PurchaseRequestDetail : BaseAuditableEntity
+public class PurchaseRequestDetail : BaseAuditableEntity<int>
 {
     public int PurchaseRequestId { get; set; }
     public int ItemId { get; set; }

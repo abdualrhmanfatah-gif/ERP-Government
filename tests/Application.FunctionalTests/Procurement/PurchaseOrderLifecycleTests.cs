@@ -62,17 +62,16 @@ public class PurchaseOrderLifecycleTests : TestBase
         _supplierId = supplier.Id;
 
         var prResult = await TestApp.SendAsync(new CreatePurchaseRequestCommand(
-            DateTime.UtcNow, null, null, null, PurchaseRequestPriority.Normal, "PR for PO",
+            DateTime.UtcNow, null, null, null, "PO Requester", PurchaseRequestPriority.Normal, "PR for PO",
             [new PurchaseRequestLineDto(_itemId, _unitId, 10, 100m, null)]));
         prResult.Succeeded.ShouldBeTrue();
         _prId = prResult.Value;
 
         var prDetail = await TestApp.SendAsync(new ERP_Government.Application.Procurement.Queries.PurchaseRequests.GetPurchaseRequestById.GetPurchaseRequestByIdQuery(_prId));
-        _prDetailId = prDetail.Details.First().Id;
+        _prDetailId = prDetail.Value!.Lines.First().Id;
 
         var qResult = await TestApp.SendAsync(new CreateQuotationCommand(
             _supplierId, DateTime.UtcNow, null, null, null, null, null, null, null, null, null, null,
-            null, null, null, null, null,
             [new QuotationLineDto(_prDetailId, _itemId, _unitId, 10, 100m, null, null, null)]));
         qResult.Succeeded.ShouldBeTrue();
         _quotationId = qResult.Value;
@@ -88,7 +87,7 @@ public class PurchaseOrderLifecycleTests : TestBase
         var result = await TestApp.SendAsync(new CreatePurchaseOrderCommand(
             _prId, _quotationId, _supplierId, null, null, null, null, null, null, null, null,
             [new PurchaseOrderLineDto(
-                _prDetailId, null, _itemId, _unitId, 10, 100m, null, null, null, null)]));
+                null, _prDetailId, null, _itemId, _unitId, 10, 100m, null, null, null, null)]));
         result.Succeeded.ShouldBeTrue();
         return result.Value;
     }
@@ -98,19 +97,19 @@ public class PurchaseOrderLifecycleTests : TestBase
     {
         var poId = await CreatePO();
 
-        var po = await TestApp.SendAsync(new GetPurchaseOrderByIdQuery(poId));
+        var po = (await TestApp.SendAsync(new GetPurchaseOrderByIdQuery(poId))).Value!;
         po.Status.ShouldBe(PurchaseOrderStatus.Draft);
 
         await TestApp.SendAsync(new SubmitPurchaseOrderCommand(poId));
-        po = await TestApp.SendAsync(new GetPurchaseOrderByIdQuery(poId));
+        po = (await TestApp.SendAsync(new GetPurchaseOrderByIdQuery(poId))).Value!;
         po.Status.ShouldBe(PurchaseOrderStatus.Submitted);
 
         await TestApp.SendAsync(new ApprovePurchaseOrderCommand(poId));
-        po = await TestApp.SendAsync(new GetPurchaseOrderByIdQuery(poId));
+        po = (await TestApp.SendAsync(new GetPurchaseOrderByIdQuery(poId))).Value!;
         po.Status.ShouldBe(PurchaseOrderStatus.Approved);
 
         await TestApp.SendAsync(new IssuePurchaseOrderCommand(poId));
-        po = await TestApp.SendAsync(new GetPurchaseOrderByIdQuery(poId));
+        po = (await TestApp.SendAsync(new GetPurchaseOrderByIdQuery(poId))).Value!;
         po.Status.ShouldBe(PurchaseOrderStatus.Issued);
     }
 
@@ -126,7 +125,7 @@ public class PurchaseOrderLifecycleTests : TestBase
         cancelResult.Succeeded.ShouldBeTrue();
 
         var po = await TestApp.SendAsync(new GetPurchaseOrderByIdQuery(poId));
-        po.Status.ShouldBe(PurchaseOrderStatus.Cancelled);
+        po.Value!.Status.ShouldBe(PurchaseOrderStatus.Cancelled);
     }
 
     [Test]
@@ -135,7 +134,7 @@ public class PurchaseOrderLifecycleTests : TestBase
         await CreatePO();
 
         var list = await TestApp.SendAsync(new GetPurchaseOrdersQuery());
-        list.Value.Items.ShouldNotBeEmpty();
+        list.Value!.Items.ShouldNotBeEmpty();
     }
 
     [Test]
@@ -145,6 +144,6 @@ public class PurchaseOrderLifecycleTests : TestBase
         await TestApp.SendAsync(new SubmitPurchaseOrderCommand(poId));
 
         var submitted = await TestApp.SendAsync(new GetPurchaseOrdersQuery(Status: PurchaseOrderStatus.Submitted));
-        submitted.Value.Items.ShouldContain(x => x.Id == poId);
+        submitted.Value!.Items.ShouldContain(x => x.Id == poId);
     }
 }

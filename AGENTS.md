@@ -81,6 +81,70 @@ src/
 4. **Implement** following Conventions; keep each edit surgical and reviewable.
 5. **Verify** against Definition of Done, then stop. Scope creep goes into a new task, not this one.
 
+## Karpathy Coding Guidelines
+
+Behavioral guidelines to reduce common LLM coding mistakes.
+
+**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+
+### 1. Think Before Coding
+
+**Don't assume. Don't hide confusion. Surface tradeoffs.**
+
+Before implementing:
+- State your assumptions explicitly. If uncertain, ask.
+- If multiple interpretations exist, present them - don't pick silently.
+- If a simpler approach exists, say so. Push back when warranted.
+- If something is unclear, stop. Name what's confusing. Ask.
+
+### 2. Simplicity First
+
+**Minimum code that solves the problem. Nothing speculative.**
+
+- No features beyond what was asked.
+- No abstractions for single-use code.
+- No "flexibility" or "configurability" that wasn't requested.
+- No error handling for impossible scenarios.
+- If you write 200 lines and it could be 50, rewrite it.
+
+Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+
+### 3. Surgical Changes
+
+**Touch only what you must. Clean up only your own mess.**
+
+When editing existing code:
+- Don't "improve" adjacent code, comments, or formatting.
+- Don't refactor things that aren't broken.
+- Match existing style, even if you'd do it differently.
+- If you notice unrelated dead code, mention it - don't delete it.
+
+When your changes create orphans:
+- Remove imports/variables/functions that YOUR changes made unused.
+- Don't remove pre-existing dead code unless asked.
+
+The test: Every changed line should trace directly to the user's request.
+
+### 4. Goal-Driven Execution
+
+**Define success criteria. Loop until verified.**
+
+Transform tasks into verifiable goals:
+- "Add validation" → "Write tests for invalid inputs, then make them pass"
+- "Fix the bug" → "Write a test that reproduces it, then make it pass"
+- "Refactor X" → "Ensure tests pass before and after"
+
+For multi-step tasks, state a brief plan:
+```
+1. [Step] → verify: [check]
+2. [Step] → verify: [check]
+3. [Step] → verify: [check]
+```
+
+Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+
+**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+
 ## Skill Selection
 
 Skills are loaded on demand via the `skill` tool — they do not auto-apply. Select by task instead of improvising a workflow:
@@ -163,10 +227,11 @@ A task is done when **all** of the following hold:
 
 ## Gotchas
 
-- **EF migrations:** run `dotnet ef` with `src/Web` as the working directory — `DesignTimeDbContextFactory` reads `appsettings.json` from the CWD and targets its `erp-government-db` connection string (local SQL Express), **not** the Aspire container. Requires the global `dotnet-ef` tool. The reset script handles all of this.
+- **EF migrations:** run `dotnet ef` with `src/Web` as the working directory and `ASPNETCORE_ENVIRONMENT=Development`; EF creates the context from the Web host and loads its local User Secrets `erp-government-db` connection. This targets local SQL Server, **not** the Aspire container. Requires the global `dotnet-ef` tool. The reset script sets the environment for its commands.
 - **QuestPDF:** requires `QuestPdf:License` (Community/Professional/Enterprise); set in `src/Web/appsettings.Development.json`. If absent, PDF export is silently skipped — no startup error.
 - **Vite proxy:** `/api`, `/openapi`, `/scalar` proxy to the Aspire-injected env vars `services__webapi__https__0` / `services__webapi__http__0`, fallback `http://localhost:5226`.
 - Build output goes to root `artifacts/` (MSBuild `ArtifactsPath`), not per-project `bin/`.
 - `ClosedXMLTest/` is a stray scratch console project — not in the solution; don't treat it as app code.
+- **Asset functional-test identity:** `Users.Login` has a UNIQUE index — never call `TestApp.RunAsUserAsync` twice with the same login. Use `AssetTestFixtures.RunAsUserWithPermissionsAsync` (memoized per login, merges grants) and call `AssetTestFixtures.ResetPreparedUsers()` first in each fixture's `SetUp` (Respawn wipes `Users` every test). To switch identity to an already-created user use `TestApp.RunAsExistingUser(userId, roles)`.
 - No CI workflows; verify `dotnet build` + `dotnet test` locally before committing.
 - Feature work is spec-driven: `specs/<NNN>-<slug>/` (spec/plan/tasks/contracts). Decisions are recorded in `docs/decision-records/DEP-*.md`; schema documented in `docs/database-schema.md`.

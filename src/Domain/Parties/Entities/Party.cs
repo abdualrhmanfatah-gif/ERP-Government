@@ -3,7 +3,7 @@ using ERP_Government.Domain.Parties.Enums;
 
 namespace ERP_Government.Domain.Parties.Entities;
 
-public class Party : BaseAuditableEntity
+public class Party : BaseAuditableEntity<int>
 {
     public string PartyCode { get; set; } = string.Empty;
     public PartyType PartyType { get; set; }

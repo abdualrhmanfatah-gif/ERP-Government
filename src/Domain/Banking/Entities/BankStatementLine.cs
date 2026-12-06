@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Banking.Entities;
 
-public class BankStatementLine : BaseAuditableEntity
+public class BankStatementLine : BaseAuditableEntity<int>
 {
     public int StatementId { get; set; }
     public int LineNumber { get; set; }

@@ -1,9 +1,10 @@
-﻿<Project Sdk="Aspire.AppHost.Sdk/13.2.0">
+﻿<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <RootNamespace>ERP_Government.AppHost</RootNamespace>
     <AssemblyName>ERP_Government.AppHost</AssemblyName>
+    <UserSecretsId>7c37a969-a2fd-4bdf-9364-164c788e23a6</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

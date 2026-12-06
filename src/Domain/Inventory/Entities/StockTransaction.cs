@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Inventory.Entities;
 
-public class StockTransaction : BaseAuditableEntity
+public class StockTransaction : BaseAuditableEntity<int>
 {
     public string TransactionNumber { get; set; } = string.Empty;
     public string TransactionType { get; set; } = string.Empty;
@@ -18,6 +18,7 @@ public class StockTransaction : BaseAuditableEntity
     public int UnitId { get; set; }
     public decimal? ConversionFactor { get; set; }
     public decimal Quantity { get; set; }
+    public decimal AssetUnitsConsumedBase { get; set; }
     public decimal? UnitCost { get; set; }
     public decimal? TotalCost { get; set; }
     public decimal? QuantityBefore { get; set; }

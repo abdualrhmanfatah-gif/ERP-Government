@@ -21,7 +21,7 @@ public class SequenceImmutabilityTests : TestBase
         createResult.Succeeded.ShouldBeTrue();
         var budgetId = createResult.Value;
 
-        var budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        var budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         var originalNumber = budget.BudgetNumber;
         originalNumber.ShouldNotBeNullOrWhiteSpace();
         originalNumber.ShouldStartWith("BGT-");
@@ -29,13 +29,13 @@ public class SequenceImmutabilityTests : TestBase
         var submitResult = await TestApp.SendAsync(new SubmitBudgetCommand(budgetId, budget.RowVersion));
         submitResult.Succeeded.ShouldBeTrue();
 
-        budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         budget.BudgetNumber.ShouldBe(originalNumber);
 
         var approveResult = await TestApp.SendAsync(new ApproveBudgetCommand(budgetId, budget.RowVersion));
         approveResult.Succeeded.ShouldBeTrue();
 
-        budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         budget.BudgetNumber.ShouldBe(originalNumber);
     }
 
@@ -49,16 +49,16 @@ public class SequenceImmutabilityTests : TestBase
         createResult.Succeeded.ShouldBeTrue();
         var budgetId = createResult.Value;
 
-        var budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        var budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         var originalNumber = budget.BudgetNumber;
 
         await TestApp.SendAsync(new SubmitBudgetCommand(budgetId, budget.RowVersion));
-        budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         await TestApp.SendAsync(new ApproveBudgetCommand(budgetId, budget.RowVersion));
-        budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         await TestApp.SendAsync(new ActivateBudgetCommand(budgetId, budget.RowVersion));
 
-        budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         budget.BudgetNumber.ShouldBe(originalNumber);
     }
 
@@ -72,14 +72,14 @@ public class SequenceImmutabilityTests : TestBase
         createResult.Succeeded.ShouldBeTrue();
         var budgetId = createResult.Value;
 
-        var budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        var budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         var originalNumber = budget.BudgetNumber;
 
         var updateResult = await TestApp.SendAsync(new UpdateBudgetCommand(
             budgetId, "SHOULD-NOT-CHANGE", "Updated Name", 1, 1, 1, budget.RowVersion));
         updateResult.Succeeded.ShouldBeTrue();
 
-        budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         budget.BudgetNumber.ShouldBe(originalNumber);
         budget.BudgetNumber.ShouldNotBe("SHOULD-NOT-CHANGE");
     }
@@ -106,10 +106,19 @@ public class SequenceImmutabilityTests : TestBase
         };
         await TestApp.AddAsync(item);
 
+        var allocation = new BudgetItemAllocation
+        {
+            BudgetId = budgetId,
+            BudgetItemId = item.Id,
+            ProposedAmount = 5000m,
+            ApprovedAmount = 5000m
+        };
+        await TestApp.AddAsync(allocation);
+
         var createResult = await TestApp.SendAsync(new CreateBudgetTransactionCommand(
-            budgetId, BudgetTransactionType.InitialAppropriation,
-            DateOnly.FromDateTime(DateTime.UtcNow), "PO", 1, "Number test",
-            [new BudgetTransactionLineRequest(item.Id, TransactionDirection.Increase, 5000m, null)]));
+            allocation.Id, BudgetTransactionType.InitialAppropriation,
+            DateOnly.FromDateTime(DateTime.UtcNow), 5000m, TransactionDirection.Increase,
+            "PO", 1, "Number test"));
         createResult.Succeeded.ShouldBeTrue();
         var transactionId = createResult.Value;
 

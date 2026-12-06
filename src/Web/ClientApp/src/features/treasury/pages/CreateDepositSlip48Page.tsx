@@ -9,7 +9,7 @@ import { getChecks } from '@/features/treasury/checks/shared/client';
 import { formatDate } from '@/shared/utils/formatters';
 import { apiFetchFn } from '@/shared/api/http';
 
-const depositClient = new DepositSlipsClient(undefined, apiFetchFn);
+const depositClient = new DepositSlipsClient("", apiFetchFn);
 
 export default function CreateDepositSlip48Page() {
   const navigate = useNavigate();
@@ -19,8 +19,6 @@ export default function CreateDepositSlip48Page() {
   const today = new Date();
   const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
 
-  // BLOCKED (B1-F0.7): the backend has no checks list endpoint; getChecks fails
-  // explicitly so the page shows an unavailable state instead of fake data.
   const { data: checks = [], isLoading, isError } = useQuery({
     queryKey: ['checks', 'received'],
     queryFn: () => getChecks({
@@ -131,7 +129,7 @@ export default function CreateDepositSlip48Page() {
         {isLoading ? (
           <div className="p-4 text-center text-sm text-[var(--color-on-surface-variant)]">جاري التحميل...</div>
         ) : isError ? (
-          <EmptyState message="قائمة الشيكات غير متوفرة: نقطة النهاية غير مطبقة في الخادم" />
+          <EmptyState message="حدث خطأ في تحميل الشيكات" />
         ) : checks.length === 0 ? (
           <EmptyState message="لا توجد شيكات مستلمة متاحة للإرسال للتحصيل" />
         ) : (

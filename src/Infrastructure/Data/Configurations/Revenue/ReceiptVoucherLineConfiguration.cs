@@ -25,7 +25,7 @@ public class ReceiptVoucherLineConfiguration : IEntityTypeConfiguration<ReceiptV
         builder.HasOne(l => l.ReceiptVoucher)
             .WithMany(v => v.Lines)
             .HasForeignKey(l => l.ReceiptVoucherId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(l => l.RevenueAccount)
             .WithMany()

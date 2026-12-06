@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Budgeting.Entities;
 
-public class Fund : BaseAuditableEntity
+public class Fund : BaseAuditableEntity<int>
 {
     public string FundNumber { get; set; } = string.Empty;
     public string FundName { get; set; } = string.Empty;

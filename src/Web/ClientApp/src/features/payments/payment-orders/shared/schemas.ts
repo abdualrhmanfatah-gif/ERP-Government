@@ -16,7 +16,7 @@ const deductionSchema = z.object({
 export const createPaymentOrderSchema = z.object({
   paymentOrderDate: z.string().min(1, 'التاريخ مطلوب'),
   dueDate: z.string().optional(),
-  paymentOrderType: z.string().min(1, 'نوع أمر الدفع مطلوب').max(20),
+  paymentOrderType: z.string().min(1, 'نوع أمر الصرف مطلوب').max(20),
   accountId: z.number().optional(),
   disbursementRequestId: z.number().optional(),
   accrualJournalEntryId: z.number().optional(),
@@ -51,7 +51,7 @@ export const createPaymentOrderSchema = z.object({
 export const updatePaymentOrderSchema = z.object({
   paymentOrderDate: z.string().min(1, 'التاريخ مطلوب'),
   dueDate: z.string().optional(),
-  paymentOrderType: z.string().min(1, 'نوع أمر الدفع مطلوب').max(20),
+  paymentOrderType: z.string().min(1, 'نوع أمر الصرف مطلوب').max(20),
   accountId: z.number().nullish(),
   fundId: z.number().nullish(),
   fiscalYearId: z.number().nullish(),

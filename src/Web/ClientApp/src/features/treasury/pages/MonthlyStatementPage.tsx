@@ -7,7 +7,7 @@ import { formatDate } from '@/shared/utils/formatters';
 import { getQueryErrorMessage } from '@/shared/api/query-error';
 import { apiFetchFn } from '@/shared/api/http';
 
-const fundsClient = new FundsClient(undefined, apiFetchFn);
+const fundsClient = new FundsClient("", apiFetchFn);
 
 // BLOCKED (B1-F0.7): neither the backend nor the generated client exposes a
 // monthly-statement endpoint for deposit slips. The query fails explicitly so the

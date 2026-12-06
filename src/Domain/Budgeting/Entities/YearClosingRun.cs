@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Budgeting.Entities;
 
-public class YearClosingRun : BaseAuditableEntity
+public class YearClosingRun : BaseAuditableEntity<int>
 {
     public int FiscalYearId { get; set; }
     public int? FundId { get; set; }

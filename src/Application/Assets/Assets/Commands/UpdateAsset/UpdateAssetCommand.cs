@@ -1,8 +1,8 @@
 using ERP_Government.Application.Assets.AssetAttributes.Values;
 using ERP_Government.Application.Common.Errors;
 using ERP_Government.Application.Common.Models;
-using ERP_Government.Domain.Assets.Constants;
 using ERP_Government.Domain.Assets.Entities;
+using ERP_Government.Domain.Assets.Enums;
 using FluentValidation;
 using ERP_Government.Application.Common.Security;
 
@@ -19,30 +19,23 @@ public record UpdateAssetCommand(
     string? AssetTag,
     string? Barcode,
     string? SerialNumber,
-    int CurrencyId,
-    int? ExchangeRateId,
-    decimal OriginalValue,
-    decimal? AcquisitionCost,
-    DateOnly PurchaseDate,
-    DateOnly DepreciationStartDate,
-    string AcquisitionType,
+    AssetCondition? Condition,
+    DateOnly? AvailableForUseDate,
     int? UsefulLifeYears,
     string? Notes,
-    string? Status,
     byte[] RowVersion,
     List<AttributeValueInput>? AttributeValues = null) : IRequest<Result>;
 
 public class UpdateAssetCommandHandler(
     IApplicationDbContext context) : IRequestHandler<UpdateAssetCommand, Result>
 {
-    private static readonly HashSet<string> LockedStatuses = ["Active", "UnderMaintenance", "Disposed", "WrittenOff"];
-
-    private static readonly Dictionary<string, HashSet<string>> AllowedTransitions = new()
-    {
-        ["Draft"] = ["Active"],
-        ["Active"] = ["UnderMaintenance", "Disposed"],
-        ["UnderMaintenance"] = ["Active", "Disposed"],
-    };
+    /// <summary>
+    /// Fields frozen once an asset is in service. Status itself is <em>not</em>
+    /// editable here: the lifecycle state is owned by the operations that drive it
+    /// (FR-019, FR-021), so a card edit cannot invent a transition.
+    /// </summary>
+    private static bool IsFieldLocked(AssetAssetStatus status) =>
+        status is AssetAssetStatus.Active or AssetAssetStatus.UnderMaintenance;
 
     public async Task<Result> Handle(UpdateAssetCommand request, CancellationToken ct)
     {
@@ -51,7 +44,7 @@ public class UpdateAssetCommandHandler(
             return Result.Failure(
                 ErrorCodes.Assets.AssetNotFound,
                 ErrorCategory.NotFound,
-                $"الأصل بالمعرف {request.Id} غير موجود");
+                $"Asset with ID {request.Id} not found");
 
         entity.RowVersion = request.RowVersion;
 
@@ -59,27 +52,7 @@ public class UpdateAssetCommandHandler(
             return Result.Failure(
                 ErrorCodes.Assets.AssetGroupNotFound,
                 ErrorCategory.NotFound,
-                "المجموعة غير موجودة");
-
-        if (request.ExchangeRateId.HasValue)
-        {
-            var exchangeRate = await context.ExchangeRates
-                .Where(e => e.Id == request.ExchangeRateId.Value && e.IsActive)
-                .Select(e => new { e.CurrencyId })
-                .FirstOrDefaultAsync(ct);
-
-            if (exchangeRate is null)
-                return Result.Failure(
-                    ErrorCodes.FinancialSettings.ExchangeRateNotFound,
-                    ErrorCategory.NotFound,
-                    "ط³ط¹ط± ط§ظ„طµط±ظپ ط؛ظٹط± ظ…ظˆط¬ظˆط¯");
-
-            if (exchangeRate.CurrencyId != request.CurrencyId)
-                return Result.Failure(
-                    ErrorCodes.FinancialSettings.ExchangeRateNotFound,
-                    ErrorCategory.Validation,
-                    "ط³ط¹ط± ط§ظ„طµط±ظپ ظ„ط§ ظٹط·ط§ط¨ظ‚ ط¹ظ…ظ„ط© ط§ظ„ط£طµظ„");
-        }
+                "Asset group not found");
 
         if (!string.IsNullOrWhiteSpace(request.AssetTag))
         {
@@ -87,7 +60,7 @@ public class UpdateAssetCommandHandler(
                 return Result.Failure(
                     ErrorCodes.Assets.DuplicateAssetTag,
                     ErrorCategory.Validation,
-                    "الوسم مستخدم بالفعل");
+                    "Asset tag already in use");
         }
 
         if (!string.IsNullOrWhiteSpace(request.Barcode))
@@ -96,61 +69,72 @@ public class UpdateAssetCommandHandler(
                 return Result.Failure(
                     ErrorCodes.Assets.DuplicateBarcode,
                     ErrorCategory.Validation,
-                    "الباركود مستخدم بالفعل");
+                    "Barcode already in use");
         }
 
-        if (!string.IsNullOrWhiteSpace(request.SerialNumber))
-        {
-            if (await context.Assets.AnyAsync(a => a.SerialNumber == request.SerialNumber && a.Id != request.Id, ct))
-                return Result.Failure(
-                    ErrorCodes.Assets.DuplicateSerialNumber,
-                    ErrorCategory.Validation,
-                    "الرقم التسلسلي مستخدم بالفعل");
-        }
+        // SerialNumber is not globally unique (data-model §2.1), so it is not checked here.
 
-        if (LockedStatuses.Contains(entity.Status))
+        if (IsFieldLocked(entity.Status) && entity.AssetGroupId != request.AssetGroupId)
+            return Result.Failure(
+                ErrorCodes.Assets.FieldLockedAfterActivation,
+                ErrorCategory.Validation,
+                "Cannot change group after asset activation");
+
+        // After recognition the custody fields move through the transfer operation
+        // only, and the depreciation inputs freeze — the card edit can no longer
+        // change them (asset-card lifecycle decision, §3).
+        if (IsFieldLocked(entity.Status))
         {
-            if (entity.AssetGroupId != request.AssetGroupId)
+            if (request.LocationId != entity.LocationId)
                 return Result.Failure(
                     ErrorCodes.Assets.FieldLockedAfterActivation,
                     ErrorCategory.Validation,
-                    "لا يمكن تغيير المجموعة بعد تفعيل الأصل");
+                    "لا يُعدَّل الموقع من شاشة التعديل بعد الاعتراف؛ استخدم عملية تحويل",
+                    nameof(UpdateAssetCommand.LocationId));
 
-            if (entity.OriginalValue != request.OriginalValue)
+            if (request.EmployeeId != entity.EmployeeId)
                 return Result.Failure(
                     ErrorCodes.Assets.FieldLockedAfterActivation,
                     ErrorCategory.Validation,
-                    "لا يمكن تغيير القيمة الأصلية بعد تفعيل الأصل");
+                    "لا يُعدَّل الحارس من شاشة التعديل بعد الاعتراف؛ استخدم عملية تحويل",
+                    nameof(UpdateAssetCommand.EmployeeId));
 
-            if (entity.PurchaseDate != request.PurchaseDate)
+            if (request.UsefulLifeYears != entity.UsefulLifeYears)
                 return Result.Failure(
                     ErrorCodes.Assets.FieldLockedAfterActivation,
                     ErrorCategory.Validation,
-                    "لا يمكن تغيير تاريخ الشراء بعد تفعيل الأصل");
+                    "يُقفل العمر الإنتاجي بعد الاعتراف المحاسبي",
+                    nameof(UpdateAssetCommand.UsefulLifeYears));
+
+            if (request.AvailableForUseDate != entity.AvailableForUseDate)
+                return Result.Failure(
+                    ErrorCodes.Assets.FieldLockedAfterActivation,
+                    ErrorCategory.Validation,
+                    "يُقفل تاريخ الجاهزية للاستخدام بعد الاعتراف المحاسبي",
+                    nameof(UpdateAssetCommand.AvailableForUseDate));
         }
 
-        if (!string.IsNullOrWhiteSpace(request.Status) && request.Status != entity.Status)
-        {
-            if (!AllowedTransitions.TryGetValue(entity.Status, out var allowed) || !allowed.Contains(request.Status))
-                return Result.Failure(
-                    ErrorCodes.Assets.InvalidStatusTransition,
-                    ErrorCategory.Validation,
-                    $"لا يمكن تغيير الحالة من {entity.Status} إلى {request.Status}");
-            entity.Status = request.Status;
-        }
+        // The ready-for-use date gates the start of depreciation (FR-041), so it may
+        // not predate the operation date the card was created from.
+        if (request.AvailableForUseDate.HasValue && entity.Created.UtcDateTime.Date > request.AvailableForUseDate.Value.ToDateTime(TimeOnly.MinValue))
+            return Result.Failure(
+                ErrorCodes.Assets.AssetNotFound,
+                ErrorCategory.Validation,
+                "The ready-for-use date cannot predate the asset card");
 
         if (request.LocationId != entity.LocationId && request.LocationId.HasValue)
+
         {
             if (!await context.Locations.AnyAsync(l => l.Id == request.LocationId.Value, ct))
                 return Result.Failure(
                     ErrorCodes.Inventory.LocationNotFound,
                     ErrorCategory.NotFound,
-                    "الموقع غير موجود");
+                    "Location not found");
             if (!await context.Locations.AnyAsync(l => l.Id == request.LocationId.Value && l.IsActive, ct))
                 return Result.Failure(
                     ErrorCodes.Inventory.LocationInactive,
                     ErrorCategory.Validation,
-                    "الموقع غير نشط");
+                    "Location is inactive");
         }
 
         entity.Name = request.Name;
@@ -158,16 +142,11 @@ public class UpdateAssetCommandHandler(
         entity.AssetGroupId = request.AssetGroupId;
         entity.LocationId = request.LocationId;
         entity.EmployeeId = request.EmployeeId;
-        entity.CurrencyId = request.CurrencyId;
-        entity.ExchangeRateId = request.ExchangeRateId;
         entity.AssetTag = request.AssetTag;
         entity.Barcode = request.Barcode;
         entity.SerialNumber = request.SerialNumber;
-        entity.OriginalValue = request.OriginalValue;
-        entity.AcquisitionCost = request.AcquisitionCost;
-        entity.PurchaseDate = request.PurchaseDate;
-        entity.DepreciationStartDate = request.DepreciationStartDate;
-        entity.AcquisitionType = request.AcquisitionType;
+        entity.Condition = request.Condition;
+        entity.AvailableForUseDate = request.AvailableForUseDate;
         entity.UsefulLifeYears = request.UsefulLifeYears;
         entity.Notes = request.Notes;
 
@@ -227,32 +206,20 @@ public class UpdateAssetCommandValidator : AbstractValidator<UpdateAssetCommand>
     public UpdateAssetCommandValidator()
     {
         RuleFor(x => x.Id)
-            .GreaterThan(0).WithMessage("معرف الأصل غير صالح");
+            .GreaterThan(0).WithMessage("Invalid asset ID");
 
         RuleFor(x => x.Name)
-            .NotEmpty().WithMessage("اسم الأصل مطلوب")
-            .MaximumLength(200).WithMessage("اسم الأصل يجب أن لا يتجاوز 200 حرف");
+            .NotEmpty().WithMessage("Asset name is required")
+            .MaximumLength(200).WithMessage("Asset name must not exceed 200 characters");
 
         RuleFor(x => x.AssetGroupId)
-            .GreaterThan(0).WithMessage("المجموعة مطلوبة");
+            .GreaterThan(0).WithMessage("Asset group is required");
 
-        RuleFor(x => x.CurrencyId)
-            .GreaterThan(0).WithMessage("العملة مطلوبة");
-
-        RuleFor(x => x.OriginalValue)
-            .GreaterThanOrEqualTo(0).WithMessage("القيمة الأصلية يجب أن تكون صفر أو أكثر");
-
-        RuleFor(x => x.PurchaseDate)
-            .NotEmpty().WithMessage("تاريخ الشراء مطلوب");
-
-        RuleFor(x => x.DepreciationStartDate)
-            .NotEmpty().WithMessage("تاريخ بدء الإهلاك مطلوب");
-
-        RuleFor(x => x.AcquisitionType)
-            .NotEmpty().WithMessage("نوع الاستحواذ مطلوب")
-            .Must(AssetAcquisitionTypes.IsValid).WithMessage("نوع الاستحواذ غير صالح");
+        RuleFor(x => x.UsefulLifeYears)
+            .GreaterThan(0).When(x => x.UsefulLifeYears.HasValue)
+            .WithMessage("Useful life must be greater than zero");
 
         RuleFor(x => x.RowVersion)
-            .NotEmpty().WithMessage("إصدار السطر مطلوب للتحقق من التزامن");
+            .NotEmpty().WithMessage("Row version is required for concurrency control");
     }
 }

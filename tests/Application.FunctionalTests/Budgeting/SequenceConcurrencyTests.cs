@@ -32,11 +32,20 @@ public class SequenceConcurrencyTests : TestBase
         };
         await TestApp.AddAsync(item);
 
+        var allocation = new BudgetItemAllocation
+        {
+            BudgetId = budgetId,
+            BudgetItemId = item.Id,
+            ProposedAmount = 10000m,
+            ApprovedAmount = 10000m
+        };
+        await TestApp.AddAsync(allocation);
+
         var tasks = Enumerable.Range(0, 10)
             .Select(_ => TestApp.SendAsync(new CreateBudgetTransactionCommand(
-                budgetId, BudgetTransactionType.InitialAppropriation,
-                DateOnly.FromDateTime(DateTime.UtcNow), "PO", 1, "Concurrency test",
-                [new BudgetTransactionLineRequest(item.Id, TransactionDirection.Increase, 1000m, null)])))
+                allocation.Id, BudgetTransactionType.InitialAppropriation,
+                DateOnly.FromDateTime(DateTime.UtcNow), 1000m, TransactionDirection.Increase,
+                "PO", 1, "Concurrency test")))
             .ToList();
 
         var results = await Task.WhenAll(tasks);

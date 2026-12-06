@@ -1,6 +1,6 @@
-export type AssetStatus = 'Draft' | 'Active' | 'UnderMaintenance' | 'Disposed' | 'WrittenOff';
+export type AssetStatus = 'Draft' | 'Active' | 'UnderMaintenance';
 
-export type AcquisitionType = 'Purchase' | 'Grant' | 'Transfer' | 'Donation' | 'Inherited';
+export type AcquisitionType = 'Purchase' | 'Grant' | 'Transfer' | 'Donation' | 'Inherited' | 'SelfConstructed';
 
 export interface Asset {
   id: number;
@@ -10,12 +10,17 @@ export interface Asset {
   assetGroupName?: string;
   status: string;
   locationName?: string;
+  locationId?: number;
   employeeName?: string;
-  currencyCode?: string;
-  exchangeRate?: number;
-  originalValue: number;
-  purchaseDate: string;
+  employeeId?: number;
+  currentDepartmentId?: number;
+  currentDepartment?: string;
+  condition?: string;
+  availableForUseDate?: string;
+  usefulLifeYears?: number;
   assetTag?: string;
+  barcode?: string;
+  serialNumber?: string;
   isActive: boolean;
   rowVersion: string;
 }
@@ -42,29 +47,32 @@ export interface AssetAttributeValueInput {
   booleanValue?: boolean;
 }
 
+export interface AssetValuation {
+  hasRecognizedSource: boolean;
+  registrationSource?: string | null;
+  initialRecognitionDate?: string | null;
+  baseCurrencyId?: number | null;
+  grossRegistrationAmount: number;
+  netRevaluation: number;
+  accumulatedDepreciation: number;
+  accumulatedImpairment: number;
+  currentValue: number;
+  lastDepreciationDate?: string | null;
+  isFullyDepreciated: boolean;
+  hasPendingPosting: boolean;
+}
+
 export interface AssetDetail extends Asset {
   description?: string;
   locationId?: number;
   employeeId?: number;
   employeeName?: string;
-  currentDepartmentId?: number;
-  currentDepartment?: string;
   barcode?: string;
   serialNumber?: string;
-  currencyId: number;
-  currencyCode?: string;
-  exchangeRateId?: number;
-  exchangeRate?: number;
-  acquisitionCost?: number;
-  accumulatedDepreciation: number;
-  currentValue: number;
-  isFullyDepreciated: boolean;
+  depreciationStartDate?: string;
   activationDate?: string;
-  depreciationStartDate: string;
-  lastDepreciationDate?: string;
-  acquisitionType: string;
-  usefulLifeYears?: number;
   notes?: string;
+  valuation?: AssetValuation;
   created: string;
   createdBy?: string;
   lastModified: string;
@@ -76,8 +84,6 @@ export const assetStatusLabels: Record<AssetStatus, string> = {
   Draft: 'مسودة',
   Active: 'نشط',
   UnderMaintenance: 'تحت الصيانة',
-  Disposed: 'متخلص',
-  WrittenOff: 'مُشطوب',
 };
 
 export const acquisitionTypeLabels: Record<AcquisitionType, string> = {
@@ -86,6 +92,7 @@ export const acquisitionTypeLabels: Record<AcquisitionType, string> = {
   Transfer: 'تحويل',
   Donation: 'هدية',
   Inherited: 'موروث',
+  SelfConstructed: 'إنشاء ذاتي',
 };
 
 export const assetStatusOptions = Object.entries(assetStatusLabels).map(([value, label]) => ({ value, label }));

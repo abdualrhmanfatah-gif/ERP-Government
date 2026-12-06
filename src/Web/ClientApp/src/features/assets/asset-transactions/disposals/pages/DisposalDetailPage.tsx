@@ -1,61 +1,121 @@
 import { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { CheckCircle, ArrowLeftRight } from 'lucide-react';
-import { Page, Button, EmptyState, StatusBadge, Card, ConfirmDialog, MoneyDisplay } from '@/components/ui';
-import { useDisposalDetail, useApproveDisposal, usePostDisposal } from '../hooks/useDisposals';
-import { disposalMethodLabels } from '../shared/types';
-import { getDisposalStatusBadge } from '../shared/status';
+import { useParams } from 'react-router-dom';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { DataGrid } from '@/components/ui/DataGrid';
+import { Page } from '@/components/ui/Page';
 import { getQueryErrorMessage } from '@/shared/api/query-error';
-import { handleLifecycleError } from '@/shared/api/result-to-ui';
-import { formatDate } from '@/shared/utils/formatters';
+import { formatCurrency, formatDate } from '@/shared/utils/formatters';
+import { OperationDetailShell } from '../../../operations/components/OperationDetailShell';
+import { disposalMethodLabels, labelFor } from '../../../operations/shared/enums';
+import type { DisposalLineResponse } from '../../../operations/shared/types';
+import { useDisposalDetail } from '../hooks/useDisposals';
 
 export function DisposalDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
-  const { data: disposal, isLoading, error, refetch } = useDisposalDetail(Number(id));
-  const approveDisposal = useApproveDisposal();
-  const postDisposal = usePostDisposal();
-  const [confirmApprove, setConfirmApprove] = useState(false);
-  const [confirmPost, setConfirmPost] = useState(false);
+  const assetOperationId = Number(id);
+  const [linePage, setLinePage] = useState(1);
+  const { data, isLoading, error, refetch } = useDisposalDetail(assetOperationId, linePage);
 
-  if (isLoading) return <Page title="" loading>{null}</Page>;
-  if (error) return <Page title="" error={getQueryErrorMessage(error)} onRetry={() => refetch()}>{null}</Page>;
-  if (!disposal) return <Page title="" onBack={() => navigate('/assets/disposals')}><EmptyState message="التخلص غير موجود" /></Page>;
+  if (isLoading && !data) return <Page title="تفاصيل الاستبعاد" loading />;
+  if (error || !data) {
+    return (
+      <Page
+        title="تفاصيل الاستبعاد"
+        error={error ? getQueryErrorMessage(error) : 'المستند غير موجود'}
+        onRetry={() => refetch()}
+      >
+        <span />
+      </Page>
+    );
+  }
 
-  const canApprove = disposal.status === 'Draft';
-  const canPost = disposal.status === 'Approved';
-  const badge = getDisposalStatusBadge(disposal.status);
+  const disposal = data.disposal;
 
   return (
-    <Page
-      title={`تخلص ${disposal.documentNumber}`}
-      description={<StatusBadge variant={badge.variant}>{badge.label}</StatusBadge>}
-      onBack={() => navigate('/assets/disposals')} maxWidth="md"
-      actions={
-        <div className="flex gap-2">
-          {canApprove && <Button variant="primary" icon={<CheckCircle size={14} />} onClick={() => setConfirmApprove(true)}>اعتماد</Button>}
-          {canPost && <Button variant="primary" icon={<ArrowLeftRight size={14} />} onClick={() => setConfirmPost(true)}>ترحيل</Button>}
-        </div>
-      }
+    <OperationDetailShell
+      type="Disposal"
+      assetOperationId={assetOperationId}
+      operationNumber={disposal.operationNumber}
+      status={disposal.status}
+      operationDate={formatDate(disposal.operationDate)}
+      rowVersion={disposal.rowVersion}
+      onChanged={() => refetch()}
+      disabledReason="لا يمكن تعديل مستند الاستبعاد بعد الإنشاء؛ استخدم العكس عند الاكتمال."
+      summaryFields={[
+        { label: 'مرجع القرار', value: disposal.decisionReference },
+        { label: 'السبب', value: disposal.reason ?? '—' },
+        {
+          label: 'إجمالي الربح/الخسارة',
+          value: formatCurrency(disposal.totalGainOrLoss),
+        },
+        { label: 'ملاحظات', value: disposal.notes ?? '—' },
+      ]}
     >
-      <Card>
-        <div className="grid gap-4 md:grid-cols-2">
-          <div><span className="text-[var(--color-on-surface-variant)]">الأصل: </span><span className="font-medium">{disposal.assetCode} - {disposal.assetName}</span></div>
-          <div><span className="text-[var(--color-on-surface-variant)]">التاريخ: </span><span className="font-medium">{formatDate(disposal.disposalDate)}</span></div>
-          <div><span className="text-[var(--color-on-surface-variant)]">الطريقة: </span><span className="font-medium">{disposalMethodLabels[disposal.disposalMethod] ?? disposal.disposalMethod}</span></div>
-          <div><span className="text-[var(--color-on-surface-variant)]">القيمة الدفترية: </span><MoneyDisplay value={disposal.carryingAmount} /></div>
-          <div><span className="text-[var(--color-on-surface-variant)]">المحصلات الصافية: </span>{disposal.netProceeds != null ? <MoneyDisplay value={disposal.netProceeds} /> : '—'}</div>
-          <div><span className="text-[var(--color-on-surface-variant)]">الربح/الخسارة: </span>{disposal.gainOrLoss != null ? <MoneyDisplay value={disposal.gainOrLoss} /> : '—'}</div>
-          {disposal.notes && <div className="md:col-span-2"><span className="text-[var(--color-on-surface-variant)]">ملاحظات: </span><span>{disposal.notes}</span></div>}
-        </div>
+      <Card padding="none">
+        <CardHeader>
+          <CardTitle>السطور ({data.totalLineCount})</CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          <DataGrid<DisposalLineResponse>
+            data={data.lines}
+            rowKey={(row) => row.lineNumber}
+            loading={isLoading}
+            emptyMessage="لا توجد سطور بعد"
+            pagination={{ pageIndex: linePage - 1, pageSize: data.linePageSize }}
+            totalItems={data.totalLineCount}
+            onPageChange={(pageIndex) => setLinePage(pageIndex + 1)}
+            columns={[
+              {
+                id: 'lineNumber',
+                accessorKey: 'lineNumber',
+                header: 'رقم السطر',
+                width: 90,
+                align: 'center',
+              },
+              { id: 'assetCode', accessorKey: 'assetCode', header: 'الأصل' },
+              {
+                id: 'disposalMethod',
+                accessorKey: 'disposalMethod',
+                header: 'طريقة الاستبعاد',
+                cell: (row) => labelFor(disposalMethodLabels, row.disposalMethod),
+              },
+              {
+                id: 'bookValueAtDisposal',
+                header: 'القيمة الدفترية',
+                align: 'left',
+                width: 150,
+                cell: (row) => formatCurrency(row.bookValueAtDisposal),
+              },
+              {
+                id: 'saleProceedsBase',
+                header: 'المتحصلات (أساسية)',
+                align: 'left',
+                width: 160,
+                cell: (row) => formatCurrency(row.saleProceedsBase),
+              },
+              {
+                id: 'disposalCostBase',
+                header: 'تكلفة الاستبعاد',
+                align: 'left',
+                width: 150,
+                cell: (row) => formatCurrency(row.disposalCostBase),
+              },
+              {
+                id: 'gainOrLoss',
+                header: 'الربح/الخسارة',
+                align: 'left',
+                width: 150,
+                cell: (row) => formatCurrency(row.gainOrLoss),
+              },
+              {
+                id: 'exclusionDocumentReference',
+                header: 'مستند الإخراج',
+                cell: (row) => row.exclusionDocumentReference ?? '—',
+              },
+            ]}
+          />
+        </CardContent>
       </Card>
-
-      <ConfirmDialog open={confirmApprove} onClose={() => setConfirmApprove(false)} title="اعتماد التخلص" message="هل تريد اعتماد هذا التخلص؟" confirmLabel="اعتماد"
-        onConfirm={async () => { try { await approveDisposal.mutateAsync({ id: disposal.id, rowVersion: disposal.rowVersion }); setConfirmApprove(false); refetch(); } catch (err) { handleLifecycleError(err); } }}
-        loading={approveDisposal.isPending} />
-      <ConfirmDialog open={confirmPost} onClose={() => setConfirmPost(false)} title="ترحيل التخلص" message="هل تريد ترحيل هذا التخلص؟ سيتم إنشاء قيد يومية." confirmLabel="ترحيل"
-        onConfirm={async () => { try { await postDisposal.mutateAsync({ id: disposal.id, rowVersion: disposal.rowVersion }); setConfirmPost(false); refetch(); } catch (err) { handleLifecycleError(err); } }}
-        loading={postDisposal.isPending} />
-    </Page>
+    </OperationDetailShell>
   );
 }

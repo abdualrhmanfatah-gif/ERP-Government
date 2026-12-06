@@ -5,7 +5,7 @@ an InitialCreate migration, and applies it.
 
 .DESCRIPTION
 This script is intended for local development only. It uses the Web project as
-the working directory so DesignTimeDbContextFactory reads src/Web/appsettings.json.
+the startup project and Development environment so EF loads local User Secrets.
 
 .EXAMPLE
 .\scripts\reset-ef-database.ps1
@@ -108,8 +108,10 @@ if (!$Force) {
     }
 }
 
+$OriginalAspNetCoreEnvironment = $env:ASPNETCORE_ENVIRONMENT
 Push-Location $WebRoot
 try {
+    $env:ASPNETCORE_ENVIRONMENT = "Development"
     & dotnet ef --version | Out-Host
     if ($LASTEXITCODE -ne 0) {
         throw "dotnet-ef is not available. Install it with: dotnet tool install --global dotnet-ef"
@@ -150,5 +152,6 @@ try {
     Write-Host "Database and EF Core migrations were recreated successfully." -ForegroundColor Green
 }
 finally {
+    $env:ASPNETCORE_ENVIRONMENT = $OriginalAspNetCoreEnvironment
     Pop-Location
 }

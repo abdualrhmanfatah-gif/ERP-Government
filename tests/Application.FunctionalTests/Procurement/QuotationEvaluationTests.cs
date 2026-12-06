@@ -67,13 +67,13 @@ public class QuotationEvaluationTests : TestBase
         _supplierId2 = supplier2.Id;
 
         var prResult = await TestApp.SendAsync(new CreatePurchaseRequestCommand(
-            DateTime.UtcNow, null, null, null, PurchaseRequestPriority.Normal, "PR for Quotation",
+            DateTime.UtcNow, null, null, null, "Quotation Requester", PurchaseRequestPriority.Normal, "PR for Quotation",
             [new PurchaseRequestLineDto(_itemId, _unitId, 10, 100m, null)]));
         prResult.Succeeded.ShouldBeTrue();
         _prId = prResult.Value;
 
         var prDetail = await TestApp.SendAsync(new ERP_Government.Application.Procurement.Queries.PurchaseRequests.GetPurchaseRequestById.GetPurchaseRequestByIdQuery(_prId));
-        _prDetailId = prDetail.Details.First().Id;
+        _prDetailId = prDetail.Value!.Lines.First().Id;
 
     }
 
@@ -82,7 +82,6 @@ public class QuotationEvaluationTests : TestBase
     {
         var result = await TestApp.SendAsync(new CreateQuotationCommand(
             supplierId, DateTime.UtcNow, null, null, null, null, null, null, null, null, null, null,
-            null, null, null, null, null,
             lines ?? [new QuotationLineDto(_prDetailId, _itemId, _unitId, 10, unitPrice, null, null, null)]));
         result.Succeeded.ShouldBeTrue();
         await TestApp.SendAsync(new SubmitQuotationCommand(result.Value));
@@ -97,18 +96,18 @@ public class QuotationEvaluationTests : TestBase
 
         await TestApp.SendAsync(new StartEvaluationCommand(q1));
         var q = await TestApp.SendAsync(new GetQuotationByIdQuery(q1));
-        q.Status.ShouldBe(QuotationStatus.UnderEvaluation);
+        q.Value!.Status.ShouldBe(QuotationStatus.UnderEvaluation);
 
         await TestApp.SendAsync(new CompleteEvaluationCommand(q1, 85m, 90m, null));
         await TestApp.SendAsync(new CompleteEvaluationCommand(q2, 80m, 85m, null));
 
         await TestApp.SendAsync(new SelectQuotationCommand(q1, "Best value"));
         q = await TestApp.SendAsync(new GetQuotationByIdQuery(q1));
-        q.Status.ShouldBe(QuotationStatus.Selected);
+        q.Value!.Status.ShouldBe(QuotationStatus.Selected);
 
         await TestApp.SendAsync(new AwardQuotationCommand(q1));
         q = await TestApp.SendAsync(new GetQuotationByIdQuery(q1));
-        q.Status.ShouldBe(QuotationStatus.Awarded);
+        q.Value!.Status.ShouldBe(QuotationStatus.Awarded);
     }
 
     [Test]
@@ -119,7 +118,7 @@ public class QuotationEvaluationTests : TestBase
         await TestApp.SendAsync(new StartEvaluationCommand(q1));
 
         var q = await TestApp.SendAsync(new GetQuotationByIdQuery(q1));
-        q.Status.ShouldBe(QuotationStatus.UnderEvaluation);
+        q.Value!.Status.ShouldBe(QuotationStatus.UnderEvaluation);
     }
 
     [Test]
@@ -129,7 +128,7 @@ public class QuotationEvaluationTests : TestBase
         await CreateAndSubmitQuotation(_supplierId2, 120m);
 
         var filtered = await TestApp.SendAsync(new GetQuotationsQuery(SupplierPartyId: _supplierId1));
-        filtered.Value.Items.Count.ShouldBe(1);
+        filtered.Value!.Items.Count.ShouldBe(1);
         filtered.Value.Items.First().SupplierPartyId.ShouldBe(_supplierId1);
     }
 }

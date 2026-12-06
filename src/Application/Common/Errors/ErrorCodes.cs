@@ -14,6 +14,16 @@ public static class ErrorCodes
         public const string ServiceUnavailable = "Request.ServiceUnavailable";
     }
 
+    public static class Common
+    {
+        /// <summary>
+        /// A background delivery attempt exhausted its retries. The raw exception
+        /// text is never returned to a user-facing surface; it stays in the
+        /// structured log, reachable by <c>TraceId</c> (FR-014i, DEP-034).
+        /// </summary>
+        public const string OutboxDeliveryFailed = "Common.OutboxDeliveryFailed";
+    }
+
     public static class Budgets
     {
         public const string InsufficientAvailability = "Budgets.InsufficientAvailability";
@@ -151,8 +161,139 @@ public static class ErrorCodes
 
     public static class Assets
     {
+
+        // ??? The unified asset operation model (research D13) ???????????????
+        // Declared from contracts/use-cases.md. The legacy codes further down are
+        // referenced only by the use cases and endpoints that T015/T026/T027 delete,
+        // and are removed with them in a consumer-contract change.
+
+        // Operation lifecycle, reversal, and posting (FR-013, FR-014, FR-022a)
+        // Graph and content integrity of one operation (FR-019, FR-022, FR-099);
+        // contracts/use-cases.md declares no codes for these three rules, so they are
+        // named here rather than folded into an unrelated failure.
+        public const string CannotReverseReversal = "Assets.CannotReverseReversal";
+        public const string CorrectionReasonRequired = "Assets.CorrectionReasonRequired";
+        public const string ExchangeRateMissing = "Assets.ExchangeRateMissing";
+        public const string ExchangeRateRequired = "Assets.ExchangeRateRequired";
+        public const string OperationAlreadyReversed = "Assets.OperationAlreadyReversed";
+        public const string OperationCancelled = "Assets.OperationCancelled";
+        public const string OperationContentLocked = "Assets.OperationContentLocked";
+        public const string OperationCycleDetected = "Assets.OperationCycleDetected";
+        public const string OperationDuplicateAsset = "Assets.OperationDuplicateAsset";
+        public const string OperationHasNoLines = "Assets.OperationHasNoLines";
+        public const string OperationImmutable = "Assets.OperationImmutable";
+        public const string OperationNotBlocked = "Assets.OperationNotBlocked";
+        public const string OperationNotCancellable = "Assets.OperationNotCancellable";
+        public const string OperationNotSubmittable = "Assets.OperationNotSubmittable";
+        public const string OperationPostingInProgress = "Assets.OperationPostingInProgress";
+        public const string OperationSelfReference = "Assets.OperationSelfReference";
+        public const string OutboxMessageAmbiguous = "Assets.OutboxMessageAmbiguous";
+        public const string OutboxMessageNotFound = "Assets.OutboxMessageNotFound";
+        public const string PeriodLocked = "Assets.PeriodLocked";
+        public const string ReversalNotAllowed = "Assets.ReversalNotAllowed";
+        public const string SourceNoLongerValid = "Assets.SourceNoLongerValid";
+
+        // Receipt (US1)
+        public const string InspectionRejectionReasonRequired = "Assets.InspectionRejectionReasonRequired";
+        public const string ReceiptEmployeeRequired = "Assets.ReceiptEmployeeRequired";
+        public const string ReceiptLineAlreadyAccepted = "Assets.ReceiptLineAlreadyAccepted";
+        public const string ReceiptLineNotInspected = "Assets.ReceiptLineNotInspected";
+        public const string ReceiptLineSourceConflicted = "Assets.ReceiptLineSourceConflicted";
+        public const string ReceiptLineSourceRequired = "Assets.ReceiptLineSourceRequired";
+        public const string ReceiptLocationRequired = "Assets.ReceiptLocationRequired";
+        public const string ReceiptPurchaseOrderRequired = "Assets.ReceiptPurchaseOrderRequired";
+        public const string ReceiptQuantityExceeded = "Assets.ReceiptQuantityExceeded";
+        public const string ReceiptSourceInvalid = "Assets.ReceiptSourceInvalid";
+        public const string ReceiptSourceItemMismatch = "Assets.ReceiptSourceItemMismatch";
+        public const string ReceiptSourceNotAssetDirected = "Assets.ReceiptSourceNotAssetDirected";
+        public const string ReceiptSourceReversed = "Assets.ReceiptSourceReversed";
+
+        // Registration (US2)
+        public const string RecognitionAlreadyExists = "Assets.RecognitionAlreadyExists";
+        public const string RegistrationAssetMismatch = "Assets.RegistrationAssetMismatch";
+        public const string RegistrationCostPathConflict = "Assets.RegistrationCostPathConflict";
+        public const string RegistrationAccumulatorExceedsCost = "Assets.RegistrationAccumulatorExceedsCost";
+        public const string RegistrationCounterAccountRequired = "Assets.RegistrationCounterAccountRequired";
+        public const string RegistrationNegativeAmount = "Assets.RegistrationNegativeAmount";
+        public const string RegistrationDocumentRequired = "Assets.RegistrationDocumentRequired";
+        public const string RegistrationOpeningBalancesNotAllowed = "Assets.RegistrationOpeningBalancesNotAllowed";
+        public const string RegistrationOpeningCurrencyInvalid = "Assets.RegistrationOpeningCurrencyInvalid";
+        public const string RegistrationNotFound = "Assets.RegistrationNotFound";
+        public const string RegistrationSourceConflicted = "Assets.RegistrationSourceConflicted";
+        public const string RegistrationSourceMismatch = "Assets.RegistrationSourceMismatch";
+
+        /// <summary>The header's source or accounting mode is locked once the first line exists (Q14).</summary>
+        public const string RegistrationHeaderLocked = "Assets.RegistrationHeaderLocked";
+
+        // Transfer (US3)
+        public const string TransferNoDimensionChanged = "Assets.TransferNoDimensionChanged";
+        public const string TransferNotAnAdministrativeCustodyChange = "Assets.TransferNotAnAdministrativeCustodyChange";
+        public const string TransferSourceStateMismatch = "Assets.TransferSourceStateMismatch";
+
+        // Disposal (US4)
+        public const string DisposalCostDeductedTwice = "Assets.DisposalCostDeductedTwice";
+        public const string DisposalDecisionReferenceRequired = "Assets.DisposalDecisionReferenceRequired";
+        public const string DisposalDepreciationNotAccrued = "Assets.DisposalDepreciationNotAccrued";
+        public const string DisposalExchangeRateRequired = "Assets.DisposalExchangeRateRequired";
+        public const string DisposalMustBeWholeAsset = "Assets.DisposalMustBeWholeAsset";
+        public const string DisposalSaleCurrencyRequired = "Assets.DisposalSaleCurrencyRequired";
+
+        // Revaluation (US5)
+        public const string RevaluationAmountMismatch = "Assets.RevaluationAmountMismatch";
+        public const string RevaluationAssetGroupMismatch = "Assets.RevaluationAssetGroupMismatch";
+        public const string RevaluationBookValueMismatch = "Assets.RevaluationBookValueMismatch";
+        public const string RevaluationPolicyNotConfigured = "Assets.RevaluationPolicyNotConfigured";
+        public const string RevaluationReportRequired = "Assets.RevaluationReportRequired";
+
+        // Impairment (US6)
+        public const string ImpairmentCarryingAmountNegative = "Assets.ImpairmentCarryingAmountNegative";
+        public const string ImpairmentReasonRequired = "Assets.ImpairmentReasonRequired";
+        public const string ImpairmentRecoveryCeilingRequired = "Assets.ImpairmentRecoveryCeilingRequired";
+        public const string ImpairmentRecoveryExceedsCeiling = "Assets.ImpairmentRecoveryExceedsCeiling";
+
+        // Depreciation (US7)
+        public const string DepreciationAlreadyPosted = "Assets.DepreciationAlreadyPosted";
+        public const string DepreciationExceedsBalance = "Assets.DepreciationExceedsBalance";
+        public const string DepreciationMethodInputMissing = "Assets.DepreciationMethodInputMissing";
+        public const string DepreciationOverlappingPeriod = "Assets.DepreciationOverlappingPeriod";
+        public const string DepreciationPeriodInvalid = "Assets.DepreciationPeriodInvalid";
+
+        // Count (US8)
+        public const string CountAlreadyCompleted = "Assets.CountAlreadyCompleted";
+        public const string CountAlreadyReviewed = "Assets.CountAlreadyReviewed";
+        public const string CountAssetAlreadyCounted = "Assets.CountAssetAlreadyCounted";
+        public const string CountHasUncountedLines = "Assets.CountHasUncountedLines";
+        public const string CountLineAlreadyRegistered = "Assets.CountLineAlreadyRegistered";
+        public const string CountLineNotFound = "Assets.CountLineNotFound";
+        public const string CountNotFound = "Assets.CountNotFound";
+        public const string CountReviewRequired = "Assets.CountReviewRequired";
+        public const string CountScopeRequired = "Assets.CountScopeRequired";
+        public const string CountSettlementMustReferenceCount = "Assets.CountSettlementMustReferenceCount";
+        public const string CountSourceInvalid = "Assets.CountSourceInvalid";
+        public const string CountSourceNotCompleted = "Assets.CountSourceNotCompleted";
+        public const string CountSourceNotReviewed = "Assets.CountSourceNotReviewed";
+        public const string CountUnregisteredItemNeedsDescription = "Assets.CountUnregisteredItemNeedsDescription";
+        public const string CountUnregisteredItemNeedsLocation = "Assets.CountUnregisteredItemNeedsLocation";
+        public const string CountImportFileRequired = "Assets.CountImportFileRequired";
+        public const string CountImportFileTooLarge = "Assets.CountImportFileTooLarge";
+        public const string CountImportTooManyRows = "Assets.CountImportTooManyRows";
+        public const string CountImportTemplateInvalid = "Assets.CountImportTemplateInvalid";
+
+        // Journal-link allocations (FR-092)
+        public const string AllocationExceedsAvailableAmount = "Assets.AllocationExceedsAvailableAmount";
+        public const string AllocationFieldsRequired = "Assets.AllocationFieldsRequired";
+        public const string AllocationRoleMismatch = "Assets.AllocationRoleMismatch";
+        public const string AllocationShareNotReversible = "Assets.AllocationShareNotReversible";
+
+        // Item eligibility (FR-035a)
+        public const string ItemIsStockManaged = "Assets.ItemIsStockManaged";
         public const string AssetGroupNotFound = "Assets.AssetGroupNotFound";
         public const string DuplicateAssetGroupCode = "Assets.DuplicateAssetGroupCode";
+
+    /// <summary>Asset card uniqueness — data-model §2.1 filtered-unique columns.</summary>
+    public const string DuplicateAssetTag = "Assets.DuplicateAssetTag";
+
+    public const string DuplicateBarcode = "Assets.DuplicateBarcode";
         public const string DeactivationBlocked = "Assets.DeactivationBlocked";
         public const string AlreadyActive = "Assets.AlreadyActive";
         public const string AlreadyInactive = "Assets.AlreadyInactive";
@@ -161,36 +302,14 @@ public static class ErrorCodes
         public const string MaxDepthExceeded = "Assets.MaxDepthExceeded";
         public const string SelfParent = "Assets.SelfParent";
         public const string AssetNotFound = "Assets.AssetNotFound";
-        public const string DuplicateAssetTag = "Assets.DuplicateAssetTag";
-        public const string DuplicateBarcode = "Assets.DuplicateBarcode";
-        public const string DuplicateSerialNumber = "Assets.DuplicateSerialNumber";
         public const string InvalidStatusTransition = "Assets.InvalidStatusTransition";
         public const string FieldLockedAfterActivation = "Assets.FieldLockedAfterActivation";
         public const string CannotDeactivate = "Assets.CannotDeactivate";
         public const string DuplicateAttributeCode = "Assets.DuplicateAttributeCode";
         public const string AttributeDefinitionNotFound = "Assets.AttributeDefinitionNotFound";
         public const string BindingNotFound = "Assets.BindingNotFound";
-        public const string NoEligibleAssets = "Assets.NoEligibleAssets";
-        public const string NoSchedulesToPost = "Assets.NoSchedulesToPost";
-        public const string DepreciationRunNotFound = "Assets.DepreciationRunNotFound";
-        public const string DuplicateDepreciationRun = "Assets.DuplicateDepreciationRun";
-        public const string DuplicateDisposal = "Assets.DuplicateDisposal";
-        public const string PostingGateFailed = "Assets.PostingGateFailed";
-        public const string DepreciationTemplateNotFound = "Assets.DepreciationTemplateNotFound";
-        public const string CountNotFound = "Assets.CountNotFound";
-        public const string CountLineNotFound = "Assets.CountLineNotFound";
-        public const string CountLinesPending = "Assets.CountLinesPending";
-        public const string InvalidCountStatus = "Assets.InvalidCountStatus";
-        public const string InvalidFoundState = "Assets.InvalidFoundState";
-        public const string DuplicateCountLine = "Assets.DuplicateCountLine";
         public const string InvalidAttributeValue = "Assets.InvalidAttributeValue";
-        public const string ReversalAlreadyExists = "Assets.ReversalAlreadyExists";
-        public const string TransferNotFound = "Assets.TransferNotFound";
-        public const string InvalidTransferDestination = "Assets.InvalidTransferDestination";
-        public const string TransferSourceChanged = "Assets.TransferSourceChanged";
-        public const string DuplicateOpeningBalance = "Assets.DuplicateOpeningBalance";
-        public const string InvalidOpeningBalance = "Assets.InvalidOpeningBalance";
-        public const string OpeningEquityAccountNotConfigured = "Assets.OpeningEquityAccountNotConfigured";
+
     }
 
     public static class FinancialSettings

@@ -21,35 +21,35 @@ public class BudgetLifecycleTests : TestBase
         var budgetId = createResult.Value;
 
         // Get the budget to obtain RowVersion
-        var budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        var budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         budget.Status.ShouldBe(BudgetStatus.Draft);
 
         // Submit: Draft -> Submitted
         var submitResult = await TestApp.SendAsync(new SubmitBudgetCommand(budgetId, budget.RowVersion));
         submitResult.Succeeded.ShouldBeTrue();
 
-        budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         budget.Status.ShouldBe(BudgetStatus.Submitted);
 
         // Approve: Submitted -> Approved
         var approveResult = await TestApp.SendAsync(new ApproveBudgetCommand(budgetId, budget.RowVersion));
         approveResult.Succeeded.ShouldBeTrue();
 
-        budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         budget.Status.ShouldBe(BudgetStatus.Approved);
 
         // Activate: Approved -> Active
         var activateResult = await TestApp.SendAsync(new ActivateBudgetCommand(budgetId, budget.RowVersion));
         activateResult.Succeeded.ShouldBeTrue();
 
-        budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         budget.Status.ShouldBe(BudgetStatus.Active);
 
         // Suspend: Active -> Suspended
         var suspendResult = await TestApp.SendAsync(new SuspendBudgetCommand(budgetId, budget.RowVersion));
         suspendResult.Succeeded.ShouldBeTrue();
 
-        budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         budget.Status.ShouldBe(BudgetStatus.Suspended);
 
         // Re-activate: Suspended -> Active
@@ -58,7 +58,7 @@ public class BudgetLifecycleTests : TestBase
         var closeResult = await TestApp.SendAsync(new CloseBudgetCommand(budgetId, budget.RowVersion));
         closeResult.Succeeded.ShouldBeTrue();
 
-        budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         budget.Status.ShouldBe(BudgetStatus.Closed);
     }
 
@@ -72,11 +72,11 @@ public class BudgetLifecycleTests : TestBase
         createResult.Succeeded.ShouldBeTrue();
         var budgetId = createResult.Value;
 
-        var budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        var budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         var cancelResult = await TestApp.SendAsync(new CancelBudgetCommand(budgetId, budget.RowVersion));
         cancelResult.Succeeded.ShouldBeTrue();
 
-        budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         budget.Status.ShouldBe(BudgetStatus.Cancelled);
     }
 
@@ -90,14 +90,14 @@ public class BudgetLifecycleTests : TestBase
         createResult.Succeeded.ShouldBeTrue();
         var budgetId = createResult.Value;
 
-        var budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        var budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         await TestApp.SendAsync(new SubmitBudgetCommand(budgetId, budget.RowVersion));
 
-        budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         var cancelResult = await TestApp.SendAsync(new CancelBudgetCommand(budgetId, budget.RowVersion));
         cancelResult.Succeeded.ShouldBeTrue();
 
-        budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         budget.Status.ShouldBe(BudgetStatus.Cancelled);
     }
 
@@ -112,23 +112,23 @@ public class BudgetLifecycleTests : TestBase
         var budgetId = createResult.Value;
 
         // Draft -> Submitted -> Approved -> Active -> Suspended
-        var budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        var budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         await TestApp.SendAsync(new SubmitBudgetCommand(budgetId, budget.RowVersion));
 
-        budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         await TestApp.SendAsync(new ApproveBudgetCommand(budgetId, budget.RowVersion));
 
-        budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         await TestApp.SendAsync(new ActivateBudgetCommand(budgetId, budget.RowVersion));
 
-        budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         await TestApp.SendAsync(new SuspendBudgetCommand(budgetId, budget.RowVersion));
 
-        budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         var cancelResult = await TestApp.SendAsync(new CancelBudgetCommand(budgetId, budget.RowVersion));
         cancelResult.Succeeded.ShouldBeTrue();
 
-        budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         budget.Status.ShouldBe(BudgetStatus.Cancelled);
     }
 
@@ -142,7 +142,7 @@ public class BudgetLifecycleTests : TestBase
         createResult.Succeeded.ShouldBeTrue();
         var budgetId = createResult.Value;
 
-        var budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        var budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         var activateResult = await TestApp.SendAsync(new ActivateBudgetCommand(budgetId, budget.RowVersion));
         activateResult.Succeeded.ShouldBeFalse();
         activateResult.Errors.ShouldContain(e => e.Contains("Only Approved budgets can be activated"));
@@ -158,7 +158,7 @@ public class BudgetLifecycleTests : TestBase
         createResult.Succeeded.ShouldBeTrue();
         var budgetId = createResult.Value;
 
-        var budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        var budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         var closeResult = await TestApp.SendAsync(new CloseBudgetCommand(budgetId, budget.RowVersion));
         closeResult.Succeeded.ShouldBeFalse();
         closeResult.Errors.ShouldContain(e => e.Contains("Only Active or Suspended budgets can be closed"));
@@ -175,10 +175,10 @@ public class BudgetLifecycleTests : TestBase
         var budgetId = createResult.Value;
 
         // Submit to move out of Draft
-        var budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        var budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         await TestApp.SendAsync(new SubmitBudgetCommand(budgetId, budget.RowVersion));
 
-        budget = await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId));
+        budget = (await TestApp.SendAsync(new GetBudgetByIdQuery(budgetId))).Value!;
         var updateResult = await TestApp.SendAsync(new UpdateBudgetCommand(
             budgetId, "UPDATED", "Updated Name", 1, 1, 1, budget.RowVersion));
         updateResult.Succeeded.ShouldBeFalse();

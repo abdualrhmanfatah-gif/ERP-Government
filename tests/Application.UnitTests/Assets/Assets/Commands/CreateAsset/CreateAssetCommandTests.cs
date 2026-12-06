@@ -5,6 +5,7 @@ using ERP_Government.Application.Common.Models;
 using ERP_Government.Application.FinancialSettings.Common.Services;
 using ERP_Government.Application.UnitTests.Accounting;
 using ERP_Government.Domain.Assets.Entities;
+using ERP_Government.Domain.Assets.Enums;
 using FluentValidation;
 using Moq;
 using NUnit.Framework;
@@ -45,15 +46,13 @@ public class CreateAssetCommandTests
     public async Task Handle_ValidCommand_ReturnsSuccessWithNewId()
     {
         var command = new CreateAssetCommand(
-            Name: "طابعة HP", Description: "طابعة ليزر", AssetGroupId: 1,
+            Name: "Printer HP", Description: "Laser printer", AssetGroupId: 1,
             LocationId: null, EmployeeId: null,
-            AssetTag: null, Barcode: null, SerialNumber: null, CurrencyId: 1, ExchangeRateId: null,
-            OriginalValue: 1500m, AcquisitionCost: null,
-            PurchaseDate: new DateOnly(2025, 1, 15), DepreciationStartDate: new DateOnly(2025, 2, 1),
-            AcquisitionType: "Purchase", UsefulLifeYears: 5, Notes: null);
+            AssetTag: null, Barcode: null, SerialNumber: null,
+            Condition: null, AvailableForUseDate: null, UsefulLifeYears: 5, Notes: null);
 
         _sequenceServiceMock.Setup(s => s.GenerateNextNumberAsync("Asset", It.IsAny<CancellationToken>())).ReturnsAsync("AST-000001");
-        _contextMock.Setup(c => c.AssetGroups).Returns(new List<AssetGroup> { new() { Id = 1, Code = "GRP-001", Name = "أجهزة مكتبية" } }.AsQueryable().BuildMockForAsync().Object);
+        _contextMock.Setup(c => c.AssetGroups).Returns(new List<AssetGroup> { new() { Id = 1, Code = "GRP-001", Name = "Office Equipment" } }.AsQueryable().BuildMockForAsync().Object);
         SetupAssets();
         _contextMock.Setup(c => c.AssetAttributeDefinitions).Returns(new List<AssetAttributeDefinition>().AsQueryable().BuildMockForAsync().Object);
         _contextMock.Setup(c => c.AssetAttributeValues).Returns(new List<AssetAttributeValue>().AsQueryable().BuildMockForAsync().Object);
@@ -70,12 +69,10 @@ public class CreateAssetCommandTests
     public async Task Handle_DuplicateAssetTag_ReturnsFailure()
     {
         var command = new CreateAssetCommand(
-            Name: "طابعة HP", Description: null, AssetGroupId: 1,
+            Name: "Printer HP", Description: null, AssetGroupId: 1,
             LocationId: null, EmployeeId: null,
-            AssetTag: "TAG-001", Barcode: null, SerialNumber: null, CurrencyId: 1, ExchangeRateId: null,
-            OriginalValue: 1500m, AcquisitionCost: null,
-            PurchaseDate: new DateOnly(2025, 1, 15), DepreciationStartDate: new DateOnly(2025, 2, 1),
-            AcquisitionType: "Purchase", UsefulLifeYears: null, Notes: null);
+            AssetTag: "TAG-001", Barcode: null, SerialNumber: null,
+            Condition: null, AvailableForUseDate: null, UsefulLifeYears: null, Notes: null);
 
         _sequenceServiceMock.Setup(s => s.GenerateNextNumberAsync("Asset", It.IsAny<CancellationToken>())).ReturnsAsync("AST-000001");
         _contextMock.Setup(c => c.AssetGroups).Returns(new List<AssetGroup> { new() { Id = 1 } }.AsQueryable().BuildMockForAsync().Object);
@@ -91,12 +88,10 @@ public class CreateAssetCommandTests
     public async Task Handle_DuplicateBarcode_ReturnsFailure()
     {
         var command = new CreateAssetCommand(
-            Name: "طابعة HP", Description: null, AssetGroupId: 1,
+            Name: "Printer HP", Description: null, AssetGroupId: 1,
             LocationId: null, EmployeeId: null,
-            AssetTag: null, Barcode: "123456789", SerialNumber: null, CurrencyId: 1, ExchangeRateId: null,
-            OriginalValue: 1500m, AcquisitionCost: null,
-            PurchaseDate: new DateOnly(2025, 1, 15), DepreciationStartDate: new DateOnly(2025, 2, 1),
-            AcquisitionType: "Purchase", UsefulLifeYears: null, Notes: null);
+            AssetTag: null, Barcode: "123456789", SerialNumber: null,
+            Condition: null, AvailableForUseDate: null, UsefulLifeYears: null, Notes: null);
 
         _sequenceServiceMock.Setup(s => s.GenerateNextNumberAsync("Asset", It.IsAny<CancellationToken>())).ReturnsAsync("AST-000001");
         _contextMock.Setup(c => c.AssetGroups).Returns(new List<AssetGroup> { new() { Id = 1 } }.AsQueryable().BuildMockForAsync().Object);
@@ -109,36 +104,38 @@ public class CreateAssetCommandTests
     }
 
     [Test]
-    public async Task Handle_DuplicateSerialNumber_ReturnsFailure()
+    public async Task Handle_DuplicateSerialNumber_IsAccepted_BecauseSerialIsNotGloballyUnique()
     {
+        // data-model §2.1: SerialNumber is "not globally unique; indexed non-unique",
+        // so a repeated serial must be accepted. This replaces the removed
+        // DuplicateSerialNumber rejection (DEP-034 Decision 8).
         var command = new CreateAssetCommand(
-            Name: "طابعة HP", Description: null, AssetGroupId: 1,
+            Name: "Printer HP", Description: null, AssetGroupId: 1,
             LocationId: null, EmployeeId: null,
-            AssetTag: null, Barcode: null, SerialNumber: "SN-001", CurrencyId: 1, ExchangeRateId: null,
-            OriginalValue: 1500m, AcquisitionCost: null,
-            PurchaseDate: new DateOnly(2025, 1, 15), DepreciationStartDate: new DateOnly(2025, 2, 1),
-            AcquisitionType: "Purchase", UsefulLifeYears: null, Notes: null);
+            AssetTag: null, Barcode: null, SerialNumber: "SN-001",
+            Condition: null, AvailableForUseDate: null, UsefulLifeYears: null, Notes: null);
 
         _sequenceServiceMock.Setup(s => s.GenerateNextNumberAsync("Asset", It.IsAny<CancellationToken>())).ReturnsAsync("AST-000001");
-        _contextMock.Setup(c => c.AssetGroups).Returns(new List<AssetGroup> { new() { Id = 1 } }.AsQueryable().BuildMockForAsync().Object);
+        _contextMock.Setup(c => c.AssetGroups).Returns(new List<AssetGroup> { new() { Id = 1, Code = "GRP-001", Name = "Office Equipment" } }.AsQueryable().BuildMockForAsync().Object);
         _contextMock.Setup(c => c.Assets).Returns(new List<Asset> { new() { Id = 1, SerialNumber = "SN-001" } }.AsQueryable().BuildMockForAsync().Object);
+        _contextMock.Setup(c => c.AssetAttributeDefinitions).Returns(new List<AssetAttributeDefinition>().AsQueryable().BuildMockForAsync().Object);
+        _contextMock.Setup(c => c.AssetAttributeValues).Returns(new List<AssetAttributeValue>().AsQueryable().BuildMockForAsync().Object);
+        _contextMock.Setup(c => c.AssetGroupAttributes).Returns(new List<AssetGroupAttribute>().AsQueryable().BuildMockForAsync().Object);
+        _contextMock.Setup(c => c.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
-        result.Succeeded.ShouldBeFalse();
-        result.Code.ShouldBe(ErrorCodes.Assets.DuplicateSerialNumber);
+        result.Succeeded.ShouldBeTrue();
     }
 
     [Test]
     public async Task Handle_InvalidAssetGroupId_ReturnsFailure()
     {
         var command = new CreateAssetCommand(
-            Name: "طابعة HP", Description: null, AssetGroupId: 999,
+            Name: "Printer HP", Description: null, AssetGroupId: 999,
             LocationId: null, EmployeeId: null,
-            AssetTag: null, Barcode: null, SerialNumber: null, CurrencyId: 1, ExchangeRateId: null,
-            OriginalValue: 1500m, AcquisitionCost: null,
-            PurchaseDate: new DateOnly(2025, 1, 15), DepreciationStartDate: new DateOnly(2025, 2, 1),
-            AcquisitionType: "Purchase", UsefulLifeYears: null, Notes: null);
+            AssetTag: null, Barcode: null, SerialNumber: null,
+            Condition: null, AvailableForUseDate: null, UsefulLifeYears: null, Notes: null);
 
         _sequenceServiceMock.Setup(s => s.GenerateNextNumberAsync("Asset", It.IsAny<CancellationToken>())).ReturnsAsync("AST-000001");
         _contextMock.Setup(c => c.AssetGroups).Returns(new List<AssetGroup>().AsQueryable().BuildMockForAsync().Object);
@@ -153,12 +150,10 @@ public class CreateAssetCommandTests
     public async Task Handle_DocumentSequenceServiceFails_ReturnsFailure()
     {
         var command = new CreateAssetCommand(
-            Name: "طابعة HP", Description: null, AssetGroupId: 1,
+            Name: "Printer HP", Description: null, AssetGroupId: 1,
             LocationId: null, EmployeeId: null,
-            AssetTag: null, Barcode: null, SerialNumber: null, CurrencyId: 1, ExchangeRateId: null,
-            OriginalValue: 1500m, AcquisitionCost: null,
-            PurchaseDate: new DateOnly(2025, 1, 15), DepreciationStartDate: new DateOnly(2025, 2, 1),
-            AcquisitionType: "Purchase", UsefulLifeYears: null, Notes: null);
+            AssetTag: null, Barcode: null, SerialNumber: null,
+            Condition: null, AvailableForUseDate: null, UsefulLifeYears: null, Notes: null);
 
         _sequenceServiceMock.Setup(s => s.GenerateNextNumberAsync("Asset", It.IsAny<CancellationToken>())).ThrowsAsync(new Exception("Service unavailable"));
 
@@ -175,10 +170,8 @@ public class CreateAssetCommandTests
         var command = new CreateAssetCommand(
             Name: "", Description: null, AssetGroupId: 1,
             LocationId: null, EmployeeId: null,
-            AssetTag: null, Barcode: null, SerialNumber: null, CurrencyId: 1, ExchangeRateId: null,
-            OriginalValue: 1500m, AcquisitionCost: null,
-            PurchaseDate: new DateOnly(2025, 1, 15), DepreciationStartDate: new DateOnly(2025, 2, 1),
-            AcquisitionType: "Purchase", UsefulLifeYears: null, Notes: null);
+            AssetTag: null, Barcode: null, SerialNumber: null,
+            Condition: null, AvailableForUseDate: null, UsefulLifeYears: null, Notes: null);
 
         var result = validator.Validate(command);
 
@@ -191,12 +184,10 @@ public class CreateAssetCommandTests
     {
         var validator = new CreateAssetCommandValidator();
         var command = new CreateAssetCommand(
-            Name: "طابعة HP", Description: null, AssetGroupId: 0,
+            Name: "Printer HP", Description: null, AssetGroupId: 0,
             LocationId: null, EmployeeId: null,
-            AssetTag: null, Barcode: null, SerialNumber: null, CurrencyId: 1, ExchangeRateId: null,
-            OriginalValue: 1500m, AcquisitionCost: null,
-            PurchaseDate: new DateOnly(2025, 1, 15), DepreciationStartDate: new DateOnly(2025, 2, 1),
-            AcquisitionType: "Purchase", UsefulLifeYears: null, Notes: null);
+            AssetTag: null, Barcode: null, SerialNumber: null,
+            Condition: null, AvailableForUseDate: null, UsefulLifeYears: null, Notes: null);
 
         var result = validator.Validate(command);
 
@@ -205,56 +196,18 @@ public class CreateAssetCommandTests
     }
 
     [Test]
-    public void Validator_AcquisitionTypeEmpty_ReturnsError()
-    {
-        var validator = new CreateAssetCommandValidator();
-        var command = new CreateAssetCommand(
-            Name: "طابعة HP", Description: null, AssetGroupId: 1,
-            LocationId: null, EmployeeId: null,
-            AssetTag: null, Barcode: null, SerialNumber: null, CurrencyId: 1, ExchangeRateId: null,
-            OriginalValue: 1500m, AcquisitionCost: null,
-            PurchaseDate: new DateOnly(2025, 1, 15), DepreciationStartDate: new DateOnly(2025, 2, 1),
-            AcquisitionType: "", UsefulLifeYears: null, Notes: null);
-
-        var result = validator.Validate(command);
-
-        result.IsValid.ShouldBeFalse();
-        result.Errors.ShouldContain(e => e.PropertyName == "AcquisitionType");
-    }
-
-    [Test]
-    public void Validator_AcquisitionTypeInvalid_ReturnsError()
-    {
-        var validator = new CreateAssetCommandValidator();
-        var command = new CreateAssetCommand(
-            Name: "طابعة HP", Description: null, AssetGroupId: 1,
-            LocationId: null, EmployeeId: null,
-            AssetTag: null, Barcode: null, SerialNumber: null, CurrencyId: 1, ExchangeRateId: null,
-            OriginalValue: 1500m, AcquisitionCost: null,
-            PurchaseDate: new DateOnly(2025, 1, 15), DepreciationStartDate: new DateOnly(2025, 2, 1),
-            AcquisitionType: "شراء", UsefulLifeYears: null, Notes: null);
-
-        var result = validator.Validate(command);
-
-        result.IsValid.ShouldBeFalse();
-        result.Errors.ShouldContain(e => e.PropertyName == "AcquisitionType");
-    }
-
-    [Test]
     public async Task Handle_UnknownLocation_ReturnsLocationNotFound()
     {
         var command = new CreateAssetCommand(
-            Name: "طابعة HP", Description: null, AssetGroupId: 1,
+            Name: "Printer HP", Description: null, AssetGroupId: 1,
             LocationId: 999, EmployeeId: null,
-            AssetTag: null, Barcode: null, SerialNumber: null, CurrencyId: 1, ExchangeRateId: null,
-            OriginalValue: 1500m, AcquisitionCost: null,
-            PurchaseDate: new DateOnly(2025, 1, 15), DepreciationStartDate: new DateOnly(2025, 2, 1),
-            AcquisitionType: "Purchase", UsefulLifeYears: 5, Notes: null);
+            AssetTag: null, Barcode: null, SerialNumber: null,
+            Condition: null, AvailableForUseDate: null, UsefulLifeYears: 5, Notes: null);
 
         _sequenceServiceMock.Setup(s => s.GenerateNextNumberAsync("Asset", It.IsAny<CancellationToken>())).ReturnsAsync("AST-000001");
-        _contextMock.Setup(c => c.AssetGroups).Returns(new List<AssetGroup> { new() { Id = 1, Code = "GRP-001", Name = "أجهزة مكتبية" } }.AsQueryable().BuildMockForAsync().Object);
+        _contextMock.Setup(c => c.AssetGroups).Returns(new List<AssetGroup> { new() { Id = 1, Code = "GRP-001", Name = "Office Equipment" } }.AsQueryable().BuildMockForAsync().Object);
         _contextMock.Setup(c => c.Locations).Returns(new List<ERP_Government.Domain.Inventory.Entities.Location>
-            { new() { Id = 1, Code = "LOC-001", Name = "موقع آخر", IsActive = true } }.AsQueryable().BuildMockForAsync().Object);
+            { new() { Id = 1, Code = "LOC-001", Name = "Other location", IsActive = true } }.AsQueryable().BuildMockForAsync().Object);
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
@@ -266,17 +219,15 @@ public class CreateAssetCommandTests
     public async Task Handle_InactiveLocation_ReturnsLocationInactive()
     {
         var command = new CreateAssetCommand(
-            Name: "طابعة HP", Description: null, AssetGroupId: 1,
+            Name: "Printer HP", Description: null, AssetGroupId: 1,
             LocationId: 5, EmployeeId: null,
-            AssetTag: null, Barcode: null, SerialNumber: null, CurrencyId: 1, ExchangeRateId: null,
-            OriginalValue: 1500m, AcquisitionCost: null,
-            PurchaseDate: new DateOnly(2025, 1, 15), DepreciationStartDate: new DateOnly(2025, 2, 1),
-            AcquisitionType: "Purchase", UsefulLifeYears: 5, Notes: null);
+            AssetTag: null, Barcode: null, SerialNumber: null,
+            Condition: null, AvailableForUseDate: null, UsefulLifeYears: 5, Notes: null);
 
         _sequenceServiceMock.Setup(s => s.GenerateNextNumberAsync("Asset", It.IsAny<CancellationToken>())).ReturnsAsync("AST-000001");
-        _contextMock.Setup(c => c.AssetGroups).Returns(new List<AssetGroup> { new() { Id = 1, Code = "GRP-001", Name = "أجهزة مكتبية" } }.AsQueryable().BuildMockForAsync().Object);
+        _contextMock.Setup(c => c.AssetGroups).Returns(new List<AssetGroup> { new() { Id = 1, Code = "GRP-001", Name = "Office Equipment" } }.AsQueryable().BuildMockForAsync().Object);
         _contextMock.Setup(c => c.Locations).Returns(new List<ERP_Government.Domain.Inventory.Entities.Location>
-            { new() { Id = 5, Code = "LOC-005", Name = "معطل", IsActive = false } }.AsQueryable().BuildMockForAsync().Object);
+            { new() { Id = 5, Code = "LOC-005", Name = "Inactive", IsActive = false } }.AsQueryable().BuildMockForAsync().Object);
 
         var result = await _handler.Handle(command, CancellationToken.None);
 

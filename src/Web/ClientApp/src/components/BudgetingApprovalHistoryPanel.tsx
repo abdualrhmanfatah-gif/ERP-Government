@@ -1,4 +1,4 @@
-import type { ApprovalDecisionDto } from '@/web-api-client';
+import type { ApprovalDecisionDto } from '@/features/budgeting/shared/types';
 import { Loading } from '@/components/ui/Loading';
 import { formatDateTimeMedium } from '@/shared/utils/formatters';
 

@@ -7,7 +7,7 @@ import {
 import { apiFetchFn } from '@/shared/api/http';
 import { api } from '@/shared/api';
 
-const generatedClient = new PaymentsClient(undefined, apiFetchFn);
+const generatedClient = new PaymentsClient("", apiFetchFn);
 
 export const paymentsClient = {
   // Shared wrapper adapter: the backend DateOnly query parameters must keep their

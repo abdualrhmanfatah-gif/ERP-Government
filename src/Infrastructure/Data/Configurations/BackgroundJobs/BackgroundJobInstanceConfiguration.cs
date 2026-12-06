@@ -42,7 +42,7 @@ public class BackgroundJobInstanceConfiguration : IEntityTypeConfiguration<Backg
         builder.HasOne(e => e.JobDefinition)
             .WithMany()
             .HasForeignKey(e => e.JobDefinitionId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.Ignore(e => e.DomainEvents);
     }

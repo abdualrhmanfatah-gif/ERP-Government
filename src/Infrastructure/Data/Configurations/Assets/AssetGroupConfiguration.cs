@@ -24,15 +24,17 @@ public class AssetGroupConfiguration : IEntityTypeConfiguration<AssetGroup>
             .HasMaxLength(1000);
 
         builder.Property(e => e.DepreciationMethod)
-            .HasMaxLength(50)
+            .HasConversion<int>()
             .IsRequired();
 
         builder.Property(e => e.AssetCategory)
             .HasMaxLength(50)
             .IsRequired();
 
+        // decimal(18,10) so a group default and an applied line value are directly
+        // comparable (data-model §2.2).
         builder.Property(e => e.DepreciationRate)
-            .HasPrecision(18, 6);
+            .HasColumnType("decimal(18,10)");
 
         builder.Property(e => e.ResidualValuePercentage)
             .HasColumnType("decimal(5,2)");
@@ -68,9 +70,15 @@ public class AssetGroupConfiguration : IEntityTypeConfiguration<AssetGroup>
             .HasForeignKey(e => e.DisposalAccountId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.HasOne(e => e.AccumulatedImpairmentAccount)
+            .WithMany()
+            .HasForeignKey(e => e.AccumulatedImpairmentAccountId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasIndex(e => e.AssetAccountId);
         builder.HasIndex(e => e.AccumulatedDepreciationAccountId);
         builder.HasIndex(e => e.DepreciationExpenseAccountId);
         builder.HasIndex(e => e.DisposalAccountId);
+        builder.HasIndex(e => e.AccumulatedImpairmentAccountId);
     }
 }

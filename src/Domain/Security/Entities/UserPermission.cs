@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.Security.Entities;
 
-public class UserPermission : BaseAuditableEntity
+public class UserPermission : BaseAuditableEntity<int>
 {
     public int UserId { get; set; }
     public int PermissionId { get; set; }

@@ -9,8 +9,8 @@ import { reportingKeys } from '@/shared/api/query-keys';
 import type { DisbursementRegisterFilters } from '../shared/types';
 import { apiFetchFn } from '@/shared/api/http';
 
-const reportsClient = new DisbursementRegisterReportsClient(undefined, apiFetchFn);
-const fiscalYearsClient = new FiscalYearsClient(undefined, apiFetchFn);
+const reportsClient = new DisbursementRegisterReportsClient("", apiFetchFn);
+const fiscalYearsClient = new FiscalYearsClient("", apiFetchFn);
 
 export function useDisbursementRegisterReport(filters: DisbursementRegisterFilters | null) {
   return useQuery({

@@ -1,5 +1,6 @@
 using ERP_Government.Application.Assets.Assets.Queries.GetAssets;
 using ERP_Government.Domain.Assets.Entities;
+using ERP_Government.Domain.Assets.Enums;
 using NUnit.Framework;
 
 namespace ERP_Government.Application.FunctionalTests.Assets.Assets;
@@ -24,22 +25,17 @@ public class GetAssetsTests : TestBase
         };
         await TestApp.AddAsync(group);
 
-        var activeAsset = new ERP_Government.Domain.Assets.Entities.Asset
+        var activeAsset = new Asset
         {
-            Code = "AST-000001", Name = "أصل نشط", Status = "Active",
-            AssetGroupId = group.Id, OriginalValue = 1000m,
-            PurchaseDate = new DateOnly(2025, 1, 1),
-            DepreciationStartDate = new DateOnly(2025, 1, 1),
-            AcquisitionType = "Purchase", IsActive = true,
+            Code = "AST-000001", Name = "أصل نشط", Status = AssetAssetStatus.Active,
+            AssetGroupId = group.Id, AvailableForUseDate = new DateOnly(2025, 1, 1),
+            IsActive = true,
             Created = DateTimeOffset.UtcNow, LastModified = DateTimeOffset.UtcNow
         };
-        var draftAsset = new ERP_Government.Domain.Assets.Entities.Asset
+        var draftAsset = new Asset
         {
-            Code = "AST-000002", Name = "أصل مسودة", Status = "Draft",
-            AssetGroupId = group.Id, OriginalValue = 2000m,
-            PurchaseDate = new DateOnly(2025, 1, 1),
-            DepreciationStartDate = new DateOnly(2025, 1, 1),
-            AcquisitionType = "Purchase", IsActive = true,
+            Code = "AST-000002", Name = "أصل مسودة", Status = AssetAssetStatus.Draft,
+            AssetGroupId = group.Id, IsActive = true,
             Created = DateTimeOffset.UtcNow, LastModified = DateTimeOffset.UtcNow
         };
         await TestApp.AddAsync(activeAsset);
@@ -62,22 +58,18 @@ public class GetAssetsTests : TestBase
         };
         await TestApp.AddAsync(group);
 
-        var asset1 = new ERP_Government.Domain.Assets.Entities.Asset
+        var asset1 = new Asset
         {
-            Code = "AST-000001", Name = "طابعة HP", Status = "Active",
-            AssetGroupId = group.Id, OriginalValue = 1500m,
-            PurchaseDate = new DateOnly(2025, 1, 1),
-            DepreciationStartDate = new DateOnly(2025, 1, 1),
-            AcquisitionType = "Purchase", IsActive = true,
+            Code = "AST-000001", Name = "طابعة HP", Status = AssetAssetStatus.Active,
+            AssetGroupId = group.Id, AvailableForUseDate = new DateOnly(2025, 1, 1),
+            IsActive = true,
             Created = DateTimeOffset.UtcNow, LastModified = DateTimeOffset.UtcNow
         };
-        var asset2 = new ERP_Government.Domain.Assets.Entities.Asset
+        var asset2 = new Asset
         {
-            Code = "AST-000002", Name = "Monitor Dell", Status = "Active",
-            AssetGroupId = group.Id, OriginalValue = 2000m,
-            PurchaseDate = new DateOnly(2025, 1, 1),
-            DepreciationStartDate = new DateOnly(2025, 1, 1),
-            AcquisitionType = "Purchase", IsActive = true,
+            Code = "AST-000002", Name = "Monitor Dell", Status = AssetAssetStatus.Active,
+            AssetGroupId = group.Id, AvailableForUseDate = new DateOnly(2025, 1, 1),
+            IsActive = true,
             Created = DateTimeOffset.UtcNow, LastModified = DateTimeOffset.UtcNow
         };
         await TestApp.AddAsync(asset1);
@@ -106,22 +98,18 @@ public class GetAssetsTests : TestBase
         await TestApp.AddAsync(group1);
         await TestApp.AddAsync(group2);
 
-        var asset1 = new ERP_Government.Domain.Assets.Entities.Asset
+        var asset1 = new Asset
         {
-            Code = "AST-000001", Name = "أصل 1", Status = "Active",
-            AssetGroupId = group1.Id, OriginalValue = 1000m,
-            PurchaseDate = new DateOnly(2025, 1, 1),
-            DepreciationStartDate = new DateOnly(2025, 1, 1),
-            AcquisitionType = "Purchase", IsActive = true,
+            Code = "AST-000001", Name = "أصل 1", Status = AssetAssetStatus.Active,
+            AssetGroupId = group1.Id, AvailableForUseDate = new DateOnly(2025, 1, 1),
+            IsActive = true,
             Created = DateTimeOffset.UtcNow, LastModified = DateTimeOffset.UtcNow
         };
-        var asset2 = new ERP_Government.Domain.Assets.Entities.Asset
+        var asset2 = new Asset
         {
-            Code = "AST-000002", Name = "أصل 2", Status = "Active",
-            AssetGroupId = group2.Id, OriginalValue = 2000m,
-            PurchaseDate = new DateOnly(2025, 1, 1),
-            DepreciationStartDate = new DateOnly(2025, 1, 1),
-            AcquisitionType = "Purchase", IsActive = true,
+            Code = "AST-000002", Name = "أصل 2", Status = AssetAssetStatus.Active,
+            AssetGroupId = group2.Id, AvailableForUseDate = new DateOnly(2025, 1, 1),
+            IsActive = true,
             Created = DateTimeOffset.UtcNow, LastModified = DateTimeOffset.UtcNow
         };
         await TestApp.AddAsync(asset1);
@@ -146,13 +134,11 @@ public class GetAssetsTests : TestBase
 
         for (int i = 1; i <= 25; i++)
         {
-            var asset = new ERP_Government.Domain.Assets.Entities.Asset
+            var asset = new Asset
             {
-                Code = $"AST-{i:D6}", Name = $"أصل {i}", Status = "Active",
-                AssetGroupId = group.Id, OriginalValue = i * 1000m,
-                PurchaseDate = new DateOnly(2025, 1, 1),
-                DepreciationStartDate = new DateOnly(2025, 1, 1),
-                AcquisitionType = "Purchase", IsActive = true,
+                Code = $"AST-{i:D6}", Name = $"أصل {i}", Status = AssetAssetStatus.Active,
+                AssetGroupId = group.Id, AvailableForUseDate = new DateOnly(2025, 1, 1),
+                IsActive = true,
                 Created = DateTimeOffset.UtcNow, LastModified = DateTimeOffset.UtcNow
             };
             await TestApp.AddAsync(asset);
@@ -176,22 +162,18 @@ public class GetAssetsTests : TestBase
         };
         await TestApp.AddAsync(group);
 
-        var asset1 = new ERP_Government.Domain.Assets.Entities.Asset
+        var asset1 = new Asset
         {
-            Code = "AST-000001", Name = "أصل 1", Status = "Active",
-            AssetGroupId = group.Id, OriginalValue = 1000m,
-            PurchaseDate = new DateOnly(2025, 1, 1),
-            DepreciationStartDate = new DateOnly(2025, 1, 1),
-            AcquisitionType = "Purchase", IsActive = true,
+            Code = "AST-000001", Name = "أصل 1", Status = AssetAssetStatus.Active,
+            AssetGroupId = group.Id, AvailableForUseDate = new DateOnly(2025, 1, 1),
+            IsActive = true,
             Created = DateTimeOffset.UtcNow, LastModified = DateTimeOffset.UtcNow
         };
-        var asset2 = new ERP_Government.Domain.Assets.Entities.Asset
+        var asset2 = new Asset
         {
-            Code = "AST-000002", Name = "أصل 2", Status = "Active",
-            AssetGroupId = group.Id, OriginalValue = 2000m,
-            PurchaseDate = new DateOnly(2025, 1, 1),
-            DepreciationStartDate = new DateOnly(2025, 1, 1),
-            AcquisitionType = "Purchase", IsActive = true,
+            Code = "AST-000002", Name = "أصل 2", Status = AssetAssetStatus.Active,
+            AssetGroupId = group.Id, AvailableForUseDate = new DateOnly(2025, 1, 1),
+            IsActive = true,
             Created = DateTimeOffset.UtcNow, LastModified = DateTimeOffset.UtcNow
         };
         await TestApp.AddAsync(asset1);

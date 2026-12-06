@@ -10,11 +10,11 @@ This feature provides a baseline Entity Framework Core migration that captures t
 - **EF Core Versions**: Supports all currently supported versions (6.x, 7.x, 8.x)
 - **Baseline Source**: Generated from the EF model definition, reconciled against the existing database
 - **Reconciliation**: When model and database differ, the migration includes up/down operations to apply model changes
-- **Credential Management**: Uses existing project configuration (appsettings.json)
+- **Credential Management**: Uses the Web host's local User Secrets in the Development environment
 
 ## Components
 
-- **Design‑time factory**: `src/Infrastructure/Data/DesignTimeDbContextFactory.cs`
+- **Design-time context**: Resolved from the Web startup project's service provider
 - **Baseline migration**: `src/Infrastructure/Migrations/20260902025015_InitialBaseline.cs`
 - **Validation scripts**: `scripts/validate-baseline.ps1`, `scripts/compare-schema.ps1`
 - **Documentation**: `quickstart.md`, `research.md`, `data-model.md`

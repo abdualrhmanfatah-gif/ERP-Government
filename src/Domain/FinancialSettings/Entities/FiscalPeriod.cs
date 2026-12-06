@@ -2,7 +2,7 @@ using ERP_Government.Domain.Common;
 
 namespace ERP_Government.Domain.FinancialSettings.Entities;
 
-public class FiscalPeriod : BaseAuditableEntity
+public class FiscalPeriod : BaseAuditableEntity<int>
 {
     public int FiscalYearId { get; set; }
     public FiscalYear FiscalYear { get; set; } = null!;
