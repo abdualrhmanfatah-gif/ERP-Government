@@ -1,4 +1,4 @@
-using ERP_Government.Domain.Assets.Entities;
+﻿using ERP_Government.Domain.Assets.Entities;
 using ERP_Government.Domain.Assets.Enums;
 
 namespace ERP_Government.Application.Assets.Registrations.Common;
@@ -10,8 +10,7 @@ public record AssetRegistrationListResponse(
     AssetOperationStatus Status,
     DateOnly OperationDate,
     AssetRegistrationSource SourceType,
-    AccountingMode AccountingMode,
-    int? CounterAccountId,
+    int CounterAccountId,
     string? CounterAccountName,
     string? DocumentNumber,
     int LineCount,
@@ -26,8 +25,7 @@ public record AssetRegistrationDetailResponse(
     AssetOperationStatus Status,
     DateOnly OperationDate,
     AssetRegistrationSource SourceType,
-    AccountingMode AccountingMode,
-    int? CounterAccountId,
+    int CounterAccountId,
     string? CounterAccountName,
     string? DocumentNumber,
     string? Notes,
@@ -69,8 +67,7 @@ public record AssetRegistrationLineResponse(
 /// <summary>
 /// The registration read projection: the header's document shape plus the lines that
 /// carry the recognition. <c>RecognizedCost</c> is the only gross amount and stays null
-/// until execution (FR-044, FR-047); carrying value is never stored or shown here
-/// (FR-045).
+/// until execution (FR-044, FR-047); carrying value is never stored or shown here (FR-045).
 /// </summary>
 public static class AssetRegistrationResponseMapping
 {
@@ -89,7 +86,6 @@ public static class AssetRegistrationResponseMapping
             status,
             operationDate,
             registration.SourceType,
-            registration.AccountingMode,
             registration.CounterAccountId,
             counterAccountName,
             registration.DocumentNumber,

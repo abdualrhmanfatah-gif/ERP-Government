@@ -5,7 +5,6 @@ import { createDisbursementRequestSchema, type CreateDisbursementRequestFormData
 import { useCreateDisbursementRequest, useUpdateDisbursementRequest, usePartiesForBeneficiary } from '../features/payments/disbursement-requests/hooks/useDisbursementRequests';
 import { useFiscalYearByDate } from '../features/accounting/hooks/useFiscalYearByDate';
 import { useCurrenciesList } from '../features/financial-settings/hooks/useCurrencies';
-import { useFiscalYearsList } from '../features/financial-settings/hooks/useFiscalYears';
 import { notify } from '../features/notifications/notify';
 import { Card, Combobox, Input, Select, Textarea, Label } from './ui';
 
@@ -20,11 +19,6 @@ interface PartyItem {
   id: number;
   nameAr: string;
   partyCode: string;
-}
-
-interface FiscalYearItem {
-  id: number;
-  name: string;
 }
 
 function toBase64(rowVersion: string  | string): string {
@@ -77,11 +71,9 @@ export function DisbursementRequestForm({
   const today = new Date().toISOString().split('T')[0];
   const { data: fiscalYearData } = useFiscalYearByDate(isDetail ? '' : today);
   const { data: currenciesRaw } = useCurrenciesList(true);
-  const { data: fiscalYearsRaw } = useFiscalYearsList(true);
   const { data: partiesRaw, isLoading: partiesLoading } = usePartiesForBeneficiary();
 
   const currencies = useMemo(() => (currenciesRaw ?? []) as unknown as CurrencyItem[], [currenciesRaw]);
-  const fiscalYears = useMemo(() => (fiscalYearsRaw ?? []) as unknown as FiscalYearItem[], [fiscalYearsRaw]);
   const parties = useMemo(() => (partiesRaw ?? []) as unknown as PartyItem[], [partiesRaw]);
 
   const defaultCurrencyId = currencies.find((c) => c.isBase)?.id ?? currencies[0]?.id;

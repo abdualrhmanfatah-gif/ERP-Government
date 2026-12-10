@@ -235,14 +235,15 @@ export function AccountGroupDetailPage() {
         open={showCreateAccount}
         onClose={() => setShowCreateAccount(false)}
         title={`إضافة حساب إلى مجموعة "${g.name}"`}
+        size="lg"
       >
         {showCreateAccount && (
           <AccountForm
             defaultGroupId={g.id}
             defaultNormalBalance={g.normalBalance}
             lockGroup
-            accountGroups={[{ id: g.id, code: g.code, name: `${g.code} — ${g.name}` }]}
-            parentAccounts={data.accounts}
+            accountGroups={[g]}
+            parentAccounts={data.accounts as never}
             onSubmit={async (formData) => {
               await createAccountMut.mutateAsync(formData as Parameters<typeof createAccountMut.mutateAsync>[0]);
               notify({ type: 'success', title: 'تم إنشاء الحساب بنجاح' });

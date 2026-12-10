@@ -1766,10 +1766,7 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.Property<int>("AssetOperationId")
                         .HasColumnType("int");
 
-                    b.Property<int>("AccountingMode")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("CounterAccountId")
+                    b.Property<int>("CounterAccountId")
                         .HasColumnType("int");
 
                     b.Property<string>("DocumentNumber")
@@ -8787,7 +8784,8 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.HasOne("ERP_Government.Domain.Accounting.Entities.Account", "CounterAccount")
                         .WithMany()
                         .HasForeignKey("CounterAccountId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("AssetOperation");
 

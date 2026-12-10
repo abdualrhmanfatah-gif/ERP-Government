@@ -179,7 +179,6 @@ public sealed class CountLineClaimTests : IntegrationTestBase
         {
             AssetOperationId = operation.Id,
             SourceType = AssetRegistrationSource.Count,
-            AccountingMode = AccountingMode.CreateEntry,
             CounterAccountId = _counterAccount.Id
         });
         await _context.SaveChangesAsync();

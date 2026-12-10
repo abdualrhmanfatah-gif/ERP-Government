@@ -11,7 +11,7 @@ import { getQueryErrorMessage } from '@/shared/api/query-error';
 import { useAccountsList } from '@/features/accounting/hooks/useAccountsList';
 import {
   optionsFor,
-  registrationSourceLabels,
+  registrationSourceSelectionLabels,
 } from '../../operations/shared/enums';
 import { fieldErrorsFrom } from '../../operations/shared/form-errors';
 import { useCreateRegistration } from '../hooks/useRegistrations';
@@ -28,7 +28,6 @@ export function RegistrationCreatePage() {
   const [form, setForm] = useState({
     operationDate: today(),
     sourceType: 'Direct',
-    accountingMode: 'CreateEntry',
     counterAccountId: '',
     documentNumber: '',
     notes: '',
@@ -40,12 +39,9 @@ export function RegistrationCreatePage() {
     setForm((prev) => ({ ...prev, [field]: value }));
 
   const operationDateError = touched && !form.operationDate ? 'تاريخ العملية مطلوب' : undefined;
-  // Decision Q8: LinkExistingEntry stays hidden from the UI until its allocation
-  // experience is built; its API path and tests remain untouched.
-  const accountingModeOptions = optionsFor({ CreateEntry: 'إنشاء قيد جديد' });
   const counterAccountError =
-    touched && form.accountingMode === 'CreateEntry' && !form.counterAccountId
-      ? 'الحساب المقابل مطلوب عند إنشاء قيد محاسبي'
+    touched && !form.counterAccountId
+      ? 'الحساب المقابل مطلوب لعملية التسجيل'
       : undefined;
   const documentNumberError =
     touched && form.sourceType === 'Direct' && !form.documentNumber
@@ -56,14 +52,13 @@ export function RegistrationCreatePage() {
     event.preventDefault();
     setTouched(true);
     if (!form.operationDate) return;
-    if (form.accountingMode === 'CreateEntry' && !form.counterAccountId) return;
+    if (!form.counterAccountId) return;
     if (form.sourceType === 'Direct' && !form.documentNumber) return;
     create.mutate(
       {
         operationDate: form.operationDate,
         sourceType: form.sourceType,
-        accountingMode: form.accountingMode,
-        counterAccountId: form.counterAccountId ? Number(form.counterAccountId) : undefined,
+        counterAccountId: Number(form.counterAccountId),
         documentNumber: form.documentNumber || undefined,
         notes: form.notes || undefined,
       },
@@ -95,31 +90,21 @@ export function RegistrationCreatePage() {
               label="المصدر"
               value={form.sourceType}
               onChange={(event) => set('sourceType', event.target.value)}
-              options={optionsFor(registrationSourceLabels)}
+              options={optionsFor(registrationSourceSelectionLabels)}
               error={errors.sourceType}
               required
             />
             <Select
-              label="طريقة المحاسبة"
-              value={form.accountingMode}
-              onChange={(event) => set('accountingMode', event.target.value)}
-              options={accountingModeOptions}
-              error={errors.accountingMode ?? counterAccountError}
+              label="الحساب المقابل"
+              value={form.counterAccountId}
+              onChange={(event) => set('counterAccountId', event.target.value)}
+              options={(accounts ?? []).map((account) => ({
+                value: String(account.id),
+                label: `${account.code} — ${account.nameAr ?? account.name ?? ''}`,
+              }))}
+              error={errors.counterAccountId ?? counterAccountError}
               required
             />
-            {form.accountingMode === 'CreateEntry' && (
-              <Select
-                label="الحساب المقابل"
-                value={form.counterAccountId}
-                onChange={(event) => set('counterAccountId', event.target.value)}
-                options={(accounts ?? []).map((account) => ({
-                  value: String(account.id),
-                  label: `${account.code} — ${account.nameAr ?? account.name ?? ''}`,
-                }))}
-                error={errors.counterAccountId}
-                required
-              />
-            )}
             <Input
               label="رقم المستند"
               value={form.documentNumber}

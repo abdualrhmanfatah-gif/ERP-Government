@@ -206,6 +206,62 @@ Workflow details live inside the skills — do not duplicate them in task code o
 - Reuse shadcn/ui primitives; follow the React Query hooks pattern for data (see Conventions).
 - Dev-only visual reference: `/__gallery__` route (variants/states).
 
+## UI/UX Design Standards – معايير تصميم واجهات المستخدم
+
+**Scope:** applies to every UI the agent creates or modifies — forms, dialogs/modals, detail pages, tables/data lists, dashboards/stats, settings/admin pages, search/filter pages, toolbars/actions, and any future component. Not forms only.
+
+**Default behavior change:** do not stack all elements vertically by default. Before writing components, decide: which elements are logically related, which can sit side-by-side, which need full width, how to use available horizontal space, and how the layout behaves across screen sizes. Apply this thinking during implementation; no long report required.
+
+**Mandatory principles:**
+
+A. Space utilization
+- Vertical stacking is not the default for all elements.
+- Use horizontal space when content allows (Grid/Flexbox deliberately).
+- Group logically related elements; avoid unjustified large whitespace.
+- Balance information density with readability.
+
+B. Visual hierarchy
+- Distinguish primary vs secondary elements; clear headings/groupings.
+- Consistent sizing/spacing; avoid redundant frames/cards.
+- Not all elements equal in size/importance.
+
+C. Dialogs/modals
+- Size (width/height) must fit content; avoid unjustified vertical bloat.
+- Use sections/columns when appropriate; scroll inside content area when needed.
+- Keep action buttons clear and reachable.
+
+D. Responsiveness
+- Use large screens efficiently; redistribute on tablets; stack on phones when needed.
+- Prevent overlap, clipping, or unnecessary horizontal scroll.
+
+E. Consistency
+- Use the unified design system; reuse shared components; no conflicting per-screen styles; keep visual identity homogeneous.
+
+**Pre-implementation checklist (apply, no long report):**
+1. What elements exist?
+2. Which are logically related?
+3. Which can be placed side-by-side?
+4. Which need full width?
+5. How to use available space?
+6. How does it render across screen sizes?
+7. Is there a suitable shared component instead of building new?
+
+**Self-review before declaring done (ask):**
+- Was available space used efficiently?
+- Were short/related elements stacked unnecessarily?
+- Is there vertical scroll caused by poor layout?
+- Are there exaggerated spacings/sizes?
+- Is the layout consistent with the rest of the system?
+- Is it responsive?
+- Is it easier to use?
+
+If layout defects found, fix before declaring completion.
+
+**Root-cause approach:** do not only patch CSS per screen. Inspect shared design system/components; improve shared components, create reusable layout patterns, unify form/dialog/page rules, remove duplication/conflicts when proven. Keep existing tech/libs; do not change business logic for design; do not force multi-column when unsuitable; do not make height reduction override usability; do not create a new design system before inspecting the existing one; do not edit many files without clear need/impact.
+
+**Phases:** Analyze → Document (this section) → Fix foundation (shared components) → Verify (variety of interfaces) → Report (instructions added, components improved, issues handled, test results, remaining constraints).
+
+**Success criterion:** sustained improvement in UI quality across future tasks, not a one-off pretty form.
 ## Verification & Definition of Done
 
 A task is done when **all** of the following hold:

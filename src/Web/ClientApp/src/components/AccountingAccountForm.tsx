@@ -5,6 +5,7 @@ import type { AccountDto, AccountGroupDto } from '@/features/accounting/types';
 import { accountSchema, type AccountFormData } from '@/features/accounting/shared/schemas';
 import { handleApiError } from '@/shared/api/result-to-ui';
 import { Input } from '@/components/ui/Input';
+import { Grid, GridItem } from '@/components/ui/Grid';
 import { Select } from '@/components/ui/Select';
 import { Switch } from '@/components/ui/Switch';
 import { Button } from '@/components/ui/Button';
@@ -92,22 +93,24 @@ export function AccountForm({
       {/* Basic info */}
       <fieldset className="border border-[var(--color-container-border)] rounded-lg p-4 mb-4">
         <legend className="text-sm font-medium text-[var(--color-on-surface)] px-1">البيانات الأساسية</legend>
-        <div className="grid gap-4 mt-2">
+        <Grid columns={{ base: 1, md: 2 }} gap="md" className="mt-2">
           <Input label="الرمز" {...register('code')} error={errors.code?.message} required disabled={!!initialData} />
           <Input label="الاسم" {...register('name')} error={errors.name?.message} required />
-          <Input label="الوصف" {...register('description')} />
-        </div>
+          <GridItem span="full">
+            <Input label="الوصف" {...register('description')} />
+          </GridItem>
+        </Grid>
       </fieldset>
 
       {/* Classification */}
       <fieldset className="border border-[var(--color-container-border)] rounded-lg p-4 mb-4">
         <legend className="text-sm font-medium text-[var(--color-on-surface)] px-1">التصنيف</legend>
-        <div className="grid gap-4 mt-2">
+        <Grid columns={{ base: 1, md: 2 }} gap="md" className="mt-2">
           <Select
             label="المجموعة"
             {...register('accountGroupId')}
             disabled={lockGroup}
-            options={accountGroups.map((g) => ({ value: String(g.id), label: g.name ?? '' }))}
+            options={accountGroups.map((g) => ({ value: String(g.id), label: `${g.code} — ${g.name}` }))}
             error={errors.accountGroupId?.message}
           />
           <Select
@@ -118,22 +121,24 @@ export function AccountForm({
               ...parentAccounts.map((a) => ({ value: String(a.id), label: `${a.code} - ${a.name}` })),
             ]}
           />
-          <Select
-            label="نوع الحساب"
-            {...register('normalBalance')}
-            options={[
-              { value: '0', label: 'مدين' },
-              { value: '1', label: 'دائن' },
-            ]}
-            error={errors.normalBalance?.message}
-          />
-        </div>
+          <GridItem span="full">
+            <Select
+              label="نوع الحساب"
+              {...register('normalBalance')}
+              options={[
+                { value: '0', label: 'مدين' },
+                { value: '1', label: 'دائن' },
+              ]}
+              error={errors.normalBalance?.message}
+            />
+          </GridItem>
+        </Grid>
       </fieldset>
 
       {/* Options */}
       <fieldset className="border border-[var(--color-container-border)] rounded-lg p-4 mb-4">
         <legend className="text-sm font-medium text-[var(--color-on-surface)] px-1">خيارات إضافية</legend>
-        <div className="flex flex-col gap-3 mt-2">
+        <Grid columns={{ base: 1, md: 2 }} gap="md" className="mt-2">
           <Switch
             checked={isPostable}
             onChange={(v) => setValue('isPostable', v, { shouldValidate: true })}
@@ -144,10 +149,10 @@ export function AccountForm({
             onChange={(v) => setValue('isReconcilable', v, { shouldValidate: true })}
             label="قابل للموازنة"
           />
-        </div>
+        </Grid>
       </fieldset>
 
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end gap-2 sticky bottom-0 bg-[var(--color-surface-container-lowest)] py-2 -mx-1 px-1">
         {onCancel && (
           <Button type="button" variant="ghost" onClick={onCancel}>إلغاء</Button>
         )}

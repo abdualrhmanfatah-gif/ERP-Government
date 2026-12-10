@@ -87,7 +87,6 @@ public class RegistrationTests : TestBase
         var registered = await TestApp.SendAsync(new CreateRegistrationCommand(
             OperationDate: OperationDate,
             SourceType: AssetRegistrationSource.Receipt,
-            AccountingMode: AccountingMode.CreateEntry,
             CounterAccountId: _counterAccountId,
             DocumentNumber: null,
             Notes: "تسجيل أصل مستلم بشراء مباشر"));
@@ -170,7 +169,6 @@ public class RegistrationTests : TestBase
         var opening = await TestApp.SendAsync(new CreateRegistrationCommand(
             OperationDate: OperationDate,
             SourceType: AssetRegistrationSource.OpeningBalance,
-            AccountingMode: AccountingMode.CreateEntry,
             CounterAccountId: _counterAccountId,
             DocumentNumber: null,
             Notes: "افتتاحي ثانٍ لنفس الأصل"));
@@ -225,7 +223,6 @@ public class RegistrationTests : TestBase
         var registered = await TestApp.SendAsync(new CreateRegistrationCommand(
             OperationDate: OperationDate,
             SourceType: AssetRegistrationSource.OpeningBalance,
-            AccountingMode: AccountingMode.CreateEntry,
             CounterAccountId: _counterAccountId,
             DocumentNumber: null,
             Notes: "رصيد افتتاحي مُهلك بالكامل"));
@@ -303,7 +300,6 @@ public class RegistrationTests : TestBase
         var registered = await TestApp.SendAsync(new CreateRegistrationCommand(
             OperationDate: OperationDate,
             SourceType: AssetRegistrationSource.Direct,
-            AccountingMode: AccountingMode.CreateEntry,
             CounterAccountId: _counterAccountId,
             DocumentNumber: "قرار شراء مباشر 7/2025",
             Notes: "قياس بعملة أجنبية"));
@@ -367,7 +363,6 @@ public class RegistrationTests : TestBase
         var registered = await TestApp.SendAsync(new CreateRegistrationCommand(
             OperationDate: OperationDate,
             SourceType: AssetRegistrationSource.Count,
-            AccountingMode: AccountingMode.CreateEntry,
             CounterAccountId: _counterAccountId,
             DocumentNumber: null,
             Notes: "تسجيل موجود غير مسجَّل مكتشف بالجرد"));
@@ -423,7 +418,6 @@ public class RegistrationTests : TestBase
         var registered = await TestApp.SendAsync(new CreateRegistrationCommand(
             OperationDate: OperationDate,
             SourceType: AssetRegistrationSource.Count,
-            AccountingMode: AccountingMode.CreateEntry,
             CounterAccountId: _counterAccountId,
             DocumentNumber: null,
             Notes: "تسجيل قبل مراجعة الجرد"));
@@ -525,7 +519,6 @@ public class RegistrationTests : TestBase
         var registered = await TestApp.SendAsync(new CreateRegistrationCommand(
             OperationDate: OperationDate,
             SourceType: AssetRegistrationSource.Direct,
-            AccountingMode: AccountingMode.CreateEntry,
             CounterAccountId: _counterAccountId,
             DocumentNumber: "قرار تسجيل مباشر",
             Notes: null));

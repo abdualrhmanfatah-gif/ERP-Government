@@ -1,4 +1,4 @@
-using ERP_Government.Application.Assets.Registrations.Common;
+﻿using ERP_Government.Application.Assets.Registrations.Common;
 using ERP_Government.Application.Assets.Registrations.Commands.CreateRegistration;
 using ERP_Government.Application.Common.Errors;
 using ERP_Government.Application.Common.Models;
@@ -43,20 +43,18 @@ public class CreateRegistrationCommandTests
         operation.FiscalPeriodId.ShouldNotBeNull();
 
         header.SourceType.ShouldBe(AssetRegistrationSource.Direct);
-        header.AccountingMode.ShouldBe(AccountingMode.CreateEntry);
         header.CounterAccountId.ShouldBe(_fixture.CounterAccount.Id);
         header.DocumentNumber.ShouldBe("DOC-1");
     }
 
     [Test]
-    public async Task CreateEntryWithoutCounterAccount_Fails()
+    public async Task CreateWithoutCounterAccount_Fails()
     {
         var result = await _fixture.CreateHandler.Handle(
             new CreateRegistrationCommand(
                 RegistrationFixture.OperationDate,
                 AssetRegistrationSource.Direct,
-                AccountingMode.CreateEntry,
-                CounterAccountId: null,
+                CounterAccountId: 0,
                 DocumentNumber: "DOC-1",
                 Notes: null),
             CancellationToken.None);
@@ -67,13 +65,12 @@ public class CreateRegistrationCommandTests
     }
 
     [Test]
-    public async Task CreateEntryWithUnknownCounterAccount_Fails()
+    public async Task CreateWithUnknownCounterAccount_Fails()
     {
         var result = await _fixture.CreateHandler.Handle(
             new CreateRegistrationCommand(
                 RegistrationFixture.OperationDate,
                 AssetRegistrationSource.Direct,
-                AccountingMode.CreateEntry,
                 CounterAccountId: 99_999,
                 DocumentNumber: "DOC-1",
                 Notes: null),
@@ -91,8 +88,7 @@ public class CreateRegistrationCommandTests
             new CreateRegistrationCommand(
                 RegistrationFixture.OperationDate,
                 AssetRegistrationSource.Direct,
-                AccountingMode.LinkExistingEntry,
-                CounterAccountId: null,
+                CounterAccountId: _fixture.CounterAccount.Id,
                 DocumentNumber: "   ",
                 Notes: null),
             CancellationToken.None);

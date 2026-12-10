@@ -1,5 +1,5 @@
 import type { BudgetClassificationTreeDto } from '../../shared/types';
-import { useState, useCallback, useMemo, useRef, type FormEvent, type KeyboardEvent } from 'react';
+import { useCallback, useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useClassificationsTree, useCreateClassification, useUpdateClassification, useToggleClassificationActive } from '../hooks/useClassifications';
 import { getExcludedDescendantIds } from '../utils/classification-utils';
 import { usePermission } from '../../../../shared/hooks/usePermission';
@@ -226,12 +226,12 @@ export default function ClassificationsListPage() {
   const [editItem, setEditItem] = useState<BudgetClassificationTreeDto | null>(null);
   const [selectedParentId, setSelectedParentId] = useState<number | undefined>(undefined);
   const [toggleItem, setToggleItem] = useState<BudgetClassificationTreeDto | null>(null);
-  const prevTreeRef = useRef<BudgetClassificationTreeDto[] | undefined>(undefined);
+  const [prevRawTree, setPrevRawTree] = useState<BudgetClassificationTreeDto[] | undefined>(undefined);
 
   const tree = useMemo(() => (rawTree ? normalizeTree(rawTree) : []), [rawTree]);
 
-  if (rawTree && rawTree !== prevTreeRef.current) {
-    prevTreeRef.current = rawTree;
+  if (rawTree && rawTree !== prevRawTree) {
+    setPrevRawTree(rawTree);
     setExpanded(getInitialExpanded(rawTree));
   }
 

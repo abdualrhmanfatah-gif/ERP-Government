@@ -27,11 +27,11 @@ export function useTypeDetail<T>(type: OperationType, id: number) {
 }
 
 /** Detail routes that return a paged wrapper (header + one page of lines). */
-export function useTypePagedDetail<T>(type: OperationType, id: number, linePage: number) {
+export function useTypePagedDetail<T>(type: OperationType, id: number, linePage: number, linePageSize = 50) {
   const config = configFor(type);
   return useQuery({
-    queryKey: [...operationsQueryKeys.typeDetail(type, id), linePage],
-    queryFn: () => api.get<T>(`${config.apiBase}/${id}`, { params: { linePage, linePageSize: 50 } }),
+    queryKey: [...operationsQueryKeys.typeDetail(type, id), linePage, linePageSize],
+    queryFn: () => api.get<T>(`${config.apiBase}/${id}`, { params: { linePage, linePageSize } }),
     enabled: id > 0,
   });
 }

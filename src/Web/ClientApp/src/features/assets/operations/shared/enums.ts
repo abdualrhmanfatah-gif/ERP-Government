@@ -10,17 +10,16 @@ export const receiptSourceLabels: EnumLabels = {
   DirectAcquisition: 'اقتناء مباشر',
 };
 
-export const accountingModeLabels: EnumLabels = {
-  CreateEntry: 'إنشاء قيد جديد',
-  LinkExistingEntry: 'ربط بقيد قائم',
-};
-
 export const registrationSourceLabels: EnumLabels = {
   Receipt: 'إيصال استلام',
   OpeningBalance: 'رصيد افتتاحي',
   Count: 'جرد فعلي',
   Direct: 'تسجيل مباشر',
 };
+
+export const registrationSourceSelectionLabels: EnumLabels = Object.fromEntries(
+  Object.entries(registrationSourceLabels).filter(([value]) => value !== 'Count'),
+);
 
 export const acquisitionTypeLabels: EnumLabels = {
   Purchase: 'شراء',

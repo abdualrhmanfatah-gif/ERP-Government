@@ -159,7 +159,7 @@ public class RecognitionUniquenessTests
         {
             AssetOperation = operation,
             SourceType = AssetRegistrationSource.Direct,
-            AccountingMode = AccountingMode.LinkExistingEntry,
+            CounterAccountId = _fixture.CounterAccount.Id,
             DocumentNumber = "DOC-R"
         });
 

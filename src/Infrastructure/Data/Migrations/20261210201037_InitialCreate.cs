@@ -3137,9 +3137,8 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                 {
                     AssetOperationId = table.Column<int>(type: "int", nullable: false),
                     SourceType = table.Column<int>(type: "int", nullable: false),
-                    AccountingMode = table.Column<int>(type: "int", nullable: false),
                     DocumentNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    CounterAccountId = table.Column<int>(type: "int", nullable: true)
+                    CounterAccountId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {

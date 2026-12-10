@@ -309,7 +309,7 @@ public class ApplicationDbContextInitialiser
 
             var fundId = _context.Funds.OrderBy(f => f.Id).First().Id;
             var budgetTypeId = _context.BudgetTypes.OrderBy(bt => bt.Id).First().Id;
-            var fiscalYearId = _context.FiscalYears.OrderBy(f => f.Id).First(f => f.YearNumber == 2026).Id;
+            var fiscalYearId = _context.FiscalYears.OrderBy(f => f.Id).First(f => f.YearNumber == 2025).Id;
 
             foreach (var budget in budgets)
             {
@@ -321,65 +321,54 @@ public class ApplicationDbContextInitialiser
             _context.Budgets.AddRange(budgets);
             await _context.SaveChangesAsync();
 
-            // Seed BudgetItems with hierarchy
-            var items = BudgetSeedData.GetBudgetItems();
-            var savedBudgetIds = _context.Budgets.OrderBy(b => b.Id).Select(b => b.Id).ToList();
-            var budgetId = savedBudgetIds[0];
-            var secondBudgetId = savedBudgetIds[1];
+            // Map budget number -> id
+            var budgetIdByNumber = _context.Budgets.ToDictionary(b => b.BudgetNumber, b => b.Id);
+            var usageBudgetId = budgetIdByNumber["BUD-2025-001"];
+            var resourceBudgetId = budgetIdByNumber["BUD-2025-002"];
 
-            // Budget 1 items (1000-3xxx)
-            var budget1Items = items.Where(i => !i.ItemCode.StartsWith("INV-")).ToList();
-            foreach (var item in budget1Items)
+            // Collect items per budget
+            var allItems = new List<BudgetItem>();
+            foreach (var item in BudgetSeedData.GetUsageBudgetItems())
             {
-                item.BudgetId = budgetId;
+                item.BudgetId = usageBudgetId;
+                allItems.Add(item);
+            }
+            foreach (var item in BudgetSeedData.GetResourceBudgetItems())
+            {
+                item.BudgetId = resourceBudgetId;
+                allItems.Add(item);
             }
 
-            // Budget 2 items (INV-xxx)
-            var budget2Items = items.Where(i => i.ItemCode.StartsWith("INV-")).ToList();
-            foreach (var item in budget2Items)
-            {
-                item.BudgetId = secondBudgetId;
-            }
-
-            _context.BudgetItems.AddRange(budget1Items);
-            _context.BudgetItems.AddRange(budget2Items);
+            _context.BudgetItems.AddRange(allItems);
             await _context.SaveChangesAsync();
 
-            // Set ParentId hierarchy by ItemCode lookup
-            var codeToId = _context.BudgetItems.ToDictionary(i => i.ItemCode, i => i.Id);
-
-            var parentMap = new Dictionary<string, string>
+            // Resolve ParentId hierarchy by ItemCode (parent = code without last char) within the same budget
+            var itemsByBudget = allItems.GroupBy(i => i.BudgetId).ToList();
+            foreach (var group in itemsByBudget)
             {
-                // Budget 1 level 2 → level 1
-                ["1100"] = "1000", ["1200"] = "1000",
-                ["2100"] = "2000", ["2200"] = "2000", ["2300"] = "2000",
-                ["3100"] = "3000", ["3200"] = "3000", ["3300"] = "3000",
-                // Budget 1 level 3 → level 2
-                ["1110"] = "1100", ["1120"] = "1100",
-                ["3110"] = "3100", ["3120"] = "3100",
-                // Budget 2 level 2 → level 1
-                ["INV-1100"] = "INV-1000", ["INV-1200"] = "INV-1000",
-                ["INV-2100"] = "INV-2000",
-                ["INV-3100"] = "INV-3000", ["INV-3200"] = "INV-3000",
-            };
-
-            foreach (var item in _context.BudgetItems)
-            {
-                if (parentMap.TryGetValue(item.ItemCode, out var parentCode) && codeToId.TryGetValue(parentCode, out var parentId))
+                var codeToId = group.ToDictionary(i => i.ItemCode, i => i.Id);
+                foreach (var item in group)
                 {
-                    item.ParentId = parentId;
+                    if (item.ItemCode.Length > 1)
+                    {
+                        var parentCode = item.ItemCode[..^1];
+                        if (codeToId.TryGetValue(parentCode, out var parentId))
+                        {
+                            item.ParentId = parentId;
+                        }
+                    }
                 }
             }
 
-            var accountMapping = BudgetSeedData.GetAccountMapping();
+            // Resolve AccountId from chart of accounts where code matches
+            var distinctCodes = allItems.Select(i => i.ItemCode).Distinct().ToList();
             var accountsByCode = await _context.Accounts
-                .Where(a => accountMapping.Values.Contains(a.Code))
+                .Where(a => distinctCodes.Contains(a.Code))
                 .ToDictionaryAsync(a => a.Code, a => a.Id, CancellationToken.None);
 
-            foreach (var item in _context.BudgetItems)
+            foreach (var item in allItems)
             {
-                if (accountMapping.TryGetValue(item.ItemCode, out var accountCode)
-                    && accountsByCode.TryGetValue(accountCode, out var accountId))
+                if (accountsByCode.TryGetValue(item.ItemCode, out var accountId))
                 {
                     item.AccountId = accountId;
                 }
@@ -390,26 +379,28 @@ public class ApplicationDbContextInitialiser
 
         if (!_context.BudgetItemAllocations.Any())
         {
-            var allocations = BudgetSeedData.GetLeafAllocations();
-            var budget1Items = _context.BudgetItems.Where(i => !i.ItemCode.StartsWith("INV-")).ToList();
-            var budget2Items = _context.BudgetItems.Where(i => i.ItemCode.StartsWith("INV-")).ToList();
-            var codeToItem = _context.BudgetItems.ToDictionary(i => i.ItemCode, i => i);
-            var budget1Id = _context.Budgets.OrderBy(b => b.Id).First().Id;
-            var budget2Id = _context.Budgets.OrderBy(b => b.Id).Skip(1).First().Id;
-
+            var budgets = _context.Budgets.ToList();
             var allocationEntities = new List<BudgetItemAllocation>();
-            foreach (var (itemCode, proposedAmount, approvedAmount, remarks) in allocations)
+
+            foreach (var budget in budgets)
             {
-                if (!codeToItem.TryGetValue(itemCode, out var item)) continue;
-                var budgetId = itemCode.StartsWith("INV-") ? budget2Id : budget1Id;
-                allocationEntities.Add(new BudgetItemAllocation
+                var items = _context.BudgetItems.Where(i => i.BudgetId == budget.Id).ToList();
+                var codes = items.Select(i => i.ItemCode).ToHashSet(StringComparer.Ordinal);
+
+                // leaf = no other item in same budget whose code starts with this code
+                var leaves = items.Where(i => !items.Any(o => o.Id != i.Id && o.ItemCode.StartsWith(i.ItemCode, StringComparison.Ordinal) && o.ItemCode.Length > i.ItemCode.Length)).ToList();
+
+                foreach (var item in leaves)
                 {
-                    BudgetId = budgetId,
-                    BudgetItemId = item.Id,
-                    ProposedAmount = proposedAmount,
-                    ApprovedAmount = approvedAmount,
-                    Remarks = remarks,
-                });
+                    allocationEntities.Add(new BudgetItemAllocation
+                    {
+                        BudgetId = budget.Id,
+                        BudgetItemId = item.Id,
+                        ProposedAmount = 0m,
+                        ApprovedAmount = null,
+                        Remarks = null,
+                    });
+                }
             }
 
             _context.BudgetItemAllocations.AddRange(allocationEntities);
@@ -722,9 +713,12 @@ public class ApplicationDbContextInitialiser
                 AssetTag = bp.AssetTag,
                 Barcode = bp.Barcode,
                 SerialNumber = bp.SerialNumber,
-                AvailableForUseDate = bp.AvailableForUseDate,
-                DepreciationStartDate = bp.DepreciationStartDate,
-                Status = Enum.TryParse<AssetAssetStatus>(bp.Status, out var status) ? status : AssetAssetStatus.Draft,
+                // Seeded cards are draft placeholders only: readiness, depreciation
+                // start, and recognition are stamped by the real registration flow,
+                // never by seed data.
+                AvailableForUseDate = null,
+                DepreciationStartDate = null,
+                Status = AssetAssetStatus.Draft,
                 Condition = bp.Condition,
                 UsefulLifeYears = bp.UsefulLifeYears,
                 Notes = bp.Notes,

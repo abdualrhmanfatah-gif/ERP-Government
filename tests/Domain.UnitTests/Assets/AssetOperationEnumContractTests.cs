@@ -41,7 +41,6 @@ public class AssetOperationEnumContractTests
 
         // Reused (D7).
         (typeof(AssetAttributeDataType), ["Text:1", "Integer:2", "Decimal:3", "Date:4", "Boolean:5"]),
-        (typeof(AccountingMode), ["CreateEntry:0", "LinkExistingEntry:1"]),
         (typeof(MissedPeriodsPolicy), ["CurrentPeriodOnly:0", "CatchUp:1"])
     ];
 

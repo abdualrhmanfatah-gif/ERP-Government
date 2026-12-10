@@ -222,62 +222,7 @@ public class ExecuteRegistrationCommandHandler(
         operation.ExecutedById = user.Id;
         operation.ExecutedAt = DateTimeOffset.UtcNow;
 
-        if (header.AccountingMode == AccountingMode.LinkExistingEntry)
-        {
-            // FR-050: the entry already exists, so no posting request is raised and
-            // no second recognition is produced; the document simply completes.
-            // FR-093: in this mode the four allocation fields are mandatory — every
-            // registration line must already carry at least one allocation row,
-            // otherwise the document would complete with no recorded accounting
-            // trace at all (R10).
-            var allocatedLineIds = await context.AssetOperationJournalEntries
-                .Where(l => l.AssetOperationId == operation.Id
-                    && l.LinkPurpose == AssetJournalLinkPurpose.Allocation
-                    && l.AssetRegistrationLineId != null)
-                .Select(l => l.AssetRegistrationLineId!.Value)
-                .Distinct()
-                .ToListAsync(ct);
-
-            var unallocatedLines = lines
-                .Where(l => !allocatedLineIds.Contains(l.Id))
-                .Select(l => l.LineNumber)
-                .ToList();
-
-            if (unallocatedLines.Count > 0)
-            {
-                return Result.Failure(
-                    ErrorCodes.Assets.AllocationFieldsRequired, ErrorCategory.BusinessRule,
-                    $"التخصيص إلزامي عند الربط بقيَد قائمة؛ السطور غير المخصصة: {string.Join("، ", unallocatedLines)}.",
-                    nameof(ExecuteRegistrationCommand.AssetOperationId));
-            }
-
-            // Completing the recognition is what moves the cards — the same rule the
-            // posting-confirmation path applies, applied in this same save so the
-            // completion and the activation cannot tear apart.
-            var linkedAssetIds = lines.Select(l => l.AssetId).Distinct().ToList();
-            var linkedCards = await context.Assets
-                .Where(a => linkedAssetIds.Contains(a.Id)
-                    && (a.Status == AssetAssetStatus.Draft
-                        || a.Status == AssetAssetStatus.Registered))
-                .ToListAsync(ct);
-
-            foreach (var card in linkedCards)
-            {
-                if (card.Status == AssetAssetStatus.Draft)
-                {
-                    card.TransitionToRegistered();
-                }
-
-                card.Activate(
-                    lines.First(l => l.AssetId == card.Id).AvailableForUseDate
-                    ?? operation.OperationDate);
-            }
-
-            operation.Status = AssetOperationStatus.Completed;
-            return await SaveAsync();
-        }
-
-        var narration = $"اعتراف بأصول — {operation.OperationNumber}";
+var narration = $"اعتراف بأصول — {operation.OperationNumber}";
         var entryLines = await BuildEntryLinesAsync(
             lines, header, baseCurrencyId.Value, narration, ct);
 
@@ -372,8 +317,6 @@ public class ExecuteRegistrationCommandHandler(
         CancellationToken ct)
     {
         var counterAccountId = header.CounterAccountId;
-        if (counterAccountId is null)
-            return null;
 
         var assetIds = lines.Select(l => l.AssetId).Distinct().ToList();
         var assets = await context.Assets

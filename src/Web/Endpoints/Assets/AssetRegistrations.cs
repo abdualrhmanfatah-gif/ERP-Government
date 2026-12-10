@@ -1,4 +1,4 @@
-using ERP_Government.Application.Assets.Operations.Commands.SubmitOperation;
+﻿using ERP_Government.Application.Assets.Operations.Commands.SubmitOperation;
 using ERP_Government.Application.Assets.Registrations.Commands.AddRegistrationLine;
 using ERP_Government.Application.Assets.Registrations.Commands.CreateRegistration;
 using ERP_Government.Application.Assets.Registrations.Commands.ExecuteRegistration;
@@ -102,7 +102,7 @@ public class AssetRegistrations : IEndpointGroup
     {
         if (assetOperationId != request.AssetOperationId)
             return Results.Problem(
-                detail: "عدم تطابق المعرف.",
+                detail: "معرف العملية غير مطابق.",
                 statusCode: StatusCodes.Status400BadRequest,
                 title: "Bad Request",
                 type: "about:blank");
@@ -141,27 +141,25 @@ public class AssetRegistrations : IEndpointGroup
 public record CreateRegistrationRequest(
     DateOnly OperationDate,
     AssetRegistrationSource SourceType,
-    AccountingMode AccountingMode,
-    int? CounterAccountId,
+    int CounterAccountId,
     string? DocumentNumber,
     string? Notes)
 {
     public CreateRegistrationCommand ToCommand() => new(
-        OperationDate, SourceType, AccountingMode, CounterAccountId, DocumentNumber, Notes);
+        OperationDate, SourceType, CounterAccountId, DocumentNumber, Notes);
 }
 
 public record UpdateRegistrationRequest(
     int AssetOperationId,
     DateOnly OperationDate,
     AssetRegistrationSource? SourceType,
-    AccountingMode? AccountingMode,
-    int? CounterAccountId,
+    int CounterAccountId,
     string? DocumentNumber,
     string? Notes,
     byte[] RowVersion)
 {
     public UpdateRegistrationCommand ToCommand() => new(
-        AssetOperationId, OperationDate, SourceType, AccountingMode,
+        AssetOperationId, OperationDate, SourceType,
         CounterAccountId, DocumentNumber, Notes, RowVersion);
 }
 

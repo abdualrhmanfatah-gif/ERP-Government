@@ -1,4 +1,4 @@
-using ERP_Government.Domain.Accounting.Entities;
+﻿using ERP_Government.Domain.Accounting.Entities;
 using ERP_Government.Domain.Assets.Enums;
 using ERP_Government.Domain.Common;
 
@@ -10,11 +10,10 @@ namespace ERP_Government.Domain.Assets.Entities;
 /// record rather than two that can drift apart.
 /// </summary>
 /// <remarks>
-/// The header fixes how the document is recognised and how it meets the ledger:
-/// which of the four sources it draws from, whether it produces its own entry or
-/// attaches to one that already exists (FR-050), the supporting document reference
-/// a direct registration must justify itself with (FR-049), and the counter account
-/// an entry-producing registration credits.
+/// The header fixes how the document is recognised: which of the four sources it draws
+/// from, the supporting document reference a direct registration must justify itself
+/// with (FR-049), and the counter account the registration credits (one account for the
+/// whole operation).
 /// </remarks>
 public class AssetRegistration : BaseEntity<int>
 {
@@ -22,13 +21,11 @@ public class AssetRegistration : BaseEntity<int>
 
     public AssetRegistrationSource SourceType { get; set; }
 
-    public AccountingMode AccountingMode { get; set; }
-
     /// <summary>Mandatory when <see cref="SourceType"/> is <c>Direct</c> (FR-049).</summary>
     public string? DocumentNumber { get; set; }
 
-    /// <summary>Required when <see cref="AccountingMode"/> is <c>CreateEntry</c>.</summary>
-    public int? CounterAccountId { get; set; }
+    /// <summary>Counter account credited by the registration entry (one per operation).</summary>
+    public int CounterAccountId { get; set; }
 
     public AssetOperation? AssetOperation { get; set; }
     public Account? CounterAccount { get; set; }

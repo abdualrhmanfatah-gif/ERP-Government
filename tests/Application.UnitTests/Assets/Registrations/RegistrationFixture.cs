@@ -139,7 +139,6 @@ internal sealed class RegistrationFixture : IDisposable
 
     public async Task<int> CreateAsync(
         AssetRegistrationSource sourceType = AssetRegistrationSource.Direct,
-        AccountingMode accountingMode = AccountingMode.CreateEntry,
         int? counterAccountId = null,
         string? documentNumber = null)
     {
@@ -147,10 +146,7 @@ internal sealed class RegistrationFixture : IDisposable
             new CreateRegistrationCommand(
                 OperationDate,
                 sourceType,
-                accountingMode,
-                accountingMode == AccountingMode.CreateEntry
-                    ? counterAccountId ?? CounterAccount.Id
-                    : counterAccountId,
+                counterAccountId ?? CounterAccount.Id,
                 documentNumber ?? (sourceType == AssetRegistrationSource.Direct ? "DOC-1" : null),
                 null),
             CancellationToken.None);

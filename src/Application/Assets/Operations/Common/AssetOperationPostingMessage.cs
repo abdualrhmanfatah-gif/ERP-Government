@@ -164,7 +164,7 @@ public class AssetOperationPostingMessage(
             .AsNoTracking()
             .Where(m =>
                 m.AggregateId == operationId.ToString()
-                && m.TypeName.Contains(AssetOperationHistory.PostingRequestEventName, StringComparison.Ordinal))
+                && m.TypeName.Contains(AssetOperationHistory.PostingRequestEventName))
             .OrderBy(m => m.Id)
             .ToListAsync(ct);
 
@@ -223,7 +223,7 @@ public class AssetOperationPostingMessage(
                 .AsNoTracking()
                 .Where(m =>
                     m.AggregateId == journal.Id.ToString()
-                    && m.TypeName.Contains(JournalPostedTypeName, StringComparison.Ordinal))
+                    && m.TypeName.Contains(JournalPostedTypeName))
                 .OrderBy(m => m.Id)
                 .ToListAsync(ct);
 

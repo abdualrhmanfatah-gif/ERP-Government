@@ -39552,11 +39552,6 @@ export enum AccountGroupType {
     Expense = "Expense",
 }
 
-export enum AccountingMode {
-    CreateEntry = "CreateEntry",
-    LinkExistingEntry = "LinkExistingEntry",
-}
-
 export enum AccountType {
     Internal = "Internal",
     External = "External",
@@ -42672,8 +42667,7 @@ export class AssetRegistrationDetailResponse implements IAssetRegistrationDetail
     status!: AssetOperationStatus;
     operationDate!: any;
     sourceType!: AssetRegistrationSource;
-    accountingMode!: AccountingMode;
-    counterAccountId!: number | undefined;
+    counterAccountId!: number;
     counterAccountName!: string | undefined;
     documentNumber!: string | undefined;
     notes!: string | undefined;
@@ -42711,7 +42705,6 @@ export class AssetRegistrationDetailResponse implements IAssetRegistrationDetail
             this.status = _data["status"];
             this.operationDate = _data["operationDate"] ? new Date(_data["operationDate"].toString()) : undefined as any;
             this.sourceType = _data["sourceType"];
-            this.accountingMode = _data["accountingMode"];
             this.counterAccountId = _data["counterAccountId"];
             this.counterAccountName = _data["counterAccountName"];
             this.documentNumber = _data["documentNumber"];
@@ -42749,7 +42742,6 @@ export class AssetRegistrationDetailResponse implements IAssetRegistrationDetail
         data["status"] = this.status;
         data["operationDate"] = this.operationDate ? formatDate(this.operationDate) : undefined as any;
         data["sourceType"] = this.sourceType;
-        data["accountingMode"] = this.accountingMode;
         data["counterAccountId"] = this.counterAccountId;
         data["counterAccountName"] = this.counterAccountName;
         data["documentNumber"] = this.documentNumber;
@@ -42776,8 +42768,7 @@ export interface IAssetRegistrationDetailResponse {
     status: AssetOperationStatus;
     operationDate: any;
     sourceType: AssetRegistrationSource;
-    accountingMode: AccountingMode;
-    counterAccountId: number | undefined;
+    counterAccountId: number;
     counterAccountName: string | undefined;
     documentNumber: string | undefined;
     notes: string | undefined;
@@ -42939,8 +42930,7 @@ export class AssetRegistrationListResponse implements IAssetRegistrationListResp
     status!: AssetOperationStatus;
     operationDate!: any;
     sourceType!: AssetRegistrationSource;
-    accountingMode!: AccountingMode;
-    counterAccountId!: number | undefined;
+    counterAccountId!: number;
     counterAccountName!: string | undefined;
     documentNumber!: string | undefined;
     lineCount!: number;
@@ -42971,7 +42961,6 @@ export class AssetRegistrationListResponse implements IAssetRegistrationListResp
             this.status = _data["status"];
             this.operationDate = _data["operationDate"] ? new Date(_data["operationDate"].toString()) : undefined as any;
             this.sourceType = _data["sourceType"];
-            this.accountingMode = _data["accountingMode"];
             this.counterAccountId = _data["counterAccountId"];
             this.counterAccountName = _data["counterAccountName"];
             this.documentNumber = _data["documentNumber"];
@@ -43001,7 +42990,6 @@ export class AssetRegistrationListResponse implements IAssetRegistrationListResp
         data["status"] = this.status;
         data["operationDate"] = this.operationDate ? formatDate(this.operationDate) : undefined as any;
         data["sourceType"] = this.sourceType;
-        data["accountingMode"] = this.accountingMode;
         data["counterAccountId"] = this.counterAccountId;
         data["counterAccountName"] = this.counterAccountName;
         data["documentNumber"] = this.documentNumber;
@@ -43020,8 +43008,7 @@ export interface IAssetRegistrationListResponse {
     status: AssetOperationStatus;
     operationDate: any;
     sourceType: AssetRegistrationSource;
-    accountingMode: AccountingMode;
-    counterAccountId: number | undefined;
+    counterAccountId: number;
     counterAccountName: string | undefined;
     documentNumber: string | undefined;
     lineCount: number;
@@ -52983,8 +52970,7 @@ export interface ICreateRecurringEntryCommand {
 export class CreateRegistrationRequest implements ICreateRegistrationRequest {
     operationDate!: any;
     sourceType!: AssetRegistrationSource;
-    accountingMode!: AccountingMode;
-    counterAccountId!: number | undefined;
+    counterAccountId!: number;
     documentNumber!: string | undefined;
     notes!: string | undefined;
 
@@ -53007,7 +52993,6 @@ export class CreateRegistrationRequest implements ICreateRegistrationRequest {
             }
             this.operationDate = _data["operationDate"] ? new Date(_data["operationDate"].toString()) : undefined as any;
             this.sourceType = _data["sourceType"];
-            this.accountingMode = _data["accountingMode"];
             this.counterAccountId = _data["counterAccountId"];
             this.documentNumber = _data["documentNumber"];
             this.notes = _data["notes"];
@@ -53029,7 +53014,6 @@ export class CreateRegistrationRequest implements ICreateRegistrationRequest {
         }
         data["operationDate"] = this.operationDate ? formatDate(this.operationDate) : undefined as any;
         data["sourceType"] = this.sourceType;
-        data["accountingMode"] = this.accountingMode;
         data["counterAccountId"] = this.counterAccountId;
         data["documentNumber"] = this.documentNumber;
         data["notes"] = this.notes;
@@ -53040,8 +53024,7 @@ export class CreateRegistrationRequest implements ICreateRegistrationRequest {
 export interface ICreateRegistrationRequest {
     operationDate: any;
     sourceType: AssetRegistrationSource;
-    accountingMode: AccountingMode;
-    counterAccountId: number | undefined;
+    counterAccountId: number;
     documentNumber: string | undefined;
     notes: string | undefined;
 
@@ -75871,8 +75854,7 @@ export class UpdateRegistrationRequest implements IUpdateRegistrationRequest {
     assetOperationId!: number;
     operationDate!: any;
     sourceType!: AssetRegistrationSource | undefined;
-    accountingMode!: AccountingMode | undefined;
-    counterAccountId!: number | undefined;
+    counterAccountId!: number;
     documentNumber!: string | undefined;
     notes!: string | undefined;
     rowVersion!: string;
@@ -75897,7 +75879,6 @@ export class UpdateRegistrationRequest implements IUpdateRegistrationRequest {
             this.assetOperationId = _data["assetOperationId"];
             this.operationDate = _data["operationDate"] ? new Date(_data["operationDate"].toString()) : undefined as any;
             this.sourceType = _data["sourceType"];
-            this.accountingMode = _data["accountingMode"];
             this.counterAccountId = _data["counterAccountId"];
             this.documentNumber = _data["documentNumber"];
             this.notes = _data["notes"];
@@ -75921,7 +75902,6 @@ export class UpdateRegistrationRequest implements IUpdateRegistrationRequest {
         data["assetOperationId"] = this.assetOperationId;
         data["operationDate"] = this.operationDate ? formatDate(this.operationDate) : undefined as any;
         data["sourceType"] = this.sourceType;
-        data["accountingMode"] = this.accountingMode;
         data["counterAccountId"] = this.counterAccountId;
         data["documentNumber"] = this.documentNumber;
         data["notes"] = this.notes;
@@ -75934,8 +75914,7 @@ export interface IUpdateRegistrationRequest {
     assetOperationId: number;
     operationDate: any;
     sourceType: AssetRegistrationSource | undefined;
-    accountingMode: AccountingMode | undefined;
-    counterAccountId: number | undefined;
+    counterAccountId: number;
     documentNumber: string | undefined;
     notes: string | undefined;
     rowVersion: string;

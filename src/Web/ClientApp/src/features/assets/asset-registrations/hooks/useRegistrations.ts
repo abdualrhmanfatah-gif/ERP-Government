@@ -41,8 +41,7 @@ export function useUpdateRegistration(id: number) {
     mutationFn: async (data: {
       operationDate: string;
       sourceType?: string;
-      accountingMode?: string;
-      counterAccountId?: number;
+      counterAccountId: number;
       documentNumber?: string;
       notes?: string;
       rowVersion: string;

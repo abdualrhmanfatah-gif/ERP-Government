@@ -95,6 +95,17 @@ export function formatPercent(value: number, maxDecimals = 4): string {
 }
 
 /**
+ * Plain number formatting — shares the locale/digit policy of the currency formatters.
+ * Used for non-currency figures such as exchange rates.
+ * 1.234567 → "١٫٢٣٤٥٦٧"
+ */
+export function formatNumber(value: number, maxDecimals = 2): string {
+  return new Intl.NumberFormat('ar-YE', {
+    maximumFractionDigits: maxDecimals,
+  }).format(value);
+}
+
+/**
  * Normal balance label — maps English/Russian values to Arabic.
  */
 export function normalBalanceLabel(val?: string): string {

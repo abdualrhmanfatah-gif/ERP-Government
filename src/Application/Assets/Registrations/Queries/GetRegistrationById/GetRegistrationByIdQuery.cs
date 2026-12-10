@@ -96,7 +96,6 @@ public class GetRegistrationByIdQueryHandler(
             operation.Status,
             operation.OperationDate,
             registration.SourceType,
-            registration.AccountingMode,
             registration.CounterAccountId,
             registration.CounterAccount?.Name,
             registration.DocumentNumber,

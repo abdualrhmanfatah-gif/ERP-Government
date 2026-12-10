@@ -235,8 +235,7 @@ export interface AssetRegistrationListResponse {
   status: DocumentStatus;
   operationDate: string;
   sourceType: string;
-  accountingMode: string;
-  counterAccountId?: number;
+  counterAccountId: number;
   counterAccountName?: string;
   documentNumber?: string;
   lineCount: number;
@@ -279,8 +278,7 @@ export interface AssetRegistrationDetailResponse {
   status: DocumentStatus;
   operationDate: string;
   sourceType: string;
-  accountingMode: string;
-  counterAccountId?: number;
+  counterAccountId: number;
   counterAccountName?: string;
   documentNumber?: string;
   notes?: string;
@@ -304,8 +302,7 @@ export interface PagedRegistrationDetail {
 export interface CreateRegistrationRequest {
   operationDate: string;
   sourceType: string;
-  accountingMode: string;
-  counterAccountId?: number;
+  counterAccountId: number;
   documentNumber?: string;
   notes?: string;
 }

@@ -1,9 +1,8 @@
-using ERP_Government.Application.Assets.Operations.Common;
+﻿using ERP_Government.Application.Assets.Operations.Common;
 using ERP_Government.Application.Common.Errors;
 using ERP_Government.Application.Common.Interfaces;
 using ERP_Government.Application.Common.Models;
 using ERP_Government.Application.Common.Security;
-using ERP_Government.Domain.Assets.Entities;
 using ERP_Government.Domain.Assets.Enums;
 using FluentValidation;
 using MediatR;
@@ -13,18 +12,16 @@ namespace ERP_Government.Application.Assets.Registrations.Commands.UpdateRegistr
 
 /// <summary>
 /// Q14: edits the registration header while the document is still a Draft. The
-/// source and the accounting mode lock the moment the first line exists — they
-/// define what the lines may cite — while the date, counter account, document
-/// number, and notes stay editable. The fiscal period is re-derived from the new
-/// date and must be open; a locked period refuses the move.
+/// source locks the moment the first line exists — it defines what the lines may cite —
+/// while the date, counter account, document number, and notes stay editable. The fiscal
+/// period is re-derived from the new date and must be open; a locked period refuses the move.
 /// </summary>
 [Authorize(Policy = PermissionCodes.AssetRegistrationsPrepare)]
 public record UpdateRegistrationCommand(
     int AssetOperationId,
     DateOnly OperationDate,
     AssetRegistrationSource? SourceType,
-    AccountingMode? AccountingMode,
-    int? CounterAccountId,
+    int CounterAccountId,
     string? DocumentNumber,
     string? Notes,
     byte[] RowVersion) : IRequest<Result>;
@@ -39,12 +36,12 @@ public class UpdateRegistrationCommandHandler(
         if (operation is null || operation.OperationType != AssetOperationType.Registration)
             return Result.Failure(
                 ErrorCodes.Assets.RegistrationNotFound, ErrorCategory.NotFound,
-                "عملية التسجيل غير موجودة", nameof(UpdateRegistrationCommand.AssetOperationId));
+                "عملية تسجيل الأصل غير موجودة", nameof(UpdateRegistrationCommand.AssetOperationId));
 
         if (operation.Status != AssetOperationStatus.Draft)
             return Result.Failure(
                 ErrorCodes.Assets.OperationNotSubmittable, ErrorCategory.BusinessRule,
-                "لا يُعدَّل رأس التسجيل إلا في حالة المسودة",
+                "لا يمكن تعديل عملية تسجيل بعد مغادرة حالة المسودة",
                 nameof(UpdateRegistrationCommand.AssetOperationId));
 
         if (AssetOperationConcurrency.Check(operation.RowVersion, request.RowVersion) is { } concurrency)
@@ -55,51 +52,32 @@ public class UpdateRegistrationCommandHandler(
         if (header is null)
             return Result.Failure(
                 ErrorCodes.Assets.RegistrationNotFound, ErrorCategory.NotFound,
-                "رأس التسجيل غير موجود لهذه العملية",
+                "رأس عملية التسجيل غير موجود",
                 nameof(UpdateRegistrationCommand.AssetOperationId));
 
         var hasLines = await context.AssetRegistrationLines
             .AnyAsync(l => l.AssetOperationId == request.AssetOperationId, ct);
 
-        // The source and the accounting mode define what the lines cite, so the
-        // first line freezes them; the remaining header fields keep editing.
-        if (hasLines)
-        {
-            if (request.SourceType is { } newSource && newSource != header.SourceType)
-                return Result.Failure(
-                    ErrorCodes.Assets.RegistrationHeaderLocked, ErrorCategory.BusinessRule,
-                    "لا يُعدَّل مصدر التسجيل بعد إضافة البنود؛ أنشئ مستندًا جديدًا",
-                    nameof(UpdateRegistrationCommand.SourceType));
-
-            if (request.AccountingMode is { } newMode && newMode != header.AccountingMode)
-                return Result.Failure(
-                    ErrorCodes.Assets.RegistrationHeaderLocked, ErrorCategory.BusinessRule,
-                    "لا تُعدَّل طريقة المحاسبة بعد إضافة البنود؛ أنشئ مستندًا جديدًا",
-                    nameof(UpdateRegistrationCommand.AccountingMode));
-        }
+        // The source defines what the lines cite, so the first line freezes it.
+        if (hasLines && request.SourceType is { } newSource && newSource != header.SourceType)
+            return Result.Failure(
+                ErrorCodes.Assets.RegistrationHeaderLocked, ErrorCategory.BusinessRule,
+                "لا يمكن تغيير مصدر التسجيل بعد إضافة سطور",
+                nameof(UpdateRegistrationCommand.SourceType));
 
         var sourceType = request.SourceType ?? header.SourceType;
-        var accountingMode = request.AccountingMode ?? header.AccountingMode;
 
-        var counterAccountId = request.CounterAccountId ?? header.CounterAccountId;
-        if (accountingMode == AccountingMode.CreateEntry)
-        {
-            if (counterAccountId is not int effectiveCounterAccountId)
-                return Result.Failure(
-                    ErrorCodes.Assets.RegistrationCounterAccountRequired, ErrorCategory.Validation,
-                    "الحساب المقابل مطلوب عند إنشاء قيد محاسبي",
-                    nameof(UpdateRegistrationCommand.CounterAccountId));
+        if (request.CounterAccountId <= 0)
+            return Result.Failure(
+                ErrorCodes.Assets.RegistrationCounterAccountRequired, ErrorCategory.Validation,
+                "الحساب المقابل مطلوب لعملية التسجيل",
+                nameof(UpdateRegistrationCommand.CounterAccountId));
 
-            if (!await context.Accounts.AnyAsync(a => a.Id == effectiveCounterAccountId, ct))
-                return Result.Failure(
-                    ErrorCodes.Assets.RegistrationCounterAccountRequired, ErrorCategory.NotFound,
-                    "الحساب المقابل غير موجود",
-                    nameof(UpdateRegistrationCommand.CounterAccountId));
-        }
-        else
-        {
-            counterAccountId = null;
-        }
+        if (!await context.Accounts.AnyAsync(a => a.Id == request.CounterAccountId, ct))
+            return Result.Failure(
+                ErrorCodes.Assets.RegistrationCounterAccountRequired, ErrorCategory.NotFound,
+                "الحساب المقابل غير موجود",
+                nameof(UpdateRegistrationCommand.CounterAccountId));
 
         var documentNumber = request.DocumentNumber ?? header.DocumentNumber;
         if (sourceType == AssetRegistrationSource.Direct
@@ -107,7 +85,7 @@ public class UpdateRegistrationCommandHandler(
         {
             return Result.Failure(
                 ErrorCodes.Assets.RegistrationDocumentRequired, ErrorCategory.Validation,
-                "التسجيل المباشر يتطلب مرجع مستند مبرِّر",
+                "رقم المحضر مطلوب للتسجيل المباشر",
                 nameof(UpdateRegistrationCommand.DocumentNumber));
         }
 
@@ -120,15 +98,14 @@ public class UpdateRegistrationCommandHandler(
         if (period is { IsLockedForPosting: true })
             return Result.Failure(
                 ErrorCodes.Assets.PeriodLocked, ErrorCategory.BusinessRule,
-                "الفترة المالية مقفلة؛ يُمنع تعديل التاريخ داخلها",
+                "الفترة المالية للتاريخ المختار مقفلة ولا تقبل الترحيل",
                 nameof(UpdateRegistrationCommand.OperationDate));
 
         operation.OperationDate = request.OperationDate;
         operation.FiscalPeriodId = period?.Id;
         operation.Notes = request.Notes;
         header.SourceType = sourceType;
-        header.AccountingMode = accountingMode;
-        header.CounterAccountId = counterAccountId;
+        header.CounterAccountId = request.CounterAccountId;
         header.DocumentNumber = documentNumber;
 
         try
@@ -139,7 +116,7 @@ public class UpdateRegistrationCommandHandler(
         {
             return Result.Failure(
                 ErrorCodes.Request.ConcurrencyConflict, ErrorCategory.Conflict,
-                "تم تعديل عملية التسجيل من قبل مستخدم آخر؛ أعد التحميل ثم أعد المحاولة");
+                "تم تعديل العملية بواسطة مستخدم آخر. أعد تحميل الصفحة ثم أعد المحاولة.");
         }
 
         return Result.Success();
@@ -151,18 +128,21 @@ public class UpdateRegistrationCommandValidator : AbstractValidator<UpdateRegist
     public UpdateRegistrationCommandValidator()
     {
         RuleFor(x => x.AssetOperationId)
-            .GreaterThan(0).WithMessage("رقم العملية مطلوب");
+            .GreaterThan(0).WithMessage("معرف العملية مطلوب");
 
         RuleFor(x => x.OperationDate)
             .NotEmpty().WithMessage("تاريخ العملية مطلوب");
 
+        RuleFor(x => x.CounterAccountId)
+            .GreaterThan(0).WithMessage("الحساب المقابل مطلوب");
+
         RuleFor(x => x.DocumentNumber)
-            .MaximumLength(100).WithMessage("رقم المستند لا يتجاوز 100 حرف");
+            .MaximumLength(100).WithMessage("رقم المحضر يجب ألا يتجاوز 100 حرف");
 
         RuleFor(x => x.Notes)
-            .MaximumLength(2000).WithMessage("الملاحظات لا تتجاوز 2000 حرف");
+            .MaximumLength(2000).WithMessage("الملاحظات يجب ألا تتجاوز 2000 حرف");
 
         RuleFor(x => x.RowVersion)
-            .NotEmpty().WithMessage("رقم الإصدار مطلوب للتحكم في التزامن");
+            .NotEmpty().WithMessage("رمز الإصدار مطلوب");
     }
 }

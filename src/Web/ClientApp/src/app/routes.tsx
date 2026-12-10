@@ -4,7 +4,6 @@ import { LoginPage } from '../features/auth/LoginPage';
 import { RegisterPage } from '../features/auth/RegisterPage';
 import { AccountsListPage } from '../features/accounting/pages/AccountsListPage';
 import { AccountDetailPage } from '../features/accounting/pages/AccountDetailPage';
-import { AccountCreatePage } from '../features/accounting/pages/AccountCreatePage';
 import { AccountEditPage } from '../features/accounting/pages/AccountEditPage';
 import { JournalEntriesListPage } from '../features/accounting/pages/JournalEntriesListPage';
 import { JournalEntryCreatePage } from '../features/accounting/pages/JournalEntryCreatePage';
@@ -49,8 +48,7 @@ import { AssetDetailPage } from '../features/assets/assets/pages/AssetDetailPage
 import { AssetEditPage } from '../features/assets/assets/pages/AssetEditPage';
 
 import { ReceiptsListPage } from '../features/assets/asset-receipts/pages/ReceiptsListPage';
-import { ReceiptCreatePage } from '../features/assets/asset-receipts/pages/ReceiptCreatePage';
-import { ReceiptDetailPage } from '../features/assets/asset-receipts/pages/ReceiptDetailPage';
+import { ReceiptPage } from '../features/assets/asset-receipts/pages/ReceiptPage';
 import { RegistrationsListPage } from '../features/assets/asset-registrations/pages/RegistrationsListPage';
 import { RegistrationCreatePage } from '../features/assets/asset-registrations/pages/RegistrationCreatePage';
 import { RegistrationDetailPage } from '../features/assets/asset-registrations/pages/RegistrationDetailPage';
@@ -186,12 +184,6 @@ export const AppRoutes: RouteConfig[] = [
     path: '/accounting/accounts',
     element: <AccountsListPage />,
     label: 'الحسابات',
-    protected: true,
-  },
-  {
-    path: '/accounting/accounts/create',
-    element: <AccountCreatePage />,
-    label: 'حساب جديد',
     protected: true,
   },
   {
@@ -620,21 +612,21 @@ export const AppRoutes: RouteConfig[] = [
   },
   {
     path: '/assets/receipts/create',
-    element: <ReceiptCreatePage />,
+    element: <ReceiptPage />,
     label: 'إيصال استلام جديد',
     protected: true,
     requiredPermission: 'AssetReceipts.Prepare',
   },
   {
     path: '/assets/receipts/:id',
-    element: <ReceiptDetailPage />,
+    element: <ReceiptPage />,
     label: 'تفاصيل إيصال الاستلام',
     protected: true,
     requiredPermission: 'AssetReceipts.View',
   },
   {
     path: '/assets/receipts/:id/edit',
-    element: <ReceiptDetailPage />,
+    element: <ReceiptPage />,
     label: 'تعديل إيصال الاستلام',
     protected: true,
     requiredPermission: 'AssetReceipts.Prepare',

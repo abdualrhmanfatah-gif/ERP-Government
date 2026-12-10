@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { cn } from '@/lib/utils';
 import { Card } from '@/components/ui/Card';
 import { Page } from '@/components/ui/Page';
 import type { OperationType } from '../../shared/status';
@@ -10,6 +11,8 @@ import { OperationStatusPair } from './OperationStatusBadges';
 export interface SummaryField {
   label: string;
   value: ReactNode;
+  /** 'full' spans the whole summary row — for long text such as notes. */
+  span?: 'full';
 }
 
 interface OperationDetailShellProps {
@@ -95,7 +98,13 @@ export function OperationDetailShell({
             <dd className="text-body-md text-[var(--color-on-surface)]">{operationDate}</dd>
           </div>
           {summaryFields.map((field) => (
-            <div key={field.label} className="flex flex-col gap-1">
+            <div
+              key={field.label}
+              className={cn(
+                'flex flex-col gap-1',
+                field.span === 'full' && 'sm:col-span-2 lg:col-span-4',
+              )}
+            >
               <dt className="text-label-sm text-[var(--color-on-surface-variant)]">{field.label}</dt>
               <dd className="text-body-md text-[var(--color-on-surface)]">{field.value}</dd>
             </div>

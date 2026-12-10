@@ -1,5 +1,4 @@
-using ERP_Government.Application.Assets.Receipts.Common;
-using ERP_Government.Application.Assets.Registrations.Common;
+﻿using ERP_Government.Application.Assets.Receipts.Common;
 using ERP_Government.Application.Common.Errors;
 using ERP_Government.Application.Common.Interfaces;
 using ERP_Government.Application.Common.Models;
@@ -16,16 +15,14 @@ namespace ERP_Government.Application.Assets.Registrations.Commands.CreateRegistr
 /// <summary>
 /// FR-037, FR-049: creates the draft <see cref="AssetOperation"/> and its
 /// registration header in one transaction, so the operation and the header are
-/// never separable. The header fixes the source, the accounting mode, the
-/// supporting document a direct registration justifies itself with, and the
-/// counter account an entry-producing registration credits.
+/// never separable. The header fixes the source, the supporting document a direct
+/// registration justifies itself with, and the counter account the registration credits.
 /// </summary>
 [Authorize(Policy = PermissionCodes.AssetRegistrationsPrepare)]
 public record CreateRegistrationCommand(
     DateOnly OperationDate,
     AssetRegistrationSource SourceType,
-    AccountingMode AccountingMode,
-    int? CounterAccountId,
+    int CounterAccountId,
     string? DocumentNumber,
     string? Notes) : IRequest<Result<int>>;
 
@@ -35,27 +32,24 @@ public class CreateRegistrationCommandHandler(
 {
     public async Task<Result<int>> Handle(CreateRegistrationCommand request, CancellationToken ct)
     {
-        if (request.AccountingMode == AccountingMode.CreateEntry)
-        {
-            if (request.CounterAccountId is not int counterAccountId)
-                return Result<int>.Failure(
-                    ErrorCodes.Assets.RegistrationCounterAccountRequired, ErrorCategory.Validation,
-                    "الحساب المقابل مطلوب عند إنشاء قيد محاسبي",
-                    nameof(CreateRegistrationCommand.CounterAccountId));
+        if (request.CounterAccountId <= 0)
+            return Result<int>.Failure(
+                ErrorCodes.Assets.RegistrationCounterAccountRequired, ErrorCategory.Validation,
+                "الحساب المقابل مطلوب لعملية التسجيل",
+                nameof(CreateRegistrationCommand.CounterAccountId));
 
-            if (!await context.Accounts.AnyAsync(a => a.Id == counterAccountId, ct))
-                return Result<int>.Failure(
-                    ErrorCodes.Assets.RegistrationCounterAccountRequired, ErrorCategory.NotFound,
-                    "الحساب المقابل غير موجود",
-                    nameof(CreateRegistrationCommand.CounterAccountId));
-        }
+        if (!await context.Accounts.AnyAsync(a => a.Id == request.CounterAccountId, ct))
+            return Result<int>.Failure(
+                ErrorCodes.Assets.RegistrationCounterAccountRequired, ErrorCategory.NotFound,
+                "الحساب المقابل غير موجود",
+                nameof(CreateRegistrationCommand.CounterAccountId));
 
         if (request.SourceType == AssetRegistrationSource.Direct
             && string.IsNullOrWhiteSpace(request.DocumentNumber))
         {
             return Result<int>.Failure(
                 ErrorCodes.Assets.RegistrationDocumentRequired, ErrorCategory.Validation,
-                "التسجيل المباشر يتطلب مرجع مستند مبرِّر",
+                "رقم المحضر مطلوب للتسجيل المباشر",
                 nameof(CreateRegistrationCommand.DocumentNumber));
         }
 
@@ -79,10 +73,7 @@ public class CreateRegistrationCommandHandler(
         {
             AssetOperation = operation,
             SourceType = request.SourceType,
-            AccountingMode = request.AccountingMode,
-            CounterAccountId = request.AccountingMode == AccountingMode.CreateEntry
-                ? request.CounterAccountId
-                : null,
+            CounterAccountId = request.CounterAccountId,
             DocumentNumber = request.DocumentNumber
         };
 
@@ -96,7 +87,7 @@ public class CreateRegistrationCommandHandler(
         {
             return Result<int>.Failure(
                 ErrorCodes.Request.ConcurrencyConflict, ErrorCategory.Conflict,
-                "تعذّر إنشاء التسجيل بسبب تعديل متزامن.");
+                "تعذر حفظ تسجيل الأصل. حاول مرة أخرى.");
         }
 
         return Result<int>.Success(registration.AssetOperationId);
@@ -111,15 +102,15 @@ public class CreateRegistrationCommandValidator : AbstractValidator<CreateRegist
             .NotEmpty().WithMessage("تاريخ العملية مطلوب");
 
         RuleFor(x => x.SourceType)
-            .IsInEnum().WithMessage("نوع مصدر التسجيل غير صالح");
+            .IsInEnum().WithMessage("مصدر التسجيل غير صالح");
 
-        RuleFor(x => x.AccountingMode)
-            .IsInEnum().WithMessage("أسلوب المعالجة المحاسبية غير صالح");
+        RuleFor(x => x.CounterAccountId)
+            .GreaterThan(0).WithMessage("الحساب المقابل مطلوب");
 
         RuleFor(x => x.DocumentNumber)
-            .MaximumLength(100).WithMessage("رقم المستند لا يتجاوز 100 حرف");
+            .MaximumLength(100).WithMessage("رقم المحضر يجب ألا يتجاوز 100 حرف");
 
         RuleFor(x => x.Notes)
-            .MaximumLength(2000).WithMessage("الملاحظات لا تتجاوز 2000 حرف");
+            .MaximumLength(2000).WithMessage("الملاحظات يجب ألا تتجاوز 2000 حرف");
     }
 }

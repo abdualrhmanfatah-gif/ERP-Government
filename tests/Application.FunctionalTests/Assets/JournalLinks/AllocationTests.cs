@@ -314,8 +314,7 @@ public class AllocationTests : TestBase
         {
             AssetOperationId = operation.Id,
             SourceType = AssetRegistrationSource.Direct,
-            AccountingMode = AccountingMode.CreateEntry,
-            CounterAccountId = null,
+            CounterAccountId = _assetAccountId,
             DocumentNumber = "قرار تخصيص قيد 9/2025"
         };
         await TestApp.AddAsync(registration);

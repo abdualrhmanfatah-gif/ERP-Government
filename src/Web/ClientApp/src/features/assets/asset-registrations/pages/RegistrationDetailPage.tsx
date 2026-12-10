@@ -8,10 +8,11 @@ import { Dialog } from '@/components/ui/Dialog';
 import { Input } from '@/components/ui/Input';
 import { Page } from '@/components/ui/Page';
 import { Select } from '@/components/ui/Select';
-import { Alert } from '@/components/ui';
+import { Tabs } from '@/components/ui/Tabs';
+import { Alert, MoneyDisplay } from '@/components/ui';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getQueryErrorMessage } from '@/shared/api/query-error';
-import { formatCurrency, formatDate, formatDateTime } from '@/shared/utils/formatters';
+import { formatDate, formatDateTime, formatNumber } from '@/shared/utils/formatters';
 import { useAssetsList } from '../../assets/hooks/useAssets';
 import { useAssetGroupsList } from '../../asset-groups/hooks/useAssetGroups';
 import { useAccountsList } from '@/features/accounting/hooks/useAccountsList';
@@ -25,6 +26,7 @@ import {
   labelFor,
   optionsFor,
   registrationSourceLabels,
+  registrationSourceSelectionLabels,
 } from '../../operations/shared/enums';
 import { fieldErrorsFrom } from '../../operations/shared/form-errors';
 import type {
@@ -62,8 +64,7 @@ function HeaderEditDialog(props: {
   assetOperationId: number;
   operationDate: string;
   sourceType: string;
-  accountingMode: string;
-  counterAccountId?: number;
+  counterAccountId: number;
   documentNumber?: string;
   notes?: string;
   rowVersion: string;
@@ -75,7 +76,6 @@ function HeaderEditDialog(props: {
     assetOperationId,
     operationDate,
     sourceType,
-    accountingMode,
     counterAccountId,
     documentNumber,
     notes,
@@ -89,7 +89,6 @@ function HeaderEditDialog(props: {
   const [form, setForm] = useState({
     operationDate,
     sourceType,
-    accountingMode,
     counterAccountId: counterAccountId ? String(counterAccountId) : '',
     documentNumber: documentNumber ?? '',
     notes: notes ?? '',
@@ -101,9 +100,11 @@ function HeaderEditDialog(props: {
   const set = (field: keyof typeof form, value: string) =>
     setForm((prev) => ({ ...prev, [field]: value }));
 
+  const operationDateError =
+    touched && !form.operationDate ? 'تاريخ العملية مطلوب' : undefined;
   const counterAccountError =
-    touched && form.accountingMode === 'CreateEntry' && !form.counterAccountId
-      ? 'الحساب المقابل مطلوب عند إنشاء قيد محاسبي'
+    touched && !form.counterAccountId
+      ? 'الحساب المقابل مطلوب لعملية التسجيل'
       : undefined;
   const documentNumberError =
     touched && form.sourceType === 'Direct' && !form.documentNumber
@@ -113,14 +114,14 @@ function HeaderEditDialog(props: {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     setTouched(true);
-    if (form.accountingMode === 'CreateEntry' && !form.counterAccountId) return;
+    if (!form.operationDate) return;
+    if (!form.counterAccountId) return;
     if (form.sourceType === 'Direct' && !form.documentNumber) return;
     update.mutate(
       {
         operationDate: form.operationDate,
         sourceType: form.sourceType,
-        accountingMode: form.accountingMode,
-        counterAccountId: form.counterAccountId ? Number(form.counterAccountId) : undefined,
+        counterAccountId: Number(form.counterAccountId),
         documentNumber: form.documentNumber || undefined,
         notes: form.notes || undefined,
         rowVersion,
@@ -155,47 +156,49 @@ function HeaderEditDialog(props: {
           label="تاريخ العملية"
           value={form.operationDate}
           onChange={(value) => set('operationDate', value)}
-          error={errors.operationDate}
+          error={errors.operationDate ?? operationDateError}
           required
         />
-        <Select
-          label="المصدر"
-          value={form.sourceType}
-          onChange={(event) => set('sourceType', event.target.value)}
-          options={optionsFor(registrationSourceLabels)}
-          error={errors.sourceType}
-          disabled={sourceLocked}
-          title={sourceLocked ? 'يُقفل المصدر بعد إضافة البنود' : undefined}
-        />
-        <Select
-          label="طريقة المحاسبة"
-          value={form.accountingMode}
-          onChange={(event) => set('accountingMode', event.target.value)}
-          options={optionsFor({ CreateEntry: 'إنشاء قيد جديد' })}
-          error={errors.accountingMode}
-          disabled={sourceLocked}
-          title={sourceLocked ? 'تُقفل طريقة المحاسبة بعد إضافة البنود' : undefined}
-        />
-        {form.accountingMode === 'CreateEntry' && (
+        <div className="flex flex-col gap-1.5">
           <Select
-            label="الحساب المقابل"
-            value={form.counterAccountId}
-            onChange={(event) => set('counterAccountId', event.target.value)}
-            options={(accounts ?? []).map((account) => ({
-              value: String(account.id),
-              label: `${account.code} — ${account.nameAr ?? account.name ?? ''}`,
-            }))}
-            error={errors.counterAccountId ?? counterAccountError}
-            required
+            label="المصدر"
+            value={form.sourceType}
+            onChange={(event) => set('sourceType', event.target.value)}
+            options={optionsFor(registrationSourceSelectionLabels)}
+            error={errors.sourceType}
+            disabled={sourceLocked}
           />
-        )}
-        <Input
-          label="رقم المستند"
-          value={form.documentNumber}
-          onChange={(event) => set('documentNumber', event.target.value)}
-          error={errors.documentNumber ?? documentNumberError}
-          required={form.sourceType === 'Direct'}
+          {sourceLocked ? (
+            <p className="text-body-sm text-[var(--color-on-surface-variant)]">
+              يُقفل المصدر بعد إضافة البنود
+            </p>
+          ) : null}
+        </div>
+        <Select
+          label="الحساب المقابل"
+          value={form.counterAccountId}
+          onChange={(event) => set('counterAccountId', event.target.value)}
+          options={(accounts ?? []).map((account) => ({
+            value: String(account.id),
+            label: `${account.code} — ${account.nameAr ?? account.name ?? ''}`,
+          }))}
+          error={errors.counterAccountId ?? counterAccountError}
+          required
         />
+        <div className="flex flex-col gap-1.5">
+          <Input
+            label="رقم المستند"
+            value={form.documentNumber}
+            onChange={(event) => set('documentNumber', event.target.value)}
+            error={errors.documentNumber ?? documentNumberError}
+            required={form.sourceType === 'Direct'}
+          />
+          {form.sourceType === 'Direct' ? (
+            <p className="text-body-sm text-[var(--color-on-surface-variant)]">
+              التسجيل المباشر يتطلب مرجع مستند مبرِّر
+            </p>
+          ) : null}
+        </div>
         <Input
           label="ملاحظات"
           value={form.notes}
@@ -221,7 +224,7 @@ function ReceiptLineSelect(props: {
   disabled?: boolean;
 }) {
   const { receiptId, value, onSelect, error, disabled } = props;
-  const { data } = useReceiptDetail(receiptId, 1);
+  const { data } = useReceiptDetail(receiptId, 1, 200);
   const lines = (data?.lines ?? []).filter((l) => l.inspectionStatus === 'Accepted');
 
   return (
@@ -300,9 +303,13 @@ export function RegistrationDetailPage() {
   const addLine = useAddRegistrationLine(assetOperationId);
   const prepare = usePermission('AssetRegistrations.Prepare');
 
-  const { data: assets } = useAssetsList({ status: 'Draft', pageSize: 50 });
+  const { data: assets } = useAssetsList({ status: 'Draft', pageSize: 200 });
   const { data: groups } = useAssetGroupsList({ isActive: true });
   const { data: currencies } = useCurrenciesList({ isActive: true });
+  // Recognized cost and the document total are converted to the base currency
+  // at execution (documentAmount × exchangeRate); purchase/additional costs stay
+  // in the line's own currency.
+  const baseCurrencyCode = currencies?.find((currency) => currency.isBase)?.code;
   const { data: parties } = usePartiesList({ isActive: true });
   const { data: completedReceipts } = useReceiptsList({ status: 'Completed' });
   const { data: completedCounts } = useCountsList({ status: 'Completed' });
@@ -315,8 +322,8 @@ export function RegistrationDetailPage() {
   const [selectedCountId, setSelectedCountId] = useState('');
   const [selectedCountLineId, setSelectedCountLineId] = useState('');
   const [selectedCountLine, setSelectedCountLine] = useState<CountLineResponse | null>(null);
-  const [pathError, setPathError] = useState<string | undefined>();
   const [editHeaderOpen, setEditHeaderOpen] = useState(false);
+  const [costMode, setCostMode] = useState<'cost' | 'measurement'>('cost');
 
   if (isLoading && !data) return <Page title="تفاصيل تسجيل الأصول" loading>{null}</Page>;
   if (error || !data) {
@@ -342,7 +349,33 @@ export function RegistrationDetailPage() {
   const set = (field: keyof typeof line, value: string) =>
     setLine((prev) => ({ ...prev, [field]: value }));
 
-  const assetError = touched && !assetId && (isDirect || isOpening) ? 'الأصل مطلوب' : undefined;
+  /** Switching the value path clears the hidden path so stale values never reach the payload. */
+  const onCostModeChange = (key: string) => {
+    setCostMode(key === 'measurement' ? 'measurement' : 'cost');
+    if (key === 'measurement') {
+      set('purchaseCost', '');
+      set('additionalCosts', '0');
+    } else {
+      set('measurementAmount', '');
+    }
+  };
+
+  // The ?assetId= preset only applies to direct/opening documents and must exist
+  // in the loaded draft list; otherwise it is ignored with an explanation instead
+  // of leaving the select silently blank. Derived during render — no effect needed.
+  const untouchedPreset = presetAssetId != null && presetAssetId !== '' && assetId === presetAssetId;
+  const presetSourceIgnored = untouchedPreset && !isDirect && !isOpening;
+  const presetMissing =
+    untouchedPreset && assets != null && !assets.items.some((item) => String(item.id) === assetId);
+  const effectiveAssetId = presetSourceIgnored || presetMissing ? '' : assetId;
+  const presetNotice = presetSourceIgnored
+    ? 'مستند هذا المصدر يستمد أصوله من سطور المصدر، لذا تم تجاهل تحديد الأصل المسبق.'
+    : presetMissing
+      ? 'الأصل المحدد غير متاح ضمن قائمة الأصول المسودة الحالية.'
+      : undefined;
+
+  const assetError =
+    touched && !effectiveAssetId && (isDirect || isOpening) ? 'الأصل مطلوب' : undefined;
   const currencyError = touched && !line.currencyId ? 'العملة مطلوبة' : undefined;
   const sourceLineError =
     touched && ((isReceiptSource && !selectedReceiptLineId) || (isCountSource && !selectedCountLineId))
@@ -353,22 +386,22 @@ export function RegistrationDetailPage() {
       ? 'مجموعة الأصول مطلوبة لإنشاء بطاقة الموجود غير المسجَّل'
       : undefined;
 
-  const costPathHasCost = line.purchaseCost !== '' || Number(line.additionalCosts) > 0;
-  const costPathHasMeasurement = line.measurementAmount !== '';
+  // Only the selected path renders its fields; the visible amount must be filled.
   const costPathError =
-    costPathHasCost && costPathHasMeasurement
-      ? 'لا يجوز الجمع بين مسار التكلفة ومسار القياس'
-      : !costPathHasCost && !costPathHasMeasurement
-        ? 'حدد مسار التكلفة أو مسار القياس'
-        : undefined;
+    costMode === 'cost'
+      ? line.purchaseCost !== '' || Number(line.additionalCosts) > 0
+        ? undefined
+        : 'أدخل تكلفة الشراء أو تكاليف إضافية'
+      : line.measurementAmount !== ''
+        ? undefined
+        : 'أدخل مبلغ القياس';
 
   const onAddLine = (event: FormEvent) => {
     event.preventDefault();
     setTouched(true);
-    setPathError(undefined);
 
     if (isDirect || isOpening) {
-      if (!assetId || !line.currencyId) return;
+      if (!effectiveAssetId || !line.currencyId) return;
     } else if (isReceiptSource) {
       if (!selectedReceiptLineId || !line.currencyId) return;
     } else if (isCountSource) {
@@ -386,7 +419,7 @@ export function RegistrationDetailPage() {
         ? selectedCountLine?.assetId
         : undefined;
     const resolvedAssetId =
-      isDirect || isOpening ? Number(assetId) : (sourceAssetId ?? undefined);
+      isDirect || isOpening ? Number(effectiveAssetId) : (sourceAssetId ?? undefined);
 
     addLine.mutate(
       {
@@ -402,9 +435,14 @@ export function RegistrationDetailPage() {
         sourcePartyId: line.sourcePartyId ? Number(line.sourcePartyId) : undefined,
         documentNumber: line.documentNumber || undefined,
         currencyId: Number(line.currencyId),
-        purchaseCost: line.purchaseCost ? Number(line.purchaseCost) : undefined,
-        additionalCosts: line.additionalCosts ? Number(line.additionalCosts) : 0,
-        measurementAmount: line.measurementAmount ? Number(line.measurementAmount) : undefined,
+        purchaseCost:
+          costMode === 'cost' && line.purchaseCost ? Number(line.purchaseCost) : undefined,
+        additionalCosts:
+          costMode === 'cost' && line.additionalCosts ? Number(line.additionalCosts) : 0,
+        measurementAmount:
+          costMode === 'measurement' && line.measurementAmount
+            ? Number(line.measurementAmount)
+            : undefined,
         exchangeRate: line.exchangeRate ? Number(line.exchangeRate) : undefined,
         exchangeRateDate: line.exchangeRateDate || undefined,
         accumulatedDepreciation:
@@ -421,6 +459,7 @@ export function RegistrationDetailPage() {
         onSuccess: () => {
           setLine(emptyLine);
           setTouched(false);
+          setCostMode('cost');
           setAssetId('');
           setSelectedReceiptId('');
           setSelectedReceiptLineId('');
@@ -467,19 +506,17 @@ export function RegistrationDetailPage() {
       }
       summaryFields={[
         { label: 'المصدر', value: labelFor(registrationSourceLabels, registration.sourceType) },
-        {
-          label: 'طريقة المحاسبة',
-          value: labelFor({ CreateEntry: 'إنشاء قيد جديد' }, registration.accountingMode),
-        },
         { label: 'الحساب المقابل', value: registration.counterAccountName ?? '—' },
         { label: 'رقم المستند', value: registration.documentNumber ?? '—' },
         {
           label: 'التكلفة المعترف بها',
-          value: formatCurrency(registration.totalRecognizedCost),
+          value: (
+            <MoneyDisplay value={registration.totalRecognizedCost} currency={baseCurrencyCode} />
+          ),
         },
         { label: 'تاريخ الاعتماد', value: registration.approvedAt ? formatDateTime(registration.approvedAt) : '—' },
         { label: 'تاريخ التنفيذ', value: registration.executedAt ? formatDateTime(registration.executedAt) : '—' },
-        { label: 'ملاحظات', value: registration.notes ?? '—' },
+        { label: 'ملاحظات', value: registration.notes ?? '—', span: 'full' },
       ]}
     >
       <Card padding="none">
@@ -535,37 +572,43 @@ export function RegistrationDetailPage() {
               {
                 id: 'purchaseCost',
                 header: 'تكلفة الشراء',
-                align: 'left',
+                align: 'right',
                 width: 140,
                 cell: (row) =>
-                  row.purchaseCost != null ? formatCurrency(row.purchaseCost) : '—',
+                  row.purchaseCost != null ? (
+                    <MoneyDisplay value={row.purchaseCost} currency={row.currencyCode} />
+                  ) : (
+                    '—'
+                  ),
               },
               {
                 id: 'additionalCosts',
                 header: 'تكاليف إضافية',
-                align: 'left',
+                align: 'right',
                 width: 140,
-                cell: (row) => formatCurrency(row.additionalCosts),
+                cell: (row) => (
+                  <MoneyDisplay value={row.additionalCosts} currency={row.currencyCode} />
+                ),
               },
               {
                 id: 'recognizedCost',
                 header: 'التكلفة المعترف بها',
-                align: 'left',
+                align: 'right',
                 width: 160,
                 cell: (row) =>
-                  row.recognizedCost != null ? formatCurrency(row.recognizedCost) : '—',
+                  row.recognizedCost != null ? (
+                    <MoneyDisplay value={row.recognizedCost} currency={baseCurrencyCode} />
+                  ) : (
+                    '—'
+                  ),
               },
               {
                 id: 'exchangeRate',
                 header: 'سعر الصرف',
-                align: 'left',
+                align: 'right',
                 width: 110,
                 cell: (row) =>
-                  row.exchangeRate != null
-                    ? new Intl.NumberFormat('ar-YE', { maximumFractionDigits: 6 }).format(
-                        row.exchangeRate,
-                      )
-                    : '—',
+                  row.exchangeRate != null ? formatNumber(row.exchangeRate, 6) : '—',
               },
             ]}
           />
@@ -578,246 +621,289 @@ export function RegistrationDetailPage() {
             <CardTitle>إضافة سطر</CardTitle>
           </CardHeader>
           <CardContent>
-            <form onSubmit={onAddLine} noValidate className="flex flex-col gap-3">
-              {isDirect || isOpening ? (
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                  <Select
-                    label="الأصل (مسودات)"
-                    value={assetId}
-                    onChange={(event) => setAssetId(event.target.value)}
-                    options={[
-                      { value: '', label: 'اختر الأصل' },
-                      ...(assets?.items ?? []).map((asset) => ({
-                        value: String(asset.id),
-                        label: `${asset.code} — ${asset.name}`,
-                      })),
-                    ]}
-                    error={assetError}
-                    required
-                  />
-                </div>
-              ) : isReceiptSource ? (
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                  <Select
-                    label="إيصال الاستلام"
-                    value={selectedReceiptId}
-                    onChange={(event) => {
-                      setSelectedReceiptId(event.target.value);
-                      setSelectedReceiptLineId('');
-                    }}
-                    options={[
-                      { value: '', label: 'اختر الإيصال' },
-                      ...(completedReceipts?.items ?? [])
-                        .filter((r) => r.status === 'Completed')
-                        .map((r) => ({
+            <form
+              onSubmit={onAddLine}
+              noValidate
+              className="flex flex-col gap-[var(--density-compact-section-spacing)]"
+            >
+              {/* ── بيانات المصدر ── */}
+              <div className="flex flex-col gap-[var(--density-compact-field-gap)]">
+                <h4 className="text-label-md text-[var(--color-on-surface)]">بيانات المصدر</h4>
+                {isDirect || isOpening ? (
+                  <div className="grid grid-cols-1 gap-[var(--density-compact-field-gap)] md:grid-cols-3">
+                    <Select
+                      label="الأصل (مسودات)"
+                      value={effectiveAssetId}
+                      onChange={(event) => setAssetId(event.target.value)}
+                      options={[
+                        { value: '', label: 'اختر الأصل' },
+                        ...(assets?.items ?? []).map((asset) => ({
+                          value: String(asset.id),
+                          label: `${asset.code} — ${asset.name}`,
+                        })),
+                      ]}
+                      error={assetError}
+                      required
+                    />
+                  </div>
+                ) : isReceiptSource ? (
+                  <div className="grid grid-cols-1 gap-[var(--density-compact-field-gap)] md:grid-cols-3">
+                    <Select
+                      label="إيصال الاستلام"
+                      value={selectedReceiptId}
+                      onChange={(event) => {
+                        setSelectedReceiptId(event.target.value);
+                        setSelectedReceiptLineId('');
+                      }}
+                      options={[
+                        { value: '', label: 'اختر الإيصال' },
+                        ...(completedReceipts?.items ?? []).map((r) => ({
                           value: String(r.assetOperationId),
                           label: `${r.operationNumber}`,
                         })),
-                    ]}
-                    required
-                  />
-                  {selectedReceiptId ? (
-                    <ReceiptLineSelect
-                      receiptId={Number(selectedReceiptId)}
-                      value={selectedReceiptLineId}
-                      onSelect={(value) => setSelectedReceiptLineId(value)}
-                      error={sourceLineError}
+                      ]}
+                      required
                     />
-                  ) : null}
-                </div>
-              ) : isCountSource ? (
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                  <Select
-                    label="الجرد"
-                    value={selectedCountId}
-                    onChange={(event) => {
-                      setSelectedCountId(event.target.value);
-                      setSelectedCountLineId('');
-                      setSelectedCountLine(null);
-                    }}
-                    options={[
-                      { value: '', label: 'اختر الجرد' },
-                      ...(completedCounts?.items ?? [])
-                        .filter((c) => c.status === 'Completed')
-                        .map((c) => ({
+                    {selectedReceiptId ? (
+                      <ReceiptLineSelect
+                        receiptId={Number(selectedReceiptId)}
+                        value={selectedReceiptLineId}
+                        onSelect={(value) => setSelectedReceiptLineId(value)}
+                        error={sourceLineError}
+                      />
+                    ) : null}
+                  </div>
+                ) : isCountSource ? (
+                  <div className="grid grid-cols-1 gap-[var(--density-compact-field-gap)] md:grid-cols-3">
+                    <Select
+                      label="الجرد"
+                      value={selectedCountId}
+                      onChange={(event) => {
+                        setSelectedCountId(event.target.value);
+                        setSelectedCountLineId('');
+                        setSelectedCountLine(null);
+                      }}
+                      options={[
+                        { value: '', label: 'اختر الجرد' },
+                        ...(completedCounts?.items ?? []).map((c) => ({
                           value: String(c.assetOperationId),
                           label: `${c.operationNumber}`,
                         })),
-                    ]}
-                    required
-                  />
-                  {selectedCountId ? (
-                    <CountLineSelect
-                      countId={Number(selectedCountId)}
-                      value={selectedCountLineId}
-                      onSelect={(value, selected) => {
-                        setSelectedCountLineId(value);
-                        setSelectedCountLine(selected);
-                      }}
-                      error={sourceLineError}
-                    />
-                  ) : null}
-                </div>
-              ) : null}
-
-              {isCountSource && selectedCountLine && !selectedCountLine.assetId ? (
-                <Alert variant="info">
-                  ستُنشأ بطاقة أصل جديدة (مسودة) لهذا الموجود غير المسجَّل من بيانات الجرد،
-                  ويجب تحديد مجموعة الأصول.
-                </Alert>
-              ) : null}
-
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                {isCountSource && selectedCountLine && !selectedCountLine.assetId ? (
-                  <>
-                    <Select
-                      label="مجموعة الأصول"
-                      value={line.assetGroupId}
-                      onChange={(event) => set('assetGroupId', event.target.value)}
-                      options={[
-                        { value: '', label: 'اختر المجموعة' },
-                        ...(groups ?? []).map((group) => ({
-                          value: String(group.id),
-                          label: `${group.code} — ${group.name}`,
-                        })),
                       ]}
-                      error={countGroupError}
                       required
                     />
-                    <Input
-                      label="الوصف (من الجرد)"
-                      value={selectedCountLine.unregisteredDescription ?? ''}
-                      disabled
-                      readOnly
-                    />
-                    <Input
-                      label="الرقم المرصود (من الجرد)"
-                      value={selectedCountLine.observedSerialNumber ?? ''}
-                      disabled
-                      readOnly
-                    />
-                  </>
+                    {selectedCountId ? (
+                      <CountLineSelect
+                        countId={Number(selectedCountId)}
+                        value={selectedCountLineId}
+                        onSelect={(value, selected) => {
+                          setSelectedCountLineId(value);
+                          setSelectedCountLine(selected);
+                        }}
+                        error={sourceLineError}
+                      />
+                    ) : null}
+                  </div>
                 ) : null}
-                <Select
-                  label="نوع الاقتناء"
-                  value={line.acquisitionType}
-                  onChange={(event) => set('acquisitionType', event.target.value)}
-                  options={optionsFor(acquisitionTypeLabels)}
-                  required
-                />
-                <DatePicker
-                  label="تاريخ الاقتناء"
-                  value={line.acquisitionDate}
-                  onChange={(value) => set('acquisitionDate', value)}
-                />
-                <Select
-                  label="المورد"
-                  value={line.sourcePartyId}
-                  onChange={(event) => set('sourcePartyId', event.target.value)}
-                  options={[
-                    { value: '', label: 'بدون مورد' },
-                    ...(parties ?? []).map((party) => ({
-                      value: String(party.id),
-                      label: `${party.partyCode} — ${party.nameAr}`,
-                    })),
-                  ]}
-                />
-                <Input
-                  label="رقم المستند"
-                  value={line.documentNumber}
-                  onChange={(event) => set('documentNumber', event.target.value)}
-                />
-                <Select
-                  label="العملة"
-                  value={line.currencyId}
-                  onChange={(event) => set('currencyId', event.target.value)}
-                  options={[
-                    { value: '', label: 'اختر العملة' },
-                    ...(currencies ?? []).map((currency) => ({
-                      value: String(currency.id),
-                      label: `${currency.code} — ${currency.name}`,
-                    })),
-                  ]}
-                  error={currencyError}
-                  required
-                />
-                <Input
-                  label="تكلفة الشراء"
-                  type="number"
-                  step="0.01"
-                  value={line.purchaseCost}
-                  onChange={(event) => set('purchaseCost', event.target.value)}
-                />
-                <Input
-                  label="تكاليف إضافية"
-                  type="number"
-                  step="0.01"
-                  value={line.additionalCosts}
-                  onChange={(event) => set('additionalCosts', event.target.value)}
-                />
-                <Input
-                  label="مبلغ القياس"
-                  type="number"
-                  step="0.01"
-                  value={line.measurementAmount}
-                  onChange={(event) => set('measurementAmount', event.target.value)}
-                />
-                <Input
-                  label="سعر الصرف"
-                  type="number"
-                  step="0.000001"
-                  value={line.exchangeRate}
-                  onChange={(event) => set('exchangeRate', event.target.value)}
-                />
-                <DatePicker
-                  label="تاريخ سعر الصرف"
-                  value={line.exchangeRateDate}
-                  onChange={(value) => set('exchangeRateDate', value)}
-                />
-                {isOpening ? (
+
+                {presetNotice ? <Alert variant="info">{presetNotice}</Alert> : null}
+
+                {isCountSource && selectedCountLine && !selectedCountLine.assetId ? (
                   <>
-                    <Input
-                      label="مجمع الإهلاك الافتتاحي"
-                      type="number"
-                      step="0.01"
-                      value={line.accumulatedDepreciation}
-                      onChange={(event) => set('accumulatedDepreciation', event.target.value)}
-                    />
-                    <Input
-                      label="مجمع الهبوط الافتتاحي"
-                      type="number"
-                      step="0.01"
-                      value={line.accumulatedImpairment}
-                      onChange={(event) => set('accumulatedImpairment', event.target.value)}
-                    />
+                    <Alert variant="info">
+                      ستُنشأ بطاقة أصل جديدة (مسودة) لهذا الموجود غير المسجَّل من بيانات الجرد،
+                      ويجب تحديد مجموعة الأصول.
+                    </Alert>
+                    <div className="grid grid-cols-1 gap-[var(--density-compact-field-gap)] md:grid-cols-3">
+                      <Select
+                        label="مجموعة الأصول"
+                        value={line.assetGroupId}
+                        onChange={(event) => set('assetGroupId', event.target.value)}
+                        options={[
+                          { value: '', label: 'اختر المجموعة' },
+                          ...(groups ?? []).map((group) => ({
+                            value: String(group.id),
+                            label: `${group.code} — ${group.name}`,
+                          })),
+                        ]}
+                        error={countGroupError}
+                        required
+                      />
+                      <Input
+                        label="الوصف (من الجرد)"
+                        value={selectedCountLine.unregisteredDescription ?? ''}
+                        disabled
+                        readOnly
+                      />
+                      <Input
+                        label="الرقم المرصود (من الجرد)"
+                        value={selectedCountLine.observedSerialNumber ?? ''}
+                        disabled
+                        readOnly
+                      />
+                    </div>
                   </>
                 ) : null}
-                <Input
-                  label="القيمة المتبقية"
-                  type="number"
-                  step="0.01"
-                  value={line.residualValueBaseAmount}
-                  onChange={(event) => set('residualValueBaseAmount', event.target.value)}
-                />
-                <DatePicker
-                  label="تاريخ الجاهزية للاستخدام"
-                  value={line.availableForUseDate}
-                  onChange={(value) => set('availableForUseDate', value)}
-                />
-                <Input
-                  label="ملاحظات"
-                  value={line.notes}
-                  onChange={(event) => set('notes', event.target.value)}
-                />
+              </div>
+
+              {/* ── بيانات الاقتناء ── */}
+              <div className="flex flex-col gap-[var(--density-compact-field-gap)]">
+                <h4 className="text-label-md text-[var(--color-on-surface)]">بيانات الاقتناء</h4>
+                <div className="grid grid-cols-1 gap-[var(--density-compact-field-gap)] md:grid-cols-3">
+                  <Select
+                    label="نوع الاقتناء"
+                    value={line.acquisitionType}
+                    onChange={(event) => set('acquisitionType', event.target.value)}
+                    options={optionsFor(acquisitionTypeLabels)}
+                    required
+                  />
+                  <DatePicker
+                    label="تاريخ الاقتناء"
+                    value={line.acquisitionDate}
+                    onChange={(value) => set('acquisitionDate', value)}
+                  />
+                  <Select
+                    label="المورد"
+                    value={line.sourcePartyId}
+                    onChange={(event) => set('sourcePartyId', event.target.value)}
+                    options={[
+                      { value: '', label: 'بدون مورد' },
+                      ...(parties ?? []).map((party) => ({
+                        value: String(party.id),
+                        label: `${party.partyCode} — ${party.nameAr}`,
+                      })),
+                    ]}
+                  />
+                  <Input
+                    label="رقم المستند"
+                    value={line.documentNumber}
+                    onChange={(event) => set('documentNumber', event.target.value)}
+                  />
+                  <Select
+                    label="العملة"
+                    value={line.currencyId}
+                    onChange={(event) => set('currencyId', event.target.value)}
+                    options={[
+                      { value: '', label: 'اختر العملة' },
+                      ...(currencies ?? []).map((currency) => ({
+                        value: String(currency.id),
+                        label: `${currency.code} — ${currency.name}`,
+                      })),
+                    ]}
+                    error={currencyError}
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* ── مسارا القيمة متقابلان: يظهر حقل المسار المختار فقط ── */}
+              <Tabs
+                value={costMode}
+                onChange={onCostModeChange}
+                tabs={[
+                  {
+                    key: 'cost',
+                    label: 'مسار التكلفة',
+                    content: (
+                      <div className="grid grid-cols-1 gap-[var(--density-compact-field-gap)] md:grid-cols-3">
+                        <Input
+                          label="تكلفة الشراء"
+                          type="number"
+                          step="0.01"
+                          value={line.purchaseCost}
+                          onChange={(event) => set('purchaseCost', event.target.value)}
+                        />
+                        <Input
+                          label="تكاليف إضافية"
+                          type="number"
+                          step="0.01"
+                          value={line.additionalCosts}
+                          onChange={(event) => set('additionalCosts', event.target.value)}
+                        />
+                      </div>
+                    ),
+                  },
+                  {
+                    key: 'measurement',
+                    label: 'مسار القياس',
+                    content: (
+                      <div className="grid grid-cols-1 gap-[var(--density-compact-field-gap)] md:grid-cols-3">
+                        <Input
+                          label="مبلغ القياس"
+                          type="number"
+                          step="0.01"
+                          value={line.measurementAmount}
+                          onChange={(event) => set('measurementAmount', event.target.value)}
+                        />
+                      </div>
+                    ),
+                  },
+                ]}
+              />
+
+              {/* ── سعر الصرف ── */}
+              <div className="flex flex-col gap-[var(--density-compact-field-gap)]">
+                <h4 className="text-label-md text-[var(--color-on-surface)]">سعر الصرف</h4>
+                <div className="grid grid-cols-1 gap-[var(--density-compact-field-gap)] md:grid-cols-3">
+                  <Input
+                    label="سعر الصرف"
+                    type="number"
+                    step="0.000001"
+                    value={line.exchangeRate}
+                    onChange={(event) => set('exchangeRate', event.target.value)}
+                  />
+                  <DatePicker
+                    label="تاريخ سعر الصرف"
+                    value={line.exchangeRateDate}
+                    onChange={(value) => set('exchangeRateDate', value)}
+                  />
+                </div>
+              </div>
+
+              {/* ── بيانات إضافية ── */}
+              <div className="flex flex-col gap-[var(--density-compact-field-gap)]">
+                <h4 className="text-label-md text-[var(--color-on-surface)]">بيانات إضافية</h4>
+                <div className="grid grid-cols-1 gap-[var(--density-compact-field-gap)] md:grid-cols-3">
+                  {isOpening ? (
+                    <>
+                      <Input
+                        label="مجمع الإهلاك الافتتاحي"
+                        type="number"
+                        step="0.01"
+                        value={line.accumulatedDepreciation}
+                        onChange={(event) => set('accumulatedDepreciation', event.target.value)}
+                      />
+                      <Input
+                        label="مجمع الهبوط الافتتاحي"
+                        type="number"
+                        step="0.01"
+                        value={line.accumulatedImpairment}
+                        onChange={(event) => set('accumulatedImpairment', event.target.value)}
+                      />
+                    </>
+                  ) : null}
+                  <Input
+                    label="القيمة المتبقية"
+                    type="number"
+                    step="0.01"
+                    value={line.residualValueBaseAmount}
+                    onChange={(event) => set('residualValueBaseAmount', event.target.value)}
+                  />
+                  <DatePicker
+                    label="تاريخ الجاهزية للاستخدام"
+                    value={line.availableForUseDate}
+                    onChange={(value) => set('availableForUseDate', value)}
+                  />
+                  <Input
+                    label="ملاحظات"
+                    value={line.notes}
+                    onChange={(event) => set('notes', event.target.value)}
+                  />
+                </div>
               </div>
               {costPathError && touched ? (
                 <Alert variant="error" role="alert">
                   {costPathError}
-                </Alert>
-              ) : null}
-              {pathError ? (
-                <Alert variant="error" role="alert">
-                  {pathError}
                 </Alert>
               ) : null}
               {addLine.error ? (
@@ -840,7 +926,6 @@ export function RegistrationDetailPage() {
           assetOperationId={assetOperationId}
           operationDate={registration.operationDate}
           sourceType={registration.sourceType}
-          accountingMode={registration.accountingMode}
           counterAccountId={registration.counterAccountId}
           documentNumber={registration.documentNumber}
           notes={registration.notes}

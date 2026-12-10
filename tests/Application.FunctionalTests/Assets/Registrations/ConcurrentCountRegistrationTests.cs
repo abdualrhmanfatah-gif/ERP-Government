@@ -175,7 +175,6 @@ public class ConcurrentCountRegistrationTests : TestBase
         var created = await TestApp.SendAsync(new CreateRegistrationCommand(
             OperationDate: OperationDate,
             SourceType: AssetRegistrationSource.Count,
-            AccountingMode: AccountingMode.CreateEntry,
             CounterAccountId: _counterAccountId,
             DocumentNumber: null,
             Notes: "تسريف سطر الجرد"));

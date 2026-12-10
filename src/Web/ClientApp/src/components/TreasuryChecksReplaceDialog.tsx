@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { Dialog } from '@/components/ui/Dialog';
 import { Button } from '@/components/ui/Button';
@@ -36,12 +36,11 @@ export function TreasuryChecksReplaceDialog({
     enabled: open && checkId > 0,
   });
 
-  const prevCheckRef = useRef(check);
-  const prevOpenRef = useRef(open);
-
-  if (prevCheckRef.current !== check || prevOpenRef.current !== open) {
-    prevCheckRef.current = check;
-    prevOpenRef.current = open;
+  const [prevCheck, setPrevCheck] = useState(check);
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (prevCheck !== check || prevOpen !== open) {
+    setPrevCheck(check);
+    setPrevOpen(open);
     if (check && open) {
       setCheckAmount(check.amount ?? 0);
     }

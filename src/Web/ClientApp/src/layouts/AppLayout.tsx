@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../shared/hooks/useAuth';
 import { useUserProfile } from '../shared/hooks/useUserProfile';
@@ -14,10 +14,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, logout } = useAuth();
   const userProfile = useUserProfile();
   const location = useLocation();
-  const prevPathRef = useRef(location.pathname);
+  const [prevPath, setPrevPath] = useState(location.pathname);
 
-  if (prevPathRef.current !== location.pathname) {
-    prevPathRef.current = location.pathname;
+  if (prevPath !== location.pathname) {
+    setPrevPath(location.pathname);
     if (sidebarOpen) setSidebarOpen(false);
   }
 

@@ -23,8 +23,8 @@ export function useReceiptsList(params?: ReceiptListParams) {
   return useTypeList<AssetReceiptListResponse>(TYPE, params as Record<string, unknown> | undefined);
 }
 
-export function useReceiptDetail(id: number, linePage = 1) {
-  return useTypePagedDetail<PagedReceiptDetail>(TYPE, id, linePage);
+export function useReceiptDetail(id: number, linePage = 1, linePageSize = 50) {
+  return useTypePagedDetail<PagedReceiptDetail>(TYPE, id, linePage, linePageSize);
 }
 
 export function useCreateReceipt() {

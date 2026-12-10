@@ -223,7 +223,6 @@ public class CountSourceGuardTests
         {
             AssetOperation = other,
             SourceType = AssetRegistrationSource.Count,
-            AccountingMode = AccountingMode.CreateEntry,
             CounterAccountId = _fixture.CounterAccount.Id
         });
         await _fixture.Context.SaveChangesAsync(CancellationToken.None);

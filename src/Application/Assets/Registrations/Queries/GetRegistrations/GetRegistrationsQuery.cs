@@ -80,8 +80,7 @@ public class GetRegistrationsQueryHandler(
             .ToDictionaryAsync(o => o.Id, cancellationToken);
 
         var counterAccountIds = registrations
-            .Where(r => r.CounterAccountId.HasValue)
-            .Select(r => r.CounterAccountId!.Value)
+            .Select(r => r.CounterAccountId)
             .Distinct()
             .ToList();
         var counterAccounts = counterAccountIds.Count == 0
