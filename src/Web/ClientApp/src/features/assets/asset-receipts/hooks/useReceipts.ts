@@ -17,6 +17,7 @@ export interface ReceiptListParams {
   fromDate?: string;
   toDate?: string;
   page?: number;
+  pageSize?: number;
 }
 
 export function useReceiptsList(params?: ReceiptListParams) {

@@ -48,7 +48,7 @@ table lives and why.
 | Table | Purpose |
 | --- | --- |
 | `AssetReceipts` / `AssetReceiptLines` | Receiving goods as assets: total quantity, acceptance ceiling; every line carries exactly one internal source (stock transaction `long JournalEntryLineId`-like `long SourceStockTransactionId`-styling: stock `long`, purchase order `int`) and inspection outcome (accepted/rejected/pending). |
-| `AssetRegistrations` / `AssetRegistrationLines` | The accounting recognition of an asset: source (receipt/opening balance/count/direct), accounting mode (create entry / link existing entry), cost or measurement path, frozen rate, `RecognizedCost` base. |
+| `AssetRegistrations` / `AssetRegistrationLines` | The accounting recognition of an asset: source (receipt/opening balance/count/direct), accounting mode (create entry / link existing entry), cost path or valuation path (`MeasurementAmount` = «مبلغ التقييم», DEP-041), frozen rate, `RecognizedCost` base. |
 | `AssetTransfers` / `AssetTransferLines` | Custody movement only: pre/post location, employee and department values; no money columns at all (FR-055). |
 | `AssetDisposals` / `AssetDisposalLines` | Retirement by sale or write-off: frozen snapshot (gross, accumulators, book value), proceeds in base currency, gain/loss. |
 | `AssetRevaluations` / `AssetRevaluationLines` | Upward revaluation of depreciable assets; positive surplus only; frozen before/after values. |

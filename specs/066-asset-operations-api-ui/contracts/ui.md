@@ -251,7 +251,7 @@ shows its own header fields, a paged line grid (`DataGrid`), and the shared **ا
 | Type | Create form fields (Arabic labels) | Line editor |
 |---|---|---|
 | Receipt | تاريخ العملية, المصدر, الموقع *, المستلم *, أمر الشراء, المورد, مرجع التسليم, ملاحظات | description *, serial, inspection (قبول/رفض) |
-| Registration | تاريخ العملية, المصدر, طريقة المحاسبة, الحساب المقابل, رقم المستند, ملاحظات | asset *, source, group, acquisition type/date, currency, costs, measurement, exchange rate, opening accumulators, available-for-use |
+| Registration | تاريخ العملية, المصدر, طريقة المحاسبة, الحساب المقابل, رقم المستند, ملاحظات | asset *, source, acquisition type; fields customised by acquisition type (DEP-042): `Purchase` shows read-only facts derived from the receipt/purchase order plus one exception amount field when no receipt exists, other types show «مبلغ التقييم» (`MeasurementAmount`, DEP-041), party, date and document; opening accumulators, available-for-use (DEP-040: base currency only, no currency/rate fields or columns). No «مسار القيمة» selector. |
 | Transfer | تاريخ العملية, السبب, ملاحظات | asset *, الموقع/الموظف/الإدارة الوجهة (tri-state: إبقاء/إفراغ/تعيين) |
 | Disposal | مرجع القرار *, تاريخ العملية, السبب, ملاحظات | asset *, طريقة الاستبعاد, proceeds/currency/rate, disposal cost, recipient, exclusion doc |
 | Revaluation | مجموعة الأصول *, أساس القياس *, معالجة المجمعات *, المُقيّم *, رقم التقرير *, تاريخ التقرير *, تاريخ العملية | asset *, القيمة الإجمالية الجديدة *, مجمع الإهلاك الجديد *, مجمع الهبوط الجديد *, القيمة الدفترية الجديدة * |

@@ -153,7 +153,7 @@ public sealed class AssetOperationTestData : IDisposable
     /// </summary>
     /// <param name="type">The operation type; drives the permission code and the ledger-effect decision.</param>
     /// <param name="status">The lifecycle state to seed directly — a test starts from any cell of the matrix.</param>
-    /// <param name="createdBy"><c>AssetOperations.CreatedBy</c>, which the separation-of-duties rule reads (FR-113).</param>
+    /// <param name="createdBy"><c>AssetOperations.CreatedBy</c> of the seeded operation.</param>
     /// <param name="reason">Seeded for a status that already carries one.</param>
     public AssetOperation Operation(
         AssetOperationType type = AssetOperationType.Receipt,

@@ -49,13 +49,9 @@ public record AssetRegistrationLineResponse(
     DateOnly? AcquisitionDate,
     int? SourcePartyId,
     string? DocumentNumber,
-    int CurrencyId,
-    string? CurrencyCode,
     decimal? PurchaseCost,
     decimal AdditionalCosts,
     decimal? MeasurementAmount,
-    decimal? ExchangeRate,
-    DateOnly? ExchangeRateDate,
     int BaseCurrencyId,
     decimal? RecognizedCost,
     decimal AccumulatedDepreciation,
@@ -96,8 +92,7 @@ public static class AssetRegistrationResponseMapping
 
     public static AssetRegistrationLineResponse ToResponse(
         this AssetRegistrationLine line,
-        string? assetCode,
-        string? currencyCode) =>
+        string? assetCode) =>
         new(
             line.Id,
             line.LineNumber,
@@ -109,13 +104,9 @@ public static class AssetRegistrationResponseMapping
             line.AcquisitionDate,
             line.SourcePartyId,
             line.DocumentNumber,
-            line.CurrencyId,
-            currencyCode,
             line.PurchaseCost,
             line.AdditionalCosts,
             line.MeasurementAmount,
-            line.ExchangeRate,
-            line.ExchangeRateDate,
             line.BaseCurrencyId,
             line.RecognizedCost,
             line.AccumulatedDepreciation,

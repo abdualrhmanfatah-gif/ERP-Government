@@ -82,9 +82,8 @@ public class SubmitOperationCommandHandler(
                 ErrorCodes.Request.Forbidden, ErrorCategory.Authorization,
                 "المستخدم الحالي غير معروف");
 
-        // FR-113 reads this row: the approver of the cycle under review may not be the
-        // person who submitted it. FR-013b gives the row the cycle it opens, so a
-        // resubmission is a new cycle rather than a continuation of the last one.
+        // FR-013b gives the row the cycle it opens, so a resubmission is a new
+        // cycle rather than a continuation of the last one.
         var cycle = await context.ApprovalHistory
             .CountAsync(h =>
                 h.DocumentType == AssetOperationHistory.DocumentType

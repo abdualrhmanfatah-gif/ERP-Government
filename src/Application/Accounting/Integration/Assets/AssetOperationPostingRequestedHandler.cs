@@ -38,7 +38,12 @@ public class AssetOperationPostingRequestedHandler(
 {
     public async Task Handle(AssetOperationPostingRequested request, CancellationToken ct)
     {
-        var result = await WriteAsync(request, ct);
+        // SqlServerRetryingExecutionStrategy (enabled by Aspire's SQL Server
+        // enrichment) rejects user-initiated transactions outside its own retry
+        // scope, so the whole transactional unit runs through the strategy.
+        var strategy = context.Database.CreateExecutionStrategy();
+        var result = await strategy.ExecuteAsync(
+            c => WriteAsync(request, c), ct);
 
         if (!result.Succeeded)
             throw new AssetOperationPostingException(

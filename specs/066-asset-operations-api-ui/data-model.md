@@ -291,12 +291,9 @@ public record AddRegistrationLineRequest(
     DateOnly? AcquisitionDate,
     int? SourcePartyId,
     string? DocumentNumber,
-    int CurrencyId,
     decimal? PurchaseCost,
     decimal AdditionalCosts,
     decimal? MeasurementAmount,
-    decimal? ExchangeRate,
-    DateOnly? ExchangeRateDate,
     decimal AccumulatedDepreciation,
     decimal AccumulatedImpairment,
     decimal? ResidualValueBaseAmount,
@@ -311,6 +308,11 @@ public record AllocateEntryLineRequest(
 
 `AllocateEntryLineRequest` is mapped to `AllocateExistingEntryLineCommand` with the
 registration-line id supplied by the route (`POST /api/AssetRegistrations/lines/{lineId}/allocations`).
+
+`MeasurementAmount` is labelled «مبلغ التقييم» in the UI: the first-recognition amount of an
+asset acquired without a purchase price (grant, transfer, inherited/opening, self-constructed),
+from an approved document, valuation or construction cost. It is the alternative to the cost
+path, not a revaluation measurement basis. See DEP-041 for the concept and terminology decision. DEP-042 makes `AcquisitionType` select the path: `Purchase` derives the cost facts on the server, other types take «مبلغ التقييم» from the user.
 
 ### 4.3 Transfer
 

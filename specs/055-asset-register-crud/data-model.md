@@ -134,4 +134,4 @@ Enforced both client-side (form disabled state) and server-side (update command 
 | Grant | منحة |
 | Transfer | تحويل |
 | Donation | هدية |
-| Inherited | موروث |
+| Inherited | إفتتاحي |

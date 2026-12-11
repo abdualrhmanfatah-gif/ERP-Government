@@ -91,7 +91,7 @@ export const acquisitionTypeLabels: Record<AcquisitionType, string> = {
   Grant: 'منحة',
   Transfer: 'تحويل',
   Donation: 'هدية',
-  Inherited: 'موروث',
+  Inherited: 'إفتتاحي',
   SelfConstructed: 'إنشاء ذاتي',
 };
 

@@ -14,6 +14,7 @@ import { MetaItem } from '@/components/MetaItem';
 import { ArrowRight, Check } from 'lucide-react';
 import { notify } from '@/features/notifications/notify';
 import { getAuthUser } from '@/shared/utils/auth-token';
+import { formatDate } from '@/shared/utils/formatters';
 
 export default function DisbursementRequestDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -475,7 +476,7 @@ export default function DisbursementRequestDetailPage() {
                   <div><span className="text-[var(--color-on-surface-variant)]">الحساب المدين: </span>{accrualEntry.expenseAccountCode} - {accrualEntry.expenseAccountName}</div>
                   <div><span className="text-[var(--color-on-surface-variant)]">الحساب الدائن: </span>{accrualEntry.liabilityAccountCode} - {accrualEntry.liabilityAccountName}</div>
                   <div><span className="text-[var(--color-on-surface-variant)]">المبلغ: </span><MoneyDisplay value={accrualEntry.amount} /></div>
-                  <div><span className="text-[var(--color-on-surface-variant)]">التاريخ: </span>{accrualEntry.documentDate}</div>
+                  <div><span className="text-[var(--color-on-surface-variant)]">التاريخ: </span>{formatDate(accrualEntry.documentDate)}</div>
                 </div>
               </div>
             ) : (

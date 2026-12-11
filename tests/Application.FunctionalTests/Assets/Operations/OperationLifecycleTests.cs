@@ -12,8 +12,8 @@ using Shouldly;
 namespace ERP_Government.Application.FunctionalTests.Assets.Operations;
 
 /// <summary>
-/// FR-011, FR-012, FR-013, FR-113: one receipt operation created, numbered,
-/// submitted, approved by a second user, and executed against a real SQL Server.
+/// FR-011, FR-012, FR-013: one receipt operation created, numbered, submitted,
+/// approved, and executed against a real SQL Server.
 /// </summary>
 [TestFixture]
 public class OperationLifecycleTests : TestBase
@@ -44,13 +44,13 @@ public class OperationLifecycleTests : TestBase
 
         _employeeId = await AssetTestFixtures.CreateReceiverAsync("EMP-LIFE-01");
 
-        // The preparer signs in last so they are the current user when the test starts;
-        // the second approver is created mid-test, once the SoD refusal has been shown.
+        // One user carries the whole lifecycle: DEP-039 removed separation of duties.
         await AssetTestFixtures.RunAsUserWithPermissionsAsync(
             "assets.lifecycle.preparer@local",
             PermissionCodes.AssetReceiptsPrepare,
             PermissionCodes.AssetReceiptsSubmit,
-            PermissionCodes.AssetReceiptsApprove);
+            PermissionCodes.AssetReceiptsApprove,
+            PermissionCodes.AssetReceiptsExecute);
     }
 
     [Test]
@@ -91,20 +91,7 @@ public class OperationLifecycleTests : TestBase
         operation = await TestApp.FindAsync<AssetOperation>(operationId);
         operation!.Status.ShouldBe(AssetOperationStatus.Submitted);
 
-        // FR-113 / quickstart 20: the preparer holds the approve permission but still
-        // may not approve the document they prepared in this cycle.
-        var selfApprove = await TestApp.SendAsync(
-            new ApproveOperationCommand(operationId, operation.RowVersion, Comments: null));
-        selfApprove.Succeeded.ShouldBeFalse();
-        selfApprove.Code.ShouldBe("Request.Forbidden");
-
-        // A second authorised user approves: separation of duties (FR-013, FR-113).
-        await AssetTestFixtures.RunAsUserWithPermissionsAsync(
-            "assets.lifecycle.second.approver@local",
-            PermissionCodes.AssetReceiptsApprove,
-            PermissionCodes.AssetReceiptsExecute);
-
-        operation = await TestApp.FindAsync<AssetOperation>(operationId);
+        // The preparer may approve their own submitted document (DEP-039).
         var approve = await TestApp.SendAsync(
             new ApproveOperationCommand(operationId, operation!.RowVersion, Comments: "معتمد"));
         approve.Succeeded.ShouldBeTrue();

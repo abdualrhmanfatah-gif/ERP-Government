@@ -197,20 +197,14 @@ public sealed class CountLineClaimTests : IntegrationTestBase
         AcquisitionDate: TestDataSeeder.DocumentDate,
         SourcePartyId: null,
         DocumentNumber: null,
-        CurrencyId: BaseCurrencyId(),
         PurchaseCost: 1000m,
         AdditionalCosts: 0m,
         MeasurementAmount: null,
-        ExchangeRate: null,
-        ExchangeRateDate: null,
         AccumulatedDepreciation: 0m,
         AccumulatedImpairment: 0m,
         ResidualValueBaseAmount: null,
         AvailableForUseDate: null,
         Notes: null);
-
-    private int BaseCurrencyId() =>
-        _context.Currencies.First(c => c.IsBase && c.IsActive).Id;
 
     [Test]
     public async Task ConcurrentAddsOnOneCountLine_CreateExactlyOneCard()

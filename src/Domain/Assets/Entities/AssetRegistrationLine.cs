@@ -20,7 +20,7 @@ namespace ERP_Government.Domain.Assets.Entities;
 /// </para>
 /// <para>
 /// The line carries either the cost path (<see cref="PurchaseCost"/> +
-/// <see cref="AdditionalCosts"/>) or the measurement path
+/// <see cref="AdditionalCosts"/>) or the valuation path
 /// (<see cref="MeasurementAmount"/>), never both (FR-041). The opening accumulators
 /// are non-zero only for an opening registration (FR-046).
 /// </para>
@@ -60,7 +60,12 @@ public class AssetRegistrationLine : BaseEntity<int>
 
     public decimal AdditionalCosts { get; set; }
 
-    /// <summary>The alternative measurement path (FR-041).</summary>
+    /// <summary>
+    /// مبلغ التقييم (DEP-041): first-recognition amount of an asset acquired without
+    /// a purchase price (grant, transfer, inherited/opening, self-constructed), from
+    /// an approved document, valuation or construction cost. Alternative input path
+    /// to <see cref="RecognizedCost"/>, not a revaluation measurement basis (FR-041).
+    /// </summary>
     public decimal? MeasurementAmount { get; set; }
 
     /// <summary>Fixed at execution, never replayed at a different rate later (FR-047).</summary>

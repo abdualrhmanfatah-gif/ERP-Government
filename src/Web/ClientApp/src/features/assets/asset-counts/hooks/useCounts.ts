@@ -23,6 +23,7 @@ export interface CountListParams {
   fromDate?: string;
   toDate?: string;
   page?: number;
+  pageSize?: number;
 }
 
 export interface CountLineParams {

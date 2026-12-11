@@ -91,8 +91,8 @@ effective = (rolePermissions ∪ grants) \ revokes
 | User creation requires RoleId (no default) | FR-001 | "يجب تحديد دور المستخدم" |
 | SetUserRole: role exists + Role.IsActive=true | FR-005 | "الدور غير نشط" / "الدور غير موجود" |
 | SetUserRole: RowVersion matches (else 409) | FR-005 | "تعارض التزامن" |
-| Grant: permission not already inherited via role → else 400 | FR-003 | "الصلاحية موروثة بالفعل من الدور" |
-| Revoke: permission IS inherited via role → else 400 | FR-003 | "الصلاحية ليست موروثة من الدور" |
+| Grant: permission not already inherited via role → else 400 | FR-003 | "الصلاحية إفتتاحية بالفعل من الدور" |
+| Revoke: permission IS inherited via role → else 400 | FR-003 | "الصلاحية ليست إفتتاحية من الدور" |
 | Grant/Revoke: Reason non-empty (max 500) | FR-003 | "السبب مطلوب" |
 | EffectiveFrom <= EffectiveTo if both set | FR-009 | "النطاق الزمني غير صالح" |
 

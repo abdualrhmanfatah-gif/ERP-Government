@@ -29,10 +29,10 @@ namespace ERP_Government.Application.FunctionalTests.Assets.Registrations;
 /// <summary>
 /// T069 / FR-023…FR-050: the four registration sources behave as one path — a
 /// receipt-sourced line registers the card its inspection accepted, an opening
-/// balance may carry the fully depreciated case, a foreign currency line freezes
-/// its rate, and every ledger-producing registration posts one recognition whose
-/// legs quote only base amounts — while a second effective recognition of an
-/// already-recognised asset never lands.
+/// balance may carry the fully depreciated case, every line is forced to the
+/// active base currency (DEP-040), and every ledger-producing registration posts
+/// one recognition whose legs quote only base amounts — while a second effective
+/// recognition of an already-recognised asset never lands.
 /// </summary>
 [Ignore("""
 not executed in this pass: the environment skipped the SQL Server-backed
@@ -49,7 +49,6 @@ public class RegistrationTests : TestBase
     private static readonly DateOnly OperationDate = new(2025, 1, 15);
 
     private int _baseCurrencyId;
-    private int _usaDollarCurrencyId;
     private int _assetGroupId;
     private int _assetAccountId;
     private int _accumulatedDepreciationAccountId;
@@ -66,7 +65,6 @@ public class RegistrationTests : TestBase
         await EnsureJournalEntrySequenceAsync();
 
         _baseCurrencyId = await SeedCurrencyAsync("SAR", isBase: true);
-        _usaDollarCurrencyId = await SeedCurrencyAsync("USD", isBase: false);
         await SeedOpenYearWithPeriodsAsync();
 
         var (assetAccountId, counterAccountId, accumDepAccountId, accumImpairmentAccountId) =
@@ -103,12 +101,9 @@ public class RegistrationTests : TestBase
             AcquisitionDate: OperationDate,
             SourcePartyId: null,
             DocumentNumber: "وثيقة تسجيل الاستلام",
-            CurrencyId: _baseCurrencyId,
             PurchaseCost: null,
             AdditionalCosts: 0m,
             MeasurementAmount: null,
-            ExchangeRate: null,
-            ExchangeRateDate: null,
             AccumulatedDepreciation: 0m,
             AccumulatedImpairment: 0m,
             ResidualValueBaseAmount: null,
@@ -163,7 +158,7 @@ public class RegistrationTests : TestBase
     public async Task Opening_registration_of_an_already_recognized_asset_is_rejected()
     {
         var (_, _, assetId) = await ReceiveOneCardAsync();
-        await RegisterDirectlyAsync(assetId, _baseCurrencyId, 120m, rate: null);
+        await RegisterDirectlyAsync(assetId, 120m);
 
         await RunAsPreparerAsync();
         var opening = await TestApp.SendAsync(new CreateRegistrationCommand(
@@ -186,12 +181,9 @@ public class RegistrationTests : TestBase
             AcquisitionDate: null,
             SourcePartyId: null,
             DocumentNumber: null,
-            CurrencyId: _baseCurrencyId,
             PurchaseCost: 120m,
             AdditionalCosts: 0m,
             MeasurementAmount: null,
-            ExchangeRate: null,
-            ExchangeRateDate: null,
             AccumulatedDepreciation: 0m,
             AccumulatedImpairment: 0m,
             ResidualValueBaseAmount: null,
@@ -239,12 +231,9 @@ public class RegistrationTests : TestBase
             AcquisitionDate: new DateOnly(2015, 1, 1),
             SourcePartyId: null,
             DocumentNumber: null,
-            CurrencyId: _baseCurrencyId,
             PurchaseCost: 1000m,
             AdditionalCosts: 0m,
             MeasurementAmount: null,
-            ExchangeRate: null,
-            ExchangeRateDate: null,
             AccumulatedDepreciation: 1000m,
             AccumulatedImpairment: 0m,
             ResidualValueBaseAmount: null,
@@ -283,14 +272,14 @@ public class RegistrationTests : TestBase
     }
 
     [Test]
-    public async Task Foreign_currency_line_freezes_its_rate_and_posts_base_amounts()
+    public async Task Registration_line_is_forced_to_base_currency()
     {
         await RunAsPreparerAsync();
 
         var asset = new Asset
         {
             Code = "AST-REG-FX-01",
-            Name = "أصل مُسجل بعملة أجنبية",
+            Name = "أصل مُسجل بالعملة الأساسية",
             AssetGroupId = _assetGroupId,
             Status = AssetAssetStatus.Draft,
             IsActive = true
@@ -302,7 +291,7 @@ public class RegistrationTests : TestBase
             SourceType: AssetRegistrationSource.Direct,
             CounterAccountId: _counterAccountId,
             DocumentNumber: "قرار شراء مباشر 7/2025",
-            Notes: "قياس بعملة أجنبية"));
+            Notes: "تسجيل بالعملة الأساسية"));
         registered.Succeeded.ShouldBeTrue($"{registered.Code}: {string.Join(", ", registered.Errors)}");
         var operationId = registered.Value!;
 
@@ -316,12 +305,9 @@ public class RegistrationTests : TestBase
             AcquisitionDate: OperationDate,
             SourcePartyId: null,
             DocumentNumber: "فatura المورد 77",
-            CurrencyId: _usaDollarCurrencyId,
             PurchaseCost: 100m,
             AdditionalCosts: 0m,
             MeasurementAmount: null,
-            ExchangeRate: 2.5m,
-            ExchangeRateDate: OperationDate,
             AccumulatedDepreciation: 0m,
             AccumulatedImpairment: 0m,
             ResidualValueBaseAmount: null,
@@ -335,12 +321,14 @@ public class RegistrationTests : TestBase
 
         await WaitForLedgerCompletionAsync(operationId);
 
-        // FR-047: the rate is frozen on the line and the recognised cost is in base currency.
+        // DEP-040: the handler resolves the active base currency and execution
+        // resolves a rate of 1 for it; no currency or rate can be supplied.
         var registrationLines = await TestApp.WhereAsync<AssetRegistrationLine>(
             l => l.AssetId == asset.Id);
-        registrationLines[0].ExchangeRate.ShouldBe(2.5m);
-        registrationLines[0].ExchangeRateDate.ShouldBe(OperationDate);
-        registrationLines[0].RecognizedCost.ShouldBe(250m);
+        registrationLines[0].CurrencyId.ShouldBe(_baseCurrencyId);
+        registrationLines[0].ExchangeRate.ShouldBe(1m);
+        registrationLines[0].ExchangeRateDate.ShouldBeNull();
+        registrationLines[0].RecognizedCost.ShouldBe(100m);
 
         var links = await TestApp.WhereAsync<AssetOperationJournalEntry>(
             l => l.AssetOperationId == operationId
@@ -351,7 +339,7 @@ public class RegistrationTests : TestBase
             l => l.JournalEntryId == links[0].JournalEntryId);
         entryLines.Sum(l => l.Debit).ShouldBe(entryLines.Sum(l => l.Credit));
         entryLines.Where(l => l.AccountId == _assetAccountId)
-            .Sum(l => l.Debit * l.ExchangeRate).ShouldBe(250m);
+            .Sum(l => l.Debit * l.ExchangeRate).ShouldBe(100m);
     }
 
     [Test]
@@ -381,12 +369,9 @@ public class RegistrationTests : TestBase
             AcquisitionDate: null,
             SourcePartyId: null,
             DocumentNumber: null,
-            CurrencyId: _baseCurrencyId,
             PurchaseCost: 300m,
             AdditionalCosts: 0m,
             MeasurementAmount: null,
-            ExchangeRate: null,
-            ExchangeRateDate: null,
             AccumulatedDepreciation: 0m,
             AccumulatedImpairment: 0m,
             ResidualValueBaseAmount: null,
@@ -434,12 +419,9 @@ public class RegistrationTests : TestBase
             AcquisitionDate: null,
             SourcePartyId: null,
             DocumentNumber: null,
-            CurrencyId: _baseCurrencyId,
             PurchaseCost: 300m,
             AdditionalCosts: 0m,
             MeasurementAmount: null,
-            ExchangeRate: null,
-            ExchangeRateDate: null,
             AccumulatedDepreciation: 0m,
             AccumulatedImpairment: 0m,
             ResidualValueBaseAmount: null,
@@ -513,7 +495,7 @@ public class RegistrationTests : TestBase
         return (receiptOperationId, added.Value, receiptLine.AssetId!.Value);
     }
 
-    private async Task<int> RegisterDirectlyAsync(int assetId, int currencyId, decimal cost, decimal? rate)
+    private async Task<int> RegisterDirectlyAsync(int assetId, decimal cost)
     {
         await RunAsPreparerAsync();
         var registered = await TestApp.SendAsync(new CreateRegistrationCommand(
@@ -535,12 +517,9 @@ public class RegistrationTests : TestBase
             AcquisitionDate: OperationDate,
             SourcePartyId: null,
             DocumentNumber: null,
-            CurrencyId: currencyId,
             PurchaseCost: cost,
             AdditionalCosts: 0m,
             MeasurementAmount: null,
-            ExchangeRate: rate,
-            ExchangeRateDate: rate is null ? null : OperationDate,
             AccumulatedDepreciation: 0m,
             AccumulatedImpairment: 0m,
             ResidualValueBaseAmount: null,

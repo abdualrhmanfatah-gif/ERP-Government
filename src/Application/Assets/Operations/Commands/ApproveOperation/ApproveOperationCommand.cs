@@ -11,8 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ERP_Government.Application.Assets.Operations.Commands.ApproveOperation;
 
 /// <summary>
-/// FR-013, FR-113: <c>Submitted → Approved</c>, refusing the preparer and any
-/// modifier of the current review cycle.
+/// FR-013: <c>Submitted → Approved</c>.
 /// </summary>
 [Authorize]
 public record ApproveOperationCommand(
@@ -53,25 +52,6 @@ public class ApproveOperationCommandHandler(
             return Result.Failure(
                 ErrorCodes.Request.Forbidden, ErrorCategory.Authorization,
                 "المستخدم الحالي غير معروف");
-
-        // FR-113: separation of duties. The preparer cannot approve, and neither can
-        // anyone who touched the document in the cycle currently under review.
-        var notPreparer = AssetOperationAuthorization.EnsureNotPreparer(currentUserId, operation);
-        if (!notPreparer.Succeeded)
-            return notPreparer;
-
-        var modifiedInCurrentCycle = await context.ApprovalHistory
-            .AnyAsync(h =>
-                h.DocumentType == AssetOperationHistory.DocumentType
-                && h.DocumentId == operation.Id
-                && h.ApproverUserId == currentUserId
-                && h.Action == ERP_Government.Domain.Security.Enums.ApprovalAction.Submit,
-                ct);
-
-        if (modifiedInCurrentCycle)
-            return Result.Failure(
-                ErrorCodes.Request.Forbidden, ErrorCategory.Authorization,
-                "لا يمكن لمن شارك في إعداد هذه النسخة من الوثيقة واعتمادها");
 
         operation.Status = AssetOperationStatus.Approved;
         operation.ApprovedById = currentUserId;

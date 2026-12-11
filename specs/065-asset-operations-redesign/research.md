@@ -138,7 +138,7 @@ The disagreement is harmless provided the **comparison** never crosses the preci
 
 ## D10 — Permission codes are per (operation type × action) and are seeded, not enforced by role name
 
-**Decision.** Add named permissions for the seven actions (prepare, submit, approve, return-for-correction, execute, cancel, reverse) for each of the eight operation types — 56 codes plus the view code per type — declared in `PermissionCodes.cs`, registered automatically by the reflection loop at `src/Web/DependencyInjection.cs:45-55`, and granted to roles in `RolePermissionSeedData`. Enforce separation of duties in the handler, not by a role check.
+**Decision.** Add named permissions for the seven actions (prepare, submit, approve, return-for-correction, execute, cancel, reverse) for each of the eight operation types — 56 codes plus the view code per type — declared in `PermissionCodes.cs`, registered automatically by the reflection loop at `src/Web/DependencyInjection.cs:45-55`, and granted to roles in `RolePermissionSeedData`. DEP-039 later removed the handler-level separation of duties.
 
 **Rationale.**
 - FR-112 demands the separation, and the registration mechanism is already automatic: `PermissionCodes.All` is built by reflection over public `string` literals (`PermissionCodes.cs:15-21`) and one policy is created per code. `AuthorizationStartupValidator` then fails startup if any `/api` endpoint lacks a named policy with a `PermissionRequirement` (`AuthorizationStartupValidator.cs:94-100, 67-68`), so declaring the codes plus requiring them is sufficient.

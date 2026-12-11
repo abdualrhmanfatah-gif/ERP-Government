@@ -38,6 +38,16 @@ dotnet new install Clean.Architecture.Solution.Template::10.8.0  # if template m
 
 `npm start` / `npm run build` auto-run `generate-api` (prestart/prebuild), which fails on a fresh clone until step 1 has produced `v1.json`.
 
+**Environment for step 1:** `dotnet-getdocument` boots the Web host, so it needs `ConnectionStrings__erp-government-db` and a reachable SQL Server (startup auto-migrates/seeds). `ASPNETCORE_ENVIRONMENT=Development` alone is not enough — `appsettings*.json` contains no connection string. The working value lives in AppHost User Secrets: `dotnet user-secrets list --project src/AppHost` → `ConnectionStrings:erp-government-db` (points at the Aspire SQL Server container on 127.0.0.1,1433). Set it for the process only, never in a config file:
+
+```powershell
+[System.Environment]::SetEnvironmentVariable('ConnectionStrings__erp-government-db', '<user-secrets value>', 'Process')
+[System.Environment]::SetEnvironmentVariable('ASPNETCORE_ENVIRONMENT', 'Development', 'Process')
+dotnet build src/Web/Web.csproj -p:OpenApiGenerateDocumentsOnBuild=true
+```
+
+PowerShell rejects `$env:ConnectionStrings__erp-government-db` (hyphens in the name) — use `SetEnvironmentVariable`. If the Aspire Web host is running, it locks `artifacts/bin/Web/debug/*.dll` and the build ends with MSB3021/MSB3027; add `-p:ArtifactsPath=<temp dir outside the workspace>` to build without stopping the dev server.
+
 ## Architecture
 
 ```
@@ -284,6 +294,7 @@ A task is done when **all** of the following hold:
 ## Gotchas
 
 - **EF migrations:** run `dotnet ef` with `src/Web` as the working directory and `ASPNETCORE_ENVIRONMENT=Development`; EF creates the context from the Web host and loads its local User Secrets `erp-government-db` connection. This targets local SQL Server, **not** the Aspire container. Requires the global `dotnet-ef` tool. The reset script sets the environment for its commands.
+- **OpenAPI codegen:** `OpenApiGenerateDocumentsOnBuild=true` boots the Web host and fails on `Connection string 'erp-government-db' not found` unless the AppHost User Secrets value is supplied as a process env var; it also needs the SQL Server container running. See § API Client Codegen for the exact commands — never write the value into `appsettings*.json`.
 - **QuestPDF:** requires `QuestPdf:License` (Community/Professional/Enterprise); set in `src/Web/appsettings.Development.json`. If absent, PDF export is silently skipped — no startup error.
 - **Vite proxy:** `/api`, `/openapi`, `/scalar` proxy to the Aspire-injected env vars `services__webapi__https__0` / `services__webapi__http__0`, fallback `http://localhost:5226`.
 - Build output goes to root `artifacts/` (MSBuild `ArtifactsPath`), not per-project `bin/`.

@@ -75,8 +75,7 @@ public class ApprovalHistoryRecordingTests
     [Test]
     public async Task Submission_WritesASubmitDecisionForTheCurrentCycle()
     {
-        // FR-113 depends on this row: the approver's separation-of-duties check reads
-        // the submitter of the cycle now under review.
+        // Every cycle opens with one recorded submit decision (FR-013b).
         var operation = _data.Operation(createdBy: PreparerId.ToString());
         _data.LineFor(operation);
 

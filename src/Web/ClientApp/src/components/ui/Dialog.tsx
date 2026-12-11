@@ -24,12 +24,14 @@ const sizeClasses: Record<DialogSize, string> = {
 
 export function Dialog({ open, onClose, title, children, footer, size = 'md', className }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const previouslyFocused = useRef<HTMLElement | null>(null);
   const titleId = useId();
 
   useEffect(() => {
     const el = dialogRef.current;
     if (!el) return;
     if (open && !el.open) {
+      previouslyFocused.current = document.activeElement as HTMLElement | null;
       el.showModal();
     } else if (!open && el.open) {
       el.close();
@@ -39,10 +41,18 @@ export function Dialog({ open, onClose, title, children, footer, size = 'md', cl
   useEffect(() => {
     const el = dialogRef.current;
     if (!el) return;
-    const handleClose = () => onClose();
+    const handleClose = () => {
+      previouslyFocused.current?.focus();
+      onClose();
+    };
     el.addEventListener('close', handleClose);
     return () => el.removeEventListener('close', handleClose);
   }, [onClose]);
+
+  // Conditionally rendered dialogs unmount instead of receiving open=false.
+  useEffect(() => () => {
+    if (dialogRef.current?.open) previouslyFocused.current?.focus();
+  }, []);
 
   return (
     <dialog

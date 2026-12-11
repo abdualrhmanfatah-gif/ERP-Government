@@ -98,7 +98,11 @@ public static class RegistrationRules
         return Result.Success();
     }
 
-    /// <summary>FR-041: the cost path or the measurement path, never both and never neither.</summary>
+    /// <summary>
+    /// FR-041: the cost path or the valuation path, never both and never neither.
+    /// DEP-041: `MeasurementAmount` (مبلغ التقييم) is the first-recognition amount of a
+    /// non-purchase acquisition, not a revaluation measurement basis.
+    /// </summary>
     public static Result CostPath(
         decimal? purchaseCost,
         decimal additionalCosts,
@@ -110,14 +114,49 @@ public static class RegistrationRules
         if (hasCostPath && hasMeasurementPath)
             return Result.Failure(
                 ErrorCodes.Assets.RegistrationCostPathConflict, ErrorCategory.Validation,
-                "لا يجوز جمع مسار التكلفة مع مسار القياس في السطر نفسه",
+                "لا يجوز جمع مسار التكلفة مع مسار التقييم في السطر نفسه",
                 nameof(AssetRegistrationLine.MeasurementAmount));
 
         if (!hasCostPath && !hasMeasurementPath)
             return Result.Failure(
                 ErrorCodes.Assets.RegistrationCostPathConflict, ErrorCategory.Validation,
-                "يجب تحديد مسار التكلفة أو مسار القياس في السطر",
+                "يجب تحديد مسار التكلفة أو مسار التقييم في السطر",
                 nameof(AssetRegistrationLine.PurchaseCost));
+
+        return Result.Success();
+    }
+
+    /// <summary>
+    /// DEP-042: the acquisition type selects the value path. Purchase takes the
+    /// cost path derived from the receipt/purchase order; every other acquisition
+    /// takes مبلغ التقييم (MeasurementAmount) supplied by the user. No path selector
+    /// exists in the UI. Stated once so link time and execution answer identically.
+    /// </summary>
+    public static Result AcquisitionPath(
+        AssetAcquisitionType acquisitionType,
+        decimal? purchaseCost,
+        decimal additionalCosts,
+        decimal? measurementAmount)
+    {
+        var hasCostPath = purchaseCost.HasValue || additionalCosts != 0m;
+
+        if (acquisitionType == AssetAcquisitionType.Purchase && measurementAmount.HasValue)
+            return Result.Failure(
+                ErrorCodes.Assets.RegistrationCostPathConflict, ErrorCategory.Validation,
+                "نوع الاقتناء «شراء» لا يقبل مبلغ التقييم",
+                nameof(AssetRegistrationLine.MeasurementAmount));
+
+        if (acquisitionType != AssetAcquisitionType.Purchase && hasCostPath)
+            return Result.Failure(
+                ErrorCodes.Assets.RegistrationCostPathConflict, ErrorCategory.Validation,
+                "نوع الاقتناء هذا لا يقبل تكلفة الشراء أو التكاليف الإضافية",
+                nameof(AssetRegistrationLine.PurchaseCost));
+
+        if (acquisitionType != AssetAcquisitionType.Purchase && !measurementAmount.HasValue)
+            return Result.Failure(
+                ErrorCodes.Assets.RegistrationCostPathConflict, ErrorCategory.Validation,
+                "مبلغ التقييم مطلوب لهذا النوع من الاقتناء",
+                nameof(AssetRegistrationLine.MeasurementAmount));
 
         return Result.Success();
     }
@@ -169,7 +208,7 @@ public static class RegistrationRules
         if (measurementAmount < 0m)
             return Result.Failure(
                 ErrorCodes.Assets.RegistrationNegativeAmount, ErrorCategory.Validation,
-                "قيمة القياس لا تُقبل سالبة.",
+                "مبلغ التقييم لا يُقبل سالباً.",
                 nameof(AssetRegistrationLine.MeasurementAmount));
 
         if (accumulatedDepreciation < 0m)
@@ -196,7 +235,7 @@ public static class RegistrationRules
     /// <summary>
     /// FR-103: the opened accumulators never exceed the recognised gross on the
     /// cost path — book would be negative before any depreciation run. The
-    /// measurement path offers no gross field, so the bound is skipped there.
+    /// valuation path offers no gross field, so the bound is skipped there.
     /// </summary>
     public static Result AccumulatorBounds(
         decimal? purchaseCost,

@@ -255,13 +255,9 @@ export interface AssetRegistrationLineResponse {
   acquisitionDate?: string;
   sourcePartyId?: number;
   documentNumber?: string;
-  currencyId: number;
-  currencyCode?: string;
   purchaseCost?: number;
   additionalCosts: number;
   measurementAmount?: number;
-  exchangeRate?: number;
-  exchangeRateDate?: string;
   baseCurrencyId: number;
   recognizedCost?: number;
   accumulatedDepreciation: number;
@@ -316,12 +312,9 @@ export interface AddRegistrationLineRequest {
   acquisitionDate?: string;
   sourcePartyId?: number;
   documentNumber?: string;
-  currencyId: number;
   purchaseCost?: number;
   additionalCosts: number;
   measurementAmount?: number;
-  exchangeRate?: number;
-  exchangeRateDate?: string;
   accumulatedDepreciation: number;
   accumulatedImpairment: number;
   residualValueBaseAmount?: number;

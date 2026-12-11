@@ -16,9 +16,13 @@ namespace ERP_Government.Application.Assets.Registrations.Commands.AddRegistrati
 /// FR-038…FR-043: links one asset to a registration document. The line carries
 /// exactly one internal source (FR-039), takes its asset from that source — or
 /// creates the card an unregistered found item becomes (FR-039b) — declares either
-/// the cost path or the measurement path (FR-041), and, for a count source, may
+/// the cost path or the valuation path (FR-041), and, for a count source, may
 /// only be linked once the count is completed and its review documented
 /// (FR-039d), with the per-line claim held against concurrency (FR-039c).
+/// DEP-041: `MeasurementAmount` (مبلغ التقييم) is the first-recognition amount of
+/// a non-purchase acquisition, not a revaluation measurement basis.
+/// DEP-040: registration lines always use the active base currency; the handler
+/// resolves it and no currency or rate may be supplied by the caller.
 /// </summary>
 [Authorize(Policy = PermissionCodes.AssetRegistrationsPrepare)]
 public record AddRegistrationLineCommand(
@@ -31,12 +35,9 @@ public record AddRegistrationLineCommand(
     DateOnly? AcquisitionDate,
     int? SourcePartyId,
     string? DocumentNumber,
-    int CurrencyId,
     decimal? PurchaseCost,
     decimal AdditionalCosts,
     decimal? MeasurementAmount,
-    decimal? ExchangeRate,
-    DateOnly? ExchangeRateDate,
     decimal AccumulatedDepreciation,
     decimal AccumulatedImpairment,
     decimal? ResidualValueBaseAmount,
@@ -48,6 +49,16 @@ public class AddRegistrationLineCommandHandler(
     IDocumentSequenceService sequenceService) : IRequestHandler<AddRegistrationLineCommand, Result<int>>
 {
     public async Task<Result<int>> Handle(AddRegistrationLineCommand request, CancellationToken ct)
+    {
+        // SqlServerRetryingExecutionStrategy (enabled by Aspire's SQL Server
+        // enrichment) rejects user-initiated transactions outside its own retry
+        // scope, so the whole transactional unit runs through the strategy.
+        var strategy = context.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(
+            c => ExecuteInTransactionAsync(request, c), ct);
+    }
+
+    private async Task<Result<int>> ExecuteInTransactionAsync(AddRegistrationLineCommand request, CancellationToken ct)
     {
         await using var transaction = await context.Database.BeginTransactionAsync(ct);
 
@@ -110,15 +121,14 @@ public class AddRegistrationLineCommandHandler(
             return await FailAsync<int>(amountsFailure);
         }
 
-        if (RegistrationRules.OpeningCurrency(header.SourceType, request.CurrencyId, baseCurrencyId.Value) is var currencyFailure
-            && !currencyFailure.Succeeded)
-        {
-            return await FailAsync<int>(currencyFailure);
-        }
-
         int? sourceLineAssetId = null;
         AssetCountLine? countLine = null;
+        var isPurchase = request.AcquisitionType == AssetAcquisitionType.Purchase;
         var purchaseCost = request.PurchaseCost;
+        var additionalCosts = request.AdditionalCosts;
+        var acquisitionDate = request.AcquisitionDate;
+        var sourcePartyId = request.SourcePartyId;
+        var documentNumber = request.DocumentNumber;
 
         if (request.SourceAssetReceiptLineId is int receiptLineId)
         {
@@ -132,16 +142,36 @@ public class AddRegistrationLineCommandHandler(
 
             sourceLineAssetId = receiptLine.AssetId;
 
-            if (purchaseCost is null && request.MeasurementAmount is null)
+            // DEP-042: purchase fields come from the receipt operation and its
+            // purchase order, never from the caller. The caller's cost is ignored.
+            if (isPurchase)
             {
-                purchaseCost = await DeriveHistoricalCostAsync(receiptLine, ct);
+                var receipt = await context.AssetReceipts
+                    .FirstOrDefaultAsync(r => r.AssetOperationId == receiptLine.AssetOperationId, ct);
+                var receiptOperation = await context.AssetOperations
+                    .FirstOrDefaultAsync(o => o.Id == receiptLine.AssetOperationId, ct);
 
+                purchaseCost = await DeriveHistoricalCostAsync(receiptLine, ct);
                 if (purchaseCost is null)
                     return await FailAsync<int>(
                         ErrorCodes.Assets.RegistrationCostPathConflict, ErrorCategory.BusinessRule,
-                        "لم تُشتق تكلفة تاريخية من مستند الاستلام؛ أدخل مسار القياس أو تكلفة السطر",
+                        "لم تُشتق تكلفة تاريخية من مستند الاستلام؛ لا يمكن تسجيل سطر الشراء",
                         nameof(AddRegistrationLineCommand.PurchaseCost));
+
+                additionalCosts = 0m;
+                acquisitionDate = receiptOperation?.OperationDate;
+                sourcePartyId = receipt?.SourcePartyId;
+                documentNumber = receiptOperation?.OperationNumber ?? header.DocumentNumber;
             }
+        }
+
+        // DEP-042: with no receipt operation, the registration header supplies the
+        // document facts. The amount stays the single documented exception field.
+        if (isPurchase && request.SourceAssetReceiptLineId is null)
+        {
+            acquisitionDate = operation.OperationDate;
+            documentNumber = header.DocumentNumber ?? operation.OperationNumber;
+            sourcePartyId = null;
         }
 
         if (request.SourceCountLineId is int countLineId)
@@ -175,7 +205,14 @@ public class AddRegistrationLineCommandHandler(
             return await FailAsync<int>(assetFailure);
         }
 
-        if (RegistrationRules.CostPath(purchaseCost, request.AdditionalCosts, request.MeasurementAmount) is var pathFailure
+        if (RegistrationRules.AcquisitionPath(
+                request.AcquisitionType, purchaseCost, additionalCosts, request.MeasurementAmount) is var acquisitionFailure
+            && !acquisitionFailure.Succeeded)
+        {
+            return await FailAsync<int>(acquisitionFailure);
+        }
+
+        if (RegistrationRules.CostPath(purchaseCost, additionalCosts, request.MeasurementAmount) is var pathFailure
             && !pathFailure.Succeeded)
         {
             return await FailAsync<int>(pathFailure);
@@ -184,7 +221,7 @@ public class AddRegistrationLineCommandHandler(
         // FR-103: the opening accumulators never exceed the recognised gross (R23).
         if (RegistrationRules.AccumulatorBounds(
                 purchaseCost,
-                request.AdditionalCosts,
+                additionalCosts,
                 request.AccumulatedDepreciation,
                 request.AccumulatedImpairment) is var boundsFailure
             && !boundsFailure.Succeeded)
@@ -292,15 +329,15 @@ public class AddRegistrationLineCommandHandler(
             SourceAssetReceiptLineId = request.SourceAssetReceiptLineId,
             SourceCountLineId = request.SourceCountLineId,
             AcquisitionType = request.AcquisitionType,
-            AcquisitionDate = request.AcquisitionDate,
-            SourcePartyId = request.SourcePartyId,
-            DocumentNumber = request.DocumentNumber,
-            CurrencyId = request.CurrencyId,
+            AcquisitionDate = acquisitionDate,
+            SourcePartyId = sourcePartyId,
+            DocumentNumber = documentNumber,
+            CurrencyId = baseCurrencyId.Value,
             PurchaseCost = purchaseCost,
-            AdditionalCosts = request.AdditionalCosts,
+            AdditionalCosts = additionalCosts,
             MeasurementAmount = request.MeasurementAmount,
-            ExchangeRate = request.ExchangeRate,
-            ExchangeRateDate = request.ExchangeRateDate,
+            ExchangeRate = null,
+            ExchangeRateDate = null,
             BaseCurrencyId = baseCurrencyId.Value,
             AccumulatedDepreciation = request.AccumulatedDepreciation,
             AccumulatedImpairment = request.AccumulatedImpairment,
@@ -414,9 +451,6 @@ public class AddRegistrationLineCommandValidator : AbstractValidator<AddRegistra
         RuleFor(x => x.AssetOperationId)
             .GreaterThan(0).WithMessage("عملية التسجيل مطلوبة");
 
-        RuleFor(x => x.CurrencyId)
-            .GreaterThan(0).WithMessage("عملة المستند مطلوبة");
-
         RuleFor(x => x.AcquisitionType)
             .IsInEnum().WithMessage("طريقة الحصول غير صالحة");
 
@@ -425,9 +459,5 @@ public class AddRegistrationLineCommandValidator : AbstractValidator<AddRegistra
 
         RuleFor(x => x.Notes)
             .MaximumLength(2000).WithMessage("الملاحظات لا تتجاوز 2000 حرف");
-
-        RuleFor(x => x.ExchangeRate)
-            .GreaterThan(0m).When(x => x.ExchangeRate.HasValue)
-            .WithMessage("سعر الصرف يجب أن يكون قيمة موجبة");
     }
 }

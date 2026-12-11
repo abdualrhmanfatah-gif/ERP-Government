@@ -26,7 +26,7 @@ export const acquisitionTypeLabels: EnumLabels = {
   Grant: 'منحة',
   Transfer: 'تحويل',
   Donation: 'تبرع',
-  Inherited: 'موروث',
+  Inherited: 'إفتتاحي',
   SelfConstructed: 'إنشاء ذاتي',
 };
 

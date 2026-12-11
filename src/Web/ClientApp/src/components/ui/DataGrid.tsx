@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import {
   useTable,
   createCoreRowModel,
@@ -38,6 +38,8 @@ interface DataGridProps<T> {
   error?: string;
   onRetry?: () => void;
   emptyMessage?: string;
+  /** Extra `<tr>` element(s) appended to the table body, e.g. an inline entry row. */
+  footerRow?: ReactNode;
   rowKey: (row: T) => string | number;
   onRowClick?: (row: T) => void;
   selectedRowKey?: string | number | null;
@@ -65,6 +67,7 @@ export function DataGrid<T>({
   error,
   onRetry,
   emptyMessage,
+  footerRow,
   rowKey,
   onRowClick,
   selectedRowKey,
@@ -123,7 +126,7 @@ export function DataGrid<T>({
 
   if (loading) return <div aria-live="polite"><Loading /></div>;
   if (error) return <div aria-live="assertive"><ErrorState message={error} onRetry={onRetry} /></div>;
-  if (data.length === 0) return <EmptyState message={emptyMessage} />;
+  if (data.length === 0 && !footerRow) return <EmptyState message={emptyMessage} />;
 
   const headerGroups = table.getHeaderGroups();
   const rows = table.getRowModel().rows;
@@ -131,7 +134,7 @@ export function DataGrid<T>({
   return (
     <div className="flex flex-col gap-4">
        {/* Desktop table view */}
-       <div className="hidden md:block overflow-x-auto border border-[var(--color-primary-container)] rounded-xl">
+       <div className={cn('overflow-x-auto border border-[var(--color-primary-container)] rounded-xl', footerRow ? 'block' : 'hidden md:block')}>
         <table
           role="table"
           className="w-full border-collapse text-sm leading-relaxed"
@@ -214,6 +217,16 @@ export function DataGrid<T>({
             ))}
           </thead>
           <tbody>
+            {data.length === 0 && emptyMessage ? (
+              <tr>
+                <td
+                  colSpan={columns.length}
+                  className="px-3 py-4 text-center text-body-sm text-[var(--color-on-surface-variant)]"
+                >
+                  {emptyMessage}
+                </td>
+              </tr>
+            ) : null}
             {rows.map((row, idx) => {
               const rowKeyValue = rowKey(row.original as T);
               const isSelected = selectedRowKey !== undefined && selectedRowKey === rowKeyValue;
@@ -260,12 +273,13 @@ export function DataGrid<T>({
                 </tr>
               );
             })}
+            {footerRow}
           </tbody>
         </table>
       </div>
 
-      {/* Mobile card view */}
-      <div className="md:hidden flex flex-col gap-3">
+      {/* Mobile card view (hidden while an inline entry row needs the table columns) */}
+      <div className={footerRow ? 'hidden' : 'md:hidden flex flex-col gap-3'}>
         {rows.map((row) => {
           const rowKeyValue = rowKey(row.original as T);
           const isSelected = selectedRowKey !== undefined && selectedRowKey === rowKeyValue;

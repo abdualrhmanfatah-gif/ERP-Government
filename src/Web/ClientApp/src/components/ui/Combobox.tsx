@@ -15,9 +15,14 @@ interface ComboboxProps {
   placeholder?: string;
   searchPlaceholder?: string;
   label?: string;
+  /** Accessible name for the trigger when the visual label is a table header. */
+  ariaLabel?: string;
   error?: string;
+  required?: boolean;
   disabled?: boolean;
   loading?: boolean;
+  /** Fires on every search-text change so options can be fetched server-side. */
+  onQueryChange?: (query: string) => void;
   emptyMessage?: string;
   size?: 'default' | 'compact';
   className?: string;
@@ -35,9 +40,12 @@ export function Combobox({
   placeholder = 'اختر...',
   searchPlaceholder = 'بحث...',
   label,
+  ariaLabel,
   error,
+  required = false,
   disabled = false,
   loading = false,
+  onQueryChange,
   emptyMessage = 'لا توجد نتائج',
   size = 'default',
   className,
@@ -52,6 +60,11 @@ export function Combobox({
   const containerRef = useRef<HTMLDivElement>(null);
 
   const selectedOption = options.find((opt) => opt.value === value);
+
+  const updateQuery = useCallback((next: string) => {
+    setQuery(next);
+    onQueryChange?.(next);
+  }, [onQueryChange]);
 
   const filtered = options.filter((opt) =>
     opt.label.toLowerCase().includes(query.toLowerCase())
@@ -77,11 +90,11 @@ export function Combobox({
     (val: string) => {
       onChange?.(val === value ? '' : val);
       setOpen(false);
-      setQuery('');
+      updateQuery('');
       setActiveIndex(-1);
       inputRef.current?.focus();
     },
-    [onChange, value]
+    [onChange, value, updateQuery]
   );
 
   const handleKeyDown = useCallback(
@@ -117,7 +130,7 @@ export function Combobox({
           break;
         case 'Escape':
           setOpen(false);
-          setQuery('');
+          updateQuery('');
           setActiveIndex(-1);
           break;
         case 'Backspace':
@@ -127,7 +140,7 @@ export function Combobox({
           break;
       }
     },
-    [disabled, open, activeIndex, filtered, handleSelect, query, value, onChange]
+    [disabled, open, activeIndex, filtered, handleSelect, query, value, onChange, updateQuery]
   );
 
   useEffect(() => {
@@ -141,12 +154,12 @@ export function Combobox({
     function handleClickOutside(e: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setOpen(false);
-        setQuery('');
+        updateQuery('');
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  }, [updateQuery]);
 
   const autoId = useId();
   const inputId = autoId;
@@ -157,6 +170,7 @@ export function Combobox({
       {label && (
         <label htmlFor={inputId} className="text-label-md text-[var(--color-on-surface)]">
           {label}
+          {required && <span aria-hidden="true" className="text-[var(--color-error)] ms-1">*</span>}
         </label>
       )}
       <div className="relative">
@@ -165,10 +179,12 @@ export function Combobox({
           ref={buttonRef}
           id={inputId}
           role="combobox"
+          aria-label={ariaLabel}
           aria-expanded={open}
           aria-haspopup="listbox"
           aria-invalid={!!error || undefined}
           aria-describedby={error ? errorId : undefined}
+          aria-required={required || undefined}
           disabled={disabled}
           onKeyDown={handleKeyDown}
           onClick={() => {
@@ -213,7 +229,7 @@ export function Combobox({
                 type="text"
                 value={query}
                 onChange={(e) => {
-                  setQuery(e.target.value);
+                  updateQuery(e.target.value);
                   setActiveIndex(-1);
                 }}
                 onKeyDown={handleKeyDown}
@@ -224,7 +240,7 @@ export function Combobox({
               {query && (
                 <button
                   type="button"
-                  onClick={() => setQuery('')}
+                  onClick={() => updateQuery('')}
                   className="text-[var(--color-on-surface-variant)] hover:text-[var(--color-on-surface)] p-2 min-w-9 min-h-9 border-none bg-transparent cursor-pointer rounded-lg hover:bg-[var(--color-surface-container-low)]"
                   aria-label="مسح البحث"
                 >
@@ -237,7 +253,7 @@ export function Combobox({
             <ul
               ref={listRef}
               role="listbox"
-              aria-label={label || 'الخيارات'}
+              aria-label={label || ariaLabel || 'الخيارات'}
               className="max-h-60 overflow-auto p-1 m-0 list-none"
             >
               {loading ? (

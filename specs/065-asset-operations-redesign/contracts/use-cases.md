@@ -33,10 +33,11 @@ The stable code is a consumer contract (`docs/error-handling.md:50`), so every c
 
 ### 1.2 Authorization
 
-Two independent checks, both server-side:
+One server-side check (DEP-039 removed separation of duties):
 
 1. **Permission** — every command carries `[Authorize(Policy = PermissionCodes.X)]`, enforced by `AuthorizationBehaviour.cs:37`. Codes are `{Module}.{Action}` strings; one policy is auto-registered per code by the reflection loop in `src/Web/DependencyInjection.cs:45-55`. `AuthorizationStartupValidator` fails startup if any `/api` endpoint references an unregistered policy (`AuthorizationStartupValidator.cs:60-65,94-100`).
-2. **Separation of duties** — a handler rule, not a role check (FR-111, FR-113): a user holding approve permission may not approve a document they created or modified in the current review cycle. After a *different* authorised user approves, the same user may execute. Enforced in the approve handler by comparing `CreatedBy`/the current cycle's modifier against `IUser.Id`.
+
+A user holding the approve permission may approve a document they created or submitted; the same user may also execute it afterwards.
 
 **Permission code shape.** `{OperationType}.{Action}`, action ∈ {`View`, `Prepare`, `Submit`, `Approve`, `ReturnForCorrection`, `Execute`, `Cancel`, `Reverse`}:
 
@@ -140,7 +141,7 @@ Derive the indicator from the request and all required confirmations. A Failed c
 | Use case | Permission | Key invariants | Failure codes |
 | --- | --- | --- | --- |
 | `CreateRegistration` | `AssetRegistrations.Prepare` | ordinary registration requires both opening accumulators to be zero; only opening registration permits nonzero opening balances (FR-046); `SourceType` agrees with the line's internal source; `CounterAccountId` required for `CreateEntry`; a direct registration needs a document reference (FR-049) | `Assets.RegistrationOpeningBalancesNotAllowed`, `Assets.RegistrationSourceMismatch`, `Assets.RegistrationCounterAccountRequired`, `Assets.RegistrationDocumentRequired` |
-| `AddRegistrationLine` | `AssetRegistrations.Prepare` | one internal source, never both; line asset = source asset (FR-039a); cost path xor measurement path (FR-041); opening uses the base currency and may carry historical accumulators including a fully depreciated asset (FR-043) | `Assets.RegistrationSourceConflicted`, `Assets.RegistrationAssetMismatch`, `Assets.RegistrationCostPathConflict`, `Assets.RegistrationOpeningCurrencyInvalid` |
+| `AddRegistrationLine` | `AssetRegistrations.Prepare` | one internal source, never both; line asset = source asset (FR-039a); `AcquisitionType` selects the path (DEP-042): `Purchase` derives cost fields from the receipt/purchase order (or the header plus one exception amount field), other types take `MeasurementAmount` (مبلغ التقييم) from the user; cost path xor valuation path (FR-041, DEP-041); `RegistrationRules.AcquisitionPath` rechecked at execution; opening uses the base currency and may carry historical accumulators including a fully depreciated asset (FR-043) | `Assets.RegistrationSourceConflicted`, `Assets.RegistrationAssetMismatch`, `Assets.RegistrationCostPathConflict`, `Assets.RegistrationOpeningCurrencyInvalid` |
 | `ExecuteRegistration` | `AssetRegistrations.Execute` | revalidate the FR-046 opening-balance restriction; no second effective recognition for the asset (FR-040); a count source is `Completed` **and** reviewed, re-checked at execution, and an invalid/reversed/cancelled source is rejected (FR-039d); one effective registration per unregistered-found count line under concurrency (FR-039c); `RecognizedCost` frozen in base currency at completion (FR-047); linking an existing entry creates no second recognition (FR-050) | `Assets.RegistrationOpeningBalancesNotAllowed`, `Assets.RecognitionAlreadyExists`, `Assets.CountSourceNotCompleted`, `Assets.CountSourceNotReviewed`, `Assets.CountSourceInvalid`, `Assets.CountLineAlreadyRegistered`, `Assets.ExchangeRateRequired`, `Assets.ExchangeRateMissing` |
 
 **Carrying value** is never stored; the read projection in `../data-model.md` §18 is the only implementation.

@@ -1,14 +1,14 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
-import { DataGrid } from '@/components/ui/DataGrid';
+import { DataGrid, type DataGridColumn } from '@/components/ui/DataGrid';
 import { DatePicker } from '@/components/ui/DatePicker';
 import { Dialog } from '@/components/ui/Dialog';
 import { Input } from '@/components/ui/Input';
 import { Page } from '@/components/ui/Page';
 import { Select } from '@/components/ui/Select';
-import { Tabs } from '@/components/ui/Tabs';
+import { Combobox } from '@/components/ui/Combobox';
 import { Alert, MoneyDisplay } from '@/components/ui';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getQueryErrorMessage } from '@/shared/api/query-error';
@@ -16,7 +16,7 @@ import { formatDate, formatDateTime, formatNumber } from '@/shared/utils/formatt
 import { useAssetsList } from '../../assets/hooks/useAssets';
 import { useAssetGroupsList } from '../../asset-groups/hooks/useAssetGroups';
 import { useAccountsList } from '@/features/accounting/hooks/useAccountsList';
-import { useCurrenciesList } from '@/features/accounting/hooks/useCurrenciesList';
+import { useCurrenciesList } from '@/features/financial-settings/hooks/useCurrencies';
 import { usePartiesList } from '@/features/parties/hooks/useParties';
 import { useReceiptsList, useReceiptDetail } from '../../asset-receipts/hooks/useReceipts';
 import { useCountsList, useCountLines } from '../../asset-counts/hooks/useCounts';
@@ -41,17 +41,14 @@ import {
 } from '../hooks/useRegistrations';
 
 const emptyLine = {
+  assetId: '',
   assetGroupId: '',
   acquisitionType: 'Purchase',
   acquisitionDate: '',
   sourcePartyId: '',
   documentNumber: '',
-  currencyId: '',
   purchaseCost: '',
-  additionalCosts: '0',
   measurementAmount: '',
-  exchangeRate: '',
-  exchangeRateDate: '',
   accumulatedDepreciation: '0',
   accumulatedImpairment: '0',
   residualValueBaseAmount: '',
@@ -214,7 +211,6 @@ function HeaderEditDialog(props: {
     </Dialog>
   );
 }
-
 /** The receipt's accepted lines; a claimed line cannot be picked (B6-lite). */
 function ReceiptLineSelect(props: {
   receiptId: number;
@@ -229,6 +225,7 @@ function ReceiptLineSelect(props: {
 
   return (
     <Select
+      aria-label="سطر الاستلام"
       label="سطر الاستلام"
       value={value}
       onChange={(event) => {
@@ -266,6 +263,7 @@ function CountLineSelect(props: {
 
   return (
     <Select
+      aria-label="سطر الجرد"
       label="سطر الجرد"
       value={value}
       onChange={(event) => {
@@ -281,7 +279,9 @@ function CountLineSelect(props: {
             ? `سطر ${l.lineNumber} — ${l.assetCode ?? `#${l.assetId}`}${
                 l.assetRegistrationOperationId != null ? ' (محجوز)' : ''
               }`
-            : `سطر ${l.lineNumber} — ${l.unregisteredDescription ?? 'موجود غير مسجَّل'}`,
+            : `سطر ${l.lineNumber} — ${l.unregisteredDescription ?? 'موجود غير مسجَّل'}${
+                l.assetRegistrationOperationId != null ? ' (محجوز)' : ''
+              }`,
           disabled: l.assetRegistrationOperationId != null,
         })),
       ]}
@@ -292,91 +292,252 @@ function CountLineSelect(props: {
   );
 }
 
+function LineDetailDialog(props: {
+  line: AssetRegistrationLineResponse;
+  baseCurrencyCode: string;
+  onClose: () => void;
+}) {
+  const { line, baseCurrencyCode, onClose } = props;
+  const items: { label: string; value: ReactNode }[] = [
+    { label: 'رقم السطر', value: line.lineNumber },
+    { label: 'الأصل', value: line.assetCode ?? `الأصل #${line.assetId}` },
+    { label: 'المصدر', value: line.sourceAssetReceiptLineId ? 'من استلام' : line.sourceCountLineId ? 'من جرد' : '—' },
+    { label: 'نوع الاقتناء', value: labelFor(acquisitionTypeLabels, line.acquisitionType) },
+    { label: 'تكلفة الشراء', value: line.purchaseCost != null ? <MoneyDisplay value={line.purchaseCost} currency={baseCurrencyCode} /> : '—' },
+    { label: 'تكاليف إضافية', value: <MoneyDisplay value={line.additionalCosts} currency={baseCurrencyCode} /> },
+    { label: 'مبلغ التقييم', value: line.measurementAmount != null ? <MoneyDisplay value={line.measurementAmount} currency={baseCurrencyCode} /> : '—' },
+    { label: 'التكلفة المعترف بها (بالعملة الأساسية)', value: line.recognizedCost != null ? <MoneyDisplay value={line.recognizedCost} currency={baseCurrencyCode} /> : '—' },
+    { label: 'تاريخ الاقتناء', value: line.acquisitionDate ? formatDate(line.acquisitionDate) : '—' },
+    { label: 'الطرف / الجهة', value: line.sourcePartyId != null ? `#${line.sourcePartyId}` : '—' },
+    { label: 'رقم المستند', value: line.documentNumber ?? '—' },
+    { label: 'تاريخ الجاهزية للاستخدام', value: line.availableForUseDate ? formatDate(line.availableForUseDate) : '—' },
+    { label: 'مجمع الإهلاك الافتتاحي', value: line.accumulatedDepreciation != null ? formatNumber(line.accumulatedDepreciation) : '—' },
+    { label: 'مجمع الهبوط الافتتاحي', value: line.accumulatedImpairment != null ? formatNumber(line.accumulatedImpairment) : '—' },
+    { label: 'القيمة المتبقية (بالعملة الأساسية)', value: line.residualValueBaseAmount != null ? <MoneyDisplay value={line.residualValueBaseAmount} currency={baseCurrencyCode} /> : '—' },
+    { label: 'ملاحظات السطر', value: line.notes ?? '—' },
+  ];
+
+  return (
+    <Dialog open onClose={onClose} title={`تفاصيل السطر ${line.lineNumber}`}>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {items.map((item) => (
+          <div key={item.label} className="flex flex-col gap-1">
+            <span className="text-label-sm text-[var(--color-on-surface-variant)]">{item.label}</span>
+            <span className="text-body-sm text-[var(--color-on-surface)]">{item.value}</span>
+          </div>
+        ))}
+      </div>
+    </Dialog>
+  );
+}
+
+/** Compact controls in the inline entry row follow the table's compact density. */
+const compactSelectClass = 'h-[var(--density-compact-control-height)] py-1.5';
+
+/** A labelled control inside one inline entry-row cell (DEP-042). */
+function CellField({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-label-sm text-[var(--color-on-surface-variant)]">{label}</span>
+      {children}
+    </div>
+  );
+}
+
 export function RegistrationDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const presetAssetId = searchParams.get('assetId');
+  const navigate = useNavigate();
   const assetOperationId = Number(id);
+
   const [linePage, setLinePage] = useState(1);
-  const { data, isLoading, error, refetch } = useRegistrationDetail(assetOperationId, linePage);
-  const addLine = useAddRegistrationLine(assetOperationId);
-  const prepare = usePermission('AssetRegistrations.Prepare');
+  const [linePageSize] = useState(10);
+  const { data, isLoading, error, refetch } = useRegistrationDetail(assetOperationId, linePage, linePageSize);
+  const registration = data?.registration;
 
-  const { data: assets } = useAssetsList({ status: 'Draft', pageSize: 200 });
-  const { data: groups } = useAssetGroupsList({ isActive: true });
-  const { data: currencies } = useCurrenciesList({ isActive: true });
-  // Recognized cost and the document total are converted to the base currency
-  // at execution (documentAmount × exchangeRate); purchase/additional costs stay
-  // in the line's own currency.
-  const baseCurrencyCode = currencies?.find((currency) => currency.isBase)?.code;
-  const { data: parties } = usePartiesList({ isActive: true });
-  const { data: completedReceipts } = useReceiptsList({ status: 'Completed' });
-  const { data: completedCounts } = useCountsList({ status: 'Completed' });
+  const canCreate = usePermission('Assets.Registrations.Create');
+  const [editHeaderOpen, setEditHeaderOpen] = useState(false);
 
-  const [line, setLine] = useState(emptyLine);
-  const [touched, setTouched] = useState(false);
-  const [assetId, setAssetId] = useState<string>(presetAssetId ?? '');
+  const [line, setLine] = useState({ ...emptyLine });
   const [selectedReceiptId, setSelectedReceiptId] = useState('');
   const [selectedReceiptLineId, setSelectedReceiptLineId] = useState('');
   const [selectedCountId, setSelectedCountId] = useState('');
   const [selectedCountLineId, setSelectedCountLineId] = useState('');
   const [selectedCountLine, setSelectedCountLine] = useState<CountLineResponse | null>(null);
-  const [editHeaderOpen, setEditHeaderOpen] = useState(false);
-  const [costMode, setCostMode] = useState<'cost' | 'measurement'>('cost');
+  const [assetQuery, setAssetQuery] = useState('');
+  const [receiptQuery, setReceiptQuery] = useState('');
+  const [countQuery, setCountQuery] = useState('');
+  const [partyQuery, setPartyQuery] = useState('');
+  const [touched, setTouched] = useState(false);
+  // DEP-040: registration is always recorded in the active base currency (code only).
+  const { data: currencies } = useCurrenciesList(true);
+  const baseCurrencyCode = (currencies ?? []).find((c) => c.isBase)?.code ?? '';
 
-  if (isLoading && !data) return <Page title="تفاصيل تسجيل الأصول" loading>{null}</Page>;
-  if (error || !data) {
-    return (
-      <Page
-        title="تفاصيل تسجيل الأصول"
-        error={error ? getQueryErrorMessage(error) : 'المستند غير موجود'}
-        onRetry={() => refetch()}
-      >
-        <span />
-      </Page>
-    );
-  }
+  const { data: assets, isLoading: assetsLoading } = useAssetsList({
+    status: 'Draft',
+    search: assetQuery || undefined,
+    pageNumber: 1,
+    pageSize: 20,
+  });
+  const { data: groups } = useAssetGroupsList();
+  const { data: completedReceipts } = useReceiptsList({
+    status: 'Completed',
+    search: receiptQuery || undefined,
+    pageNumber: 1,
+    pageSize: 20,
+  });
+  const { data: completedCounts } = useCountsList({
+    status: 'Completed',
+    search: countQuery || undefined,
+    pageNumber: 1,
+    pageSize: 20,
+  });
+  const { data: parties } = usePartiesList({ q: partyQuery || undefined, isActive: true });
+  const addLine = useAddRegistrationLine(assetOperationId);
+  const [successMessage, setSuccessMessage] = useState('');
+  const [detailLine, setDetailLine] = useState<AssetRegistrationLineResponse | null>(null);
 
-  const registration = data.registration;
-  const editable = registration.status === 'Draft' && prepare.hasPermission;
-  const sourceType = registration.sourceType;
+  const set = (field: keyof typeof line, value: string) => setLine((prev) => ({ ...prev, [field]: value }));
+
+  const sourceType = registration?.sourceType ?? 'Direct';
   const isDirect = sourceType === 'Direct';
   const isOpening = sourceType === 'OpeningBalance';
   const isReceiptSource = sourceType === 'Receipt';
   const isCountSource = sourceType === 'Count';
+  const acquisitionType = line.acquisitionType;
+  const isPurchase = acquisitionType === 'Purchase';
+  const purchaseFromReceipt = isPurchase && isReceiptSource;
+  const purchaseFromHeader = isPurchase && !isReceiptSource;
+  const presetAssetId = searchParams.get('assetId');
+  const effectiveAssetId = (isDirect || isOpening) && presetAssetId && !line.assetId ? presetAssetId : line.assetId;
+  const presetNotice =
+    (isDirect || isOpening) && presetAssetId
+      ? 'تم تحديد الأصل من بطاقة الموجود — اختره من القائمة لإضافته كسطر.'
+      : undefined;
 
-  const set = (field: keyof typeof line, value: string) =>
-    setLine((prev) => ({ ...prev, [field]: value }));
+  useEffect(() => {
+    if (!successMessage) return;
+    const timer = setTimeout(() => setSuccessMessage(''), 3000);
+    return () => clearTimeout(timer);
+  }, [successMessage]);
 
-  /** Switching the value path clears the hidden path so stale values never reach the payload. */
-  const onCostModeChange = (key: string) => {
-    setCostMode(key === 'measurement' ? 'measurement' : 'cost');
-    if (key === 'measurement') {
-      set('purchaseCost', '');
-      set('additionalCosts', '0');
-    } else {
-      set('measurementAmount', '');
+  // DEP-042: purchase facts shown read-only come from the selected receipt line / registration header.
+  const selectedReceipt = (completedReceipts?.items ?? []).find((r) => String(r.assetOperationId) === selectedReceiptId);
+  const derivedPurchase = {
+    party:
+      selectedReceipt?.supplierPartyName
+      ?? registration?.sourcePartyName
+      ?? (registration?.sourcePartyId ? `#${registration.sourcePartyId}` : '—'),
+    document: registration?.documentNumber ?? selectedReceipt?.operationNumber ?? '—',
+    date: selectedReceipt?.operationDate ?? registration?.operationDate,
+  };
+
+  const acquisitionDateLabel = acquisitionType === 'OpeningBalance' ? 'تاريخ التقييم الافتتاحي' : 'تاريخ التقييم';
+  const documentLabel = isPurchase
+    ? 'رقم مستند السطر'
+    : acquisitionType === 'Transfer'
+      ? 'رقم مستند النقل'
+      : acquisitionType === 'Grant'
+        ? 'رقم مستند المنحة'
+        : acquisitionType === 'Inherited'
+          ? 'رقم وثيقة التوريث'
+          : acquisitionType === 'OpeningBalance'
+            ? 'مرجع الرصيد الافتتاحي'
+            : 'رقم المستند';
+  const partyLabel =
+    acquisitionType === 'Transfer'
+      ? 'الجهة الناقلة'
+      : acquisitionType === 'Grant'
+        ? 'الجهة المانحة'
+        : acquisitionType === 'Inherited'
+          ? 'الجهة المورِّثة'
+          : 'الطرف / الجهة';
+  const showParty = ['Transfer', 'Grant', 'Inherited', 'OpeningBalance'].includes(acquisitionType);
+
+  const onAddLine = async () => {
+    setTouched(true);
+
+    const amountError = purchaseFromHeader
+      ? !line.purchaseCost || Number(line.purchaseCost) <= 0
+        ? 'تكلفة الشراء مطلوبة ويجب أن تكون أكبر من صفر'
+        : undefined
+      : isPurchase
+        ? undefined
+        : !line.measurementAmount || Number(line.measurementAmount) <= 0
+          ? 'مبلغ التقييم مطلوب ويجب أن يكون أكبر من صفر'
+          : undefined;
+    const sourceError = isReceiptSource && !selectedReceiptLineId ? 'سطر الاستلام مطلوب' : undefined;
+    const countError = isCountSource && !selectedCountLineId ? 'سطر الجرد مطلوب' : undefined;
+    const countAssetGroupError =
+      isCountSource && selectedCountLine && !selectedCountLine.assetId && !line.assetGroupId
+        ? 'مجموعة الأصول مطلوبة لإنشاء بطاقة الموجود غير المسجَّل'
+        : undefined;
+    const assetError =
+      (isDirect || isOpening) && !effectiveAssetId ? 'الأصل مطلوب' : undefined;
+    if (amountError || sourceError || countError || countAssetGroupError || assetError) return;
+
+    const success = await addLine.mutateAsync({
+      assetId: isReceiptSource
+        ? undefined
+        : isCountSource
+          ? selectedCountLine?.assetId ?? undefined
+          : line.assetId
+            ? Number(line.assetId)
+            : undefined,
+      assetGroupId:
+        isCountSource && selectedCountLine && !selectedCountLine.assetId && line.assetGroupId
+          ? Number(line.assetGroupId)
+          : undefined,
+      sourceAssetReceiptLineId: isReceiptSource ? Number(selectedReceiptLineId) : undefined,
+      sourceCountLineId: isCountSource ? Number(selectedCountLineId) : undefined,
+      acquisitionType: line.acquisitionType,
+      // DEP-040: currency/rate not sent; backend enforces base currency.
+      // DEP-042: purchase receipt facts are derived on the server (values sent but ignored).
+      purchaseCost:
+        purchaseFromHeader && line.purchaseCost ? Number(line.purchaseCost) : undefined,
+      additionalCosts: 0,
+      measurementAmount:
+        !isPurchase && line.measurementAmount ? Number(line.measurementAmount) : undefined,
+      residualValueBaseAmount: line.residualValueBaseAmount
+        ? Number(line.residualValueBaseAmount)
+        : undefined,
+      sourcePartyId: !isPurchase && line.sourcePartyId ? Number(line.sourcePartyId) : undefined,
+      documentNumber: !isPurchase && line.documentNumber.trim() ? line.documentNumber.trim() : undefined,
+      acquisitionDate:
+        !isPurchase && line.acquisitionDate ? `${line.acquisitionDate}T00:00:00Z` : undefined,
+      availableForUseDate: line.availableForUseDate
+        ? `${line.availableForUseDate}T00:00:00Z`
+        : undefined,
+      accumulatedDepreciation:
+        isOpening && line.accumulatedDepreciation ? Number(line.accumulatedDepreciation) : undefined,
+      accumulatedImpairment:
+        isOpening && line.accumulatedImpairment ? Number(line.accumulatedImpairment) : undefined,
+      notes: line.notes.trim() || undefined,
+    });
+
+    if (success) {
+      setLine((prev) => ({ ...emptyLine, acquisitionType: prev.acquisitionType }));
+      setSelectedReceiptLineId('');
+      setSelectedCountLineId('');
+      setSelectedCountLine(null);
+      setTouched(false);
+      setSuccessMessage('تمت إضافة السطر بنجاح.');
+      refetch();
     }
   };
 
-  // The ?assetId= preset only applies to direct/opening documents and must exist
-  // in the loaded draft list; otherwise it is ignored with an explanation instead
-  // of leaving the select silently blank. Derived during render — no effect needed.
-  const untouchedPreset = presetAssetId != null && presetAssetId !== '' && assetId === presetAssetId;
-  const presetSourceIgnored = untouchedPreset && !isDirect && !isOpening;
-  const presetMissing =
-    untouchedPreset && assets != null && !assets.items.some((item) => String(item.id) === assetId);
-  const effectiveAssetId = presetSourceIgnored || presetMissing ? '' : assetId;
-  const presetNotice = presetSourceIgnored
-    ? 'مستند هذا المصدر يستمد أصوله من سطور المصدر، لذا تم تجاهل تحديد الأصل المسبق.'
-    : presetMissing
-      ? 'الأصل المحدد غير متاح ضمن قائمة الأصول المسودة الحالية.'
-      : undefined;
-
+  const lineErrors = fieldErrorsFrom(addLine.error);
+  const amountError = purchaseFromHeader
+    ? !line.purchaseCost || Number(line.purchaseCost) <= 0
+      ? 'تكلفة الشراء مطلوبة ويجب أن تكون أكبر من صفر'
+      : undefined
+    : isPurchase
+      ? undefined
+      : !line.measurementAmount || Number(line.measurementAmount) <= 0
+        ? 'مبلغ التقييم مطلوب ويجب أن يكون أكبر من صفر'
+        : undefined;
   const assetError =
-    touched && !effectiveAssetId && (isDirect || isOpening) ? 'الأصل مطلوب' : undefined;
-  const currencyError = touched && !line.currencyId ? 'العملة مطلوبة' : undefined;
+    (isDirect || isOpening) && !effectiveAssetId ? 'الأصل مطلوب' : undefined;
   const sourceLineError =
     touched && ((isReceiptSource && !selectedReceiptLineId) || (isCountSource && !selectedCountLineId))
       ? 'سطر المصدر مطلوب'
@@ -386,550 +547,561 @@ export function RegistrationDetailPage() {
       ? 'مجموعة الأصول مطلوبة لإنشاء بطاقة الموجود غير المسجَّل'
       : undefined;
 
-  // Only the selected path renders its fields; the visible amount must be filled.
-  const costPathError =
-    costMode === 'cost'
-      ? line.purchaseCost !== '' || Number(line.additionalCosts) > 0
-        ? undefined
-        : 'أدخل تكلفة الشراء أو تكاليف إضافية'
-      : line.measurementAmount !== ''
-        ? undefined
-        : 'أدخل مبلغ القياس';
-
-  const onAddLine = (event: FormEvent) => {
-    event.preventDefault();
-    setTouched(true);
-
-    if (isDirect || isOpening) {
-      if (!effectiveAssetId || !line.currencyId) return;
-    } else if (isReceiptSource) {
-      if (!selectedReceiptLineId || !line.currencyId) return;
-    } else if (isCountSource) {
-      if (!selectedCountLineId || !line.currencyId) return;
-      if (selectedCountLine && !selectedCountLine.assetId && !line.assetGroupId) return;
+  const submitOnEnter = (e: ReactKeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      void onAddLine();
     }
-
-    if (costPathError) return;
-
-    // The line's asset comes from its source when one exists; an unregistered
-    // found item takes the card this line creates (FR-039b).
-    const sourceAssetId = isReceiptSource
-      ? undefined
-      : isCountSource
-        ? selectedCountLine?.assetId
-        : undefined;
-    const resolvedAssetId =
-      isDirect || isOpening ? Number(effectiveAssetId) : (sourceAssetId ?? undefined);
-
-    addLine.mutate(
-      {
-        assetId: resolvedAssetId,
-        assetGroupId:
-          isCountSource && !selectedCountLine?.assetId && line.assetGroupId
-            ? Number(line.assetGroupId)
-            : undefined,
-        sourceAssetReceiptLineId: isReceiptSource ? Number(selectedReceiptLineId) : undefined,
-        sourceCountLineId: isCountSource ? Number(selectedCountLineId) : undefined,
-        acquisitionType: line.acquisitionType,
-        acquisitionDate: line.acquisitionDate || undefined,
-        sourcePartyId: line.sourcePartyId ? Number(line.sourcePartyId) : undefined,
-        documentNumber: line.documentNumber || undefined,
-        currencyId: Number(line.currencyId),
-        purchaseCost:
-          costMode === 'cost' && line.purchaseCost ? Number(line.purchaseCost) : undefined,
-        additionalCosts:
-          costMode === 'cost' && line.additionalCosts ? Number(line.additionalCosts) : 0,
-        measurementAmount:
-          costMode === 'measurement' && line.measurementAmount
-            ? Number(line.measurementAmount)
-            : undefined,
-        exchangeRate: line.exchangeRate ? Number(line.exchangeRate) : undefined,
-        exchangeRateDate: line.exchangeRateDate || undefined,
-        accumulatedDepreciation:
-          isOpening && line.accumulatedDepreciation ? Number(line.accumulatedDepreciation) : 0,
-        accumulatedImpairment:
-          isOpening && line.accumulatedImpairment ? Number(line.accumulatedImpairment) : 0,
-        residualValueBaseAmount: line.residualValueBaseAmount
-          ? Number(line.residualValueBaseAmount)
-          : undefined,
-        availableForUseDate: line.availableForUseDate || undefined,
-        notes: line.notes || undefined,
-      },
-      {
-        onSuccess: () => {
-          setLine(emptyLine);
-          setTouched(false);
-          setCostMode('cost');
-          setAssetId('');
-          setSelectedReceiptId('');
-          setSelectedReceiptLineId('');
-          setSelectedCountId('');
-          setSelectedCountLineId('');
-          setSelectedCountLine(null);
-          refetch();
-        },
-      },
-    );
   };
 
-  const processingFollowUp =
-    registration.processingState === 'Pending' || registration.processingState === 'NeedsIntervention';
+  // DEP-042: columns adapt to the selected acquisition type.
+  const lineColumns: DataGridColumn<AssetRegistrationLineResponse>[] = [
+    { id: 'lineNumber', accessorKey: 'lineNumber', header: 'رقم السطر', width: 90, align: 'center' },
+    {
+      id: 'assetCode',
+      accessorKey: 'assetCode',
+      header: 'الأصل',
+      cell: (row) => (
+        <button
+          type="button"
+          onClick={() => navigate(`/assets/${row.assetId}`)}
+          className="cursor-pointer border-none bg-transparent p-0 text-[var(--color-link)] underline-offset-4 hover:underline"
+        >
+          {row.assetCode ?? `الأصل #${row.assetId}`}
+        </button>
+      ),
+    },
+    {
+      id: 'source',
+      header: 'المصدر',
+      width: 110,
+      cell: (row) =>
+        row.sourceAssetReceiptLineId ? 'من استلام' : row.sourceCountLineId ? 'من جرد' : '—',
+    },
+    {
+      id: 'acquisitionType',
+      accessorKey: 'acquisitionType',
+      header: 'نوع الاقتناء',
+      cell: (row) => labelFor(acquisitionTypeLabels, row.acquisitionType),
+    },
+    ...(isPurchase
+      ? [
+          {
+            id: 'purchaseCost',
+            header: 'تكلفة الشراء',
+            align: 'right' as const,
+            width: 140,
+            cell: (row: AssetRegistrationLineResponse) =>
+              row.purchaseCost != null ? (
+                <MoneyDisplay value={row.purchaseCost} currency={baseCurrencyCode} />
+              ) : (
+                '—'
+              ),
+          },
+          {
+            id: 'additionalCosts',
+            header: 'تكاليف إضافية',
+            align: 'right' as const,
+            width: 140,
+            cell: (row: AssetRegistrationLineResponse) => (
+              <MoneyDisplay value={row.additionalCosts} currency={baseCurrencyCode} />
+            ),
+          },
+        ]
+      : [
+          {
+            id: 'measurementAmount',
+            header: 'مبلغ التقييم',
+            align: 'right' as const,
+            width: 140,
+            cell: (row: AssetRegistrationLineResponse) =>
+              row.measurementAmount != null ? (
+                <MoneyDisplay value={row.measurementAmount} currency={baseCurrencyCode} />
+              ) : (
+                '—'
+              ),
+          },
+        ]),
+    {
+      id: 'acquisitionDate',
+      header: isPurchase ? 'تاريخ الاقتناء' : acquisitionDateLabel,
+      cell: (row) => (row.acquisitionDate ? formatDate(row.acquisitionDate) : '—'),
+    },
+    ...(isPurchase || showParty
+      ? [
+          {
+            id: 'sourceParty',
+            header: isPurchase ? 'المورد / الجهة' : partyLabel,
+            cell: (row: AssetRegistrationLineResponse) =>
+              row.sourcePartyId != null ? `#${row.sourcePartyId}` : '—',
+          },
+        ]
+      : []),
+    {
+      id: 'documentNumber',
+      header: documentLabel,
+      cell: (row) => row.documentNumber ?? '—',
+    },
+    ...(acquisitionType === 'Inherited' || acquisitionType === 'SelfConstructed'
+      ? [
+          {
+            id: 'availableForUseDate',
+            header: 'تاريخ الجاهزية للاستخدام',
+            cell: (row: AssetRegistrationLineResponse) =>
+              row.availableForUseDate ? formatDate(row.availableForUseDate) : '—',
+          },
+        ]
+      : []),
+    ...(isOpening
+      ? [
+          {
+            id: 'accumulatedDepreciation',
+            header: 'مجمع الإهلاك الافتتاحي',
+            align: 'right' as const,
+            cell: (row: AssetRegistrationLineResponse) =>
+              row.accumulatedDepreciation != null ? formatNumber(row.accumulatedDepreciation) : '—',
+          },
+          {
+            id: 'accumulatedImpairment',
+            header: 'مجمع الهبوط الافتتاحي',
+            align: 'right' as const,
+            cell: (row: AssetRegistrationLineResponse) =>
+              row.accumulatedImpairment != null ? formatNumber(row.accumulatedImpairment) : '—',
+          },
+        ]
+      : []),
+    {
+      id: 'residualValueBaseAmount',
+      header: 'القيمة المتبقية (بالعملة الأساسية)',
+      align: 'right' as const,
+      cell: (row) =>
+        row.residualValueBaseAmount != null ? (
+          <MoneyDisplay value={row.residualValueBaseAmount} currency={baseCurrencyCode} />
+        ) : (
+          '—'
+        ),
+    },
+    { id: 'notes', header: 'ملاحظات السطر', cell: (row) => row.notes ?? '—' },
+    {
+      id: 'recognizedCost',
+      header: 'التكلفة المعترف بها (بالعملة الأساسية)',
+      align: 'right' as const,
+      width: 190,
+      cell: (row) =>
+        row.recognizedCost != null ? (
+          <MoneyDisplay value={row.recognizedCost} currency={baseCurrencyCode} />
+        ) : (
+          '—'
+        ),
+    },
+    {
+      id: 'details',
+      header: 'التفاصيل',
+      align: 'center' as const,
+      width: 90,
+      cell: (row) => (
+        <Button variant="ghost" size="xs" onClick={() => setDetailLine(row)}>
+          عرض
+        </Button>
+      ),
+    },
+  ];
+
+  /** Inline entry row cells, keyed by column id (DEP-042). */
+  const entryCells: Record<string, ReactNode> = {
+    lineNumber: <span className="text-body-sm text-[var(--color-on-surface-variant)]">جديد</span>,
+    assetCode: (
+      <div className="flex flex-col gap-2">
+        {isDirect || isOpening ? (
+          <Combobox
+            ariaLabel="الأصل (مسودات)"
+            size="compact"
+            value={effectiveAssetId}
+            onChange={(value) => set('assetId', value)}
+            onQueryChange={setAssetQuery}
+            options={(assets?.items ?? []).map((asset) => ({
+              value: String(asset.id),
+              label: `${asset.code} — ${asset.name}`,
+            }))}
+            placeholder="اختر الأصل"
+            searchPlaceholder="ابحث بالكود أو الاسم"
+            emptyMessage="لا توجد أصول مسودة مطابقة"
+            loading={assetsLoading}
+            error={lineErrors.assetId ?? assetError}
+            required
+          />
+        ) : selectedReceiptId ? (
+          <ReceiptLineSelect
+            receiptId={Number(selectedReceiptId)}
+            value={selectedReceiptLineId}
+            onSelect={(value) => setSelectedReceiptLineId(value)}
+            error={lineErrors.sourceAssetReceiptLineId ?? sourceLineError}
+          />
+        ) : selectedCountId ? (
+          <CountLineSelect
+            countId={Number(selectedCountId)}
+            value={selectedCountLineId}
+            onSelect={(value, selected) => {
+              setSelectedCountLineId(value);
+              setSelectedCountLine(selected);
+            }}
+            error={lineErrors.sourceCountLineId ?? sourceLineError}
+          />
+        ) : (
+          <span className="text-body-sm text-[var(--color-on-surface-variant)]">اختر المصدر أولاً</span>
+        )}
+        {isCountSource && selectedCountLine && !selectedCountLine.assetId ? (
+          <>
+            <CellField label="مجموعة الأصول">
+              <Combobox
+                ariaLabel="مجموعة الأصول"
+                size="compact"
+                value={line.assetGroupId}
+                onChange={(value) => set('assetGroupId', value)}
+                options={(groups ?? []).map((group) => ({
+                  value: String(group.id),
+                  label: `${group.code} — ${group.name}`,
+                }))}
+                placeholder="اختر المجموعة"
+                searchPlaceholder="ابحث بالكود أو الاسم"
+                emptyMessage="لا توجد مجموعات أصول مطابقة"
+                error={lineErrors.assetGroupId ?? countGroupError}
+                required
+              />
+            </CellField>
+            <CellField label="الوصف (من الجرد)">
+              <Input aria-label="الوصف (من الجرد)" size="compact" value={selectedCountLine.unregisteredDescription ?? ''} disabled readOnly />
+            </CellField>
+            <CellField label="الرقم المرصود (من الجرد)">
+              <Input aria-label="الرقم المرصود (من الجرد)" size="compact" value={selectedCountLine.observedSerialNumber ?? ''} disabled readOnly />
+            </CellField>
+          </>
+        ) : null}
+      </div>
+    ),
+    source: isReceiptSource ? (
+      <Combobox
+        ariaLabel="إيصال الاستلام"
+        size="compact"
+        value={selectedReceiptId}
+        onChange={(next) => {
+          setSelectedReceiptId(next);
+          setSelectedReceiptLineId('');
+        }}
+        onQueryChange={setReceiptQuery}
+        options={(completedReceipts?.items ?? []).map((r) => ({
+          value: String(r.assetOperationId),
+          label: `${r.operationNumber} — ${formatDate(r.operationDate)}`,
+        }))}
+        placeholder="اختر الإيصال"
+        searchPlaceholder="ابحث برقم الإيصال"
+        emptyMessage="لا توجد إيصالات مكتملة مطابقة"
+        error={lineErrors.sourceAssetReceiptLineId}
+        required
+      />
+    ) : isCountSource ? (
+      <Combobox
+        ariaLabel="الجرد"
+        size="compact"
+        value={selectedCountId}
+        onChange={(next) => {
+          setSelectedCountId(next);
+          setSelectedCountLineId('');
+          setSelectedCountLine(null);
+        }}
+        onQueryChange={setCountQuery}
+        options={(completedCounts?.items ?? []).map((c) => ({
+          value: String(c.assetOperationId),
+          label: `${c.operationNumber} — ${formatDate(c.operationDate)}`,
+        }))}
+        placeholder="اختر الجرد"
+        searchPlaceholder="ابحث برقم الجرد"
+        emptyMessage="لا توجد جرود مكتملة مطابقة"
+        error={lineErrors.sourceCountLineId}
+        required
+      />
+    ) : (
+      <span className="text-body-sm text-[var(--color-on-surface-variant)]">
+        {labelFor(registrationSourceLabels, sourceType)}
+      </span>
+    ),
+    acquisitionType: (
+      <Select
+        aria-label="نوع الاقتناء"
+        className={compactSelectClass}
+        value={line.acquisitionType}
+        onChange={(event) => set('acquisitionType', event.target.value)}
+        options={optionsFor(acquisitionTypeLabels)}
+        error={lineErrors.acquisitionType}
+        required
+      />
+    ),
+    purchaseCost: purchaseFromHeader ? (
+      <Input
+        aria-label="تكلفة الشراء"
+        size="compact"
+        type="number"
+        step="0.01"
+        value={line.purchaseCost}
+        onChange={(event) => set('purchaseCost', event.target.value)}
+        onKeyDown={submitOnEnter}
+        error={lineErrors.purchaseCost ?? (touched ? amountError : undefined)}
+        required
+      />
+    ) : (
+      <span className="text-body-sm text-[var(--color-on-surface-variant)]">تُشتق من الاستلام</span>
+    ),
+    additionalCosts: (
+      <span className="text-body-sm text-[var(--color-on-surface-variant)]">تُشتق من العملية</span>
+    ),
+    measurementAmount: (
+      <Input
+        aria-label="مبلغ التقييم"
+        size="compact"
+        type="number"
+        step="0.01"
+        value={line.measurementAmount}
+        onChange={(event) => set('measurementAmount', event.target.value)}
+        onKeyDown={submitOnEnter}
+        error={lineErrors.measurementAmount ?? (touched ? amountError : undefined)}
+        required
+      />
+    ),
+    acquisitionDate: isPurchase ? (
+      <span className="text-body-sm text-[var(--color-on-surface-variant)]">
+        {derivedPurchase.date ? formatDate(derivedPurchase.date) : '—'}
+      </span>
+    ) : (
+      <Input
+        aria-label={acquisitionDateLabel}
+        size="compact"
+        type="date"
+        value={line.acquisitionDate}
+        onChange={(event) => set('acquisitionDate', event.target.value)}
+        error={lineErrors.acquisitionDate}
+      />
+    ),
+    sourceParty: isPurchase ? (
+      <span className="text-body-sm text-[var(--color-on-surface-variant)]">{derivedPurchase.party}</span>
+    ) : (
+      <Combobox
+        ariaLabel={partyLabel}
+        size="compact"
+        value={line.sourcePartyId}
+        onChange={(value) => set('sourcePartyId', value)}
+        onQueryChange={setPartyQuery}
+        options={(parties ?? []).map((party) => ({
+          value: String(party.id),
+          label: `${party.partyCode} — ${party.nameAr}`,
+        }))}
+        placeholder="بدون طرف"
+        searchPlaceholder="ابحث بالكود أو الاسم"
+        emptyMessage="لا يوجد طرف مطابق"
+        error={lineErrors.sourcePartyId}
+      />
+    ),
+    documentNumber: isPurchase ? (
+      <span className="text-body-sm text-[var(--color-on-surface-variant)]">{derivedPurchase.document}</span>
+    ) : (
+      <Input
+        aria-label={documentLabel}
+        size="compact"
+        value={line.documentNumber}
+        onChange={(event) => set('documentNumber', event.target.value)}
+        error={lineErrors.documentNumber}
+      />
+    ),
+    availableForUseDate: (
+      <Input
+        aria-label="تاريخ الجاهزية للاستخدام"
+        size="compact"
+        type="date"
+        value={line.availableForUseDate}
+        onChange={(event) => set('availableForUseDate', event.target.value)}
+        error={lineErrors.availableForUseDate}
+      />
+    ),
+    accumulatedDepreciation: (
+      <Input
+        aria-label="مجمع الإهلاك الافتتاحي"
+        size="compact"
+        type="number"
+        step="0.01"
+        value={line.accumulatedDepreciation}
+        onChange={(event) => set('accumulatedDepreciation', event.target.value)}
+        error={lineErrors.accumulatedDepreciation}
+      />
+    ),
+    accumulatedImpairment: (
+      <Input
+        aria-label="مجمع الهبوط الافتتاحي"
+        size="compact"
+        type="number"
+        step="0.01"
+        value={line.accumulatedImpairment}
+        onChange={(event) => set('accumulatedImpairment', event.target.value)}
+        error={lineErrors.accumulatedImpairment}
+      />
+    ),
+    residualValueBaseAmount: (
+      <Input
+        aria-label="القيمة المتبقية (بالعملة الأساسية)"
+        size="compact"
+        type="number"
+        step="0.01"
+        value={line.residualValueBaseAmount}
+        onChange={(event) => set('residualValueBaseAmount', event.target.value)}
+        error={lineErrors.residualValueBaseAmount}
+      />
+    ),
+    notes: (
+      <Input
+        aria-label="ملاحظات السطر"
+        size="compact"
+        value={line.notes}
+        onChange={(event) => set('notes', event.target.value)}
+        onKeyDown={submitOnEnter}
+        error={lineErrors.notes}
+      />
+    ),
+    recognizedCost: <span className="text-body-sm text-[var(--color-on-surface-variant)]">—</span>,
+    details: (
+      <Button type="button" variant="primary" size="xs" loading={addLine.isPending} onClick={() => void onAddLine()}>
+        إضافة السطر
+      </Button>
+    ),
+  };
+
+  const addLineRow = canCreate && registration?.status === 'Draft' ? (
+    <>
+      <tr className="border-t-2 border-t-[var(--color-primary)] bg-[color-mix(in_srgb,var(--color-primary-container)_8%,transparent)]">
+        {lineColumns.map((col) => (
+          <td key={col.id} className="px-3 py-2 align-top">
+            {entryCells[col.id ?? ''] ?? '—'}
+          </td>
+        ))}
+      </tr>
+      {presetNotice || (amountError && touched) || addLine.error || successMessage ? (
+        <tr>
+          <td colSpan={lineColumns.length} className="px-3 py-2">
+            <div className="flex flex-col gap-2">
+              {presetNotice ? <Alert variant="info">{presetNotice}</Alert> : null}
+              {amountError && touched ? <Alert variant="error" role="alert">{amountError}</Alert> : null}
+              {addLine.error ? <Alert variant="error" role="alert">{getQueryErrorMessage(addLine.error)}</Alert> : null}
+              {successMessage ? <Alert variant="success">{successMessage}</Alert> : null}
+            </div>
+          </td>
+        </tr>
+      ) : null}
+    </>
+  ) : undefined;
+
+  if (isLoading && !data) return <Page title="تفاصيل تسجيل الأصل" loading>{null}</Page>;
+  if (error || !data) {
+    return (
+      <Page title="تفاصيل تسجيل الأصل">
+        <p role="alert" className="text-body-md text-[var(--color-error)]">
+          {error ? getQueryErrorMessage(error) : 'لم يتم العثور على عملية التسجيل.'}
+        </p>
+      </Page>
+    );
+  }
+
+  const r = registration!;
 
   return (
     <OperationDetailShell
-      type="Registration"
-      assetOperationId={assetOperationId}
-      operationNumber={registration.operationNumber}
-      status={registration.status}
-      operationDate={formatDate(registration.operationDate)}
-      rowVersion={registration.rowVersion}
-      processingState={registration.processingState}
-      onChanged={() => refetch()}
-      disabledReason={editable ? undefined : 'لا يمكن تعديل المستند في حالته الحالية.'}
-      extraActions={
-        <div className="flex gap-2">
-          {editable && (
-            <Button variant="outline" size="sm" onClick={() => setEditHeaderOpen(true)}>
-              تعديل الرأس
-            </Button>
-          )}
-          {processingFollowUp && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => navigate(`/assets/operations/${assetOperationId}`)}
-            >
-              متابعة الترحيل
-            </Button>
-          )}
-        </div>
-      }
-      summaryFields={[
-        { label: 'المصدر', value: labelFor(registrationSourceLabels, registration.sourceType) },
-        { label: 'الحساب المقابل', value: registration.counterAccountName ?? '—' },
-        { label: 'رقم المستند', value: registration.documentNumber ?? '—' },
+      title={`تسجيل أصل #${assetOperationId}`}
+      operationNumber={r.operationNumber}
+      status={r.status}
+      source={labelFor(registrationSourceLabels, r.sourceType)}
+      operationDate={r.operationDate}
+      executedAt={r.executedAt}
+      cancelledAt={r.cancelledAt}
+      createdBy={r.createdBy}
+      onExecute={undefined}
+      onEditHeader={canCreate && r.status === 'Draft' ? () => setEditHeaderOpen(true) : undefined}
+      error={undefined}
+      tabs={[
         {
-          label: 'التكلفة المعترف بها',
-          value: (
-            <MoneyDisplay value={registration.totalRecognizedCost} currency={baseCurrencyCode} />
+          key: 'general',
+          label: 'عام',
+          content: (
+            <div className="flex flex-col gap-4">
+              <Card padding="none">
+                <CardHeader>
+                  <CardTitle>بيانات التسجيل</CardTitle>
+                </CardHeader>
+                <CardContent className="p-4">
+                  <div className="grid grid-cols-1 gap-4 text-body-sm sm:grid-cols-2 lg:grid-cols-4">
+                    <div><p className="text-[var(--color-on-surface-variant)]">رقم العملية</p><p>{r.operationNumber}</p></div>
+                    <div><p className="text-[var(--color-on-surface-variant)]">المصدر</p><p>{labelFor(registrationSourceLabels, r.sourceType)}</p></div>
+                    <div><p className="text-[var(--color-on-surface-variant)]">تاريخ العملية</p><p>{formatDate(r.operationDate)}</p></div>
+                    <div><p className="text-[var(--color-on-surface-variant)]">الحساب المقابل</p><p>{r.counterAccountId}</p></div>
+                    <div><p className="text-[var(--color-on-surface-variant)]">رقم المستند</p><p>{r.documentNumber ?? '—'}</p></div>
+                    <div><p className="text-[var(--color-on-surface-variant)]">الطرف / الجهة</p><p>{r.sourcePartyName ?? (r.sourcePartyId ? `#${r.sourcePartyId}` : '—')}</p></div>
+                    <div><p className="text-[var(--color-on-surface-variant)]">عدد السطور</p><p>{formatNumber(data.totalLineCount)}</p></div>
+                    <div className="sm:col-span-2"><p className="text-[var(--color-on-surface-variant)]">ملاحظات</p><p>{r.notes ?? '—'}</p></div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card padding="none">
+                <CardHeader>
+                  <CardTitle>السطور ({data.totalLineCount})</CardTitle>
+                </CardHeader>
+                <CardContent className="p-0">
+                  <DataGrid<AssetRegistrationLineResponse>
+                    data={data.lines}
+                    rowKey={(row) => row.id}
+                    loading={isLoading}
+                    emptyMessage="لا توجد سطور بعد"
+                    footerRow={addLineRow}
+                    pagination={{ pageIndex: linePage - 1, pageSize: linePageSize }}
+                    totalItems={data.totalLineCount}
+                    onPageChange={(pageIndex) => setLinePage(pageIndex + 1)}
+                    columns={lineColumns}
+                  />
+                </CardContent>
+              </Card>
+            </div>
           ),
         },
-        { label: 'تاريخ الاعتماد', value: registration.approvedAt ? formatDateTime(registration.approvedAt) : '—' },
-        { label: 'تاريخ التنفيذ', value: registration.executedAt ? formatDateTime(registration.executedAt) : '—' },
-        { label: 'ملاحظات', value: registration.notes ?? '—', span: 'full' },
+        {
+          key: 'audit',
+          label: 'سجل التدقيق',
+          content: (
+            <Card padding="none">
+              <CardContent className="p-4">
+                <div className="grid grid-cols-1 gap-4 text-body-sm sm:grid-cols-2">
+                  <div><p className="text-[var(--color-on-surface-variant)]">أنشئ بواسطة</p><p>{r.createdBy ?? '—'}</p></div>
+                  <div><p className="text-[var(--color-on-surface-variant)]">تاريخ الإنشاء</p><p>{r.createdAt ? formatDateTime(r.createdAt) : '—'}</p></div>
+                  <div><p className="text-[var(--color-on-surface-variant)]">آخر تعديل بواسطة</p><p>{r.lastModifiedBy ?? '—'}</p></div>
+                  <div><p className="text-[var(--color-on-surface-variant)]">تاريخ آخر تعديل</p><p>{r.lastModifiedAt ? formatDateTime(r.lastModifiedAt) : '—'}</p></div>
+                </div>
+              </CardContent>
+            </Card>
+          ),
+        },
       ]}
     >
-      <Card padding="none">
-        <CardHeader>
-          <CardTitle>السطور ({data.totalLineCount})</CardTitle>
-        </CardHeader>
-        <CardContent className="p-0">
-          <DataGrid<AssetRegistrationLineResponse>
-            data={data.lines}
-            rowKey={(row) => row.id}
-            loading={isLoading}
-            emptyMessage="لا توجد سطور بعد"
-            pagination={{ pageIndex: linePage - 1, pageSize: data.linePageSize }}
-            totalItems={data.totalLineCount}
-            onPageChange={(pageIndex) => setLinePage(pageIndex + 1)}
-            columns={[
-              {
-                id: 'lineNumber',
-                accessorKey: 'lineNumber',
-                header: 'رقم السطر',
-                width: 90,
-                align: 'center',
-              },
-              {
-                id: 'assetCode',
-                accessorKey: 'assetCode',
-                header: 'الأصل',
-                cell: (row) => row.assetCode ?? `#${row.assetId}`,
-              },
-              {
-                id: 'source',
-                header: 'المصدر',
-                width: 110,
-                cell: (row) =>
-                  row.sourceAssetReceiptLineId
-                    ? 'من استلام'
-                    : row.sourceCountLineId
-                      ? 'من جرد'
-                      : '—',
-              },
-              {
-                id: 'acquisitionType',
-                accessorKey: 'acquisitionType',
-                header: 'نوع الاقتناء',
-                cell: (row) => labelFor(acquisitionTypeLabels, row.acquisitionType),
-              },
-              {
-                id: 'currencyCode',
-                accessorKey: 'currencyCode',
-                header: 'العملة',
-                cell: (row) => row.currencyCode ?? '—',
-              },
-              {
-                id: 'purchaseCost',
-                header: 'تكلفة الشراء',
-                align: 'right',
-                width: 140,
-                cell: (row) =>
-                  row.purchaseCost != null ? (
-                    <MoneyDisplay value={row.purchaseCost} currency={row.currencyCode} />
-                  ) : (
-                    '—'
-                  ),
-              },
-              {
-                id: 'additionalCosts',
-                header: 'تكاليف إضافية',
-                align: 'right',
-                width: 140,
-                cell: (row) => (
-                  <MoneyDisplay value={row.additionalCosts} currency={row.currencyCode} />
-                ),
-              },
-              {
-                id: 'recognizedCost',
-                header: 'التكلفة المعترف بها',
-                align: 'right',
-                width: 160,
-                cell: (row) =>
-                  row.recognizedCost != null ? (
-                    <MoneyDisplay value={row.recognizedCost} currency={baseCurrencyCode} />
-                  ) : (
-                    '—'
-                  ),
-              },
-              {
-                id: 'exchangeRate',
-                header: 'سعر الصرف',
-                align: 'right',
-                width: 110,
-                cell: (row) =>
-                  row.exchangeRate != null ? formatNumber(row.exchangeRate, 6) : '—',
-              },
-            ]}
-          />
-        </CardContent>
-      </Card>
-
-      {editable ? (
-        <Card padding="md">
-          <CardHeader>
-            <CardTitle>إضافة سطر</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <form
-              onSubmit={onAddLine}
-              noValidate
-              className="flex flex-col gap-[var(--density-compact-section-spacing)]"
-            >
-              {/* ── بيانات المصدر ── */}
-              <div className="flex flex-col gap-[var(--density-compact-field-gap)]">
-                <h4 className="text-label-md text-[var(--color-on-surface)]">بيانات المصدر</h4>
-                {isDirect || isOpening ? (
-                  <div className="grid grid-cols-1 gap-[var(--density-compact-field-gap)] md:grid-cols-3">
-                    <Select
-                      label="الأصل (مسودات)"
-                      value={effectiveAssetId}
-                      onChange={(event) => setAssetId(event.target.value)}
-                      options={[
-                        { value: '', label: 'اختر الأصل' },
-                        ...(assets?.items ?? []).map((asset) => ({
-                          value: String(asset.id),
-                          label: `${asset.code} — ${asset.name}`,
-                        })),
-                      ]}
-                      error={assetError}
-                      required
-                    />
-                  </div>
-                ) : isReceiptSource ? (
-                  <div className="grid grid-cols-1 gap-[var(--density-compact-field-gap)] md:grid-cols-3">
-                    <Select
-                      label="إيصال الاستلام"
-                      value={selectedReceiptId}
-                      onChange={(event) => {
-                        setSelectedReceiptId(event.target.value);
-                        setSelectedReceiptLineId('');
-                      }}
-                      options={[
-                        { value: '', label: 'اختر الإيصال' },
-                        ...(completedReceipts?.items ?? []).map((r) => ({
-                          value: String(r.assetOperationId),
-                          label: `${r.operationNumber}`,
-                        })),
-                      ]}
-                      required
-                    />
-                    {selectedReceiptId ? (
-                      <ReceiptLineSelect
-                        receiptId={Number(selectedReceiptId)}
-                        value={selectedReceiptLineId}
-                        onSelect={(value) => setSelectedReceiptLineId(value)}
-                        error={sourceLineError}
-                      />
-                    ) : null}
-                  </div>
-                ) : isCountSource ? (
-                  <div className="grid grid-cols-1 gap-[var(--density-compact-field-gap)] md:grid-cols-3">
-                    <Select
-                      label="الجرد"
-                      value={selectedCountId}
-                      onChange={(event) => {
-                        setSelectedCountId(event.target.value);
-                        setSelectedCountLineId('');
-                        setSelectedCountLine(null);
-                      }}
-                      options={[
-                        { value: '', label: 'اختر الجرد' },
-                        ...(completedCounts?.items ?? []).map((c) => ({
-                          value: String(c.assetOperationId),
-                          label: `${c.operationNumber}`,
-                        })),
-                      ]}
-                      required
-                    />
-                    {selectedCountId ? (
-                      <CountLineSelect
-                        countId={Number(selectedCountId)}
-                        value={selectedCountLineId}
-                        onSelect={(value, selected) => {
-                          setSelectedCountLineId(value);
-                          setSelectedCountLine(selected);
-                        }}
-                        error={sourceLineError}
-                      />
-                    ) : null}
-                  </div>
-                ) : null}
-
-                {presetNotice ? <Alert variant="info">{presetNotice}</Alert> : null}
-
-                {isCountSource && selectedCountLine && !selectedCountLine.assetId ? (
-                  <>
-                    <Alert variant="info">
-                      ستُنشأ بطاقة أصل جديدة (مسودة) لهذا الموجود غير المسجَّل من بيانات الجرد،
-                      ويجب تحديد مجموعة الأصول.
-                    </Alert>
-                    <div className="grid grid-cols-1 gap-[var(--density-compact-field-gap)] md:grid-cols-3">
-                      <Select
-                        label="مجموعة الأصول"
-                        value={line.assetGroupId}
-                        onChange={(event) => set('assetGroupId', event.target.value)}
-                        options={[
-                          { value: '', label: 'اختر المجموعة' },
-                          ...(groups ?? []).map((group) => ({
-                            value: String(group.id),
-                            label: `${group.code} — ${group.name}`,
-                          })),
-                        ]}
-                        error={countGroupError}
-                        required
-                      />
-                      <Input
-                        label="الوصف (من الجرد)"
-                        value={selectedCountLine.unregisteredDescription ?? ''}
-                        disabled
-                        readOnly
-                      />
-                      <Input
-                        label="الرقم المرصود (من الجرد)"
-                        value={selectedCountLine.observedSerialNumber ?? ''}
-                        disabled
-                        readOnly
-                      />
-                    </div>
-                  </>
-                ) : null}
-              </div>
-
-              {/* ── بيانات الاقتناء ── */}
-              <div className="flex flex-col gap-[var(--density-compact-field-gap)]">
-                <h4 className="text-label-md text-[var(--color-on-surface)]">بيانات الاقتناء</h4>
-                <div className="grid grid-cols-1 gap-[var(--density-compact-field-gap)] md:grid-cols-3">
-                  <Select
-                    label="نوع الاقتناء"
-                    value={line.acquisitionType}
-                    onChange={(event) => set('acquisitionType', event.target.value)}
-                    options={optionsFor(acquisitionTypeLabels)}
-                    required
-                  />
-                  <DatePicker
-                    label="تاريخ الاقتناء"
-                    value={line.acquisitionDate}
-                    onChange={(value) => set('acquisitionDate', value)}
-                  />
-                  <Select
-                    label="المورد"
-                    value={line.sourcePartyId}
-                    onChange={(event) => set('sourcePartyId', event.target.value)}
-                    options={[
-                      { value: '', label: 'بدون مورد' },
-                      ...(parties ?? []).map((party) => ({
-                        value: String(party.id),
-                        label: `${party.partyCode} — ${party.nameAr}`,
-                      })),
-                    ]}
-                  />
-                  <Input
-                    label="رقم المستند"
-                    value={line.documentNumber}
-                    onChange={(event) => set('documentNumber', event.target.value)}
-                  />
-                  <Select
-                    label="العملة"
-                    value={line.currencyId}
-                    onChange={(event) => set('currencyId', event.target.value)}
-                    options={[
-                      { value: '', label: 'اختر العملة' },
-                      ...(currencies ?? []).map((currency) => ({
-                        value: String(currency.id),
-                        label: `${currency.code} — ${currency.name}`,
-                      })),
-                    ]}
-                    error={currencyError}
-                    required
-                  />
-                </div>
-              </div>
-
-              {/* ── مسارا القيمة متقابلان: يظهر حقل المسار المختار فقط ── */}
-              <Tabs
-                value={costMode}
-                onChange={onCostModeChange}
-                tabs={[
-                  {
-                    key: 'cost',
-                    label: 'مسار التكلفة',
-                    content: (
-                      <div className="grid grid-cols-1 gap-[var(--density-compact-field-gap)] md:grid-cols-3">
-                        <Input
-                          label="تكلفة الشراء"
-                          type="number"
-                          step="0.01"
-                          value={line.purchaseCost}
-                          onChange={(event) => set('purchaseCost', event.target.value)}
-                        />
-                        <Input
-                          label="تكاليف إضافية"
-                          type="number"
-                          step="0.01"
-                          value={line.additionalCosts}
-                          onChange={(event) => set('additionalCosts', event.target.value)}
-                        />
-                      </div>
-                    ),
-                  },
-                  {
-                    key: 'measurement',
-                    label: 'مسار القياس',
-                    content: (
-                      <div className="grid grid-cols-1 gap-[var(--density-compact-field-gap)] md:grid-cols-3">
-                        <Input
-                          label="مبلغ القياس"
-                          type="number"
-                          step="0.01"
-                          value={line.measurementAmount}
-                          onChange={(event) => set('measurementAmount', event.target.value)}
-                        />
-                      </div>
-                    ),
-                  },
-                ]}
-              />
-
-              {/* ── سعر الصرف ── */}
-              <div className="flex flex-col gap-[var(--density-compact-field-gap)]">
-                <h4 className="text-label-md text-[var(--color-on-surface)]">سعر الصرف</h4>
-                <div className="grid grid-cols-1 gap-[var(--density-compact-field-gap)] md:grid-cols-3">
-                  <Input
-                    label="سعر الصرف"
-                    type="number"
-                    step="0.000001"
-                    value={line.exchangeRate}
-                    onChange={(event) => set('exchangeRate', event.target.value)}
-                  />
-                  <DatePicker
-                    label="تاريخ سعر الصرف"
-                    value={line.exchangeRateDate}
-                    onChange={(value) => set('exchangeRateDate', value)}
-                  />
-                </div>
-              </div>
-
-              {/* ── بيانات إضافية ── */}
-              <div className="flex flex-col gap-[var(--density-compact-field-gap)]">
-                <h4 className="text-label-md text-[var(--color-on-surface)]">بيانات إضافية</h4>
-                <div className="grid grid-cols-1 gap-[var(--density-compact-field-gap)] md:grid-cols-3">
-                  {isOpening ? (
-                    <>
-                      <Input
-                        label="مجمع الإهلاك الافتتاحي"
-                        type="number"
-                        step="0.01"
-                        value={line.accumulatedDepreciation}
-                        onChange={(event) => set('accumulatedDepreciation', event.target.value)}
-                      />
-                      <Input
-                        label="مجمع الهبوط الافتتاحي"
-                        type="number"
-                        step="0.01"
-                        value={line.accumulatedImpairment}
-                        onChange={(event) => set('accumulatedImpairment', event.target.value)}
-                      />
-                    </>
-                  ) : null}
-                  <Input
-                    label="القيمة المتبقية"
-                    type="number"
-                    step="0.01"
-                    value={line.residualValueBaseAmount}
-                    onChange={(event) => set('residualValueBaseAmount', event.target.value)}
-                  />
-                  <DatePicker
-                    label="تاريخ الجاهزية للاستخدام"
-                    value={line.availableForUseDate}
-                    onChange={(value) => set('availableForUseDate', value)}
-                  />
-                  <Input
-                    label="ملاحظات"
-                    value={line.notes}
-                    onChange={(event) => set('notes', event.target.value)}
-                  />
-                </div>
-              </div>
-              {costPathError && touched ? (
-                <Alert variant="error" role="alert">
-                  {costPathError}
-                </Alert>
-              ) : null}
-              {addLine.error ? (
-                <p role="alert" className="text-body-sm text-[var(--color-error)]">
-                  {getQueryErrorMessage(addLine.error)}
-                </p>
-              ) : null}
-              <div className="flex justify-end">
-                <Button type="submit" variant="primary" size="sm" loading={addLine.isPending}>
-                  إضافة السطر
-                </Button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-      ) : null}
+      {detailLine && (
+        <LineDetailDialog
+          line={detailLine}
+          baseCurrencyCode={baseCurrencyCode}
+          onClose={() => setDetailLine(null)}
+        />
+      )}
 
       {editHeaderOpen && (
         <HeaderEditDialog
           assetOperationId={assetOperationId}
-          operationDate={registration.operationDate}
-          sourceType={registration.sourceType}
-          counterAccountId={registration.counterAccountId}
-          documentNumber={registration.documentNumber}
-          notes={registration.notes}
-          rowVersion={registration.rowVersion}
+          operationDate={r.operationDate}
+          sourceType={r.sourceType}
+          counterAccountId={r.counterAccountId}
+          documentNumber={r.documentNumber}
+          notes={r.notes}
+          rowVersion={r.rowVersion}
           lineCount={data.totalLineCount}
           onClose={() => setEditHeaderOpen(false)}
           onSaved={() => refetch()}
@@ -938,3 +1110,4 @@ export function RegistrationDetailPage() {
     </OperationDetailShell>
   );
 }
+

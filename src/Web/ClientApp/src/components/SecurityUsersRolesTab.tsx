@@ -102,7 +102,7 @@ export function RolesTab({ userId }: RolesTabProps) {
       width: 100,
       render: (_p: EffectivePermissionDto) => (
         <Badge variant="primary">
-          موروث
+          إفتتاحي
         </Badge>
       ),
     },
@@ -196,11 +196,11 @@ export function RolesTab({ userId }: RolesTabProps) {
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <h3 className="text-sm font-medium mb-2 text-[var(--color-on-surface)]">الصلاحيات الموروثة من الدور</h3>
+          <h3 className="text-sm font-medium mb-2 text-[var(--color-on-surface)]">الصلاحيات الإفتتاحية من الدور</h3>
           <DataGrid
             columns={inheritedColumns}
             data={inheritedPermissions}
-            emptyMessage="لا توجد صلاحيات موروثة"
+            emptyMessage="لا توجد صلاحيات إفتتاحية"
             rowKey={(p) => p.permissionId}
           />
         </div>

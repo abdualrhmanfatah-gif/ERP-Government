@@ -259,7 +259,7 @@ Base: `BaseEntity` (`int` id, **no audit columns** per design §2).
 | `CurrencyId` | `int` | no | FK → `Currencies`, Restrict — document currency |
 | `PurchaseCost` | `decimal(23,2)` | yes | in document currency |
 | `AdditionalCosts` | `decimal(23,2)` | no | in document currency, default `0` |
-| `MeasurementAmount` | `decimal(23,2)` | yes | alternative measurement path |
+| `MeasurementAmount` | `decimal(23,2)` | yes | «مبلغ التقييم»: initial-recognition amount of an asset acquired without a purchase price (grant, transfer, inherited/opening, self-constructed), from an approved document, valuation or construction cost (DEP-041) |
 | `ExchangeRate` | `decimal(23,10)` | yes | fixed at financial approval |
 | `ExchangeRateDate` | `DateOnly` | yes | travels with the rate |
 | `BaseCurrencyId` | `int` | no | FK → `Currencies`, Restrict |
@@ -280,7 +280,7 @@ Base: `BaseEntity` (`int` id, **no audit columns** per design §2).
 - **At most one effective registration per unregistered-found count line**, enforced under concurrency (FR-039c). The constraint is per source line, not per count: one count may yield several settlement operations for different lines.
 - A registration may cite a count line only after that count reaches `Completed` **and** its review is documented; the check runs at link time **and** at execution, and an invalid, reversed, or cancelled source is rejected (FR-039d).
 - The completed count and its lines are immutable; later corrections are separate documents (FR-039e).
-- Either the cost path (`PurchaseCost + AdditionalCosts`) or the measurement path (`MeasurementAmount`) — never silently mixed (FR-041).
+- `AcquisitionType` selects the path (DEP-042): `Purchase` takes the cost path derived on the server from the receipt/purchase order (or from the registration header plus one exception amount field when no receipt exists); every other type takes the valuation path (`MeasurementAmount` = مبلغ التقييم) entered by the user. Never silently mixed (FR-041). The valuation path is **not** a revaluation measurement basis (`AssetRevaluationMeasurementBasis`): it is the amount at first recognition of a non-purchase acquisition (DEP-041).
 - An inventory source's cost comes from that transaction's historical cost facts, never the item's current average cost (FR-042).
 - Opening registrations use the base currency and may carry historical accumulators, including a fully depreciated asset (FR-043).
 - Linking an existing entry must not create a second recognition (FR-050).
@@ -674,7 +674,7 @@ Both are use cases, not states.
 | From | To | Guard | Requirement |
 | --- | --- | --- | --- |
 | Draft | Submitted | submit permission; has lines if the type needs them | FR-013 |
-| Submitted | Approved | approve permission; **not** the preparer/modifier of the current review cycle | FR-013, FR-113 |
+| Submitted | Approved | approve permission only (DEP-039 removed separation of duties) | FR-013 |
 | Submitted | Draft | authorised reviewer; mandatory reason; guarded against a concurrent approval | FR-013a |
 | Approved | Completed | execute permission; source re-verified; all lines processed; **required ledger effect confirmed**; **not cancelled** — re-read under the token in the same transaction as the entry | FR-013, FR-014a, FR-013d |
 | Draft/Submitted → Cancelled | Cancelled | cancel permission; mandatory reason | FR-013, FR-014 |

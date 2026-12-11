@@ -1,6 +1,8 @@
 using ERP_Government.Application.Assets.Impairments.Commands.AddImpairmentLine;
 using ERP_Government.Application.Assets.Revaluations.Commands.AddRevaluationLine;
 using ERP_Government.Application.Assets.Registrations.Common;
+using ERP_Government.Domain.Assets.Entities;
+using ERP_Government.Domain.Assets.Enums;
 using FluentValidation;
 using NUnit.Framework;
 using Shouldly;
@@ -85,6 +87,55 @@ public class RegistrationAmountRulesTests
             accumulatedDepreciation: 300m, accumulatedImpairment: 200m);
 
         result.Succeeded.ShouldBeTrue();
+    }
+
+    // DEP-042: the acquisition type selects the path; no user path selector.
+    [Test]
+    public void Purchase_refuses_the_valuation_amount() =>
+        AssertAcquisitionPathFails(AssetAcquisitionType.Purchase, 100m, 0m, 10m,
+            nameof(AssetRegistrationLine.MeasurementAmount));
+
+    [Test]
+    public void Non_purchase_refuses_cost_fields() =>
+        AssertAcquisitionPathFails(AssetAcquisitionType.Grant, 100m, 0m, 10m,
+            nameof(AssetRegistrationLine.PurchaseCost));
+
+    [Test]
+    public void Non_purchase_requires_the_valuation_amount() =>
+        AssertAcquisitionPathFails(AssetAcquisitionType.Transfer, null, 0m, null,
+            nameof(AssetRegistrationLine.MeasurementAmount));
+
+    [Test]
+    public void Non_purchase_accepts_only_the_valuation_amount()
+    {
+        var result = RegistrationRules.AcquisitionPath(
+            AssetAcquisitionType.SelfConstructed, null, 0m, 10m);
+
+        result.Succeeded.ShouldBeTrue();
+    }
+
+    [Test]
+    public void Purchase_accepts_only_the_cost_path()
+    {
+        var result = RegistrationRules.AcquisitionPath(
+            AssetAcquisitionType.Purchase, 100m, 5m, null);
+
+        result.Succeeded.ShouldBeTrue();
+    }
+
+    private static void AssertAcquisitionPathFails(
+        AssetAcquisitionType acquisitionType,
+        decimal? purchaseCost,
+        decimal additionalCosts,
+        decimal? measurementAmount,
+        string target)
+    {
+        var result = RegistrationRules.AcquisitionPath(
+            acquisitionType, purchaseCost, additionalCosts, measurementAmount);
+
+        result.Succeeded.ShouldBeFalse();
+        result.Code.ShouldBe("Assets.RegistrationCostPathConflict");
+        result.Target.ShouldBe(target);
     }
 }
 

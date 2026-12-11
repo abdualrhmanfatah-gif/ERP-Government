@@ -92,9 +92,9 @@ description: "Task list for Asset Operations API, Contracts, and User Interface"
 
 ## Phase 4: User Story 2 — Review a submitted operation and decide (Priority: P1)
 
-**Goal**: One shared review queue lists submitted operations across types; reviewers approve or return with a recorded reason, with server-enforced separation of duties.
+**Goal**: One shared review queue lists submitted operations across types; reviewers approve or return with a recorded reason (DEP-039 removed separation of duties).
 
-**Independent Test**: Submit two operations of different types, open the shared queue, approve one and return the other with a reason; the queue shows only permitted types, the decision metadata and reason appear in history, and the creator cannot approve.
+**Independent Test**: Submit two operations of different types, open the shared queue, approve one and return the other with a reason; the queue shows only permitted types, the decision metadata and reason appear in history, and a permitted user can approve.
 
 ### Tests for User Story 2
 

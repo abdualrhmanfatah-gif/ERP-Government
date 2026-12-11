@@ -63,13 +63,8 @@ public class GetRegistrationByIdQueryHandler(
             .Take(request.LinePageSize)
             .ToListAsync(cancellationToken);
 
-        // Every line names an asset and a document currency, so both labels come back
-        // in two round trips regardless of how large the page is.
+        // Every line names an asset; its code comes back in one round trip.
         var assetIds = lines.Select(l => l.AssetId).Distinct().ToList();
-        var currencyIds = lines
-            .Select(l => l.CurrencyId)
-            .Distinct()
-            .ToList();
 
         var assetCodes = assetIds.Count == 0
             ? []
@@ -77,16 +72,8 @@ public class GetRegistrationByIdQueryHandler(
                 .Where(a => assetIds.Contains(a.Id))
                 .ToDictionaryAsync(a => a.Id, a => a.Code, cancellationToken);
 
-        var currencyCodes = currencyIds.Count == 0
-            ? []
-            : await context.Currencies
-                .Where(c => currencyIds.Contains(c.Id))
-                .ToDictionaryAsync(c => c.Id, c => c.Code, cancellationToken);
-
         var lineResponses = lines
-            .Select(l => l.ToResponse(
-                assetCodes.GetValueOrDefault(l.AssetId),
-                currencyCodes.GetValueOrDefault(l.CurrencyId)))
+            .Select(l => l.ToResponse(assetCodes.GetValueOrDefault(l.AssetId)))
             .ToList();
 
         var detail = new AssetRegistrationDetailResponse(

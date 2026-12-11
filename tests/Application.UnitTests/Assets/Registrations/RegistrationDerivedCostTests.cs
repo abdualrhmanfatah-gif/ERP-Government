@@ -44,12 +44,9 @@ public class RegistrationDerivedCostTests
                 RegistrationFixture.OperationDate,
                 SourcePartyId: null,
                 DocumentNumber: null,
-                CurrencyId: _world.BaseCurrencyId,
                 PurchaseCost: null,
                 AdditionalCosts: 0m,
                 MeasurementAmount: null,
-                ExchangeRate: null,
-                ExchangeRateDate: null,
                 AccumulatedDepreciation: 0m,
                 AccumulatedImpairment: 0m,
                 ResidualValueBaseAmount: null,
@@ -65,7 +62,7 @@ public class RegistrationDerivedCostTests
     }
 
     [Test]
-    public async Task AnExplicitRegistrationCostPath_KeepsTheUserCostWhenProvided()
+    public async Task APurchaseLine_IgnoresTheCallerCostAndUsesTheReceiptCost()
     {
         var receiptLineId = await _world.SeedReceiptLineAsync();
         var operationId = await _world.CreateAsync(AssetRegistrationSource.Receipt);
@@ -81,12 +78,9 @@ public class RegistrationDerivedCostTests
                 RegistrationFixture.OperationDate,
                 SourcePartyId: null,
                 DocumentNumber: null,
-                CurrencyId: _world.BaseCurrencyId,
                 PurchaseCost: 500m,
                 AdditionalCosts: 0m,
                 MeasurementAmount: null,
-                ExchangeRate: null,
-                ExchangeRateDate: null,
                 AccumulatedDepreciation: 0m,
                 AccumulatedImpairment: 0m,
                 ResidualValueBaseAmount: null,
@@ -97,6 +91,21 @@ public class RegistrationDerivedCostTests
         add.Succeeded.ShouldBeTrue(add.Message);
         var line = await _world.Context.AssetRegistrationLines
             .AsNoTracking().SingleAsync(l => l.Id == add.Value);
-        line.PurchaseCost.ShouldBe(500m);
+        // DEP-042: the receipt operation owns purchase facts, not the caller.
+        line.PurchaseCost.ShouldBe(10m);
+    }
+
+    [Test]
+    public async Task APurchaseLine_WithoutReceipt_DerivesDocumentFactsFromTheHeader()
+    {
+        var operationId = await _world.CreateAsync();
+        var lineId = await _world.AddLineAsync(operationId, assetId: _world.Asset.Id);
+
+        var line = await _world.Context.AssetRegistrationLines
+            .AsNoTracking().SingleAsync(l => l.Id == lineId);
+        // DEP-042: no receipt exists, so the registration header supplies these.
+        line.AcquisitionDate.ShouldBe(RegistrationFixture.OperationDate);
+        line.DocumentNumber.ShouldBe("DOC-1");
+        line.SourcePartyId.ShouldBeNull();
     }
 }

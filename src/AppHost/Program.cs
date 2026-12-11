@@ -6,6 +6,8 @@ var sqlPassword = builder.AddParameter("sql-password", secret: true);
 
 var databaseServer = builder
     .AddSqlServer(Services.DatabaseServer, password: sqlPassword, port: 1433)
+    .WithDataVolume()
+    .WithLifetime(ContainerLifetime.Persistent)
     .AddDatabase(Services.Database, "ERP_GovernmentDb");
 
 var web = builder.AddProject<Projects.Web>(Services.WebApi)

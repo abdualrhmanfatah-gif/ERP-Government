@@ -83,7 +83,7 @@ On `/security/users/{id}` single screen:
 2. Inherited read-only grid lists role permissions with a revoke button per row (revoke disabled if already revoked).
 3. Revoke inherited P2 with Reason → P2 leaves effective; override row appears (IsGranted=false, Reason, IsActive=true).
 4. Grant extra P3 with Reason → P3 joins effective.
-5. Attempt revoke of non-inherited P4 → 400 "الصلاحية ليست موروثة". Attempt grant of already-inherited P1 → 400 "الصلاحية موروثة بالفعل".
+5. Attempt revoke of non-inherited P4 → 400 "الصلاحية ليست إفتتاحية". Attempt grant of already-inherited P1 → 400 "الصلاحية إفتتاحية بالفعل".
 6. Remove an override → soft-delete (IsActive=false), inherited permission restores.
 7. Change role via Select → save → inherited grid refreshes to new role's permissions.
 8. Old endpoints GET/POST/DELETE `/api/Users/{id}/roles` → **404**; new `PUT /api/Users/{id}/role` works for authorized.

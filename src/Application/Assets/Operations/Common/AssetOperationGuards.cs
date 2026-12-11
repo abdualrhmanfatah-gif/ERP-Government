@@ -7,7 +7,7 @@ using ERP_Government.Domain.Assets.Enums;
 namespace ERP_Government.Application.Assets.Operations.Common;
 
 /// <summary>
-/// Shared guards for every lifecycle transition (FR-013, FR-013a, FR-113).
+/// Shared guards for every lifecycle transition (FR-013, FR-013a).
 /// </summary>
 public static class AssetOperationConcurrency
 {
@@ -73,24 +73,6 @@ public static class AssetOperationAuthorization
             return Result.Failure(
                 ErrorCodes.Request.Forbidden, ErrorCategory.Authorization,
                 "ليس لديك صلاحية لتنفيذ هذا الإجراء على هذا النوع من العمليات");
-
-        return Result.Success();
-    }
-
-    /// <summary>
-    /// FR-113: the approver must be neither the preparer nor a modifier of the
-    /// current review cycle.
-    /// </summary>
-    public static Result EnsureNotPreparer(int currentUserId, AssetOperation operation)
-    {
-        if (operation.CreatedBy is string createdBy
-            && int.TryParse(createdBy, out var creatorId)
-            && creatorId == currentUserId)
-        {
-            return Result.Failure(
-                ErrorCodes.Request.Forbidden, ErrorCategory.Authorization,
-                "لا يمكن للمستند الذي أعدّه المستخدم اعتماده بنفسه");
-        }
 
         return Result.Success();
     }

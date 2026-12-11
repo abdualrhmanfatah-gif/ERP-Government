@@ -52,20 +52,10 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    // Run database initialization in background so the app starts immediately.
-    // Background services retry on failure, so a brief DB unavailability is safe.
-    _ = Task.Run(async () =>
-    {
-        try
-        {
-            await app.InitialiseDatabaseAsync();
-        }
-        catch (Exception ex)
-        {
-            var logger = app.Services.GetRequiredService<ILogger<Program>>();
-            logger.LogError(ex, "Database initialization failed");
-        }
-    });
+    // Finish migration + seeding before hosted services or HTTP traffic can
+    // query the schema. With a persistent SQL container this is heavy only on
+    // the first run; SeedAsync skips the full seed once users already exist.
+    await app.InitialiseDatabaseAsync();
 }
 else
 {

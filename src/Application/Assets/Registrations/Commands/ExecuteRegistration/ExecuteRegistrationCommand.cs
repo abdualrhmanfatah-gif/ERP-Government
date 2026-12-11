@@ -131,6 +131,11 @@ public class ExecuteRegistrationCommandHandler(
             if (!openingFailure.Succeeded)
                 return openingFailure;
 
+            var acquisitionPathFailure = RegistrationRules.AcquisitionPath(
+                line.AcquisitionType, line.PurchaseCost, line.AdditionalCosts, line.MeasurementAmount);
+            if (!acquisitionPathFailure.Succeeded)
+                return acquisitionPathFailure;
+
             var pathFailure = RegistrationRules.CostPath(
                 line.PurchaseCost, line.AdditionalCosts, line.MeasurementAmount);
             if (!pathFailure.Succeeded)

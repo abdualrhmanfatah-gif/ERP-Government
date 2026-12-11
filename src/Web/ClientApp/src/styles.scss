@@ -137,6 +137,11 @@ dialog {
     backdrop-filter: blur(4px);
   }
 
+  // Author-level `display: flex` (Dialog.tsx) overrides the UA rule that hides closed dialogs.
+  &:not([open]) {
+    display: none;
+  }
+
   &[open] {
     position: fixed;
     inset: 0;

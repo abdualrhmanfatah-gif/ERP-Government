@@ -444,8 +444,12 @@ description, serialNumber?, notes? }`.
 `CreateRegistrationRequest`: `{ operationDate, sourceType, accountingMode,
 counterAccountId?, documentNumber?, notes? }`.
 `AddRegistrationLineRequest`: the fields of `AddRegistrationLineCommand` (asset, source,
-group, acquisition type/date, party, document number, currency, costs, measurement,
-exchange rate/date, opening accumulators, residual value, available-for-use date, notes).
+group, acquisition type/date, party, document number, costs, `MeasurementAmount`
+(«مبلغ التقييم», DEP-041), opening accumulators, residual value, available-for-use date,
+notes). DEP-042: `AcquisitionType` selects the path; for `Purchase` the server derives
+the purchase facts from the receipt/purchase order (or the registration header plus one
+exception amount field) and ignores caller values for them. DEP-040: no currency or
+exchange-rate fields — the server resolves the active base currency.
 `AllocateEntryLineRequest`: `{ journalEntryLineId, allocationRole, allocatedBaseAmount }`.
 
 ### 3.4 Transfers — `/api/AssetTransfers`
