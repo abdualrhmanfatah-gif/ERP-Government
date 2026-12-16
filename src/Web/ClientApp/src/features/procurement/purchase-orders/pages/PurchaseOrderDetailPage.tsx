@@ -7,6 +7,7 @@ import {
   useIssuePurchaseOrder,
   useCancelPurchaseOrder,
   useClosePurchaseOrder,
+  useCreatePurchaseOrderAccrual,
 } from '../hooks/usePurchaseOrders';
 import {
   purchaseOrderStatusLabels,
@@ -14,12 +15,13 @@ import {
   type PurchaseOrderStatus,
 } from '../shared/types';
 import { useItems, useUnits, useSuppliers, useWarehouses, useLocations, useCurrencies } from '../../shared/catalog-hooks';
+import { useAccountsList } from '@/features/accounting/hooks/useAccountsList';
 import { Page, Button, Card, Dialog, Textarea, EmptyState, StatusBadge, Badge, MoneyDisplay } from '@/components/ui';
 import { StatusLogPanel } from '@/components/DocumentsStatusLogPanel';
 import { AttachmentsPanel } from '@/components/DocumentsAttachmentsPanel';
 import { ProcurementPurchaseOrdersForm } from '@/components/ProcurementPurchaseOrdersForm';
 import type { CreatePurchaseOrderFormData } from '../shared/schemas';
-import { Pencil, Send, CheckCircle, Zap, Lock, Ban, FileText, PackageCheck } from 'lucide-react';
+import { Pencil, Send, CheckCircle, Zap, Lock, Ban, FileText, PackageCheck, BookOpen } from 'lucide-react';
 import { getQueryErrorMessage } from '@/shared/api/query-error';
 import { notify } from '@/features/notifications/notify';
 import { usePermission } from '@/shared/hooks/usePermission';
@@ -36,8 +38,14 @@ export default function PurchaseOrderDetailPage() {
   const issueMutation = useIssuePurchaseOrder();
   const cancelMutation = useCancelPurchaseOrder();
   const closeMutation = useClosePurchaseOrder();
+  const createAccrualMutation = useCreatePurchaseOrderAccrual();
 
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [accrualOpen, setAccrualOpen] = useState(false);
+  const [accrualExpenseAccountId, setAccrualExpenseAccountId] = useState(0);
+  const [accrualLiabilityAccountId, setAccrualLiabilityAccountId] = useState(0);
+  const [accrualAmount, setAccrualAmount] = useState(0);
+  const [accrualNarration, setAccrualNarration] = useState('');
   const [cancelReason, setCancelReason] = useState('');
   const [closeOpen, setCloseOpen] = useState(false);
   const [closeReason, setCloseReason] = useState('');
@@ -48,9 +56,11 @@ export default function PurchaseOrderDetailPage() {
   const { data: warehouses = [] } = useWarehouses();
   const { data: locations = [] } = useLocations();
   const { data: currencies = [] } = useCurrencies();
+  const { data: accounts = [] } = useAccountsList({ isActive: true, isPostable: true });
 
   const { hasPermission: canCreateInvoice } = usePermission(PROCUREMENT_PERMISSIONS.SupplierInvoices.Create);
   const { hasPermission: canCreateGoodsReceipt } = usePermission(PROCUREMENT_PERMISSIONS.GoodsReceipts.Create);
+  const { hasPermission: canCreateAccrualPermission } = usePermission(PROCUREMENT_PERMISSIONS.PurchaseOrders.CreateAccrual);
 
   if (isLoading) {
     return <Page title="" loading>{null}</Page>;
@@ -84,8 +94,9 @@ export default function PurchaseOrderDetailPage() {
   const canIssue = status === 'Approved';
   const canClose = status === 'PartiallyReceived' || status === 'Received';
   const canCancel = status !== 'Cancelled' && status !== 'Closed';
-  const canCreateSupplierInvoice = canCreateInvoice && (status === 'Issued' || status === 'PartiallyReceived');
+  const canCreateSupplierInvoice = canCreateInvoice && (status === 'Issued' || status === 'PartiallyReceived' || status === 'Received');
   const canCreateGrn = canCreateGoodsReceipt && (status === 'Issued' || status === 'PartiallyReceived');
+  const canCreateAccrual = canCreateAccrualPermission && (status === 'Approved' || status === 'Issued') && !detail.accrualJournalEntryId;
 
   function handleSubmit() {
     submitMutation.mutate(numericId, {
@@ -103,6 +114,38 @@ export default function PurchaseOrderDetailPage() {
     issueMutation.mutate(numericId, {
       onSuccess: () => { notify({ type: 'success', title: 'تم إصدار أمر الشراء' }); refetch(); },
     });
+  }
+
+  async function handleCreateAccrual() {
+    if (!accrualExpenseAccountId || !accrualLiabilityAccountId || !accrualAmount) {
+      notify({ type: 'error', title: 'جميع الحقول مطلوبة' });
+      return;
+    }
+    if (accrualExpenseAccountId === accrualLiabilityAccountId) {
+      notify({ type: 'error', title: 'يجب أن يكون الحسابان مختلفين' });
+      return;
+    }
+    try {
+      await createAccrualMutation.mutateAsync({
+        id: numericId,
+        cmd: {
+          expenseAccountId: accrualExpenseAccountId,
+          liabilityAccountId: accrualLiabilityAccountId,
+          amount: accrualAmount,
+          costCenterId: null,
+          narration: accrualNarration || undefined,
+        },
+      });
+      notify({ type: 'success', title: 'تم إنشاء قيد الاستحقاق' });
+      setAccrualOpen(false);
+      setAccrualExpenseAccountId(0);
+      setAccrualLiabilityAccountId(0);
+      setAccrualAmount(0);
+      setAccrualNarration('');
+      refetch();
+    } catch {
+      notify({ type: 'error', title: 'فشل إنشاء قيد الاستحقاق' });
+    }
   }
 
   function handleCancel() {
@@ -186,6 +229,11 @@ export default function PurchaseOrderDetailPage() {
           {canIssue && (
             <Button variant="primary" icon={<Zap size={14} />} onClick={handleIssue} loading={issueMutation.isPending}>
               إصدار
+            </Button>
+          )}
+          {canCreateAccrual && (
+            <Button variant="outline" icon={<BookOpen size={14} />} onClick={() => { setAccrualAmount(detail.grandTotal ?? 0); setAccrualOpen(true); }} loading={createAccrualMutation.isPending}>
+              إنشاء قيد استحقاق
             </Button>
           )}
           {canClose && (
@@ -356,6 +404,67 @@ export default function PurchaseOrderDetailPage() {
           rows={3}
           placeholder="اذكر سبب الإلغاء..."
         />
+      </Dialog>
+
+      {/* نافذة إنشاء قيد استحقاق */}
+      <Dialog
+        open={accrualOpen}
+        onClose={() => setAccrualOpen(false)}
+        title="إنشاء قيد استحقاق"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setAccrualOpen(false)}>إلغاء</Button>
+            <Button variant="primary" onClick={handleCreateAccrual} loading={createAccrualMutation.isPending}>
+              إنشاء
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <div>
+            <label className="text-sm">حساب المصاريف</label>
+            <select
+              className="w-full border rounded p-2"
+              value={accrualExpenseAccountId}
+              onChange={(e) => setAccrualExpenseAccountId(Number(e.target.value))}
+            >
+              <option value={0}>اختر...</option>
+              {accounts.map((a) => (
+                <option key={a.id} value={a.id}>{a.code} - {a.name}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="text-sm">حساب الالتزام</label>
+            <select
+              className="w-full border rounded p-2"
+              value={accrualLiabilityAccountId}
+              onChange={(e) => setAccrualLiabilityAccountId(Number(e.target.value))}
+            >
+              <option value={0}>اختر...</option>
+              {accounts.map((a) => (
+                <option key={a.id} value={a.id}>{a.code} - {a.name}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="text-sm">المبلغ</label>
+            <input
+              type="number"
+              className="w-full border rounded p-2"
+              value={accrualAmount}
+              onChange={(e) => setAccrualAmount(Number(e.target.value))}
+            />
+          </div>
+          <div>
+            <label className="text-sm">ملاحظات</label>
+            <textarea
+              className="w-full border rounded p-2"
+              value={accrualNarration}
+              onChange={(e) => setAccrualNarration(e.target.value)}
+            />
+          </div>
+        </div>
       </Dialog>
 
       {/* نافذة الإغلاق */}

@@ -23,6 +23,11 @@ public class GetItemByIdQueryHandler(
         if (entity is null)
             return Result<Item>.Failure(ErrorCodes.Inventory.ItemNotFound, ErrorCategory.NotFound, $"Item with ID {request.Id} not found.");
 
+        var received = await context.StockTransactions
+            .Where(t => t.ItemId == entity.Id && !t.IsReversed)
+            .SumAsync(t => (decimal?)(t.Quantity * (t.ConversionFactor ?? 1m)), cancellationToken) ?? 0m;
+        entity.AvailableQuantity = (entity.OpeningStock ?? 0m) + received - (entity.ReservedQuantity ?? 0m);
+
         return Result<Item>.Success(entity);
     }
 }

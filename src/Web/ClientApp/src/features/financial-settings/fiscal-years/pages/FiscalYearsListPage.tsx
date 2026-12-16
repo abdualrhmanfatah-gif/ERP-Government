@@ -43,7 +43,7 @@ export default function FiscalYearsListPage() {
       description="إدارة السنوات المالية ولفتراتها المحاسبية"
       actions={
         canCreate && (
-          <Button onClick={() => navigate('/financial-settings/fiscal-years/new')} icon={<Plus size={16} />} className="cursor-pointer shadow-sm hover:shadow transition-shadow">
+          <Button onClick={() => navigate('/financial-settings/fiscal-years/create')} icon={<Plus size={16} />} className="cursor-pointer shadow-sm hover:shadow transition-shadow">
             سنة مالية جديدة
           </Button>
         )

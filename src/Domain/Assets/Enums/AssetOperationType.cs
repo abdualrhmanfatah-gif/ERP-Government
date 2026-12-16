@@ -13,5 +13,8 @@ public enum AssetOperationType
     Revaluation = 5,
     Impairment = 6,
     Depreciation = 7,
-    Count = 8
+    Count = 8,
+
+    /// <summary>إضافة تكلفة إلى أصل واحد (DEP-043).</summary>
+    CostAddition = 9
 }

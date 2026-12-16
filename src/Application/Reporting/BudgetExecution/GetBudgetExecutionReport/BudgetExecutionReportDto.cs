@@ -24,6 +24,7 @@ public record BudgetExecutionLineDto
     public decimal EncumberedAmount { get; init; }
     public decimal PaidAmount { get; init; }
     public decimal AvailableAmount { get; init; }
+    public decimal OverrunAmount { get; init; }
 }
 
 public record BudgetExecutionTotalDto
@@ -32,4 +33,5 @@ public record BudgetExecutionTotalDto
     public decimal EncumberedAmount { get; init; }
     public decimal PaidAmount { get; init; }
     public decimal AvailableAmount { get; init; }
+    public decimal OverrunAmount { get; init; }
 }

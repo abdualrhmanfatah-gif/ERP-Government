@@ -34,6 +34,7 @@ export interface PurchaseOrderDetail extends PurchaseOrder {
   shippingCost?: number;
   otherCharges?: number;
   lines: PurchaseOrderDetailLine[];
+  accrualJournalEntryId?: number;
 }
 
 export interface PurchaseOrderDetailLine {

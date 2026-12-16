@@ -77,7 +77,8 @@ public static class OperationInvariants
     /// <summary>
     /// The store-aware form of <see cref="EnsureNoDuplicateAsset"/>: reads the asset of
     /// every line the operation itself holds, across all eight line tables, and applies
-    /// the rule to them.
+    /// the rule to them. Cost addition has no line table — its header names exactly one
+    /// asset — so it cannot repeat one.
     /// </summary>
     /// <remarks>
     /// Line existence is asked of whichever line tables exist today — the same

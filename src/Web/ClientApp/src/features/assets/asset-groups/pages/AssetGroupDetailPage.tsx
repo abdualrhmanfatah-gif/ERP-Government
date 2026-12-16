@@ -109,7 +109,7 @@ export default function AssetGroupDetailPage() {
         </span>
       }
       onBack={() => navigate('/assets/asset-groups')}
-      maxWidth="xl"
+      maxWidth="full"
       actions={
         <div className="flex gap-2">
           <Button
@@ -140,7 +140,7 @@ export default function AssetGroupDetailPage() {
       }
     >
       <div className="flex flex-col gap-4">
-        <Card>
+        <Card className="mx-auto w-full max-w-6xl">
           <h3 className="mb-3 text-base font-semibold text-[var(--color-on-surface)]">المعلومات الأساسية</h3>
           <div className="flex flex-wrap items-end gap-3">
             <ReadOnlyField className="w-36 shrink-0" label="الكود" value={group.code} ltr />
@@ -256,6 +256,7 @@ export default function AssetGroupDetailPage() {
                     <ReadOnlyField className="min-w-56 flex-1" label="حساب مجمع الإهلاك" value={accountValue(group.accumulatedDepreciationAccountId)} />
                     <ReadOnlyField className="min-w-56 flex-1" label="حساب مصروف الإهلاك" value={accountValue(group.depreciationExpenseAccountId)} />
                     <ReadOnlyField className="min-w-56 flex-1" label="حساب التخلص" value={accountValue(group.disposalAccountId)} />
+                    <ReadOnlyField className="min-w-56 flex-1" label="حساب مجمع الانخفاض" value={accountValue(group.accumulatedImpairmentAccountId)} />
                   </div>
                 </Card>
               ),

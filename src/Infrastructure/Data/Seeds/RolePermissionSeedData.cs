@@ -183,6 +183,7 @@ public static class RolePermissionSeedData
             p.Code.StartsWith("AssetTransfers.") || p.Code.StartsWith("AssetDisposals.") ||
             p.Code.StartsWith("AssetRevaluations.") || p.Code.StartsWith("AssetImpairments.") ||
             p.Code.StartsWith("AssetDepreciation.") || p.Code.StartsWith("AssetCounts.") ||
+            p.Code.StartsWith("AssetCostAdditions.") ||
             p.Code.StartsWith("AssetRecognitions.") ||
             p.Code.StartsWith("AssetOpeningBalances.") ||
             p.Code == "Documents.View" ||
@@ -274,7 +275,7 @@ public static class RolePermissionSeedData
             Make("RFQ.View"), Make("RFQ.Create"), Make("RFQ.Publish"), Make("RFQ.Complete"), Make("RFQ.Cancel"),
             Make("Quotations.View"), Make("Quotations.Create"),
             Make("PurchaseOrders.View"), Make("PurchaseOrders.Create"), Make("PurchaseOrders.Submit"),
-            Make("PurchaseOrders.Approve"), Make("PurchaseOrders.Issue"), Make("PurchaseOrders.Close"), Make("PurchaseOrders.Cancel"),
+            Make("PurchaseOrders.Approve"), Make("PurchaseOrders.Issue"), Make("PurchaseOrders.Close"), Make("PurchaseOrders.Cancel"), Make("PurchaseOrders.CreateAccrual"),
             Make("SupplierInvoices.View"), Make("SupplierInvoices.Create"), Make("SupplierInvoices.Submit"),
             Make("SupplierInvoices.Match"), Make("SupplierInvoices.AcceptWithNotes"), Make("SupplierInvoices.Cancel"),
 
@@ -320,6 +321,7 @@ public static class RolePermissionSeedData
             Make("AssetImpairments.Approve"), Make("AssetImpairments.Cancel"), Make("AssetImpairments.Create"), Make("AssetImpairments.Execute"), Make("AssetImpairments.Post"), Make("AssetImpairments.Prepare"), Make("AssetImpairments.ReturnForCorrection"), Make("AssetImpairments.Reverse"), Make("AssetImpairments.Submit"), Make("AssetImpairments.View"),
             Make("AssetDepreciation.Approve"), Make("AssetDepreciation.Cancel"), Make("AssetDepreciation.Execute"), Make("AssetDepreciation.Post"), Make("AssetDepreciation.Prepare"), Make("AssetDepreciation.ReturnForCorrection"), Make("AssetDepreciation.Reverse"), Make("AssetDepreciation.Run"), Make("AssetDepreciation.Submit"), Make("AssetDepreciation.View"),
             Make("AssetCounts.Approve"), Make("AssetCounts.Cancel"), Make("AssetCounts.Create"), Make("AssetCounts.Execute"), Make("AssetCounts.Prepare"), Make("AssetCounts.ReturnForCorrection"), Make("AssetCounts.Reverse"), Make("AssetCounts.Review"), Make("AssetCounts.Submit"), Make("AssetCounts.View"),
+            Make("AssetCostAdditions.Approve"), Make("AssetCostAdditions.Cancel"), Make("AssetCostAdditions.Execute"), Make("AssetCostAdditions.Prepare"), Make("AssetCostAdditions.ReturnForCorrection"), Make("AssetCostAdditions.Reverse"), Make("AssetCostAdditions.Submit"), Make("AssetCostAdditions.View"),
             Make("AssetRecognitions.Approve"), Make("AssetRecognitions.Create"), Make("AssetRecognitions.View"),
             Make("AssetOpeningBalances.Approve"), Make("AssetOpeningBalances.Create"), Make("AssetOpeningBalances.Import"), Make("AssetOpeningBalances.Update"), Make("AssetOpeningBalances.View"),
             // Inventory

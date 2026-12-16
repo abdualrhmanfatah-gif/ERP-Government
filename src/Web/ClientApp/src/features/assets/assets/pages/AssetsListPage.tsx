@@ -94,6 +94,14 @@ export function AssetsListPage() {
             cell: (row) => <span dir="ltr" className="tabular-nums font-mono">{row.code}</span>,
           },
           { id: 'name', accessorKey: 'name', header: 'الاسم' },
+          {
+            id: 'quantity',
+            accessorKey: 'quantity',
+            header: 'الكمية',
+            width: 90,
+            align: 'center',
+            cell: (row) => <span className="tabular-nums">{row.quantity}</span>,
+          },
           { id: 'assetGroupName', accessorKey: 'assetGroupName', header: 'المجموعة' },
           {
             id: 'status',

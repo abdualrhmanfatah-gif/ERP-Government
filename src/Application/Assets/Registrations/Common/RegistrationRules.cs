@@ -256,6 +256,28 @@ public static class RegistrationRules
         return Result.Success();
     }
 
+    /// <summary>
+    /// DEP-043: the card's quantity is a positive integer, and a declared unit price
+    /// cannot be negative — <c>PurchaseCost = UnitPrice × Quantity</c> is derived by
+    /// the handler from these two, never supplied alongside them.
+    /// </summary>
+    public static Result QuantityAndUnitPrice(int quantity, decimal? unitPrice)
+    {
+        if (quantity < 1)
+            return Result.Failure(
+                ErrorCodes.Assets.RegistrationQuantityInvalid, ErrorCategory.Validation,
+                "كمية الأصل يجب أن تكون 1 على الأقل.",
+                nameof(AssetRegistrationLine.Quantity));
+
+        if (unitPrice < 0m)
+            return Result.Failure(
+                ErrorCodes.Assets.RegistrationNegativeAmount, ErrorCategory.Validation,
+                "سعر الوحدة لا يُقبل سالباً.",
+                nameof(AssetRegistrationLine.UnitPrice));
+
+        return Result.Success();
+    }
+
     /// <summary>FR-043: an opening balance enters in the base currency.</summary>
     public static Result OpeningCurrency(
         AssetRegistrationSource sourceType,

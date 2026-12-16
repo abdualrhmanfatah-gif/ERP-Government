@@ -1323,55 +1323,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "PurchaseOrders",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    PONumber = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
-                    PODate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    PurchaseRequestId = table.Column<int>(type: "int", nullable: true),
-                    QuotationId = table.Column<int>(type: "int", nullable: true),
-                    SupplierPartyId = table.Column<int>(type: "int", nullable: false),
-                    WarehouseId = table.Column<int>(type: "int", nullable: true),
-                    DeliveryLocationId = table.Column<int>(type: "int", nullable: true),
-                    CurrencyCode = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: true),
-                    ExchangeRate = table.Column<decimal>(type: "decimal(18,6)", nullable: true),
-                    SubTotal = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    DiscountAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    TaxAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    ShippingCost = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    OtherCharges = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    GrandTotal = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    PaymentTerms = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
-                    DeliveryTerms = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
-                    ExpectedDeliveryDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    Status = table.Column<int>(type: "int", nullable: false),
-                    Notes = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
-                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_PurchaseOrders", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_PurchaseOrders_PurchaseRequests_PurchaseRequestId",
-                        column: x => x.PurchaseRequestId,
-                        principalTable: "PurchaseRequests",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_PurchaseOrders_Quotations_QuotationId",
-                        column: x => x.QuotationId,
-                        principalTable: "Quotations",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "QuotationDetails",
                 columns: table => new
                 {
@@ -1940,120 +1891,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "GoodsReceiptNotes",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    GRNNumber = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
-                    GRNDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    SupplierPartyId = table.Column<int>(type: "int", nullable: true),
-                    PurchaseOrderId = table.Column<int>(type: "int", nullable: false),
-                    WarehouseId = table.Column<int>(type: "int", nullable: false),
-                    LocationId = table.Column<int>(type: "int", nullable: false),
-                    ReceivedBy = table.Column<int>(type: "int", nullable: true),
-                    Status = table.Column<int>(type: "int", nullable: false),
-                    Notes = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
-                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_GoodsReceiptNotes", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_GoodsReceiptNotes_PurchaseOrders_PurchaseOrderId",
-                        column: x => x.PurchaseOrderId,
-                        principalTable: "PurchaseOrders",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "PurchaseOrderDetails",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    PurchaseOrderId = table.Column<int>(type: "int", nullable: false),
-                    PurchaseRequestDetailId = table.Column<int>(type: "int", nullable: false),
-                    QuotationDetailId = table.Column<int>(type: "int", nullable: true),
-                    ItemId = table.Column<int>(type: "int", nullable: false),
-                    UnitId = table.Column<int>(type: "int", nullable: false),
-                    OrderedQuantity = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
-                    ReceivedQuantity = table.Column<decimal>(type: "decimal(18,4)", nullable: false, defaultValue: 0m),
-                    RemainingQuantity = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
-                    AssetUnitsConsumedBase = table.Column<decimal>(type: "decimal(18,4)", nullable: false, defaultValue: 0m),
-                    UnitPrice = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
-                    DiscountPercent = table.Column<decimal>(type: "decimal(5,2)", nullable: true),
-                    DiscountAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    NetUnitPrice = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    TaxPercent = table.Column<decimal>(type: "decimal(5,2)", nullable: true),
-                    TaxAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    LineTotal = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    LineTotalWithTax = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    ExpectedDeliveryDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    Status = table.Column<int>(type: "int", nullable: false),
-                    Notes = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
-                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_PurchaseOrderDetails", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_PurchaseOrderDetails_PurchaseOrders_PurchaseOrderId",
-                        column: x => x.PurchaseOrderId,
-                        principalTable: "PurchaseOrders",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "SupplierInvoices",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    InvoiceNumber = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
-                    SupplierInvoiceNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    InvoiceDate = table.Column<DateOnly>(type: "date", nullable: false),
-                    PurchaseOrderId = table.Column<int>(type: "int", nullable: false),
-                    SupplierPartyId = table.Column<int>(type: "int", nullable: false),
-                    CurrencyCode = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: true),
-                    ExchangeRate = table.Column<decimal>(type: "decimal(18,6)", nullable: true),
-                    SubTotal = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    DiscountAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    TaxAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    ShippingCost = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    OtherCharges = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    GrandTotal = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    DueDate = table.Column<DateOnly>(type: "date", nullable: true),
-                    Status = table.Column<int>(type: "int", nullable: false),
-                    Notes = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
-                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_SupplierInvoices", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_SupplierInvoices_PurchaseOrders_PurchaseOrderId",
-                        column: x => x.PurchaseOrderId,
-                        principalTable: "PurchaseOrders",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "ApprovalHistory",
                 columns: table => new
                 {
@@ -2530,6 +2367,7 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     AssetTag = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     Barcode = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     SerialNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    Quantity = table.Column<int>(type: "int", nullable: false, defaultValue: 1),
                     Status = table.Column<int>(type: "int", nullable: false),
                     Condition = table.Column<int>(type: "int", nullable: true),
                     AvailableForUseDate = table.Column<DateOnly>(type: "date", nullable: true),
@@ -2546,6 +2384,7 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Assets", x => x.Id);
+                    table.CheckConstraint("CK_Assets_QuantityPositive", "([Quantity] > 0)");
                     table.ForeignKey(
                         name: "FK_Assets_AssetGroups_AssetGroupId",
                         column: x => x.AssetGroupId,
@@ -2898,88 +2737,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "GoodsReceiptNoteDetails",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    GRNId = table.Column<int>(type: "int", nullable: false),
-                    PurchaseOrderDetailId = table.Column<int>(type: "int", nullable: false),
-                    ItemId = table.Column<int>(type: "int", nullable: false),
-                    UnitId = table.Column<int>(type: "int", nullable: false),
-                    OrderedQuantity = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
-                    ReceivedQuantity = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
-                    AcceptedQuantity = table.Column<decimal>(type: "decimal(18,4)", nullable: true),
-                    RejectedQuantity = table.Column<decimal>(type: "decimal(18,4)", nullable: true),
-                    RemainingQuantity = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
-                    UnitCost = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    TotalCost = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    BatchNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    ExpiryDate = table.Column<DateOnly>(type: "date", nullable: true),
-                    Notes = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
-                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_GoodsReceiptNoteDetails", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_GoodsReceiptNoteDetails_GoodsReceiptNotes_GRNId",
-                        column: x => x.GRNId,
-                        principalTable: "GoodsReceiptNotes",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_GoodsReceiptNoteDetails_PurchaseOrderDetails_PurchaseOrderDetailId",
-                        column: x => x.PurchaseOrderDetailId,
-                        principalTable: "PurchaseOrderDetails",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "SupplierInvoiceDetails",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    SupplierInvoiceId = table.Column<int>(type: "int", nullable: false),
-                    PurchaseOrderDetailId = table.Column<int>(type: "int", nullable: false),
-                    GoodsReceiptNoteDetailId = table.Column<int>(type: "int", nullable: true),
-                    ItemId = table.Column<int>(type: "int", nullable: false),
-                    Quantity = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
-                    UnitPrice = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
-                    DiscountAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    TaxAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    LineTotal = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    Notes = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
-                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_SupplierInvoiceDetails", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_SupplierInvoiceDetails_PurchaseOrderDetails_PurchaseOrderDetailId",
-                        column: x => x.PurchaseOrderDetailId,
-                        principalTable: "PurchaseOrderDetails",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_SupplierInvoiceDetails_SupplierInvoices_SupplierInvoiceId",
-                        column: x => x.SupplierInvoiceId,
-                        principalTable: "SupplierInvoices",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "AssetCounts",
                 columns: table => new
                 {
@@ -3079,54 +2836,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         name: "FK_AssetImpairments_AssetOperations_AssetOperationId",
                         column: x => x.AssetOperationId,
                         principalTable: "AssetOperations",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "AssetReceipts",
-                columns: table => new
-                {
-                    AssetOperationId = table.Column<int>(type: "int", nullable: false),
-                    SourceType = table.Column<int>(type: "int", nullable: false),
-                    SourcePurchaseOrderId = table.Column<int>(type: "int", nullable: true),
-                    SourcePartyId = table.Column<int>(type: "int", nullable: true),
-                    LocationId = table.Column<int>(type: "int", nullable: false),
-                    ReceivedByEmployeeId = table.Column<int>(type: "int", nullable: false),
-                    ReceivedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
-                    HandoverReference = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_AssetReceipts", x => x.AssetOperationId);
-                    table.ForeignKey(
-                        name: "FK_AssetReceipts_AssetOperations_AssetOperationId",
-                        column: x => x.AssetOperationId,
-                        principalTable: "AssetOperations",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_AssetReceipts_Employees_ReceivedByEmployeeId",
-                        column: x => x.ReceivedByEmployeeId,
-                        principalTable: "Employees",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_AssetReceipts_Locations_LocationId",
-                        column: x => x.LocationId,
-                        principalTable: "Locations",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_AssetReceipts_Parties_SourcePartyId",
-                        column: x => x.SourcePartyId,
-                        principalTable: "Parties",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_AssetReceipts_PurchaseOrders_SourcePurchaseOrderId",
-                        column: x => x.SourcePurchaseOrderId,
-                        principalTable: "PurchaseOrders",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -3271,6 +2980,52 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "AssetCostAdditions",
+                columns: table => new
+                {
+                    AssetOperationId = table.Column<int>(type: "int", nullable: false),
+                    AssetId = table.Column<int>(type: "int", nullable: false),
+                    Amount = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
+                    CurrencyId = table.Column<int>(type: "int", nullable: false),
+                    ExchangeRate = table.Column<decimal>(type: "decimal(23,10)", precision: 23, scale: 10, nullable: true),
+                    ExchangeRateDate = table.Column<DateOnly>(type: "date", nullable: true),
+                    AmountBase = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    CounterAccountId = table.Column<int>(type: "int", nullable: false),
+                    DocumentNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    DocumentDate = table.Column<DateOnly>(type: "date", nullable: true),
+                    Notes = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AssetCostAdditions", x => x.AssetOperationId);
+                    table.CheckConstraint("CK_AssetCostAdditions_AmountPositive", "([Amount] > 0)");
+                    table.ForeignKey(
+                        name: "FK_AssetCostAdditions_Accounts_CounterAccountId",
+                        column: x => x.CounterAccountId,
+                        principalTable: "Accounts",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AssetCostAdditions_AssetOperations_AssetOperationId",
+                        column: x => x.AssetOperationId,
+                        principalTable: "AssetOperations",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AssetCostAdditions_Assets_AssetId",
+                        column: x => x.AssetId,
+                        principalTable: "Assets",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AssetCostAdditions_Currencies_CurrencyId",
+                        column: x => x.CurrencyId,
+                        principalTable: "Currencies",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "DisbursementRequests",
                 columns: table => new
                 {
@@ -3347,6 +3102,62 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         name: "FK_JournalEntryLines_JournalEntries_JournalEntryId",
                         column: x => x.JournalEntryId,
                         principalTable: "JournalEntries",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "PurchaseOrders",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    PONumber = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
+                    PODate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    PurchaseRequestId = table.Column<int>(type: "int", nullable: true),
+                    QuotationId = table.Column<int>(type: "int", nullable: true),
+                    SupplierPartyId = table.Column<int>(type: "int", nullable: false),
+                    WarehouseId = table.Column<int>(type: "int", nullable: true),
+                    DeliveryLocationId = table.Column<int>(type: "int", nullable: true),
+                    CurrencyCode = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: true),
+                    ExchangeRate = table.Column<decimal>(type: "decimal(18,6)", nullable: true),
+                    SubTotal = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    DiscountAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    TaxAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    ShippingCost = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    OtherCharges = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    GrandTotal = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    PaymentTerms = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
+                    DeliveryTerms = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
+                    ExpectedDeliveryDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    Notes = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
+                    AccrualJournalEntryId = table.Column<int>(type: "int", nullable: true),
+                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PurchaseOrders", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_PurchaseOrders_JournalEntries_AccrualJournalEntryId",
+                        column: x => x.AccrualJournalEntryId,
+                        principalTable: "JournalEntries",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PurchaseOrders_PurchaseRequests_PurchaseRequestId",
+                        column: x => x.PurchaseRequestId,
+                        principalTable: "PurchaseRequests",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PurchaseOrders_Quotations_QuotationId",
+                        column: x => x.QuotationId,
+                        principalTable: "Quotations",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -3811,62 +3622,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "AssetReceiptLines",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    AssetOperationId = table.Column<int>(type: "int", nullable: false),
-                    LineNumber = table.Column<int>(type: "int", nullable: false),
-                    SourceStockTransactionId = table.Column<int>(type: "int", nullable: true),
-                    SourcePurchaseOrderDetailId = table.Column<int>(type: "int", nullable: true),
-                    AssetId = table.Column<int>(type: "int", nullable: true),
-                    Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
-                    SerialNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    Condition = table.Column<int>(type: "int", nullable: true),
-                    InspectionStatus = table.Column<int>(type: "int", nullable: false),
-                    RejectionReason = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
-                    InspectedById = table.Column<int>(type: "int", nullable: true),
-                    InspectedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
-                    Notes = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_AssetReceiptLines", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_AssetReceiptLines_AssetReceipts_AssetOperationId",
-                        column: x => x.AssetOperationId,
-                        principalTable: "AssetReceipts",
-                        principalColumn: "AssetOperationId",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_AssetReceiptLines_Assets_AssetId",
-                        column: x => x.AssetId,
-                        principalTable: "Assets",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_AssetReceiptLines_PurchaseOrderDetails_SourcePurchaseOrderDetailId",
-                        column: x => x.SourcePurchaseOrderDetailId,
-                        principalTable: "PurchaseOrderDetails",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_AssetReceiptLines_StockTransactions_SourceStockTransactionId",
-                        column: x => x.SourceStockTransactionId,
-                        principalTable: "StockTransactions",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_AssetReceiptLines_Users_InspectedById",
-                        column: x => x.InspectedById,
-                        principalTable: "Users",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "AssetRevaluationLines",
                 columns: table => new
                 {
@@ -4076,78 +3831,163 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "AssetRegistrationLines",
+                name: "AssetReceipts",
+                columns: table => new
+                {
+                    AssetOperationId = table.Column<int>(type: "int", nullable: false),
+                    SourceType = table.Column<int>(type: "int", nullable: false),
+                    SourcePurchaseOrderId = table.Column<int>(type: "int", nullable: true),
+                    SourcePartyId = table.Column<int>(type: "int", nullable: true),
+                    LocationId = table.Column<int>(type: "int", nullable: false),
+                    ReceivedByEmployeeId = table.Column<int>(type: "int", nullable: false),
+                    ReceivedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
+                    HandoverReference = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AssetReceipts", x => x.AssetOperationId);
+                    table.ForeignKey(
+                        name: "FK_AssetReceipts_AssetOperations_AssetOperationId",
+                        column: x => x.AssetOperationId,
+                        principalTable: "AssetOperations",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AssetReceipts_Employees_ReceivedByEmployeeId",
+                        column: x => x.ReceivedByEmployeeId,
+                        principalTable: "Employees",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AssetReceipts_Locations_LocationId",
+                        column: x => x.LocationId,
+                        principalTable: "Locations",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AssetReceipts_Parties_SourcePartyId",
+                        column: x => x.SourcePartyId,
+                        principalTable: "Parties",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AssetReceipts_PurchaseOrders_SourcePurchaseOrderId",
+                        column: x => x.SourcePurchaseOrderId,
+                        principalTable: "PurchaseOrders",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "GoodsReceiptNotes",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    AssetOperationId = table.Column<int>(type: "int", nullable: false),
-                    LineNumber = table.Column<int>(type: "int", nullable: false),
-                    AssetId = table.Column<int>(type: "int", nullable: false),
-                    SourceAssetReceiptLineId = table.Column<int>(type: "int", nullable: true),
-                    SourceCountLineId = table.Column<int>(type: "int", nullable: true),
-                    AcquisitionType = table.Column<int>(type: "int", nullable: false),
-                    AcquisitionDate = table.Column<DateOnly>(type: "date", nullable: true),
-                    SourcePartyId = table.Column<int>(type: "int", nullable: true),
-                    DocumentNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    CurrencyId = table.Column<int>(type: "int", nullable: false),
-                    PurchaseCost = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    AdditionalCosts = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
-                    MeasurementAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    ExchangeRate = table.Column<decimal>(type: "decimal(23,10)", precision: 23, scale: 10, nullable: true),
-                    ExchangeRateDate = table.Column<DateOnly>(type: "date", nullable: true),
-                    BaseCurrencyId = table.Column<int>(type: "int", nullable: false),
-                    RecognizedCost = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    AccumulatedDepreciation = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
-                    AccumulatedImpairment = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
-                    ResidualValueBaseAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    AvailableForUseDate = table.Column<DateOnly>(type: "date", nullable: true),
+                    GRNNumber = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
+                    GRNDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    SupplierPartyId = table.Column<int>(type: "int", nullable: true),
+                    PurchaseOrderId = table.Column<int>(type: "int", nullable: false),
+                    WarehouseId = table.Column<int>(type: "int", nullable: false),
+                    LocationId = table.Column<int>(type: "int", nullable: false),
+                    ReceivedBy = table.Column<int>(type: "int", nullable: true),
+                    Status = table.Column<int>(type: "int", nullable: false),
                     Notes = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
+                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_AssetRegistrationLines", x => x.Id);
+                    table.PrimaryKey("PK_GoodsReceiptNotes", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_AssetRegistrationLines_AssetCountLines_SourceCountLineId",
-                        column: x => x.SourceCountLineId,
-                        principalTable: "AssetCountLines",
+                        name: "FK_GoodsReceiptNotes_PurchaseOrders_PurchaseOrderId",
+                        column: x => x.PurchaseOrderId,
+                        principalTable: "PurchaseOrders",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "PurchaseOrderDetails",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    PurchaseOrderId = table.Column<int>(type: "int", nullable: false),
+                    PurchaseRequestDetailId = table.Column<int>(type: "int", nullable: false),
+                    QuotationDetailId = table.Column<int>(type: "int", nullable: true),
+                    ItemId = table.Column<int>(type: "int", nullable: false),
+                    UnitId = table.Column<int>(type: "int", nullable: false),
+                    OrderedQuantity = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    ReceivedQuantity = table.Column<decimal>(type: "decimal(18,4)", nullable: false, defaultValue: 0m),
+                    RemainingQuantity = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    AssetUnitsConsumedBase = table.Column<decimal>(type: "decimal(18,4)", nullable: false, defaultValue: 0m),
+                    UnitPrice = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
+                    DiscountPercent = table.Column<decimal>(type: "decimal(5,2)", nullable: true),
+                    DiscountAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    NetUnitPrice = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    TaxPercent = table.Column<decimal>(type: "decimal(5,2)", nullable: true),
+                    TaxAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    LineTotal = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    LineTotalWithTax = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    ExpectedDeliveryDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    Notes = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
+                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PurchaseOrderDetails", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_AssetRegistrationLines_AssetReceiptLines_SourceAssetReceiptLineId",
-                        column: x => x.SourceAssetReceiptLineId,
-                        principalTable: "AssetReceiptLines",
+                        name: "FK_PurchaseOrderDetails_PurchaseOrders_PurchaseOrderId",
+                        column: x => x.PurchaseOrderId,
+                        principalTable: "PurchaseOrders",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "SupplierInvoices",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    InvoiceNumber = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
+                    SupplierInvoiceNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    InvoiceDate = table.Column<DateOnly>(type: "date", nullable: false),
+                    PurchaseOrderId = table.Column<int>(type: "int", nullable: false),
+                    SupplierPartyId = table.Column<int>(type: "int", nullable: false),
+                    CurrencyCode = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: true),
+                    ExchangeRate = table.Column<decimal>(type: "decimal(18,6)", nullable: true),
+                    SubTotal = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    DiscountAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    TaxAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    ShippingCost = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    OtherCharges = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    GrandTotal = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    DueDate = table.Column<DateOnly>(type: "date", nullable: true),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    Notes = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
+                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SupplierInvoices", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_AssetRegistrationLines_AssetRegistrations_AssetOperationId",
-                        column: x => x.AssetOperationId,
-                        principalTable: "AssetRegistrations",
-                        principalColumn: "AssetOperationId",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_AssetRegistrationLines_Assets_AssetId",
-                        column: x => x.AssetId,
-                        principalTable: "Assets",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_AssetRegistrationLines_Currencies_BaseCurrencyId",
-                        column: x => x.BaseCurrencyId,
-                        principalTable: "Currencies",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_AssetRegistrationLines_Currencies_CurrencyId",
-                        column: x => x.CurrencyId,
-                        principalTable: "Currencies",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_AssetRegistrationLines_Parties_SourcePartyId",
-                        column: x => x.SourcePartyId,
-                        principalTable: "Parties",
+                        name: "FK_SupplierInvoices_PurchaseOrders_PurchaseOrderId",
+                        column: x => x.PurchaseOrderId,
+                        principalTable: "PurchaseOrders",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -4218,6 +4058,223 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         name: "FK_Payments_PaymentOrders_PaymentOrderId",
                         column: x => x.PaymentOrderId,
                         principalTable: "PaymentOrders",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AssetReceiptLines",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    AssetOperationId = table.Column<int>(type: "int", nullable: false),
+                    LineNumber = table.Column<int>(type: "int", nullable: false),
+                    SourceStockTransactionId = table.Column<int>(type: "int", nullable: true),
+                    SourcePurchaseOrderDetailId = table.Column<int>(type: "int", nullable: true),
+                    AssetId = table.Column<int>(type: "int", nullable: true),
+                    Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
+                    SerialNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    Condition = table.Column<int>(type: "int", nullable: true),
+                    InspectionStatus = table.Column<int>(type: "int", nullable: false),
+                    RejectionReason = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
+                    InspectedById = table.Column<int>(type: "int", nullable: true),
+                    InspectedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
+                    Notes = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AssetReceiptLines", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_AssetReceiptLines_AssetReceipts_AssetOperationId",
+                        column: x => x.AssetOperationId,
+                        principalTable: "AssetReceipts",
+                        principalColumn: "AssetOperationId",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AssetReceiptLines_Assets_AssetId",
+                        column: x => x.AssetId,
+                        principalTable: "Assets",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AssetReceiptLines_PurchaseOrderDetails_SourcePurchaseOrderDetailId",
+                        column: x => x.SourcePurchaseOrderDetailId,
+                        principalTable: "PurchaseOrderDetails",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AssetReceiptLines_StockTransactions_SourceStockTransactionId",
+                        column: x => x.SourceStockTransactionId,
+                        principalTable: "StockTransactions",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AssetReceiptLines_Users_InspectedById",
+                        column: x => x.InspectedById,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "GoodsReceiptNoteDetails",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    GRNId = table.Column<int>(type: "int", nullable: false),
+                    PurchaseOrderDetailId = table.Column<int>(type: "int", nullable: false),
+                    ItemId = table.Column<int>(type: "int", nullable: false),
+                    UnitId = table.Column<int>(type: "int", nullable: false),
+                    OrderedQuantity = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    ReceivedQuantity = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    AcceptedQuantity = table.Column<decimal>(type: "decimal(18,4)", nullable: true),
+                    RejectedQuantity = table.Column<decimal>(type: "decimal(18,4)", nullable: true),
+                    RemainingQuantity = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    UnitCost = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    TotalCost = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    BatchNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    ExpiryDate = table.Column<DateOnly>(type: "date", nullable: true),
+                    Notes = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
+                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_GoodsReceiptNoteDetails", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_GoodsReceiptNoteDetails_GoodsReceiptNotes_GRNId",
+                        column: x => x.GRNId,
+                        principalTable: "GoodsReceiptNotes",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_GoodsReceiptNoteDetails_PurchaseOrderDetails_PurchaseOrderDetailId",
+                        column: x => x.PurchaseOrderDetailId,
+                        principalTable: "PurchaseOrderDetails",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "SupplierInvoiceDetails",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    SupplierInvoiceId = table.Column<int>(type: "int", nullable: false),
+                    PurchaseOrderDetailId = table.Column<int>(type: "int", nullable: false),
+                    GoodsReceiptNoteDetailId = table.Column<int>(type: "int", nullable: true),
+                    ItemId = table.Column<int>(type: "int", nullable: false),
+                    Quantity = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    UnitPrice = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
+                    DiscountAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    TaxAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    LineTotal = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    Notes = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
+                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SupplierInvoiceDetails", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_SupplierInvoiceDetails_PurchaseOrderDetails_PurchaseOrderDetailId",
+                        column: x => x.PurchaseOrderDetailId,
+                        principalTable: "PurchaseOrderDetails",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_SupplierInvoiceDetails_SupplierInvoices_SupplierInvoiceId",
+                        column: x => x.SupplierInvoiceId,
+                        principalTable: "SupplierInvoices",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AssetRegistrationLines",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    AssetOperationId = table.Column<int>(type: "int", nullable: false),
+                    LineNumber = table.Column<int>(type: "int", nullable: false),
+                    AssetId = table.Column<int>(type: "int", nullable: false),
+                    SourceAssetReceiptLineId = table.Column<int>(type: "int", nullable: true),
+                    SourceCountLineId = table.Column<int>(type: "int", nullable: true),
+                    AcquisitionType = table.Column<int>(type: "int", nullable: false),
+                    AcquisitionDate = table.Column<DateOnly>(type: "date", nullable: true),
+                    SourcePartyId = table.Column<int>(type: "int", nullable: true),
+                    DocumentNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    CurrencyId = table.Column<int>(type: "int", nullable: false),
+                    PurchaseCost = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    UnitPrice = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    Quantity = table.Column<int>(type: "int", nullable: false, defaultValue: 1),
+                    AdditionalCosts = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
+                    MeasurementAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    ExchangeRate = table.Column<decimal>(type: "decimal(23,10)", precision: 23, scale: 10, nullable: true),
+                    ExchangeRateDate = table.Column<DateOnly>(type: "date", nullable: true),
+                    BaseCurrencyId = table.Column<int>(type: "int", nullable: false),
+                    RecognizedCost = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    AccumulatedDepreciation = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
+                    AccumulatedImpairment = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
+                    ResidualValueBaseAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    AvailableForUseDate = table.Column<DateOnly>(type: "date", nullable: true),
+                    Notes = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AssetRegistrationLines", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_AssetRegistrationLines_AssetCountLines_SourceCountLineId",
+                        column: x => x.SourceCountLineId,
+                        principalTable: "AssetCountLines",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AssetRegistrationLines_AssetReceiptLines_SourceAssetReceiptLineId",
+                        column: x => x.SourceAssetReceiptLineId,
+                        principalTable: "AssetReceiptLines",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AssetRegistrationLines_AssetRegistrations_AssetOperationId",
+                        column: x => x.AssetOperationId,
+                        principalTable: "AssetRegistrations",
+                        principalColumn: "AssetOperationId",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AssetRegistrationLines_Assets_AssetId",
+                        column: x => x.AssetId,
+                        principalTable: "Assets",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AssetRegistrationLines_Currencies_BaseCurrencyId",
+                        column: x => x.BaseCurrencyId,
+                        principalTable: "Currencies",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AssetRegistrationLines_Currencies_CurrencyId",
+                        column: x => x.CurrencyId,
+                        principalTable: "Currencies",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AssetRegistrationLines_Parties_SourcePartyId",
+                        column: x => x.SourcePartyId,
+                        principalTable: "Parties",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -4302,6 +4359,21 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                 table: "AssetAttributeValues",
                 columns: new[] { "AssetId", "AssetAttributeDefinitionId" },
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AssetCostAdditions_AssetId",
+                table: "AssetCostAdditions",
+                column: "AssetId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AssetCostAdditions_CounterAccountId",
+                table: "AssetCostAdditions",
+                column: "CounterAccountId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AssetCostAdditions_CurrencyId",
+                table: "AssetCostAdditions",
+                column: "CurrencyId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_AssetCountLines_AssetId",
@@ -5676,6 +5748,12 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                 column: "Status");
 
             migrationBuilder.CreateIndex(
+                name: "IX_PurchaseOrders_AccrualJournalEntryId",
+                table: "PurchaseOrders",
+                column: "AccrualJournalEntryId",
+                filter: "[AccrualJournalEntryId] IS NOT NULL");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_PurchaseOrders_PONumber",
                 table: "PurchaseOrders",
                 column: "PONumber",
@@ -6170,6 +6248,9 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                 name: "AssetAttributeValues");
 
             migrationBuilder.DropTable(
+                name: "AssetCostAdditions");
+
+            migrationBuilder.DropTable(
                 name: "AssetDepreciationLines");
 
             migrationBuilder.DropTable(
@@ -6449,9 +6530,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                 name: "Budgets");
 
             migrationBuilder.DropTable(
-                name: "JournalEntries");
-
-            migrationBuilder.DropTable(
                 name: "RevenueClaims");
 
             migrationBuilder.DropTable(
@@ -6459,6 +6537,9 @@ namespace ERP_Government.Infrastructure.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "OrganizationalUnits");
+
+            migrationBuilder.DropTable(
+                name: "JournalEntries");
 
             migrationBuilder.DropTable(
                 name: "PurchaseRequests");
@@ -6482,6 +6563,9 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                 name: "Funds");
 
             migrationBuilder.DropTable(
+                name: "Parties");
+
+            migrationBuilder.DropTable(
                 name: "FiscalPeriods");
 
             migrationBuilder.DropTable(
@@ -6489,9 +6573,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "Users");
-
-            migrationBuilder.DropTable(
-                name: "Parties");
 
             migrationBuilder.DropTable(
                 name: "FiscalYears");

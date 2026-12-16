@@ -23,7 +23,8 @@ public record CreateAssetCommand(
     DateOnly? AvailableForUseDate,
     int? UsefulLifeYears,
     string? Notes,
-    List<AttributeValueInput>? AttributeValues = null) : IRequest<Result<int>>;
+    List<AttributeValueInput>? AttributeValues = null,
+    int Quantity = 1) : IRequest<Result<int>>;
 
 public class CreateAssetCommandHandler(
     IApplicationDbContext context,
@@ -103,6 +104,7 @@ public class CreateAssetCommandHandler(
             AssetTag = request.AssetTag,
             Barcode = request.Barcode,
             SerialNumber = request.SerialNumber,
+            Quantity = request.Quantity,
             Condition = request.Condition,
             AvailableForUseDate = request.AvailableForUseDate,
             UsefulLifeYears = request.UsefulLifeYears,
@@ -152,5 +154,9 @@ public class CreateAssetCommandValidator : AbstractValidator<CreateAssetCommand>
         RuleFor(x => x.UsefulLifeYears)
             .GreaterThan(0).When(x => x.UsefulLifeYears.HasValue)
             .WithMessage("Useful life must be greater than zero");
+
+        // DEP-043: الكمية عدد صحيح موجب.
+        RuleFor(x => x.Quantity)
+            .GreaterThanOrEqualTo(1).WithMessage("الكمية يجب أن تكون 1 على الأقل");
     }
 }

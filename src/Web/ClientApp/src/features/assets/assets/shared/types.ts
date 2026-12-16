@@ -22,6 +22,8 @@ export interface Asset {
   barcode?: string;
   serialNumber?: string;
   isActive: boolean;
+  /** DEP-043: عدد الوحدات المشمولة في البطاقة؛ مقفل بعد التسجيل. */
+  quantity: number;
   rowVersion: string;
 }
 
@@ -53,6 +55,8 @@ export interface AssetValuation {
   initialRecognitionDate?: string | null;
   baseCurrencyId?: number | null;
   grossRegistrationAmount: number;
+  /** DEP-043: صافي إضافات التكلفة، بند مستقل عن إجمالي تكلفة الإثبات. */
+  netCostAddition: number;
   netRevaluation: number;
   accumulatedDepreciation: number;
   accumulatedImpairment: number;

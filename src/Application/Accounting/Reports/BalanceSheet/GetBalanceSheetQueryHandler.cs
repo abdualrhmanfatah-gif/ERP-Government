@@ -36,29 +36,75 @@ public class GetBalanceSheetQueryHandler(
                 .Select(x => x.Code)
                 .FirstOrDefaultAsync(cancellationToken) ?? "YER";
 
-            var balances = await context.JournalEntryLines
+            var postedBalances = await context.JournalEntryLines
                 .Where(x => x.JournalEntry.EntryStatus == EntryStatus.Posted
                          && x.JournalEntry.DocumentDate <= asOfDate)
-                .GroupBy(x => new
+                .GroupBy(x => x.AccountId)
+                .Select(g => new
                 {
-                    x.AccountId,
-                    AccountCode = x.Account.Code ?? string.Empty,
-                    AccountName = x.Account.Name ?? string.Empty,
-                    AccountGroupCode = x.Account.AccountGroup.Code ?? string.Empty,
-                    AccountGroupName = x.Account.AccountGroup.Name ?? string.Empty,
-                    AccountGroupType = x.Account.AccountGroup.Type,
-                })
-                .Select(g => new BalanceSheetRow
-                {
-                    AccountCode = g.Key.AccountCode,
-                    AccountName = g.Key.AccountName,
-                    AccountGroupCode = g.Key.AccountGroupCode,
-                    AccountGroupName = g.Key.AccountGroupName,
-                    AccountGroupType = g.Key.AccountGroupType,
-                    Debit = g.Sum(x => x.Debit * x.ExchangeRate),
-                    Credit = g.Sum(x => x.Credit * x.ExchangeRate),
+                    AccountId = g.Key,
+                    Debit = g.Sum(x => x.Debit),
+                    Credit = g.Sum(x => x.Credit),
                 })
                 .ToListAsync(cancellationToken);
+
+            var accountRows = await context.Accounts
+                .Select(x => new BalanceSheetAccount
+                {
+                    AccountId = x.Id,
+                    ParentId = x.ParentId,
+                    IsPostable = x.IsPostable,
+                    AccountCode = x.Code,
+                    AccountName = x.Name,
+                    AccountGroupCode = x.AccountGroup.Code,
+                    AccountGroupName = x.AccountGroup.Name,
+                    AccountGroupParentCode = x.AccountGroup.Parent != null ? x.AccountGroup.Parent.Code : x.AccountGroup.Code,
+                    AccountGroupParentName = x.AccountGroup.Parent != null ? x.AccountGroup.Parent.Name : x.AccountGroup.Name,
+                    AccountGroupType = x.AccountGroup.Type,
+                })
+                .ToListAsync(cancellationToken);
+
+            var postedBalanceByAccount = postedBalances.ToDictionary(x => x.AccountId);
+            var directBalances = accountRows.ToDictionary(
+                x => x.AccountId,
+                x => postedBalanceByAccount.TryGetValue(x.AccountId, out var balance)
+                    ? (Debit: balance.Debit, Credit: balance.Credit)
+                    : (Debit: 0m, Credit: 0m));
+            var rolledUpBalances = new Dictionary<int, (decimal Debit, decimal Credit)>(directBalances);
+            var parentIds = accountRows.ToDictionary(x => x.AccountId, x => x.ParentId);
+
+            foreach (var account in accountRows)
+            {
+                var directBalance = directBalances[account.AccountId];
+                var parentId = account.ParentId;
+                while (parentId is int currentParentId && rolledUpBalances.TryGetValue(currentParentId, out var parentBalance))
+                {
+                    rolledUpBalances[currentParentId] = (
+                        parentBalance.Debit + directBalance.Debit,
+                        parentBalance.Credit + directBalance.Credit);
+                    parentId = parentIds[currentParentId];
+                }
+            }
+
+            var balances = accountRows
+                .Select(account =>
+                {
+                    var balance = rolledUpBalances[account.AccountId];
+                    return new BalanceSheetRow
+                    {
+                        AccountCode = account.AccountCode,
+                        AccountName = account.AccountName,
+                        AccountGroupCode = account.AccountGroupCode,
+                        AccountGroupName = account.AccountGroupName,
+                        AccountGroupParentCode = account.AccountGroupParentCode,
+                        AccountGroupParentName = account.AccountGroupParentName,
+                        AccountGroupType = account.AccountGroupType,
+                        IsPostable = account.IsPostable,
+                        Debit = balance.Debit,
+                        Credit = balance.Credit,
+                    };
+                })
+                .ToList();
 
             var assets = BuildGroup(balances, AccountGroupType.Asset);
             var currentAssets = BuildCategorizedGroup(balances, CurrentAssetCategories, GetAssetCategory);
@@ -74,10 +120,10 @@ public class GetBalanceSheetQueryHandler(
             var equityBase = BuildGroup(balances, AccountGroupType.Equity);
 
             var netIncome = balances
-                .Where(x => x.AccountGroupType == AccountGroupType.Revenue)
+                .Where(x => x.IsPostable && x.AccountGroupType == AccountGroupType.Revenue)
                 .Sum(x => x.Credit - x.Debit)
                 - balances
-                .Where(x => x.AccountGroupType == AccountGroupType.Expense)
+                .Where(x => x.IsPostable && x.AccountGroupType == AccountGroupType.Expense)
                 .Sum(x => x.Debit - x.Credit);
 
             var equitySections = new List<ReportSection>(equityBase.Sections);
@@ -140,17 +186,18 @@ public class GetBalanceSheetQueryHandler(
     {
         var sections = rows
             .Where(x => x.AccountGroupType == type)
-            .GroupBy(x => new { x.AccountGroupCode, x.AccountGroupName })
+            .GroupBy(x => new { AccountGroupCode = x.AccountGroupParentCode, AccountGroupName = x.AccountGroupParentName })
             .OrderBy(g => g.Key.AccountGroupCode)
             .Select(g => new ReportSection
             {
                 Title = g.Key.AccountGroupName,
                 TitleEn = g.Key.AccountGroupName,
                 Lines = g
+                    .Where(x => BalanceFor(x) != 0)
                     .OrderBy(x => x.AccountCode)
                     .Select(ToReportLine)
                     .ToList(),
-                Total = g.Sum(BalanceFor),
+                Total = g.Where(x => x.IsPostable).Sum(BalanceFor),
             })
             .ToList();
 
@@ -179,7 +226,7 @@ public class GetBalanceSheetQueryHandler(
             .Select(category =>
             {
                 var lines = groupedRows.TryGetValue(category.Key, out var categoryRows)
-                    ? categoryRows.Select(ToReportLine).ToList()
+                    ? categoryRows.Where(x => BalanceFor(x) != 0).Select(ToReportLine).ToList()
                     : [];
 
                 return new ReportSection
@@ -187,7 +234,9 @@ public class GetBalanceSheetQueryHandler(
                     Title = category.Title,
                     TitleEn = category.TitleEn,
                     Lines = lines,
-                    Total = lines.Sum(x => x.Balance),
+                    Total = groupedRows.TryGetValue(category.Key, out var totals)
+                        ? totals.Where(x => x.IsPostable).Sum(BalanceFor)
+                        : 0,
                 };
             })
             .ToList();
@@ -390,9 +439,26 @@ public class GetBalanceSheetQueryHandler(
         public string AccountName { get; init; } = string.Empty;
         public string AccountGroupCode { get; init; } = string.Empty;
         public string AccountGroupName { get; init; } = string.Empty;
+        public string AccountGroupParentCode { get; init; } = string.Empty;
+        public string AccountGroupParentName { get; init; } = string.Empty;
         public AccountGroupType AccountGroupType { get; init; }
+        public bool IsPostable { get; init; }
         public decimal Debit { get; init; }
         public decimal Credit { get; init; }
+    }
+
+    private sealed class BalanceSheetAccount
+    {
+        public int AccountId { get; init; }
+        public int? ParentId { get; init; }
+        public bool IsPostable { get; init; }
+        public string AccountCode { get; init; } = string.Empty;
+        public string AccountName { get; init; } = string.Empty;
+        public string AccountGroupCode { get; init; } = string.Empty;
+        public string AccountGroupName { get; init; } = string.Empty;
+        public string AccountGroupParentCode { get; init; } = string.Empty;
+        public string AccountGroupParentName { get; init; } = string.Empty;
+        public AccountGroupType AccountGroupType { get; init; }
     }
 
     private sealed record BalanceSheetCategory(string Key, string Title, string TitleEn);

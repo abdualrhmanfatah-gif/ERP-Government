@@ -121,7 +121,7 @@ export default function PurchaseOrderEditPage() {
           <Badge variant="outline">{detail.supplierName ?? `#${detail.supplierPartyId}`}</Badge>
         </span>
       }
-      maxWidth="lg"
+      maxWidth="full"
       onBack={() => navigate(`/procurement/purchase-orders/${numericId}`)}
       actions={
         <div className="flex gap-2">
@@ -135,6 +135,7 @@ export default function PurchaseOrderEditPage() {
       }
     >
       <ProcurementPurchaseOrdersForm
+        constrainHeader
         formId="purchase-order-form"
         showActions={false}
         initialData={initialData}

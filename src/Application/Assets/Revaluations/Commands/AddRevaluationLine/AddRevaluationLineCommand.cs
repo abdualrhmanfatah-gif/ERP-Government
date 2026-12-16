@@ -87,7 +87,7 @@ public class AddRevaluationLineCommandHandler(
             LineNumber = await context.AssetRevaluationLines
                 .CountAsync(l => l.AssetOperationId == operation.Id, ct) + 1,
             AssetId = asset.Id,
-            OldGrossAmount = before.GrossRegistrationAmount + before.NetRevaluation,
+            OldGrossAmount = before.GrossRegistrationAmount + before.NetCostAddition + before.NetRevaluation,
             OldAccumulatedDepreciation = before.AccumulatedDepreciation,
             OldAccumulatedImpairment = before.AccumulatedImpairment,
             OldBookValue = before.CurrentValue,

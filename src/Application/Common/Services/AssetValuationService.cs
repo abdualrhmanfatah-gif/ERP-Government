@@ -25,7 +25,8 @@ public class AssetValuationService(IApplicationDbContext context) : IAssetValuat
     public async Task<decimal> GetRecoveryCeilingAsync(int assetId, DateOnly? asOfDate = null, CancellationToken ct = default)
     {
         var value = await GetValueAsync(assetId, asOfDate, ct);
-        return value.GrossRegistrationAmount + value.NetRevaluation - value.AccumulatedDepreciation;
+        return value.GrossRegistrationAmount + value.NetCostAddition + value.NetRevaluation
+            - value.AccumulatedDepreciation;
     }
 
     public async Task<IReadOnlyDictionary<int, AssetValuation>> GetValuesAsync(
@@ -262,6 +263,45 @@ public class AssetValuationService(IApplicationDbContext context) : IAssetValuat
             AssetOperationType.Disposal, ct), AssetOperationType.Disposal,
             disposalRows.Select(r => (r.OperationId, r.AssetId)).ToList());
 
+        // DEP-043 block: cost additions — the header is the whole document, so one
+        // frozen base amount per document raises the asset's total cost.
+        var costAdditionRows = await (
+            from header in context.AssetCostAdditions
+            join operation in context.AssetOperations on header.AssetOperationId equals operation.Id
+            where assetIds.Contains(header.AssetId)
+            select new
+            {
+                header.AssetId,
+                header.AmountBase,
+                OperationId = operation.Id,
+                operation.Status,
+                operation.OperationDate,
+                operation.ReversalOfOperationId
+            })
+            .ToListAsync(ct);
+
+        foreach (var row in costAdditionRows)
+        {
+            // No fact exists until execution freezes the base amount (FR-014a).
+            if (row.AmountBase is not { } amountBase)
+                continue;
+
+            effects.Add(new AssetOperationEffect
+            {
+                AssetId = row.AssetId,
+                OperationId = row.OperationId,
+                OperationType = AssetOperationType.CostAddition,
+                Status = row.Status,
+                OperationDate = row.OperationDate,
+                ReversalOfOperationId = row.ReversalOfOperationId,
+                CostAdditionAmount = amountBase
+            });
+        }
+
+        AddReversalShells(effects, await LoadReversalOperationsAsync(
+            AssetOperationType.CostAddition, ct), AssetOperationType.CostAddition,
+            costAdditionRows.Select(r => (r.OperationId, r.AssetId)).ToList());
+
         return effects;
     }
 
@@ -322,6 +362,7 @@ public class AssetValuationService(IApplicationDbContext context) : IAssetValuat
         var eligible = EligibleEffects(effects, asOfDate);
 
         decimal gross = 0m;
+        decimal netCostAddition = 0m;
         decimal netDepreciation = 0m;
         decimal accumulatedDepreciation = 0m;
         decimal accumulatedImpairment = 0m;
@@ -366,6 +407,12 @@ public class AssetValuationService(IApplicationDbContext context) : IAssetValuat
                     netRevaluation += effect.RevaluationAmount;
                     break;
 
+                case AssetOperationType.CostAddition:
+                    // DEP-043: additions raise the total cost, and with it the
+                    // carrying value and the depreciation base.
+                    netCostAddition += effect.CostAdditionAmount;
+                    break;
+
                 case AssetOperationType.Disposal:
                     // Only the frozen book value leaves the carrying value; proceeds,
                     // disposal costs, and GainOrLoss are never projection terms (FR-045).
@@ -387,14 +434,17 @@ public class AssetValuationService(IApplicationDbContext context) : IAssetValuat
             InitialRecognitionDate: hasRecognizedSource ? initialRecognitionDate : null,
             BaseCurrencyId: hasRecognizedSource ? baseCurrencyId : null,
             GrossRegistrationAmount: gross,
+            NetCostAddition: netCostAddition,
             NetRevaluation: netRevaluation,
             AccumulatedDepreciation: accumulatedDepreciation,
             AccumulatedImpairment: accumulatedImpairment,
-            CurrentValue: gross - accumulatedDepreciation - accumulatedImpairment + netRevaluation - removedByDisposal,
+            CurrentValue: gross + netCostAddition - accumulatedDepreciation - accumulatedImpairment
+                + netRevaluation - removedByDisposal,
             LastDepreciationDate: lastDepreciationDate,
             // The residual-aware authority for depreciation stays
             // DepreciationCalculator.IsFullyDepreciated(asset, valuation).
-            IsFullyDepreciated: hasRecognizedSource && accumulatedDepreciation >= gross,
+            IsFullyDepreciated: hasRecognizedSource
+                && accumulatedDepreciation >= gross + netCostAddition,
             // FR-014b derives the processing indicator from the outbox, keyed by
             // operation; attributing an operation to an asset needs the line
             // tables, so no pending posting is observable yet.
@@ -462,6 +512,7 @@ public class AssetValuationService(IApplicationDbContext context) : IAssetValuat
         OperationDate = reversal.OperationDate,
         ReversalOfOperationId = reversal.ReversalOfOperationId,
         RecognizedCost = -original.RecognizedCost,
+        CostAdditionAmount = -original.CostAdditionAmount,
         OpeningAccumulatedDepreciation = -original.OpeningAccumulatedDepreciation,
         OpeningAccumulatedImpairment = -original.OpeningAccumulatedImpairment,
         RegistrationSource = original.RegistrationSource,

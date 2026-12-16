@@ -171,6 +171,23 @@ export const operationTypeConfigs: Record<OperationType, OperationTypeConfig> = 
     reversePermission: 'AssetCounts.Reverse',
     executeIsComplete: true,
   },
+  CostAddition: {
+    type: 'CostAddition',
+    apiBase: '/api/AssetCostAdditions',
+    routeBase: '/assets/cost-additions',
+    listTitle: 'إضافات التكلفة',
+    createTitle: 'إضافة تكلفة جديدة',
+    detailTitle: 'تفاصيل إضافة التكلفة',
+    createLabel: 'إضافة تكلفة',
+    viewPermission: 'AssetCostAdditions.View',
+    preparePermission: 'AssetCostAdditions.Prepare',
+    submitPermission: 'AssetCostAdditions.Submit',
+    approvePermission: 'AssetCostAdditions.Approve',
+    returnPermission: 'AssetCostAdditions.ReturnForCorrection',
+    cancelPermission: 'AssetCostAdditions.Cancel',
+    executePermission: 'AssetCostAdditions.Execute',
+    reversePermission: 'AssetCostAdditions.Reverse',
+  },
 };
 
 export const operationTypeList = Object.values(operationTypeConfigs);

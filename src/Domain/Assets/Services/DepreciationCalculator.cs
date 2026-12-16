@@ -133,7 +133,8 @@ public static class DepreciationCalculator
 
     public static bool IsFullyDepreciated(Asset asset, AssetValuation valuation)
     {
-        var gross = valuation.GrossRegistrationAmount;
+        // DEP-043: إضافات التكلفة ترفع القاعدة القابلة للإهلاك مثل تكلفة الإثبات.
+        var gross = valuation.GrossRegistrationAmount + valuation.NetCostAddition;
         var residualValue = CalculateResidualValue(asset, gross);
         return valuation.AccumulatedDepreciation >= gross - residualValue;
     }

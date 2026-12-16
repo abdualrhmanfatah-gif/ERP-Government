@@ -8,7 +8,8 @@ namespace ERP_Government.Application.Assets.Operations.Common;
 /// </summary>
 /// <remarks>
 /// Every operation type keeps its own line table, so the mapping is a union over all
-/// eight. The reversal document carries no line rows of its own (research, data-model
+/// nine (cost addition keeps no line table — its header names the asset), and the
+/// reversal document carries no line rows of its own (research, data-model
 /// §15): it is reached through its original, which is why the callers close the set
 /// under <c>ReversalOfOperationId</c>.
 /// </remarks>
@@ -44,6 +45,10 @@ public static class AssetOperationScope
         ids.AddRange(await context.AssetDepreciationLines
             .Where(l => l.AssetOperationId == operationId)
             .Select(l => l.AssetId).ToListAsync(ct));
+        // إضافة التكلفة (DEP-043): الرأس هو المستند، فالأصل يأتي منه مباشرة.
+        ids.AddRange(await context.AssetCostAdditions
+            .Where(h => h.AssetOperationId == operationId)
+            .Select(h => h.AssetId).ToListAsync(ct));
 
         return ids.Distinct().ToList();
     }
@@ -81,6 +86,10 @@ public static class AssetOperationScope
         ids.AddRange(await context.AssetDepreciationLines
             .Where(l => assetIds.Contains(l.AssetId))
             .Select(l => l.AssetOperationId).ToListAsync(ct));
+        // إضافة التكلفة (DEP-043): الرأس هو المستند، فالأصل يُقرأ منه مباشرة.
+        ids.AddRange(await context.AssetCostAdditions
+            .Where(h => assetIds.Contains(h.AssetId))
+            .Select(h => h.AssetOperationId).ToListAsync(ct));
 
         return ids.Distinct().ToList();
     }

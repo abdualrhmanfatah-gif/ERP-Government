@@ -8,6 +8,7 @@ import { Page } from '@/components/ui/Page';
 import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
 import { getQueryErrorMessage } from '@/shared/api/query-error';
+import { ACCOUNT_CODES } from '@/shared/constants/accounts';
 import { useAccountsList } from '@/features/accounting/hooks/useAccountsList';
 import {
   optionsFor,
@@ -24,6 +25,7 @@ export function RegistrationCreatePage() {
   const presetAssetId = searchParams.get('assetId');
   const create = useCreateRegistration();
   const { data: accounts } = useAccountsList({ isActive: true, isPostable: true });
+  const openingAccount = (accounts ?? []).find((account) => account.code === ACCOUNT_CODES.GOVERNMENT_CONTRIBUTION);
 
   const [form, setForm] = useState({
     operationDate: today(),
@@ -89,7 +91,15 @@ export function RegistrationCreatePage() {
             <Select
               label="المصدر"
               value={form.sourceType}
-              onChange={(event) => set('sourceType', event.target.value)}
+              onChange={(event) => {
+                const next = event.target.value;
+                set('sourceType', next);
+                if (next === 'OpeningBalance' && openingAccount) {
+                  set('counterAccountId', String(openingAccount.id));
+                } else if (next !== 'OpeningBalance') {
+                  set('counterAccountId', '');
+                }
+              }}
               options={optionsFor(registrationSourceSelectionLabels)}
               error={errors.sourceType}
               required

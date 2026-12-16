@@ -38,6 +38,7 @@ public class GetAssetGroupDetailQueryTests
             DepreciationRate = 10m,
             DefaultUsefulLifeYears = 10,
             ResidualValuePercentage = 5m,
+            AccumulatedImpairmentAccountId = 7,
             Created = DateTimeOffset.UtcNow,
             LastModified = DateTimeOffset.UtcNow,
             RowVersion = [1, 2, 3, 4, 5, 6, 7, 8]
@@ -54,6 +55,7 @@ public class GetAssetGroupDetailQueryTests
         result.Succeeded.ShouldBeTrue();
         result.Value!.Code.ShouldBe("AG-001");
         result.Value.DepreciationMethod.ShouldBe(AssetDepreciationMethod.StraightLine);
+        result.Value.AccumulatedImpairmentAccountId.ShouldBe(7);
         result.Value.RowVersion.ShouldNotBeNull();
     }
 

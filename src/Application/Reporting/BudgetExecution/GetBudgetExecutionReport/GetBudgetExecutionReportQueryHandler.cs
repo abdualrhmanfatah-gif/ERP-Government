@@ -185,7 +185,8 @@ internal class GetBudgetExecutionReportQueryHandler(IApplicationDbContext dbCont
                     AppropriatedAmount = appropriated,
                     EncumberedAmount = encumbered,
                     PaidAmount = paid,
-                    AvailableAmount = appropriated - encumbered - paid
+                    AvailableAmount = appropriated - encumbered - paid,
+                    OverrunAmount = paid - appropriated
                 };
             })
             .OrderBy(l => l.ItemCode)
@@ -201,7 +202,8 @@ internal class GetBudgetExecutionReportQueryHandler(IApplicationDbContext dbCont
                 AppropriatedAmount = lines.Sum(l => l.AppropriatedAmount),
                 EncumberedAmount = lines.Sum(l => l.EncumberedAmount),
                 PaidAmount = lines.Sum(l => l.PaidAmount),
-                AvailableAmount = lines.Sum(l => l.AvailableAmount)
+                AvailableAmount = lines.Sum(l => l.AvailableAmount),
+                OverrunAmount = lines.Sum(l => l.OverrunAmount)
             }
         };
     }

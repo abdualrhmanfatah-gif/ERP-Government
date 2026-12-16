@@ -24,6 +24,7 @@ public record UpdateAssetGroupCommand(
     int? AccumulatedDepreciationAccountId,
     int? DepreciationExpenseAccountId,
     int? DisposalAccountId,
+    int? AccumulatedImpairmentAccountId,
     byte[] RowVersion) : IRequest<Result<int>>;
 
 public class UpdateAssetGroupCommandHandler(
@@ -63,6 +64,7 @@ public class UpdateAssetGroupCommandHandler(
         entity.AccumulatedDepreciationAccountId = request.AccumulatedDepreciationAccountId;
         entity.DepreciationExpenseAccountId = request.DepreciationExpenseAccountId;
         entity.DisposalAccountId = request.DisposalAccountId;
+        entity.AccumulatedImpairmentAccountId = request.AccumulatedImpairmentAccountId;
         entity.LastModified = DateTimeOffset.UtcNow;
 
         try

@@ -32,6 +32,7 @@ public class GetAssetByIdQueryTests
                 InitialRecognitionDate: null,
                 BaseCurrencyId: null,
                 GrossRegistrationAmount: 1500m,
+                NetCostAddition: 0,
                 NetRevaluation: 0,
                 AccumulatedDepreciation: 0,
                 AccumulatedImpairment: 0,

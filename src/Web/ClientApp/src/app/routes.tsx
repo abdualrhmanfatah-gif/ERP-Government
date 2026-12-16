@@ -4,6 +4,7 @@ import { LoginPage } from '../features/auth/LoginPage';
 import { RegisterPage } from '../features/auth/RegisterPage';
 import { AccountsListPage } from '../features/accounting/pages/AccountsListPage';
 import { AccountDetailPage } from '../features/accounting/pages/AccountDetailPage';
+import { AccountStatementPage } from '../features/accounting/pages/AccountStatementPage';
 import { AccountEditPage } from '../features/accounting/pages/AccountEditPage';
 import { JournalEntriesListPage } from '../features/accounting/pages/JournalEntriesListPage';
 import { JournalEntryCreatePage } from '../features/accounting/pages/JournalEntryCreatePage';
@@ -61,6 +62,9 @@ import { DisposalDetailPage } from '../features/assets/asset-transactions/dispos
 import { RevaluationsListPage } from '../features/assets/asset-transactions/revaluations/pages/RevaluationsListPage';
 import { RevaluationCreatePage } from '../features/assets/asset-transactions/revaluations/pages/RevaluationCreatePage';
 import { RevaluationDetailPage } from '../features/assets/asset-transactions/revaluations/pages/RevaluationDetailPage';
+import { CostAdditionsListPage } from '../features/assets/asset-transactions/cost-additions/pages/CostAdditionsListPage';
+import { CostAdditionCreatePage } from '../features/assets/asset-transactions/cost-additions/pages/CostAdditionCreatePage';
+import { CostAdditionDetailPage } from '../features/assets/asset-transactions/cost-additions/pages/CostAdditionDetailPage';
 import { ImpairmentsListPage } from '../features/assets/asset-transactions/impairments/pages/ImpairmentsListPage';
 import { ImpairmentCreatePage } from '../features/assets/asset-transactions/impairments/pages/ImpairmentCreatePage';
 import { ImpairmentDetailPage } from '../features/assets/asset-transactions/impairments/pages/ImpairmentDetailPage';
@@ -94,6 +98,7 @@ import ItemCategoriesListPage from '../features/inventory/item-categories/pages/
 import UnitsListPage from '../features/inventory/units/pages/UnitsListPage';
 import WarehousesListPage from '../features/inventory/warehouses/pages/WarehousesListPage';
 import LocationsListPage from '../features/inventory/locations/pages/LocationsListPage';
+import StockTransactionsListPage from '../features/inventory/stock-transactions/pages/StockTransactionsListPage';
 import { ComponentGallery } from '../components/ui/__gallery__/ComponentGallery';
 
 import BudgetTypesListPage from '../features/budgeting/budget-types/pages/BudgetTypesListPage';
@@ -185,6 +190,20 @@ export const AppRoutes: RouteConfig[] = [
     element: <AccountsListPage />,
     label: 'الحسابات',
     protected: true,
+  },
+  {
+    path: '/accounting/accounts/:id/statement',
+    element: <AccountStatementPage />,
+    label: 'كشف حساب',
+    protected: true,
+    requiredPermission: 'Reporting.ViewTrialBalanceReport',
+  },
+  {
+    path: '/accounting/accounts/statement',
+    element: <AccountStatementPage />,
+    label: 'كشف الحساب',
+    protected: true,
+    requiredPermission: 'Reporting.ViewTrialBalanceReport',
   },
   {
     path: '/accounting/accounts/:id/edit',
@@ -820,6 +839,35 @@ export const AppRoutes: RouteConfig[] = [
     protected: true,
     requiredPermission: 'AssetCounts.View',
   },
+  // Assets — Cost Additions (DEP-043)
+  {
+    path: '/assets/cost-additions',
+    element: <CostAdditionsListPage />,
+    label: 'إضافات التكلفة',
+    protected: true,
+    requiredPermission: 'AssetCostAdditions.View',
+  },
+  {
+    path: '/assets/cost-additions/create',
+    element: <CostAdditionCreatePage />,
+    label: 'إضافة تكلفة جديدة',
+    protected: true,
+    requiredPermission: 'AssetCostAdditions.Prepare',
+  },
+  {
+    path: '/assets/cost-additions/:id',
+    element: <CostAdditionDetailPage />,
+    label: 'تفاصيل إضافة التكلفة',
+    protected: true,
+    requiredPermission: 'AssetCostAdditions.View',
+  },
+  {
+    path: '/assets/cost-additions/:id/edit',
+    element: <CostAdditionDetailPage />,
+    label: 'تعديل إضافة التكلفة',
+    protected: true,
+    requiredPermission: 'AssetCostAdditions.Prepare',
+  },
   // Account Groups (US1-US5)
   {
     path: '/accounting/account-groups',
@@ -1265,6 +1313,13 @@ export const AppRoutes: RouteConfig[] = [
     label: 'المواقع',
     protected: true,
     requiredPermission: 'Locations.View',
+  },
+  {
+    path: '/inventory/stock-transactions',
+    element: <StockTransactionsListPage />,
+    label: 'حركات المخزون',
+    protected: true,
+    requiredPermission: 'StockTransactions.View',
   },
   // Dev-only: component gallery for visual review
   ...(import.meta.env.DEV

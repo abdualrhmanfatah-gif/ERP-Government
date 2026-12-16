@@ -148,7 +148,7 @@ internal static class DepreciationRunPlanner
                     nameof(AssetDepreciationLine.AssetId));
 
             var residual = DepreciationCalculator.CalculateResidualValue(
-                asset, valuation.GrossRegistrationAmount);
+                asset, valuation.GrossRegistrationAmount + valuation.NetCostAddition);
 
             var calculation = DepreciationCalculator.Calculate(new DepreciationCalculationRequest(
                 Method: method,

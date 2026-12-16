@@ -136,7 +136,7 @@ public class ExecuteDisposalCommandHandler(
             valuation ??= new AssetValuation(
                 HasRecognizedSource: false, RegistrationSource: null,
                 InitialRecognitionDate: null, BaseCurrencyId: null,
-                GrossRegistrationAmount: 0m, NetRevaluation: 0m,
+                GrossRegistrationAmount: 0m, NetCostAddition: 0m, NetRevaluation: 0m,
                 AccumulatedDepreciation: 0m, AccumulatedImpairment: 0m,
                 CurrentValue: 0m, LastDepreciationDate: null,
                 IsFullyDepreciated: false, HasPendingPosting: false);
@@ -158,7 +158,9 @@ public class ExecuteDisposalCommandHandler(
                 return failure;
 
             // FR-058: freeze the carrying amount as of the disposal date.
-            var grossAmount = valuation.GrossRegistrationAmount + valuation.NetRevaluation;
+            var grossAmount = valuation.GrossRegistrationAmount
+                + valuation.NetCostAddition
+                + valuation.NetRevaluation;
             if (grossAmount < 0m
                 || valuation.AccumulatedDepreciation < 0m
                 || valuation.AccumulatedImpairment < 0m)

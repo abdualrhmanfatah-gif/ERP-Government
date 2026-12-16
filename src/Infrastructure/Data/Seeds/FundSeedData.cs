@@ -8,7 +8,7 @@ namespace ERP_Government.Infrastructure.Data.Seeds;
 /// </summary>
 public static class FundSeedData
 {
-    public static List<Fund> GetFunds() =>
+    public static List<Fund> GetFunds(int fundAccountId) =>
     [
         new()
         {
@@ -16,16 +16,7 @@ public static class FundSeedData
             FundName = "General Operating Fund",
             FundType = FundType.General,
             FundCategory = FundCategory.Operating,
-            LegalAuthority = "General Fund Act",
-            IsActive = true
-        },
-        new()
-        {
-            FundNumber = "F002",
-            FundName = "Capital Development Fund",
-            FundType = FundType.Project,
-            FundCategory = FundCategory.Capital,
-            LegalAuthority = "Capital Investment Act",
+            FundAccountId = fundAccountId,
             IsActive = true
         }
     ];

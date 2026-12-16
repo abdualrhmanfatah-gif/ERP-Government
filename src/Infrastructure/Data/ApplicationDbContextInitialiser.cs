@@ -23,8 +23,19 @@ public static class InitialiserExtensions
 
         var initialiser = scope.ServiceProvider.GetRequiredService<ApplicationDbContextInitialiser>();
 
+        var migrationStopwatch = System.Diagnostics.Stopwatch.StartNew();
+        app.Logger.LogInformation("Startup diagnostic: database migration started.");
         await initialiser.InitialiseAsync();
+        app.Logger.LogInformation(
+            "Startup diagnostic: database migration finished in {ElapsedMilliseconds}ms.",
+            migrationStopwatch.ElapsedMilliseconds);
+
+        var seedStopwatch = System.Diagnostics.Stopwatch.StartNew();
+        app.Logger.LogInformation("Startup diagnostic: database seeding started.");
         await initialiser.SeedAsync();
+        app.Logger.LogInformation(
+            "Startup diagnostic: database seeding finished in {ElapsedMilliseconds}ms.",
+            seedStopwatch.ElapsedMilliseconds);
     }
 }
 
@@ -291,7 +302,11 @@ public class ApplicationDbContextInitialiser
     {
         if (!_context.Funds.Any())
         {
-            var funds = FundSeedData.GetFunds();
+            var fundAccountId = await _context.Accounts
+                .Where(account => account.Code == "1811")
+                .Select(account => account.Id)
+                .SingleAsync();
+            var funds = FundSeedData.GetFunds(fundAccountId);
             _context.Funds.AddRange(funds);
             await _context.SaveChangesAsync();
         }

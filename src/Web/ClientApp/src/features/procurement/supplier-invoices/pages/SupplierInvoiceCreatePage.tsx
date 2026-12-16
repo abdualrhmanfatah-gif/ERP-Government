@@ -95,7 +95,7 @@ export default function SupplierInvoiceCreatePage() {
   useEffect(() => {
     if (purchaseOrder?.lines && purchaseOrder.lines.length > 0) {
       const eligibleLines = purchaseOrder.lines
-        .filter((l) => l.remainingQuantity > 0)
+        .filter((l) => l.receivedQuantity > 0)
         .map((l) => ({
           purchaseOrderDetailId: l.id,
           itemId: l.itemId,
@@ -112,7 +112,21 @@ export default function SupplierInvoiceCreatePage() {
   const submit = handleSubmit(async (data) => {
     clearErrors('root');
     try {
-      const newId = await createInvoice.mutateAsync(data);
+      const payload = {
+       ...data,
+       details: data.lines.map((line) => ({
+         purchaseOrderDetailId: line.purchaseOrderDetailId,
+         goodsReceiptNoteDetailId: null,
+         itemId: line.itemId,
+         quantity: line.quantity,
+         unitPrice: line.unitPrice,
+         discountAmount: line.discountAmount,
+         taxAmount: line.taxAmount,
+         lineTotal: (line.unitPrice ?? 0) * line.quantity,
+         notes: line.notes,
+       })),
+     };
+     const newId = await createInvoice.mutateAsync(payload);
       navigate(`/procurement/supplier-invoices/${newId}`);
     } catch (error) {
       handleApiError(error, setError);
@@ -149,7 +163,7 @@ export default function SupplierInvoiceCreatePage() {
     <Page
       title="إنشاء فاتورة مورد"
       description={`فاتورة مقابل أمر الشراء ${purchaseOrder.poNumber}`}
-      maxWidth="lg"
+      maxWidth="full"
       onBack={() => navigate('/procurement/supplier-invoices')}
       actions={
         <div className="flex gap-2">
@@ -167,7 +181,7 @@ export default function SupplierInvoiceCreatePage() {
           <Alert variant="error" role="alert">{errors.root.message}</Alert>
         )}
 
-        <Card className="mb-6">
+        <Card className="mb-6 mx-auto w-full max-w-6xl">
           <h2 className="text-label-md mb-4 text-[var(--color-on-surface)]">بيانات الفاتورة</h2>
           <div className="grid grid-cols-2 md:grid-cols-10 gap-2">
             <Input

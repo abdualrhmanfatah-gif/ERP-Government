@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/shared/api';
 import { handleLifecycleError } from '@/shared/api/result-to-ui';
 import type { GRN, GRNDetail, PaginatedList } from '../shared/types';
-import type { CreateGRNFormData } from '../shared/schemas';
+
 
 const queryKeys = {
   all: ['grns'] as const,
@@ -34,7 +34,7 @@ export function useGRNDetail(id: number) {
 export function useCreateGRN() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: CreateGRNFormData) => api.post<number>('/api/GoodsReceiptNotes', data),
+    mutationFn: (data: unknown) => api.post<number>('/api/GoodsReceiptNotes', data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.all }),
   });
 }

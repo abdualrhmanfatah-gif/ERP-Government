@@ -129,12 +129,14 @@ public record CreateAssetGroupRequest(
     int? AssetAccountId,
     int? AccumulatedDepreciationAccountId,
     int? DepreciationExpenseAccountId,
-    int? DisposalAccountId)
+    int? DisposalAccountId,
+    int? AccumulatedImpairmentAccountId)
 {
     public CreateAssetGroupCommand ToCommand() => new(
         Code, Name, Description, ParentAssetGroupId, AssetCategory, IsDepreciable,
         DepreciationMethod, DepreciationRate, DefaultUsefulLifeYears, ResidualValuePercentage,
-        AssetAccountId, AccumulatedDepreciationAccountId, DepreciationExpenseAccountId, DisposalAccountId);
+        AssetAccountId, AccumulatedDepreciationAccountId, DepreciationExpenseAccountId, DisposalAccountId,
+        AccumulatedImpairmentAccountId);
 }
 
 public record UpdateAssetGroupRequest(
@@ -151,12 +153,14 @@ public record UpdateAssetGroupRequest(
     int? AccumulatedDepreciationAccountId,
     int? DepreciationExpenseAccountId,
     int? DisposalAccountId,
+    int? AccumulatedImpairmentAccountId,
     byte[] RowVersion)
 {
     public UpdateAssetGroupCommand ToCommand(int id) => new(
         id, Name, Description, ParentAssetGroupId, AssetCategory, IsDepreciable,
         DepreciationMethod, DepreciationRate, DefaultUsefulLifeYears, ResidualValuePercentage,
-        AssetAccountId, AccumulatedDepreciationAccountId, DepreciationExpenseAccountId, DisposalAccountId, RowVersion);
+        AssetAccountId, AccumulatedDepreciationAccountId, DepreciationExpenseAccountId, DisposalAccountId,
+        AccumulatedImpairmentAccountId, RowVersion);
 }
 
 public record ToggleActiveRequest(byte[] RowVersion);

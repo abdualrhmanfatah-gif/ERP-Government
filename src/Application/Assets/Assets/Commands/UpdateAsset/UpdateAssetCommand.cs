@@ -24,7 +24,8 @@ public record UpdateAssetCommand(
     int? UsefulLifeYears,
     string? Notes,
     byte[] RowVersion,
-    List<AttributeValueInput>? AttributeValues = null) : IRequest<Result>;
+    List<AttributeValueInput>? AttributeValues = null,
+    int Quantity = 1) : IRequest<Result>;
 
 public class UpdateAssetCommandHandler(
     IApplicationDbContext context) : IRequestHandler<UpdateAssetCommand, Result>
@@ -79,6 +80,15 @@ public class UpdateAssetCommandHandler(
                 ErrorCodes.Assets.FieldLockedAfterActivation,
                 ErrorCategory.Validation,
                 "Cannot change group after asset activation");
+
+        // DEP-043: الكمية تستقر عند التسجيل المحاسبي؛ لا تُعدَّل بعده لأنه يفسد
+        // التكلفة التاريخية وقاعدة الإهلاك.
+        if (entity.IsQuantityLocked() && request.Quantity != entity.Quantity)
+            return Result.Failure(
+                ErrorCodes.Assets.QuantityLocked,
+                ErrorCategory.BusinessRule,
+                "لا تُعدَّل كمية الأصل بعد التسجيل.",
+                nameof(UpdateAssetCommand.Quantity));
 
         // After recognition the custody fields move through the transfer operation
         // only, and the depreciation inputs freeze — the card edit can no longer
@@ -145,6 +155,7 @@ public class UpdateAssetCommandHandler(
         entity.AssetTag = request.AssetTag;
         entity.Barcode = request.Barcode;
         entity.SerialNumber = request.SerialNumber;
+        entity.Quantity = request.Quantity;
         entity.Condition = request.Condition;
         entity.AvailableForUseDate = request.AvailableForUseDate;
         entity.UsefulLifeYears = request.UsefulLifeYears;
@@ -218,6 +229,10 @@ public class UpdateAssetCommandValidator : AbstractValidator<UpdateAssetCommand>
         RuleFor(x => x.UsefulLifeYears)
             .GreaterThan(0).When(x => x.UsefulLifeYears.HasValue)
             .WithMessage("Useful life must be greater than zero");
+
+        // DEP-043: الكمية عدد صحيح موجب.
+        RuleFor(x => x.Quantity)
+            .GreaterThanOrEqualTo(1).WithMessage("الكمية يجب أن تكون 1 على الأقل");
 
         RuleFor(x => x.RowVersion)
             .NotEmpty().WithMessage("Row version is required for concurrency control");

@@ -29,7 +29,7 @@ public static class ReportResultMapper
                         Values =
                         [
                             l.AppropriatedAmount,
-                            l.EncumberedAmount,
+                            l.OverrunAmount,
                             l.PaidAmount,
                             l.AvailableAmount
                         ]
@@ -40,14 +40,14 @@ public static class ReportResultMapper
                         "كود البند",
                         "اسم البند",
                         "المخصص",
-                        "الالتزامات",
+                        "التجاوز",
                         "المدفوعات",
                         "المتاح"
                     ],
                     ColumnTotals =
                     [
                         report.Totals.AppropriatedAmount,
-                        report.Totals.EncumberedAmount,
+                        report.Totals.OverrunAmount,
                         report.Totals.PaidAmount,
                         report.Totals.AvailableAmount
                     ]

@@ -2,6 +2,7 @@ using ERP_Government.Application.Common.Models;
 using ERP_Government.Application.Common.Security;
 using ERP_Government.Application.Procurement.Commands.PurchaseOrders.ApprovePurchaseOrder;
 using ERP_Government.Application.Procurement.Commands.PurchaseOrders.CancelPurchaseOrder;
+using ERP_Government.Application.Procurement.Commands.PurchaseOrders.CreateAccrualEntry;
 using ERP_Government.Application.Procurement.Commands.PurchaseOrders.ClosePurchaseOrder;
 using ERP_Government.Application.Procurement.Commands.PurchaseOrders.CreatePurchaseOrder;
 using ERP_Government.Application.Procurement.Commands.PurchaseOrders.IssuePurchaseOrder;
@@ -45,6 +46,9 @@ public class PurchaseOrders : IEndpointGroup
         group.MapPatch("/{id:int}/close", HandleClose)
             .RequireAuthorization(PermissionCodes.PurchaseOrdersClose)
             .Produces<Result>();
+        group.MapPost("/{id:int}/accrual-entry", HandleCreateAccrualEntry)
+            .RequireAuthorization(PermissionCodes.PurchaseOrdersCreateAccrual)
+            .Produces<int>();
     }
 
     private static async Task<IResult> HandleGetList(ISender sender, int? purchaseRequestId, int? quotationId, int? supplierPartyId, PurchaseOrderStatus? status, string? search, DateTime? expectedDeliveryDateFrom, DateTime? expectedDeliveryDateTo, int page = 1, int pageSize = 20)
@@ -111,4 +115,29 @@ public class PurchaseOrders : IEndpointGroup
         var result = await sender.Send(command with { Id = id });
         return result.Succeeded ? Results.Ok() : result.ToProblemDetails();
     }
+
+    private static async Task<IResult> HandleCreateAccrualEntry(ISender sender, int id, CreatePurchaseOrderAccrualEntryRequest request)
+    {
+        var result = await sender.Send(request.ToCommand(id));
+        return result.Succeeded
+            ? Results.Created($"/api/PurchaseOrders/{id}/accrual-entry", result.Value)
+            : result.ToProblemDetails();
+    }
+}
+
+public record CreatePurchaseOrderAccrualEntryRequest(
+    int ExpenseAccountId,
+    int LiabilityAccountId,
+    decimal Amount,
+    int? CostCenterId,
+    string? Narration)
+{
+    public CreatePurchaseOrderAccrualEntryCommand ToCommand(int id) => new(
+        id,
+        ExpenseAccountId,
+        LiabilityAccountId,
+        Amount,
+        CostCenterId,
+        Narration,
+        []);
 }

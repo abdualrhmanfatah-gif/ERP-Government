@@ -83,7 +83,7 @@ export default function QuotationEditPage() {
     <Page
       title={`تعديل عرض السعر ${detail.quotationNumber}`}
       description="تحديث بيانات عرض السعر وبنوده"
-      maxWidth="lg"
+      maxWidth="full"
       onBack={() => navigate(`/procurement/quotations/${numericId}`)}
       actions={
         <div className="flex gap-2">
@@ -97,6 +97,7 @@ export default function QuotationEditPage() {
       }
     >
       <QuotationForm
+        constrainHeader
         formId="quotation-form"
         showActions={false}
         initialData={detail}

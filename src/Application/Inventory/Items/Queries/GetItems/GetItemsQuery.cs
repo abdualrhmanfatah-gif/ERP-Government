@@ -60,6 +60,26 @@ public class GetItemsQueryHandler(
             .Take(request.PageSize)
             .ToListAsync(cancellationToken);
 
+        // Reflect purchased/received stock in the item's available quantity.
+        // AvailableQuantity on Item is not maintained by stock movements, so it is
+        // derived here from OpeningStock + non-reversed StockTransactions.
+        var itemIds = items.Select(i => i.Id).ToList();
+        if (itemIds.Count > 0)
+        {
+            var stockSums = await context.StockTransactions
+                .Where(t => itemIds.Contains(t.ItemId) && !t.IsReversed)
+                .GroupBy(t => t.ItemId)
+                .Select(g => new { ItemId = g.Key, Qty = g.Sum(t => t.Quantity * (t.ConversionFactor ?? 1m)) })
+                .ToListAsync(cancellationToken);
+            var sumsById = stockSums.ToDictionary(x => x.ItemId, x => x.Qty);
+
+            foreach (var item in items)
+            {
+                var received = sumsById.TryGetValue(item.Id, out var qty) ? qty : 0m;
+                item.AvailableQuantity = (item.OpeningStock ?? 0m) + received - (item.ReservedQuantity ?? 0m);
+            }
+        }
+
         return new PaginatedList<Item>(items, totalCount, request.Page, request.PageSize);
     }
 }

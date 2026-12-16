@@ -37,7 +37,7 @@ public class FundCommandTests
 
         var command = new CreateFundCommand(
             "F001", "General Fund", FundType.General, FundCategory.Operating,
-            "Legal Authority 123", null!, null, null);
+            null, 1, null);
 
         var result = await handler.Handle(command, CancellationToken.None);
 
@@ -60,7 +60,7 @@ public class FundCommandTests
 
         var command = new CreateFundCommand(
             "F001", "Duplicate", FundType.General, FundCategory.Operating,
-            "Legal Authority", null!, null, null);
+            null, 1, null);
 
         var result = await handler.Handle(command, CancellationToken.None);
 
@@ -83,7 +83,7 @@ public class FundCommandTests
 
         var command = new CreateFundCommand(
             "F001", "Fund", FundType.General, FundCategory.Operating,
-            "Legal Authority", null, null, null);
+            null, 1, null);
 
         var result = await handler.Handle(command, CancellationToken.None);
 
@@ -96,7 +96,7 @@ public class FundCommandTests
         var validator = new CreateFundCommandValidator();
         var command = new CreateFundCommand(
             "", "Fund Name", FundType.General, FundCategory.Operating,
-            "Legal Authority", null!, null, null);
+            null!, 1, null);
 
         var result = await validator.ValidateAsync(command);
 
@@ -110,7 +110,7 @@ public class FundCommandTests
         var validator = new CreateFundCommandValidator();
         var command = new CreateFundCommand(
             "F001", "", FundType.General, FundCategory.Operating,
-            "Legal Authority", null, null, null);
+            null, 1, null);
 
         var result = await validator.ValidateAsync(command);
 
@@ -119,16 +119,16 @@ public class FundCommandTests
     }
 
     [Test]
-    public async Task Validator_EmptyLegalAuthority_ShouldHaveError()
+    public async Task Validator_MissingFundAccount_ShouldHaveError()
     {
         var validator = new CreateFundCommandValidator();
         var command = new CreateFundCommand(
             "F001", "Fund Name", FundType.General, FundCategory.Operating,
-            "", null!, null, null);
+            null, 0, null);
 
         var result = await validator.ValidateAsync(command);
 
         result.IsValid.ShouldBeFalse();
-        result.Errors.ShouldContain(e => e.PropertyName == "LegalAuthority");
+        result.Errors.ShouldContain(e => e.PropertyName == "FundAccountId");
     }
 }

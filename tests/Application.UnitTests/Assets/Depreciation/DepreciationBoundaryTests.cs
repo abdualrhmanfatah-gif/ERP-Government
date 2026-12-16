@@ -296,6 +296,7 @@ public class DepreciationBoundaryTests
             InitialRecognitionDate: new DateOnly(2026, 1, 1),
             BaseCurrencyId: 1,
             GrossRegistrationAmount: gross,
+            NetCostAddition: 0m,
             NetRevaluation: 0m,
             AccumulatedDepreciation: accumulatedDepreciation,
             AccumulatedImpairment: 0m,

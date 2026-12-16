@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace ERP_Government.Infrastructure.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261210201037_InitialCreate")]
+    [Migration("20261213141818_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -759,6 +759,11 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
+                    b.Property<int>("Quantity")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
@@ -802,7 +807,10 @@ namespace ERP_Government.Infrastructure.Data.Migrations
 
                     b.HasIndex("Status");
 
-                    b.ToTable("Assets", (string)null);
+                    b.ToTable("Assets", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Assets_QuantityPositive", "([Quantity] > 0)");
+                        });
                 });
 
             modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetAttributeDefinition", b =>
@@ -925,6 +933,58 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("AssetAttributeValues", (string)null);
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetCostAddition", b =>
+                {
+                    b.Property<int>("AssetOperationId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<decimal?>("AmountBase")
+                        .HasColumnType("decimal(23,2)");
+
+                    b.Property<int>("AssetId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CounterAccountId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CurrencyId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly?>("DocumentDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("DocumentNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal?>("ExchangeRate")
+                        .HasPrecision(23, 10)
+                        .HasColumnType("decimal(23,10)");
+
+                    b.Property<DateOnly?>("ExchangeRateDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.HasKey("AssetOperationId");
+
+                    b.HasIndex("AssetId");
+
+                    b.HasIndex("CounterAccountId");
+
+                    b.HasIndex("CurrencyId");
+
+                    b.ToTable("AssetCostAdditions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AssetCostAdditions_AmountPositive", "([Amount] > 0)");
+                        });
                 });
 
             modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetCount", b =>
@@ -1850,6 +1910,11 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.Property<decimal?>("PurchaseCost")
                         .HasColumnType("decimal(23,2)");
 
+                    b.Property<int>("Quantity")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
                     b.Property<decimal?>("RecognizedCost")
                         .HasColumnType("decimal(23,2)");
 
@@ -1870,6 +1935,9 @@ namespace ERP_Government.Infrastructure.Data.Migrations
 
                     b.Property<int?>("SourcePartyId")
                         .HasColumnType("int");
+
+                    b.Property<decimal?>("UnitPrice")
+                        .HasColumnType("decimal(23,2)");
 
                     b.HasKey("Id");
 
@@ -5811,6 +5879,9 @@ namespace ERP_Government.Infrastructure.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("AccrualJournalEntryId")
+                        .HasColumnType("int");
+
                     b.Property<DateTimeOffset>("Created")
                         .HasColumnType("datetimeoffset");
 
@@ -5896,6 +5967,9 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AccrualJournalEntryId")
+                        .HasFilter("[AccrualJournalEntryId] IS NOT NULL");
 
                     b.HasIndex("PONumber")
                         .IsUnique();
@@ -8383,6 +8457,41 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.Navigation("AssetAttributeDefinition");
                 });
 
+            modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetCostAddition", b =>
+                {
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.Asset", "Asset")
+                        .WithMany()
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ERP_Government.Domain.Assets.Entities.AssetOperation", "AssetOperation")
+                        .WithOne()
+                        .HasForeignKey("ERP_Government.Domain.Assets.Entities.AssetCostAddition", "AssetOperationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ERP_Government.Domain.Accounting.Entities.Account", "CounterAccount")
+                        .WithMany()
+                        .HasForeignKey("CounterAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ERP_Government.Domain.FinancialSettings.Entities.Currency", "Currency")
+                        .WithMany()
+                        .HasForeignKey("CurrencyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Asset");
+
+                    b.Navigation("AssetOperation");
+
+                    b.Navigation("CounterAccount");
+
+                    b.Navigation("Currency");
+                });
+
             modelBuilder.Entity("ERP_Government.Domain.Assets.Entities.AssetCount", b =>
                 {
                     b.HasOne("ERP_Government.Domain.Assets.Entities.AssetOperation", "AssetOperation")
@@ -9545,6 +9654,11 @@ namespace ERP_Government.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("ERP_Government.Domain.Procurement.Entities.PurchaseOrder", b =>
                 {
+                    b.HasOne("ERP_Government.Domain.Accounting.Entities.JournalEntry", "AccrualJournalEntry")
+                        .WithMany()
+                        .HasForeignKey("AccrualJournalEntryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("ERP_Government.Domain.Procurement.Entities.PurchaseRequest", "PurchaseRequest")
                         .WithMany()
                         .HasForeignKey("PurchaseRequestId")
@@ -9554,6 +9668,8 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .WithMany()
                         .HasForeignKey("QuotationId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("AccrualJournalEntry");
 
                     b.Navigation("PurchaseRequest");
 

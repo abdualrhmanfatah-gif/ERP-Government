@@ -23,7 +23,8 @@ public record CreateAssetGroupCommand(
     int? AssetAccountId,
     int? AccumulatedDepreciationAccountId,
     int? DepreciationExpenseAccountId,
-    int? DisposalAccountId) : IRequest<Result<int>>;
+    int? DisposalAccountId,
+    int? AccumulatedImpairmentAccountId) : IRequest<Result<int>>;
 
 public class CreateAssetGroupCommandHandler(
     IApplicationDbContext context) : IRequestHandler<CreateAssetGroupCommand, Result<int>>
@@ -65,6 +66,7 @@ public class CreateAssetGroupCommandHandler(
             AccumulatedDepreciationAccountId = request.AccumulatedDepreciationAccountId,
             DepreciationExpenseAccountId = request.DepreciationExpenseAccountId,
             DisposalAccountId = request.DisposalAccountId,
+            AccumulatedImpairmentAccountId = request.AccumulatedImpairmentAccountId,
             IsActive = true,
             Created = DateTimeOffset.UtcNow,
             LastModified = DateTimeOffset.UtcNow

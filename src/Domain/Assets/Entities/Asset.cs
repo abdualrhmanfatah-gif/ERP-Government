@@ -33,6 +33,12 @@ public class Asset : BaseAuditableEntity<int>
     public string? Barcode { get; set; }
     public string? SerialNumber { get; set; }
 
+    /// <summary>
+    /// عدد الوحدات التي تمثلها البطاقة (DEP-043). يدخل في احتساب تكلفة التسجيل
+    /// (<c>سعر الوحدة × الكمية</c>) ولا تُدار محاسبياً لكل وحدة. يُقفل بعد التسجيل.
+    /// </summary>
+    public int Quantity { get; set; } = 1;
+
     // Lifecycle
     public AssetAssetStatus Status { get; set; } = AssetAssetStatus.Draft;
 
@@ -61,6 +67,13 @@ public class Asset : BaseAuditableEntity<int>
     /// <summary>Registered cards can be activated; the activation call supplies the readiness date.</summary>
     public bool CanActivate() =>
         Status == AssetAssetStatus.Registered;
+
+    /// <summary>
+    /// الكمية مقفلة بعد التسجيل (DEP-043): تغييرها بعد الإثبات يفسد التكلفة
+    /// التاريخية، لذلك تُعدَّل فقط ما دامت البطاقة مسودة.
+    /// </summary>
+    public bool IsQuantityLocked() =>
+        Status != AssetAssetStatus.Draft;
 
     public bool CanDeactivate() =>
         Status == AssetAssetStatus.Active;

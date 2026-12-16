@@ -25,6 +25,7 @@ public record PurchaseOrderDetailResponse(
     decimal? OtherCharges,
     decimal? GrandTotal,
     string? Notes,
+    int? AccrualJournalEntryId,
     IReadOnlyList<PurchaseOrderDetailLineResponse> Lines);
 
 public record PurchaseOrderDetailLineResponse(

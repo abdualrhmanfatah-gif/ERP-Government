@@ -73,7 +73,7 @@ public class GetDepreciationScheduleQueryHandler(
             ? DepreciationCalculator.StopDate(start, lifeYears.Value)
             : (DateOnly?)null;
         var residual = DepreciationCalculator.CalculateResidualValue(
-            asset, valuation.GrossRegistrationAmount);
+            asset, valuation.GrossRegistrationAmount + valuation.NetCostAddition);
         var method = asset.AssetGroup?.DepreciationMethod ?? AssetDepreciationMethod.StraightLine;
 
         var periods = BuildPeriods(asset, method, asOf, policyStart, policyStop, residual, valuation);

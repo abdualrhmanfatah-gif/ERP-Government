@@ -110,6 +110,7 @@ public class GetAssetOperationsQueryHandler(
                 || context.AssetRevaluationLines.Any(l => l.AssetOperationId == o.Id && l.AssetId == assetId)
                 || context.AssetImpairmentLines.Any(l => l.AssetOperationId == o.Id && l.AssetId == assetId)
                 || context.AssetDepreciationLines.Any(l => l.AssetOperationId == o.Id && l.AssetId == assetId)
+                || context.AssetCostAdditions.Any(h => h.AssetOperationId == o.Id && h.AssetId == assetId)
                 || context.AssetCountLines.Any(l => l.AssetOperationId == o.Id && l.AssetId == assetId));
         }
 
@@ -129,7 +130,9 @@ public class GetAssetOperationsQueryHandler(
                 || context.AssetDepreciationLines.Any(l => l.AssetOperationId == o.Id
                     && context.Assets.Any(a => a.Id == l.AssetId && a.AssetGroupId == assetGroupId))
                 || context.AssetCountLines.Any(l => l.AssetOperationId == o.Id
-                    && context.Assets.Any(a => a.Id == l.AssetId && a.AssetGroupId == assetGroupId)));
+                    && context.Assets.Any(a => a.Id == l.AssetId && a.AssetGroupId == assetGroupId))
+                || context.AssetCostAdditions.Any(h => h.AssetOperationId == o.Id
+                    && context.Assets.Any(a => a.Id == h.AssetId && a.AssetGroupId == assetGroupId)));
         }
 
         var totalCount = await query.CountAsync(cancellationToken);
@@ -231,5 +234,7 @@ public class GetAssetOperationsQueryHandler(
         + await context.AssetRevaluationLines.CountAsync(l => l.AssetOperationId == assetOperationId, cancellationToken)
         + await context.AssetImpairmentLines.CountAsync(l => l.AssetOperationId == assetOperationId, cancellationToken)
         + await context.AssetDepreciationLines.CountAsync(l => l.AssetOperationId == assetOperationId, cancellationToken)
-        + await context.AssetCountLines.CountAsync(l => l.AssetOperationId == assetOperationId, cancellationToken);
+        + await context.AssetCountLines.CountAsync(l => l.AssetOperationId == assetOperationId, cancellationToken)
+        // إضافة التكلفة (DEP-043): الرأس هو السطر الوحيد في المستند.
+        + await context.AssetCostAdditions.CountAsync(h => h.AssetOperationId == assetOperationId, cancellationToken);
 }

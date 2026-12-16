@@ -53,6 +53,7 @@ export const moduleGroups: ModuleGroup[] = [
       { path: '/reporting/revenue-collections', label: 'سجل التحصيلات', permission: 'Reporting.ViewRevenueCollections' },
       { path: '/reporting/disbursement-register', label: 'سجل الصرف', permission: 'Reporting.ViewDisbursementRegister' },
       { path: '/reporting/trial-balance', label: 'ميزان المراجعة', permission: 'Reporting.ViewTrialBalanceReport' },
+      { path: '/accounting/accounts/statement', label: 'كشف الحساب', permission: 'Reporting.ViewTrialBalanceReport' },
       { path: '/reporting/financial-statements/balance-sheet', label: 'الميزانية العمومية', permission: 'Accounting.Reports.BalanceSheet' },
       { path: '/reporting/financial-statements/income-statement', label: 'قائمة الدخل', permission: 'Accounting.Reports.IncomeStatement' },
       { path: '/reporting/financial-statements/cash-flow', label: 'قائمة التدفقات النقدية', permission: 'Accounting.Reports.CashFlow' },
@@ -103,6 +104,7 @@ export const moduleGroups: ModuleGroup[] = [
       { path: '/inventory/units', label: 'الوحدات', permission: 'Units.View' },
       { path: '/inventory/warehouses', label: 'المستودعات', permission: 'Warehouses.View' },
       { path: '/inventory/locations', label: 'المواقع', permission: 'Locations.View' },
+      { path: '/inventory/stock-transactions', label: 'حركات المخزون', permission: 'StockTransactions.View' },
     ],
   },
   {
@@ -125,6 +127,7 @@ export const moduleGroups: ModuleGroup[] = [
       { path: '/assets/disposals', label: 'استبعاد الأصول', permission: 'AssetDisposals.View' },
       { path: '/assets/revaluations', label: 'إعادة تقييم الأصول', permission: 'AssetRevaluations.View' },
       { path: '/assets/impairments', label: 'هبوط قيمة الأصول', permission: 'AssetImpairments.View' },
+      { path: '/assets/cost-additions', label: 'إضافات التكلفة', permission: 'AssetCostAdditions.View' },
       { path: '/assets/counts', label: 'الجرد الفعلي', permission: 'AssetCounts.View' },
     ],
   },

@@ -130,7 +130,8 @@ public class SubmitOperationCommandHandler(
 
     /// <summary>
     /// A count freezes its scope after approval, so it is legitimately empty at
-    /// submit time; every other type is a line document (FR-020).
+    /// submit time; every other type carries content — a line table, or for a
+    /// cost addition the header row itself (FR-020).
     /// </summary>
     internal static bool RequiresLines(AssetOperationType operationType) => operationType != AssetOperationType.Count;
 
@@ -148,7 +149,9 @@ public class SubmitOperationCommandHandler(
         || await context.AssetRevaluationLines.AnyAsync(l => l.AssetOperationId == operationId, ct)
         || await context.AssetImpairmentLines.AnyAsync(l => l.AssetOperationId == operationId, ct)
         || await context.AssetDisposalLines.AnyAsync(l => l.AssetOperationId == operationId, ct)
-        || await context.AssetCountLines.AnyAsync(l => l.AssetOperationId == operationId, ct);
+        || await context.AssetCountLines.AnyAsync(l => l.AssetOperationId == operationId, ct)
+        // إضافة التكلفة (DEP-043): المستند بلا سطور، فالرأس هو محتواه.
+        || await context.AssetCostAdditions.AnyAsync(h => h.AssetOperationId == operationId, ct);
 }
 
 public class SubmitOperationCommandValidator : AbstractValidator<SubmitOperationCommand>

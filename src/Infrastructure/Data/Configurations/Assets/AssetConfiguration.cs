@@ -14,9 +14,16 @@ namespace ERP_Government.Infrastructure.Data.Configurations.Assets;
 /// </summary>
 public class AssetConfiguration : IEntityTypeConfiguration<Asset>
 {
+    public const string QuantityPositiveConstraint = "CK_Assets_QuantityPositive";
+
+    public const string QuantityPositiveSql = "([Quantity] > 0)";
+
     public void Configure(EntityTypeBuilder<Asset> builder)
     {
-        builder.ToTable("Assets");
+        builder.ToTable("Assets", t =>
+        {
+            t.HasCheckConstraint(QuantityPositiveConstraint, QuantityPositiveSql);
+        });
 
         builder.HasKey(e => e.Id);
 
@@ -46,6 +53,10 @@ public class AssetConfiguration : IEntityTypeConfiguration<Asset>
 
         builder.Property(e => e.SerialNumber)
             .HasMaxLength(100);
+
+        builder.Property(e => e.Quantity)
+            .HasDefaultValue(1)
+            .IsRequired();
 
         builder.Property(e => e.Notes)
             .HasMaxLength(2000);

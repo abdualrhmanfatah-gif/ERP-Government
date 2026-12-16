@@ -10,6 +10,7 @@ import { fundTypeLabels, fundCategoryLabels, FundType, FundCategory } from '../.
 import type { FundDto } from '../../shared/types';
 import { activeStatusLabels, getActiveStatusLabel } from '@/shared/constants/labels';
 import { useFundsList, useCreateFund, useUpdateFund, useToggleFundActive } from '../hooks/useFunds';
+import { useAccountsList } from '@/features/accounting/hooks/useAccountsList';
 
 const fundTypeOptions = Object.entries(fundTypeLabels).map(([value, label]) => ({
   value,
@@ -38,6 +39,7 @@ export default function FundsListPage() {
   const [confirmToggle, setConfirmToggle] = useState<FundDto | null>(null);
 
   const { data: items = [], isLoading } = useFundsList();
+  const { data: accounts = [], isLoading: accountsLoading } = useAccountsList({ isActive: true, isPostable: true });
   const createMutation = useCreateFund();
   const updateMutation = useUpdateFund();
   const toggleMutation = useToggleFundActive();
@@ -46,7 +48,7 @@ export default function FundsListPage() {
     return items.filter((item) => {
       if (search) {
         const q = search.toLowerCase();
-        if (!item.fundNumber.toLowerCase().includes(q) && !item.fundName.toLowerCase().includes(q) && !item.legalAuthority.toLowerCase().includes(q)) return false;
+        if (!item.fundNumber.toLowerCase().includes(q) && !item.fundName.toLowerCase().includes(q)) return false;
       }
       if (fundTypeFilter && fundTypeFilter !== item.fundType) return false;
       if (fundCategoryFilter && fundCategoryFilter !== item.fundCategory) return false;
@@ -100,9 +102,8 @@ export default function FundsListPage() {
       fundName: form.get('fundName') as string,
       fundType: form.get('fundType') as FundType,
       fundCategory: form.get('fundCategory') as FundCategory,
-      legalAuthority: form.get('legalAuthority') as string,
+      fundAccountId: Number(form.get('fundAccountId')),
       description: (form.get('description') as string) || undefined,
-      defaultRevenueDebitAccountId: form.get('defaultRevenueDebitAccountId') ? Number(form.get('defaultRevenueDebitAccountId')) : undefined,
     };
 
     if (editItem) {
@@ -126,6 +127,10 @@ export default function FundsListPage() {
     { header: 'اسم الصندوق', cell: (row) => <span className="max-w-[220px] truncate">{row.fundName}</span> },
     { header: 'النوع', cell: (row) => <Badge variant="outline" className="whitespace-nowrap">{fundTypeLabels[row.fundType]}</Badge> },
     { header: 'الفئة', cell: (row) => <Badge variant="outline" className="whitespace-nowrap">{fundCategoryLabels[row.fundCategory]}</Badge> },
+    { header: 'حساب الصندوق', cell: (row) => {
+      const account = accounts.find((item) => item.id === row.fundAccountId);
+      return account ? <span dir="ltr" className="font-mono whitespace-nowrap">{account.code} — {account.name}</span> : '—';
+    } },
     {
       header: 'الحالة',
       cell: (row) => canManage
@@ -188,7 +193,18 @@ export default function FundsListPage() {
             <Select id="fundType" name="fundType" required defaultValue={String(editItem?.fundType ?? '')} label="النوع" options={Object.entries(fundTypeLabels).map(([value, label]) => ({ value, label }))} />
             <Select id="fundCategory" name="fundCategory" required defaultValue={String(editItem?.fundCategory ?? '')} label="الفئة" options={Object.entries(fundCategoryLabels).map(([value, label]) => ({ value, label }))} />
           </div>
-          <Input id="legalAuthority" name="legalAuthority" type="text" required defaultValue={editItem?.legalAuthority} label="الجهة القانونية" />
+          <Select
+            id="fundAccountId"
+            name="fundAccountId"
+            required
+            defaultValue={String(editItem?.fundAccountId ?? '')}
+            label="حساب الصندوق"
+            loading={accountsLoading}
+            options={[
+              { value: '', label: 'اختر حساب الصندوق...' },
+              ...accounts.map((account) => ({ value: String(account.id), label: `${account.code} — ${account.name}` })),
+            ]}
+          />
           <Textarea id="description" name="description" rows={3} defaultValue={editItem?.description} label="الوصف" />
         </form>
       </Dialog>

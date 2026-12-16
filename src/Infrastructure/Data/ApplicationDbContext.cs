@@ -145,6 +145,9 @@ public DbSet<AssetReceiptLine> AssetReceiptLines => Set<AssetReceiptLine>();
     public DbSet<AssetImpairment> AssetImpairments => Set<AssetImpairment>();
     public DbSet<AssetImpairmentLine> AssetImpairmentLines => Set<AssetImpairmentLine>();
 
+    // إضافة التكلفة (DEP-043): الرأس هو المستند كله — لا جدول سطور.
+    public DbSet<AssetCostAddition> AssetCostAdditions => Set<AssetCostAddition>();
+
     // Module 11: Inventory (Target)
     public DbSet<Location> Locations => Set<Location>();
     public DbSet<Warehouse> Warehouses => Set<Warehouse>();

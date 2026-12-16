@@ -110,7 +110,8 @@ public record CreateAssetRequest(
     DateOnly? AvailableForUseDate,
     int? UsefulLifeYears,
     string? Notes,
-    List<AssetAttributeValueRequest>? AttributeValues)
+    List<AssetAttributeValueRequest>? AttributeValues,
+    int Quantity = 1)
 {
     public CreateAssetCommand ToCommand() => new(
         Name, Description, AssetGroupId, LocationId, EmployeeId,
@@ -118,7 +119,8 @@ public record CreateAssetRequest(
         ParseCondition(Condition),
         AvailableForUseDate,
         UsefulLifeYears, Notes,
-        AttributeValues?.Select(v => v.ToInput()).ToList());
+        AttributeValues?.Select(v => v.ToInput()).ToList(),
+        Quantity);
 
     internal static AssetCondition? ParseCondition(string? value) =>
         Enum.TryParse<AssetCondition>(value, ignoreCase: true, out var parsed) ? parsed : null;
@@ -139,7 +141,8 @@ public record UpdateAssetRequest(
     int? UsefulLifeYears,
     string? Notes,
     byte[] RowVersion,
-    List<AssetAttributeValueRequest>? AttributeValues)
+    List<AssetAttributeValueRequest>? AttributeValues,
+    int Quantity = 1)
 {
     public UpdateAssetCommand ToCommand() => new(
         Id, Name, Description, AssetGroupId, LocationId, EmployeeId,
@@ -147,7 +150,8 @@ public record UpdateAssetRequest(
         CreateAssetRequest.ParseCondition(Condition),
         AvailableForUseDate,
         UsefulLifeYears, Notes, RowVersion,
-        AttributeValues?.Select(v => v.ToInput()).ToList());
+        AttributeValues?.Select(v => v.ToInput()).ToList(),
+        Quantity);
 }
 
 public record AssetAttributeValueRequest(

@@ -21,6 +21,7 @@ export interface AssetGroupDetail extends AssetGroup {
   accumulatedDepreciationAccountId?: number;
   depreciationExpenseAccountId?: number;
   disposalAccountId?: number;
+  accumulatedImpairmentAccountId?: number;
   rowVersion: string;
   created: string;
   createdBy?: string;
@@ -53,6 +54,7 @@ export interface CreateAssetGroupRequest {
   accumulatedDepreciationAccountId?: number;
   depreciationExpenseAccountId?: number;
   disposalAccountId?: number;
+  accumulatedImpairmentAccountId?: number;
 }
 
 export interface UpdateAssetGroupRequest {
@@ -69,6 +71,7 @@ export interface UpdateAssetGroupRequest {
   accumulatedDepreciationAccountId?: number;
   depreciationExpenseAccountId?: number;
   disposalAccountId?: number;
+  accumulatedImpairmentAccountId?: number;
   rowVersion: string;
 }
 

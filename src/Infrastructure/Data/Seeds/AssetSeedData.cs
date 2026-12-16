@@ -19,108 +19,70 @@ public static class AssetSeedData
     /// </summary>
     public static IReadOnlyList<AssetBlueprint> Blueprints =>
     [
-        // ── Buildings ──────────────────────────────────────────────
-        new("AST-000001", "مببنى الإدارة الرئيسي — صنعاء",
-            "AG-001-01", nameof(AssetAssetStatus.Draft),
-            50, "EMP-001", "LOC-RECV-1", "CC-ADMIN", "F002",
-            null, null,
-            "AST-TAG-0001", "BAR-000001"),
-
-        new("AST-000002", "مبنى أرشيف المتقاعدين — عدن",
-            "AG-001-02", nameof(AssetAssetStatus.Draft),
-            40, "EMP-002", "LOC-STORE-2", "CC-ADMIN", "F002",
-            null, null,
-            "AST-TAG-0002", "BAR-000002"),
-
-        // ── Vehicles ───────────────────────────────────────────────
-        new("AST-000003", "سيارة تويوتا هايلكس — إدارة عامة",
-            "AG-003-01", nameof(AssetAssetStatus.Draft),
-            5, "EMP-001", "LOC-SHIP-1", "CC-ADMIN", "F001",
-            null, null,
-            "AST-TAG-0003", "BAR-000003",
-            SerialNumber: "JTDKN3DU5A0012345"),
-
-        new("AST-000004", "حافلة هيونداي H1 — نقل موظفين",
-            "AG-003-02", nameof(AssetAssetStatus.Draft),
-            7, "EMP-004", "LOC-SHIP-1", "CC-HR", "F001",
-            null, null,
-            "AST-TAG-0004", "BAR-000004",
-            SerialNumber: "KMJCN3UDBA0067890"),
-
-        new("AST-000012", "سيارة إدارية — عدن",
-            "AG-003-01", nameof(AssetAssetStatus.Draft),
-            5, "EMP-003", "LOC-SHIP-2", "CC-PROC", "F001",
-            null, null,
-            "AST-TAG-0012", "BAR-000012",
-            SerialNumber: "4T1BK1FK5CU123456"),
-
-        new("AST-000014", "حافلة نقل موظفين — عدن",
-            "AG-003-02", nameof(AssetAssetStatus.Draft),
-            7, "EMP-005", "LOC-SHIP-2", "CC-WH", "F001",
-            null, null,
-            "AST-TAG-0014", "BAR-000014",
-            SerialNumber: "KMHJN3UDBA0098765"),
-
-        // ── Furniture & Equipment ──────────────────────────────────
-        new("AST-000008", "أثاث الإدارة العامة",
+        // ── Wooden Furniture ───────────────────────────────────────
+        new("AST-000001", "ماكتب خشبيه",
             "AG-002-01", nameof(AssetAssetStatus.Draft),
             10, "EMP-001", "LOC-STORE-1", "CC-ADMIN", "F001",
             null, null,
-            "AST-TAG-0008", "BAR-000008"),
+            "AST-TAG-0001", "BAR-000001"),
 
-        new("AST-000009", "أجهزة تكييف — قاعة الاجتماعات",
-            "AG-002-03", nameof(AssetAssetStatus.Draft),
-            10, "EMP-005", "LOC-STORE-1", "CC-ADMIN", "F001",
+        new("AST-000002", "طاولة مكتبية",
+            "AG-002-01", nameof(AssetAssetStatus.Draft),
+            10, "EMP-001", "LOC-STORE-1", "CC-ADMIN", "F001",
             null, null,
-            "AST-TAG-0009", "BAR-000009"),
+            "AST-TAG-0002", "BAR-000002"),
+
+        new("AST-000003", "كرسي دوار",
+            "AG-002-01", nameof(AssetAssetStatus.Draft),
+            10, "EMP-001", "LOC-STORE-1", "CC-ADMIN", "F001",
+            null, null,
+            "AST-TAG-0003", "BAR-000003"),
+
+        new("AST-000004", "كرسي عادي",
+            "AG-002-01", nameof(AssetAssetStatus.Draft),
+            10, "EMP-001", "LOC-STORE-1", "CC-ADMIN", "F001",
+            null, null,
+            "AST-TAG-0004", "BAR-000004"),
 
         // ── IT Equipment ───────────────────────────────────────────
-        new("AST-000005", "خادم مركزي Dell PowerEdge",
-            "AG-004-02", nameof(AssetAssetStatus.Draft),
+        new("AST-000005", "جهاز كمبيوتر مكتبي",
+            "AG-004-01", nameof(AssetAssetStatus.Draft),
             5, "EMP-002", "LOC-STORE-1", "CC-FIN", "F001",
             null, null,
             "AST-TAG-0005", "BAR-000005",
-            SerialNumber: "DL7XK94"),
+            SerialNumber: "PC-DESKTOP-001"),
 
-        new("AST-000006", "حاسوب مكتبي — محاسبة (10 وحدات)",
+        new("AST-000006", "شاشة كمبيوتر مكتبي",
             "AG-004-01", nameof(AssetAssetStatus.Draft),
             5, "EMP-002", "LOC-STORE-1", "CC-FIN", "F001",
             null, null,
             "AST-TAG-0006", "BAR-000006",
-            SerialNumber: "OptiPlex-7090-001..010"),
+            SerialNumber: "MON-001"),
 
-        new("AST-000007", "طابعة ليزر شبكية",
+        new("AST-000007", "طابعة Epson",
             "AG-004-03", nameof(AssetAssetStatus.Draft),
-            4, null, "LOC-STORE-1", "CC-PROC", "F001",
+            4, "EMP-002", "LOC-STORE-1", "CC-FIN", "F001",
             null, null,
             "AST-TAG-0007", "BAR-000007",
-            SerialNumber: "HP-LaserJet-M404dn"),
+            SerialNumber: "EPSON-001"),
 
-        new("AST-000013", "حاسوب محمول Lenovo ThinkPad",
+        new("AST-000008", "ماوس",
             "AG-004-01", nameof(AssetAssetStatus.Draft),
-            3, "EMP-004", "LOC-STORE-2", "CC-HR", "F001",
+            5, "EMP-002", "LOC-STORE-1", "CC-FIN", "F001",
             null, null,
-            "AST-TAG-0013", "BAR-000013",
-            SerialNumber: "PF-3K4XMB"),
+            "AST-TAG-0008", "BAR-000008"),
 
-        // ── Intangible ─────────────────────────────────────────────
-        new("AST-000010", "نظام إدارة الموارد ERP — ترخيص",
-            "AG-005-01", nameof(AssetAssetStatus.Draft),
-            3, "EMP-002", null, "CC-FIN", "F001",
+        new("AST-000009", "كيبورد",
+            "AG-004-01", nameof(AssetAssetStatus.Draft),
+            5, "EMP-002", "LOC-STORE-1", "CC-FIN", "F001",
+            null, null,
+            "AST-TAG-0009", "BAR-000009"),
+
+        new("AST-000010", "كابلات وتوصيلات",
+            "AG-002-02", nameof(AssetAssetStatus.Draft),
+            7, "EMP-002", "LOC-STORE-1", "CC-FIN", "F001",
             null, null,
             "AST-TAG-0010", "BAR-000010"),
-
-        new("AST-000011", "رخصة قواعد بيانات SQL Server",
-            "AG-005-02", nameof(AssetAssetStatus.Draft),
-            3, "EMP-002", null, "CC-FIN", "F001",
-            null, null,
-            "AST-TAG-0011", "BAR-000011"),
-
-        new("AST-000015", "برنامج الرواتب — ترخيص سنوي",
-            "AG-005-01", nameof(AssetAssetStatus.Draft),
-            3, null, null, "CC-HR", "F001",
-            null, null,
-            "AST-TAG-0015", "BAR-000015"),
     ];
 
     public record AssetBlueprint(

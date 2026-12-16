@@ -26,12 +26,12 @@ export function useTrialBalanceReport(filters: TrialBalanceFilters | null) {
   });
 }
 
-export function useLedgerMovement(accountId: number | null, fiscalYearId: number) {
+export function useLedgerMovement(accountId: number | null, fiscalYearId: number | null) {
   return useQuery({
-    queryKey: reportingKeys.ledgerMovement(accountId ?? 0, fiscalYearId),
+    queryKey: reportingKeys.ledgerMovement(accountId ?? 0, fiscalYearId ?? 0),
     queryFn: (): Promise<LedgerMovementDto> =>
-      reportsClient.ledgerMovement(accountId!, fiscalYearId),
-    enabled: accountId !== null && Number.isFinite(accountId),
+      reportsClient.ledgerMovement(accountId!, fiscalYearId!),
+    enabled: accountId !== null && Number.isFinite(accountId) && fiscalYearId !== null,
   });
 }
 

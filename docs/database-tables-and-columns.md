@@ -79,7 +79,7 @@
 | Encumbrances | Id, Created, CreatedBy, Description, DocumentId, DocumentType, EncumbranceDate, EncumbranceNumber, EncumbranceType, LastModified, LastModifiedBy, PostedAt, PostedBy, PurchaseOrderId, ReversalOfId, ReversalReason, RowVersion, Status, TotalAmount, VendorPartyId |
 | FinalAccountLines | Id, ActualAmount, Dimension, DimensionCode, DimensionId, DimensionName, EncumberedAmount, FinalAccountId, OriginalBudgetAmount, RevisedBudgetAmount, RowVersion, VarianceAmount |
 | FinalAccounts | Id, Created, CreatedBy, FiscalYearId, FundId, GeneratedAt, GeneratedById, IssuedAt, IssuedById, LastModified, LastModifiedBy, ReviewedAt, ReviewedById, RowVersion, Status, YearClosingRunId |
-| Funds | Id, Created, CreatedBy, CurrencyId, DefaultRevenueAccountId, Description, FundCategory, FundName, FundNumber, FundType, IsActive, LastModified, LastModifiedBy, LegalAuthority, RowVersion |
+| Funds | Id, Created, CreatedBy, CurrencyId, Description, FundAccountId, FundCategory, FundName, FundNumber, FundType, IsActive, LastModified, LastModifiedBy, RowVersion |
 | YearClosingRuns | Id, CompletedAt, Created, CreatedBy, FiscalYearId, FundId, LapsedAppropriationTotal, LapsedEncumbranceTotal, LastModified, LastModifiedBy, ReversalReason, ReversalRunId, RowVersion, RunById, RunType, StartedAt, Status |
 
 ## اللجان

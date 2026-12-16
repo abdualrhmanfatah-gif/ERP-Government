@@ -27,10 +27,6 @@ public class FundConfiguration : IEntityTypeConfiguration<Fund>
         builder.Property(e => e.FundCategory)
             .HasConversion<int>();
 
-        builder.Property(e => e.LegalAuthority)
-            .HasMaxLength(200)
-            .IsRequired();
-
         builder.Property(e => e.Description)
             .HasMaxLength(500);
 
@@ -40,7 +36,12 @@ public class FundConfiguration : IEntityTypeConfiguration<Fund>
         builder.HasIndex(e => e.FundNumber)
             .IsUnique();
 
-        builder.HasIndex(e => e.DefaultRevenueAccountId);
+        builder.HasIndex(e => e.FundAccountId);
+
+        builder.HasOne(e => e.FundAccount)
+            .WithMany()
+            .HasForeignKey(e => e.FundAccountId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.Ignore(e => e.DomainEvents);
     }

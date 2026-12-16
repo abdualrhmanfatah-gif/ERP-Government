@@ -59,24 +59,18 @@ export function JournalEntryCreatePage() {
         </>
       }
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* العمود الرئيسي: النموذج */}
-        <div className="lg:col-span-8">
-          <AccountingJournalEntryForm
-            mode="create"
-            onSuccess={handleSuccess}
-            onStateChange={setFormState}
-          />
-        </div>
+      <div className="space-y-6">
+        <AccountingJournalEntryForm
+          mode="create"
+          onSuccess={handleSuccess}
+          onStateChange={setFormState}
+        />
 
-        {/* العمود الجانبي: المرفقات */}
-        <div className="lg:col-span-4 space-y-6">
-          <div className="space-y-3">
-            <p className="text-sm font-semibold text-[var(--color-on-surface)]">المرفقات</p>
-            <FileUploadZone onUpload={handleUpload} isUploading={isUploadingPending} />
-            <p className="text-xs text-[var(--color-on-surface-variant)]">سيتم رفع الملفات المضافة بعد حفظ القيد.</p>
-          </div>
-        </div>
+        <section className="space-y-3">
+          <p className="text-sm font-semibold text-[var(--color-on-surface)]">المرفقات</p>
+          <FileUploadZone onUpload={handleUpload} isUploading={isUploadingPending} />
+          <p className="text-xs text-[var(--color-on-surface-variant)]">سيتم رفع الملفات المضافة بعد حفظ القيد.</p>
+        </section>
       </div>
     </Page>
   );

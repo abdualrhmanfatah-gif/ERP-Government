@@ -221,6 +221,7 @@ public static class ErrorCodes
         public const string RegistrationNotFound = "Assets.RegistrationNotFound";
         public const string RegistrationSourceConflicted = "Assets.RegistrationSourceConflicted";
         public const string RegistrationSourceMismatch = "Assets.RegistrationSourceMismatch";
+        public const string RegistrationQuantityInvalid = "Assets.RegistrationQuantityInvalid";
 
         /// <summary>The header's source or accounting mode is locked once the first line exists (Q14).</summary>
         public const string RegistrationHeaderLocked = "Assets.RegistrationHeaderLocked";
@@ -244,6 +245,15 @@ public static class ErrorCodes
         public const string RevaluationBookValueMismatch = "Assets.RevaluationBookValueMismatch";
         public const string RevaluationPolicyNotConfigured = "Assets.RevaluationPolicyNotConfigured";
         public const string RevaluationReportRequired = "Assets.RevaluationReportRequired";
+
+        // Cost addition (DEP-043)
+        public const string CostAdditionNotFound = "Assets.CostAdditionNotFound";
+        public const string CostAdditionAssetRequired = "Assets.CostAdditionAssetRequired";
+        public const string CostAdditionAssetNotActive = "Assets.CostAdditionAssetNotActive";
+        public const string CostAdditionAmountInvalid = "Assets.CostAdditionAmountInvalid";
+        public const string CostAdditionCurrencyRequired = "Assets.CostAdditionCurrencyRequired";
+        public const string CostAdditionCounterAccountRequired = "Assets.CostAdditionCounterAccountRequired";
+        public const string CostAdditionExchangeRateRequired = "Assets.CostAdditionExchangeRateRequired";
 
         // Impairment (US6)
         public const string ImpairmentCarryingAmountNegative = "Assets.ImpairmentCarryingAmountNegative";
@@ -304,6 +314,7 @@ public static class ErrorCodes
         public const string AssetNotFound = "Assets.AssetNotFound";
         public const string InvalidStatusTransition = "Assets.InvalidStatusTransition";
         public const string FieldLockedAfterActivation = "Assets.FieldLockedAfterActivation";
+        public const string QuantityLocked = "Assets.QuantityLocked";
         public const string CannotDeactivate = "Assets.CannotDeactivate";
         public const string DuplicateAttributeCode = "Assets.DuplicateAttributeCode";
         public const string AttributeDefinitionNotFound = "Assets.AttributeDefinitionNotFound";

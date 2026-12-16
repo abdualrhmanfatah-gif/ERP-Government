@@ -25,6 +25,7 @@ interface SelectOption {
 interface QuotationFormProps {
   initialData?: QuotationDetail;
   readOnly?: boolean;
+  constrainHeader?: boolean;
   onSubmit?: (data: CreateQuotationFormData) => Promise<unknown>;
   onCancel?: () => void;
   isPending?: boolean;
@@ -39,6 +40,7 @@ interface QuotationFormProps {
 export function QuotationForm({
   initialData,
   readOnly = false,
+  constrainHeader = false,
   onSubmit,
   onCancel,
   isPending = false,
@@ -283,7 +285,7 @@ export function QuotationForm({
 
   return (
     <form id={formId} onSubmit={submit} aria-label="عرض سعر">
-      <Card className="mb-6">
+      <Card className={constrainHeader ? 'mb-6 mx-auto w-full max-w-6xl' : 'mb-6'}>
         <h2 className="text-label-md mb-4 text-[var(--color-on-surface)]">بيانات عرض السعر</h2>
         <div className="grid grid-cols-2 md:grid-cols-10 gap-2">
           <div className="col-span-2 md:col-span-2">

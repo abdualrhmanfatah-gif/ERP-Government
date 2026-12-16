@@ -93,5 +93,6 @@ public class CreateAssetGroupCommandValidatorTests
         AssetAccountId: null,
         AccumulatedDepreciationAccountId: null,
         DepreciationExpenseAccountId: null,
-        DisposalAccountId: null);
+        DisposalAccountId: null,
+        AccumulatedImpairmentAccountId: null);
 }

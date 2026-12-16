@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback, useId, type KeyboardEvent } from 'react';
+import { useState, useRef, useEffect, useCallback, useId, useLayoutEffect, type CSSProperties, type KeyboardEvent } from 'react';
 import { Search, Check, ChevronDown, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -53,7 +53,7 @@ export function Combobox({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(-1);
-  const [openUp, setOpenUp] = useState(false);
+  const [dropdownStyle, setDropdownStyle] = useState<CSSProperties>({});
   const buttonRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -70,21 +70,38 @@ export function Combobox({
     opt.label.toLowerCase().includes(query.toLowerCase())
   );
 
-  const computeOpenUp = () => {
+  const updateDropdownPosition = useCallback(() => {
     const btn = buttonRef.current;
-    if (!btn) return false;
+    if (!btn) return;
     const rect = btn.getBoundingClientRect();
     const estHeight = 280;
     const spaceBelow = window.innerHeight - rect.bottom;
     const spaceAbove = rect.top;
-    return spaceBelow < estHeight && spaceAbove > spaceBelow;
-  };
+    const nextOpenUp = spaceBelow < estHeight && spaceAbove > spaceBelow;
+    const viewportPadding = 8;
+    const viewportMaxWidth = Math.min(448, window.innerWidth - viewportPadding * 2);
+    const minWidth = Math.min(rect.width, viewportMaxWidth);
+    let left = Math.min(rect.left, window.innerWidth - viewportPadding - minWidth);
+    if (left < viewportPadding) left = viewportPadding;
+    const maxWidth = Math.min(viewportMaxWidth, window.innerWidth - left - viewportPadding);
 
-  const openDropdown = () => {
-    setOpenUp(computeOpenUp());
+    setDropdownStyle({
+      position: 'fixed',
+      left,
+      minWidth,
+      width: 'max-content',
+      maxWidth,
+      ...(nextOpenUp
+        ? { bottom: window.innerHeight - rect.top + 4 }
+        : { top: rect.bottom + 4 }),
+    });
+  }, []);
+
+  const openDropdown = useCallback(() => {
+    updateDropdownPosition();
     setOpen(true);
     inputRef.current?.focus();
-  };
+  }, [updateDropdownPosition]);
 
   const handleSelect = useCallback(
     (val: string) => {
@@ -140,7 +157,7 @@ export function Combobox({
           break;
       }
     },
-    [disabled, open, activeIndex, filtered, handleSelect, query, value, onChange, updateQuery]
+    [disabled, open, activeIndex, filtered, handleSelect, query, value, onChange, updateQuery, openDropdown]
   );
 
   useEffect(() => {
@@ -149,6 +166,16 @@ export function Combobox({
       item?.scrollIntoView({ block: 'nearest' });
     }
   }, [activeIndex, open]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    window.addEventListener('resize', updateDropdownPosition);
+    window.addEventListener('scroll', updateDropdownPosition, true);
+    return () => {
+      window.removeEventListener('resize', updateDropdownPosition);
+      window.removeEventListener('scroll', updateDropdownPosition, true);
+    };
+  }, [open, updateDropdownPosition]);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -220,7 +247,10 @@ export function Combobox({
         </button>
 
         {open && (
-          <div className={`absolute z-[300] w-full ${openUp ? 'bottom-full mb-1' : 'top-full mt-1'} bg-[var(--color-surface-container-lowest)] rounded-lg border border-[var(--color-container-border)] shadow-lg overflow-hidden`}>
+          <div
+            style={dropdownStyle}
+            className="z-[300] bg-[var(--color-surface-container-lowest)] rounded-lg border border-[var(--color-container-border)] shadow-lg overflow-hidden"
+          >
             {/* Search input */}
             <div className="flex items-center gap-2 px-3 py-2 border-b border-[var(--color-container-border)]">
               <Search size={16} className="text-[var(--color-on-surface-variant)] shrink-0" aria-hidden="true" />
@@ -276,7 +306,7 @@ export function Combobox({
                     }}
                     onMouseEnter={() => setActiveIndex(index)}
                     className={cn(
-                      'flex items-center justify-between px-3 py-2 text-sm rounded-lg cursor-pointer transition-colors duration-100',
+                      'flex items-center justify-between gap-3 px-3 py-2 text-sm rounded-lg cursor-pointer transition-colors duration-100',
                       opt.disabled && 'opacity-50 cursor-not-allowed',
                       opt.value === value
                         ? 'bg-[var(--color-surface-container-low)] text-[var(--color-primary)] font-medium'
@@ -285,7 +315,7 @@ export function Combobox({
                           : 'text-[var(--color-on-surface)] hover:bg-[var(--color-surface-container-low)]'
                     )}
                   >
-                    <span>{opt.label}</span>
+                    <span className="whitespace-nowrap">{opt.label}</span>
                     {opt.value === value && (
                       <Check size={16} className="text-[var(--color-primary)] shrink-0" aria-hidden="true" />
                     )}

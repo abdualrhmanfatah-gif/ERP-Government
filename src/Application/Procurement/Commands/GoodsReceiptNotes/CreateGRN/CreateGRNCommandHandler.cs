@@ -19,6 +19,9 @@ public class CreateGRNCommandHandler(
         if (po.Status != PurchaseOrderStatus.Issued && po.Status != PurchaseOrderStatus.PartiallyReceived)
             return Result<int>.Failure(["Purchase order must be Issued or Partially Received."]);
 
+        if (request.Details is null || request.Details.Count == 0)
+            return Result<int>.Failure(["At least one line item is required."]);
+
         var requestedDetailIds = request.Details.Select(d => d.PurchaseOrderDetailId).Distinct().ToList();
         var poDetails = await context.PurchaseOrderDetails
             .Where(d => requestedDetailIds.Contains(d.Id) && d.PurchaseOrderId == request.PurchaseOrderId)

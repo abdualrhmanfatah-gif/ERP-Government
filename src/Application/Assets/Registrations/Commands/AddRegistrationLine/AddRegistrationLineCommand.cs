@@ -23,6 +23,8 @@ namespace ERP_Government.Application.Assets.Registrations.Commands.AddRegistrati
 /// a non-purchase acquisition, not a revaluation measurement basis.
 /// DEP-040: registration lines always use the active base currency; the handler
 /// resolves it and no currency or rate may be supplied by the caller.
+/// DEP-043: `UnitPrice` is the per-unit price; the handler derives `PurchaseCost`
+/// as <c>UnitPrice × Quantity</c> from the asset card's frozen quantity.
 /// </summary>
 [Authorize(Policy = PermissionCodes.AssetRegistrationsPrepare)]
 public record AddRegistrationLineCommand(
@@ -42,7 +44,9 @@ public record AddRegistrationLineCommand(
     decimal AccumulatedImpairment,
     decimal? ResidualValueBaseAmount,
     DateOnly? AvailableForUseDate,
-    string? Notes) : IRequest<Result<int>>;
+    string? Notes,
+    decimal? UnitPrice = null,
+    int Quantity = 1) : IRequest<Result<int>>;
 
 public class AddRegistrationLineCommandHandler(
     IApplicationDbContext context,
@@ -108,7 +112,8 @@ public class AddRegistrationLineCommandHandler(
             return await FailAsync<int>(openingFailure);
         }
 
-        // FR-103: basis amounts are never negative (R23).
+        // FR-103: basis amounts are never negative (R23). Checked again below once
+        // the quantity-derived cost has settled.
         if (RegistrationRules.NonNegativeAmounts(
                 request.PurchaseCost,
                 request.AdditionalCosts,
@@ -125,6 +130,8 @@ public class AddRegistrationLineCommandHandler(
         AssetCountLine? countLine = null;
         var isPurchase = request.AcquisitionType == AssetAcquisitionType.Purchase;
         var purchaseCost = request.PurchaseCost;
+        // DEP-043: سعر الوحدة قبل الكمية؛ التكلفة تُشتق كـ UnitPrice × Quantity.
+        decimal? unitPrice = request.UnitPrice;
         var additionalCosts = request.AdditionalCosts;
         var acquisitionDate = request.AcquisitionDate;
         var sourcePartyId = request.SourcePartyId;
@@ -162,6 +169,17 @@ public class AddRegistrationLineCommandHandler(
                 acquisitionDate = receiptOperation?.OperationDate;
                 sourcePartyId = receipt?.SourcePartyId;
                 documentNumber = receiptOperation?.OperationNumber ?? header.DocumentNumber;
+
+                // DEP-043: المشتق هو سعر الوحدة؛ تكلفة البطاقة = السعر × كميتها.
+                unitPrice = purchaseCost;
+                var receiptQuantity = receiptLine.AssetId is int receiptAssetId
+                    ? await context.Assets
+                        .Where(a => a.Id == receiptAssetId)
+                        .Select(a => (int?)a.Quantity)
+                        .FirstOrDefaultAsync(ct) ?? 1
+                    : 1;
+                purchaseCost = Math.Round(
+                    unitPrice.Value * receiptQuantity, 2, MidpointRounding.AwayFromZero);
             }
         }
 
@@ -205,30 +223,6 @@ public class AddRegistrationLineCommandHandler(
             return await FailAsync<int>(assetFailure);
         }
 
-        if (RegistrationRules.AcquisitionPath(
-                request.AcquisitionType, purchaseCost, additionalCosts, request.MeasurementAmount) is var acquisitionFailure
-            && !acquisitionFailure.Succeeded)
-        {
-            return await FailAsync<int>(acquisitionFailure);
-        }
-
-        if (RegistrationRules.CostPath(purchaseCost, additionalCosts, request.MeasurementAmount) is var pathFailure
-            && !pathFailure.Succeeded)
-        {
-            return await FailAsync<int>(pathFailure);
-        }
-
-        // FR-103: the opening accumulators never exceed the recognised gross (R23).
-        if (RegistrationRules.AccumulatorBounds(
-                purchaseCost,
-                additionalCosts,
-                request.AccumulatedDepreciation,
-                request.AccumulatedImpairment) is var boundsFailure
-            && !boundsFailure.Succeeded)
-        {
-            return await FailAsync<int>(boundsFailure);
-        }
-
         var createsAssetCard = header.SourceType == AssetRegistrationSource.Count
             && countLine is not null
             && countLine.AssetId is null;
@@ -258,6 +252,10 @@ public class AddRegistrationLineCommandHandler(
             // The card starts Draft like every other creation path (asset-card
             // lifecycle decision): recognition — not the settlement of a count
             // line — is what later completes it to Active.
+            var cardQuantity = request.Quantity >= 1
+                ? request.Quantity
+                : 1;
+
             var card = new Asset
             {
                 Code = await sequenceService.GenerateNextNumberAsync("Asset", ct),
@@ -266,6 +264,7 @@ public class AddRegistrationLineCommandHandler(
                 LocationId = countLine.PhysicalLocationId,
                 Condition = countLine.PhysicalCondition,
                 SerialNumber = countLine.ObservedSerialNumber,
+                Quantity = cardQuantity,
                 AvailableForUseDate = request.AvailableForUseDate,
                 Status = AssetAssetStatus.Draft,
                 IsActive = true
@@ -277,7 +276,95 @@ public class AddRegistrationLineCommandHandler(
         }
         else
         {
-            assetId = request.AssetId!.Value;
+            // Receipt/count sources carry the asset on the source line; the
+            // caller may omit AssetId (the frontend does). Fall back to the
+            // source line's asset so the card's quantity can still be updated.
+            assetId = sourceLineAssetId ?? request.AssetId!.Value;
+        }
+
+        // DEP-043: كمية البطاقة تُجمَّد على السطر، وسعر الوحدة يُحتسب به.
+        int quantity;
+        if (request.Quantity >= 1)
+        {
+            quantity = request.Quantity;
+
+            if (!createsAssetCard)
+            {
+                var asset = await context.Assets.FirstOrDefaultAsync(a => a.Id == assetId, ct);
+                if (asset is not null)
+                {
+                    asset.Quantity = quantity;
+                }
+            }
+        }
+        else
+        {
+            quantity = createsAssetCard
+                ? 1
+                : await context.Assets
+                    .Where(a => a.Id == assetId)
+                    .Select(a => (int?)a.Quantity)
+                    .FirstOrDefaultAsync(ct) ?? 1;
+        }
+
+        if (RegistrationRules.QuantityAndUnitPrice(quantity, unitPrice) is var quantityFailure
+            && !quantityFailure.Succeeded)
+        {
+            return await FailAsync<int>(quantityFailure);
+        }
+
+        // DEP-042 keeps the receipt-derived cost authoritative; only a direct
+        // purchase takes its cost from the declared unit price.
+        if (unitPrice is decimal declaredPrice
+            && isPurchase
+            && request.SourceAssetReceiptLineId is null)
+        {
+            purchaseCost = Math.Round(
+                declaredPrice * quantity, 2, MidpointRounding.AwayFromZero);
+        }
+
+        if (isPurchase
+            && request.SourceAssetReceiptLineId is not null
+            && unitPrice is decimal receiptPrice)
+        {
+            purchaseCost = Math.Round(
+                receiptPrice * quantity, 2, MidpointRounding.AwayFromZero);
+        }
+
+        if (RegistrationRules.AcquisitionPath(
+                request.AcquisitionType, purchaseCost, additionalCosts, request.MeasurementAmount) is var acquisitionFailure
+            && !acquisitionFailure.Succeeded)
+        {
+            return await FailAsync<int>(acquisitionFailure);
+        }
+
+        if (RegistrationRules.CostPath(purchaseCost, additionalCosts, request.MeasurementAmount) is var pathFailure
+            && !pathFailure.Succeeded)
+        {
+            return await FailAsync<int>(pathFailure);
+        }
+
+        if (RegistrationRules.NonNegativeAmounts(
+                purchaseCost,
+                additionalCosts,
+                request.MeasurementAmount,
+                request.AccumulatedDepreciation,
+                request.AccumulatedImpairment,
+                request.ResidualValueBaseAmount) is var settledAmountsFailure
+            && !settledAmountsFailure.Succeeded)
+        {
+            return await FailAsync<int>(settledAmountsFailure);
+        }
+
+        // FR-103: the opening accumulators never exceed the recognised gross (R23).
+        if (RegistrationRules.AccumulatorBounds(
+                purchaseCost,
+                additionalCosts,
+                request.AccumulatedDepreciation,
+                request.AccumulatedImpairment) is var boundsFailure
+            && !boundsFailure.Succeeded)
+        {
+            return await FailAsync<int>(boundsFailure);
         }
 
         var sameDocumentAsset = await context.AssetRegistrationLines
@@ -334,6 +421,8 @@ public class AddRegistrationLineCommandHandler(
             DocumentNumber = documentNumber,
             CurrencyId = baseCurrencyId.Value,
             PurchaseCost = purchaseCost,
+            UnitPrice = unitPrice,
+            Quantity = quantity,
             AdditionalCosts = additionalCosts,
             MeasurementAmount = request.MeasurementAmount,
             ExchangeRate = null,
@@ -459,5 +548,9 @@ public class AddRegistrationLineCommandValidator : AbstractValidator<AddRegistra
 
         RuleFor(x => x.Notes)
             .MaximumLength(2000).WithMessage("الملاحظات لا تتجاوز 2000 حرف");
+
+        RuleFor(x => x.UnitPrice)
+            .GreaterThanOrEqualTo(0m).When(x => x.UnitPrice.HasValue)
+            .WithMessage("سعر الوحدة لا يُقبل سالباً");
     }
 }

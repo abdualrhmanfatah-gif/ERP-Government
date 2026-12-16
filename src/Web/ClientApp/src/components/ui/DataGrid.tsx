@@ -28,7 +28,7 @@ export interface DataGridColumn<T> {
   cell?: (row: T) => React.ReactNode;
   render?: (row: T) => React.ReactNode;
   headerClassName?: string;
-  cellClassName?: string;
+  cellClassName?: string | ((row: T) => string);
 }
 
 interface DataGridProps<T> {
@@ -253,14 +253,17 @@ export function DataGrid<T>({
                   {row.getAllCells().map((cell) => {
                     const col = columns.find((c) => (c.id ?? c.key) === cell.column.id);
                     const align = col?.align ?? 'left';
+                    const cellClassName = typeof col?.cellClassName === 'function'
+                      ? col.cellClassName(row.original as T)
+                      : col?.cellClassName;
 
                     return (
                       <td
                         key={cell.column.id}
                         className={cn(
-                           'px-3 py-1.5 tabular-nums',
+                           'border-e border-b border-[var(--color-outline-variant)] px-3 py-1.5 tabular-nums',
                           alignMap[align],
-                          col?.cellClassName
+                          cellClassName
                         )}
                       >
                         {flexRender(

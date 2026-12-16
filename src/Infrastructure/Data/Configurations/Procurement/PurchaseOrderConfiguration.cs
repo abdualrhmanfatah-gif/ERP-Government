@@ -72,9 +72,16 @@ public class PurchaseOrderConfiguration : IEntityTypeConfiguration<PurchaseOrder
             .HasForeignKey(e => e.QuotationId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.HasOne(e => e.AccrualJournalEntry)
+            .WithMany()
+            .HasForeignKey(e => e.AccrualJournalEntryId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasIndex(e => e.PurchaseRequestId);
         builder.HasIndex(e => e.QuotationId);
         builder.HasIndex(e => e.SupplierPartyId);
         builder.HasIndex(e => e.Status);
+        builder.HasIndex(e => e.AccrualJournalEntryId)
+            .HasFilter("[AccrualJournalEntryId] IS NOT NULL");
     }
 }

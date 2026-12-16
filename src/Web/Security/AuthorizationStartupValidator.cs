@@ -21,12 +21,16 @@ public sealed class AuthorizationStartupValidator(ILogger<AuthorizationStartupVa
     private static readonly HashSet<string> AuthenticationOnlyAllowlist = new(StringComparer.OrdinalIgnoreCase)
     {
         "/api/Users/login",
+        "/api/Users/logout",
+        "/api/Users/sessions",
     };
 
     public void Validate(WebApplication app)
     {
         var policyProvider = app.Services.GetRequiredService<IAuthorizationPolicyProvider>();
-        var endpoints = app.Services.GetRequiredService<EndpointDataSource>().Endpoints;
+        var endpoints = ((IEndpointRouteBuilder)app).DataSources
+            .SelectMany(ds => ds.Endpoints)
+            .ToList();
 
         var missingPolicies = new List<string>();
         var invalidPolicies = new List<string>();

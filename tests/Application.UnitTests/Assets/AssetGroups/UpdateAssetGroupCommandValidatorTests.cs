@@ -85,5 +85,6 @@ public class UpdateAssetGroupCommandValidatorTests
         AccumulatedDepreciationAccountId: null,
         DepreciationExpenseAccountId: null,
         DisposalAccountId: null,
+        AccumulatedImpairmentAccountId: null,
         RowVersion: [1, 2, 3, 4, 5, 6, 7, 8]);
 }

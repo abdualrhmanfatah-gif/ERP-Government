@@ -1,3 +1,4 @@
+using ERP_Government.Domain.Accounting.Entities;
 using ERP_Government.Domain.Common;
 using ERP_Government.Domain.Procurement.Enums;
 
@@ -26,6 +27,9 @@ public class PurchaseOrder : BaseAuditableEntity<int>
     public PurchaseOrderStatus Status { get; set; }
     public string? Notes { get; set; }
     public byte[] RowVersion { get; set; } = [];
+
+    public int? AccrualJournalEntryId { get; set; }
+    public JournalEntry? AccrualJournalEntry { get; set; }
 
     public PurchaseRequest? PurchaseRequest { get; set; }
     public Quotation? Quotation { get; set; }

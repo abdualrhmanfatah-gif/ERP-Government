@@ -74,6 +74,7 @@ public class AssetOperation : BaseAuditableEntity<int>
         AssetOperationType.Revaluation => AssetJournalEntryType.Revaluation,
         AssetOperationType.Impairment => AssetJournalEntryType.Impairment,
         AssetOperationType.Depreciation => AssetJournalEntryType.Depreciation,
+        AssetOperationType.CostAddition => AssetJournalEntryType.CostAddition,
         _ => AssetJournalEntryType.Recognition
     };
 

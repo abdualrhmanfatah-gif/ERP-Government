@@ -9,7 +9,7 @@ export function useAccountsList(filters?: {
   accountGroupId?: number;
   isPostable?: boolean;
   normalBalance?: number;
-}) {
+}, enabled = true) {
   return useQuery({
     queryKey: ['accounts', filters],
     queryFn: () =>
@@ -19,5 +19,6 @@ export function useAccountsList(filters?: {
         filters?.isPostable,
         filters?.normalBalance,
       ),
+    enabled,
   });
 }

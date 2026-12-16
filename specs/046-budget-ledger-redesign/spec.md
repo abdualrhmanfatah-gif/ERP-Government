@@ -257,7 +257,7 @@ Budget control (None/Warning/Blocking), AllowOverrun inheritance, encumbrance li
 - **EncumbranceLine**: Per-item encumbrance line. Fields: EncumbranceId, BudgetItemId, Amount, LiquidatedAmount, CancelledAmount, Description, RowVersion.
 - **PaymentOrder**: Disbursement order. New field: BudgetItemAllocationId (FK → BudgetItemAllocations). Retains BudgetItemId for backward compatibility.
 - **BudgetType**: Defines control regime. Fields: Code, Name, ControlMethod, AllowOverrun, IsActive.
-- **Fund**: Financial fund. Fields: FundNumber, FundName, FundType, FundCategory, LegalAuthority, DefaultRevenueAccountId, CurrencyId, IsActive.
+- **Fund**: Financial fund. Fields: FundNumber, FundName, FundType, FundCategory, FundAccountId (required FK to Accounts), CurrencyId, IsActive.
 - **BudgetClassification**: Hierarchical classification. Fields: Code, Name, ParentId, ClassificationLevel, IsActive.
 
 ## Success Criteria

@@ -18,7 +18,7 @@ export function PaymentOrderCreatePage() {
   return (
     <Page
       title="أمر صرف جديد"
-      maxWidth="lg"
+      maxWidth="full"
       actions={
         <Button variant="ghost" size="icon" onClick={() => navigate(-1)} aria-label="العودة">
           <ArrowRight size={18} />
@@ -27,6 +27,7 @@ export function PaymentOrderCreatePage() {
     >
       <PaymentOrderForm
         mode="create"
+        constrainHeader
         initialData={{
           id: 0,
           paymentOrderType: 'Standard',

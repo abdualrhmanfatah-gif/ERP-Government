@@ -13,6 +13,7 @@ export const createAssetSchema = z.object({
   condition: z.enum(['Serviceable', 'NeedsRepair', 'OutOfService', 'Defective']).optional(),
   availableForUseDate: z.string().optional(),
   usefulLifeYears: z.number().int().min(1, 'العمر الإنتاجي يجب أن يكون أكبر من صفر').optional(),
+  quantity: z.coerce.number().int().min(1, 'الكمية يجب أن تكون 1 على الأقل'),
 });
 
 export const updateAssetSchema = createAssetSchema.extend({

@@ -15,6 +15,7 @@ export const createAssetGroupSchema = z.object({
   accumulatedDepreciationAccountId: z.number().optional().nullable(),
   depreciationExpenseAccountId: z.number().optional().nullable(),
   disposalAccountId: z.number().optional().nullable(),
+  accumulatedImpairmentAccountId: z.number().optional().nullable(),
 });
 
 export const updateAssetGroupSchema = z.object({
@@ -31,6 +32,7 @@ export const updateAssetGroupSchema = z.object({
   accumulatedDepreciationAccountId: z.number().optional().nullable(),
   depreciationExpenseAccountId: z.number().optional().nullable(),
   disposalAccountId: z.number().optional().nullable(),
+  accumulatedImpairmentAccountId: z.number().optional().nullable(),
   rowVersion: z.string().min(1, 'RowVersion مطلوب'),
 });
 

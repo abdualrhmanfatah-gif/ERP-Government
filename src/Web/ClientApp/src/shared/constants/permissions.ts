@@ -98,6 +98,7 @@ export const PERMISSIONS = {
     Issue: 'PurchaseOrders.Issue',
     Cancel: 'PurchaseOrders.Cancel',
     Close: 'PurchaseOrders.Close',
+    CreateAccrual: 'PurchaseOrders.CreateAccrual',
   },
   Vendors: {
     View: 'Suppliers.View',
@@ -207,5 +208,15 @@ export const PROCUREMENT_PERMISSIONS = {
     Submit: 'SupplierInvoices.Submit',
     Match: 'SupplierInvoices.Match',
     Cancel: 'SupplierInvoices.Cancel',
+  },
+  PurchaseOrders: {
+    View: 'PurchaseOrders.View',
+    Create: 'PurchaseOrders.Create',
+    Submit: 'PurchaseOrders.Submit',
+    Approve: 'PurchaseOrders.Approve',
+    Issue: 'PurchaseOrders.Issue',
+    Cancel: 'PurchaseOrders.Cancel',
+    Close: 'PurchaseOrders.Close',
+    CreateAccrual: 'PurchaseOrders.CreateAccrual',
   },
 } as const;

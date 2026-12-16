@@ -1,7 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/shared/api';
 import type { SupplierInvoice, SupplierInvoiceDetail, PaginatedList } from '../shared/types';
-import type { CreateSupplierInvoiceFormData } from '../shared/schemas';
 import { handleLifecycleError } from '@/shared/api/result-to-ui';
 
 const queryKeys = {
@@ -34,7 +33,7 @@ export function useSupplierInvoiceDetail(id: number) {
 export function useCreateSupplierInvoice() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: CreateSupplierInvoiceFormData) => api.post<number>('/api/SupplierInvoices', data),
+    mutationFn: (data: unknown) => api.post<number>('/api/SupplierInvoices', data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.all }),
   });
 }

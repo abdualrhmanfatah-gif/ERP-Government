@@ -1,7 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/shared/api';
-import { useAddTypeLine, useCreateTypeDocument, useTypeList, useTypePagedDetail } from '../../operations/hooks/useTypeOperations';
+import { configFor } from '../../operations/shared/config';
+import { useCreateTypeDocument, useTypeList, useTypePagedDetail } from '../../operations/hooks/useTypeOperations';
 import { operationsQueryKeys } from '../../operations/hooks/useOperations';
+import { assetKeys } from '../../assets/hooks/useAssets';
 import type {
   AddRegistrationLineRequest,
   AssetRegistrationListResponse,
@@ -26,8 +28,8 @@ export function useRegistrationsList(params?: RegistrationListParams) {
   );
 }
 
-export function useRegistrationDetail(id: number, linePage = 1) {
-  return useTypePagedDetail<PagedRegistrationDetail>(TYPE, id, linePage);
+export function useRegistrationDetail(id: number, linePage = 1, linePageSize = 50) {
+  return useTypePagedDetail<PagedRegistrationDetail>(TYPE, id, linePage, linePageSize);
 }
 
 export function useCreateRegistration() {
@@ -56,7 +58,18 @@ export function useUpdateRegistration(id: number) {
 }
 
 export function useAddRegistrationLine(id: number) {
-  return useAddTypeLine(TYPE, id);
+  const queryClient = useQueryClient();
+  const config = configFor(TYPE);
+
+  return useMutation({
+    mutationFn: (body: AddRegistrationLineRequest) =>
+      api.post<unknown>(`${config.apiBase}/${id}/lines`, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: operationsQueryKeys.all });
+      queryClient.invalidateQueries({ queryKey: operationsQueryKeys.typeDetail(TYPE, id) });
+      queryClient.invalidateQueries({ queryKey: assetKeys.all });
+    },
+  });
 }
 
 export type { AddRegistrationLineRequest };

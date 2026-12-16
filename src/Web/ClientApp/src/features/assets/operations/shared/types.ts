@@ -256,6 +256,10 @@ export interface AssetRegistrationLineResponse {
   sourcePartyId?: number;
   documentNumber?: string;
   purchaseCost?: number;
+  /** DEP-043: سعر الوحدة المجمَّد على السطر؛ التكلفة = سعر الوحدة × الكمية. */
+  unitPrice?: number;
+  /** DEP-043: الكمية المجمَّدة على السطر وقت الإضافة والتنفيذ. */
+  quantity: number;
   additionalCosts: number;
   measurementAmount?: number;
   baseCurrencyId: number;
@@ -313,6 +317,10 @@ export interface AddRegistrationLineRequest {
   sourcePartyId?: number;
   documentNumber?: string;
   purchaseCost?: number;
+  /** DEP-043: سعر الوحدة لسطر الشراء المباشر؛ تُحتسب منه التكلفة بالكمية. */
+  unitPrice?: number;
+  /** DEP-043: الكمية المعلنة للسطر؛ 0 أو الغياب يعني استخدام كمية البطاقة. */
+  quantity?: number;
   additionalCosts: number;
   measurementAmount?: number;
   accumulatedDepreciation: number;
@@ -828,5 +836,75 @@ export interface CountImportResult {
   processedRows: number;
   updatedLines: number;
   createdLines: number;
+  rowVersion: string;
+}
+
+// ── Cost additions ───────────────────────────────────────────────────────────
+
+/** DEP-043: رأس المستند هو المستند كله — أصل واحد، بلا جدول سطور. */
+export interface CostAdditionListResponse {
+  assetOperationId: number;
+  operationNumber: string;
+  status: DocumentStatus;
+  operationDate: string;
+  assetId: number;
+  assetCode: string;
+  assetName: string;
+  amount: number;
+  currencyId: number;
+  currencyName: string;
+  amountBase?: number;
+  counterAccountId: number;
+  counterAccountName: string;
+  documentNumber?: string;
+  documentDate?: string;
+}
+
+export interface CostAdditionDetailResponse {
+  assetOperationId: number;
+  operationNumber: string;
+  status: DocumentStatus;
+  operationDate: string;
+  assetId: number;
+  assetCode: string;
+  assetName: string;
+  assetGroupId: number;
+  assetGroupName: string;
+  amount: number;
+  currencyId: number;
+  currencyCode: string;
+  currencyName: string;
+  exchangeRate?: number;
+  exchangeRateDate?: string;
+  amountBase?: number;
+  counterAccountId: number;
+  counterAccountCode: string;
+  counterAccountName: string;
+  documentNumber?: string;
+  documentDate?: string;
+  notes?: string;
+  rowVersion: string;
+}
+
+export interface CreateCostAdditionRequest {
+  assetId: number;
+  amount: number;
+  currencyId: number;
+  counterAccountId: number;
+  documentNumber?: string;
+  documentDate?: string;
+  notes?: string;
+  operationDate?: string;
+}
+
+export interface UpdateCostAdditionRequest {
+  assetId: number;
+  amount: number;
+  currencyId: number;
+  counterAccountId: number;
+  operationDate: string;
+  documentNumber?: string;
+  documentDate?: string;
+  notes?: string;
   rowVersion: string;
 }

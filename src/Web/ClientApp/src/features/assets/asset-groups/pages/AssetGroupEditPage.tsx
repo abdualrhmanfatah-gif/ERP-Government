@@ -21,6 +21,7 @@ const ACCOUNT_FIELD_NAMES: readonly string[] = [
   'accumulatedDepreciationAccountId',
   'depreciationExpenseAccountId',
   'disposalAccountId',
+  'accumulatedImpairmentAccountId',
 ];
 
 export default function AssetGroupEditPage() {
@@ -56,6 +57,7 @@ export default function AssetGroupEditPage() {
       accumulatedDepreciationAccountId: group.accumulatedDepreciationAccountId ?? null,
       depreciationExpenseAccountId: group.depreciationExpenseAccountId ?? null,
       disposalAccountId: group.disposalAccountId ?? null,
+      accumulatedImpairmentAccountId: group.accumulatedImpairmentAccountId ?? null,
       rowVersion: group.rowVersion,
     } : undefined,
   });
@@ -102,6 +104,7 @@ export default function AssetGroupEditPage() {
           accumulatedDepreciationAccountId: data.accumulatedDepreciationAccountId || undefined,
           depreciationExpenseAccountId: data.depreciationExpenseAccountId || undefined,
           disposalAccountId: data.disposalAccountId || undefined,
+          accumulatedImpairmentAccountId: data.accumulatedImpairmentAccountId || undefined,
         },
       });
       navigate(`/assets/asset-groups/${groupId}`);
@@ -124,7 +127,7 @@ export default function AssetGroupEditPage() {
           <StatusBadge variant={badge.variant}>{badge.label}</StatusBadge>
         </span>
       }
-      maxWidth="xl"
+      maxWidth="full"
       onBack={() => navigate(`/assets/asset-groups/${groupId}`)}
     >
       <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="flex flex-col gap-4" aria-label="نموذج مجموعة الأصول">
@@ -132,7 +135,7 @@ export default function AssetGroupEditPage() {
           <Alert variant="error" role="alert">{errors.root.message}</Alert>
         )}
 
-        <Card>
+        <Card className="mx-auto w-full max-w-6xl">
           <h3 className="mb-3 text-base font-semibold text-[var(--color-on-surface)]">المعلومات الأساسية</h3>
           <div className="flex flex-wrap items-end gap-3">
             <div className="w-36 shrink-0">
@@ -289,6 +292,22 @@ export default function AssetGroupEditPage() {
                         render={({ field }) => (
                           <Combobox
                             label="حساب التخلص"
+                            options={accountOptions}
+                            value={field.value ? String(field.value) : undefined}
+                            onChange={(v) => field.onChange(v ? Number(v) : null)}
+                            placeholder="اختر الحساب..."
+                            searchPlaceholder="بحث..."
+                          />
+                        )}
+                      />
+                    </div>
+                    <div className="min-w-56 flex-1">
+                      <Controller
+                        control={control}
+                        name="accumulatedImpairmentAccountId"
+                        render={({ field }) => (
+                          <Combobox
+                            label="حساب مجمع الانخفاض"
                             options={accountOptions}
                             value={field.value ? String(field.value) : undefined}
                             onChange={(v) => field.onChange(v ? Number(v) : null)}

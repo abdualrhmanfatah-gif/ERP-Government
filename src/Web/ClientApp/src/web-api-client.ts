@@ -17496,6 +17496,79 @@ export class PurchaseOrdersClient {
         }
         return Promise.resolve<Result>(null as any);
     }
+
+    /**
+     * @return OK
+     */
+    accrualEntryPOST(id: number, body: CreatePurchaseOrderAccrualEntryRequest): Promise<number> {
+        let url_ = this.baseUrl + "/api/PurchaseOrders/{id}/accrual-entry";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processAccrualEntryPOST(_response);
+        });
+    }
+
+    protected processAccrualEntryPOST(response: Response): Promise<number> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : null as any;
+    
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = Anonymous861.fromJS(resultData400);
+            return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            let result401: any = null;
+            let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result401 = Anonymous862.fromJS(resultData401);
+            return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            let result403: any = null;
+            let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result403 = Anonymous863.fromJS(resultData403);
+            return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
+            });
+        } else if (status === 429) {
+            return response.text().then((_responseText) => {
+            let result429: any = null;
+            let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result429 = Anonymous864.fromJS(resultData429);
+            return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<number>(null as any);
+    }
 }
 
 export class PurchaseRequestsClient {
@@ -17573,28 +17646,28 @@ export class PurchaseRequestsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous861.fromJS(resultData400);
+            result400 = Anonymous865.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous862.fromJS(resultData401);
+            result401 = Anonymous866.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous863.fromJS(resultData403);
+            result403 = Anonymous867.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous864.fromJS(resultData429);
+            result429 = Anonymous868.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -17643,28 +17716,28 @@ export class PurchaseRequestsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous865.fromJS(resultData400);
+            result400 = Anonymous869.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous866.fromJS(resultData401);
+            result401 = Anonymous870.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous867.fromJS(resultData403);
+            result403 = Anonymous871.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous868.fromJS(resultData429);
+            result429 = Anonymous872.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -17711,28 +17784,28 @@ export class PurchaseRequestsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous869.fromJS(resultData400);
+            result400 = Anonymous873.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous870.fromJS(resultData401);
+            result401 = Anonymous874.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous871.fromJS(resultData403);
+            result403 = Anonymous875.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous872.fromJS(resultData429);
+            result429 = Anonymous876.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -17783,28 +17856,28 @@ export class PurchaseRequestsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous873.fromJS(resultData400);
+            result400 = Anonymous877.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous874.fromJS(resultData401);
+            result401 = Anonymous878.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous875.fromJS(resultData403);
+            result403 = Anonymous879.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous876.fromJS(resultData429);
+            result429 = Anonymous880.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -17851,28 +17924,28 @@ export class PurchaseRequestsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous877.fromJS(resultData400);
+            result400 = Anonymous881.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous878.fromJS(resultData401);
+            result401 = Anonymous882.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous879.fromJS(resultData403);
+            result403 = Anonymous883.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous880.fromJS(resultData429);
+            result429 = Anonymous884.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -17919,28 +17992,28 @@ export class PurchaseRequestsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous881.fromJS(resultData400);
+            result400 = Anonymous885.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous882.fromJS(resultData401);
+            result401 = Anonymous886.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous883.fromJS(resultData403);
+            result403 = Anonymous887.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous884.fromJS(resultData429);
+            result429 = Anonymous888.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -17991,28 +18064,28 @@ export class PurchaseRequestsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous885.fromJS(resultData400);
+            result400 = Anonymous889.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous886.fromJS(resultData401);
+            result401 = Anonymous890.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous887.fromJS(resultData403);
+            result403 = Anonymous891.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous888.fromJS(resultData429);
+            result429 = Anonymous892.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -18063,28 +18136,28 @@ export class PurchaseRequestsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous889.fromJS(resultData400);
+            result400 = Anonymous893.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous890.fromJS(resultData401);
+            result401 = Anonymous894.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous891.fromJS(resultData403);
+            result403 = Anonymous895.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous892.fromJS(resultData429);
+            result429 = Anonymous896.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -18171,28 +18244,28 @@ export class QuotationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous893.fromJS(resultData400);
+            result400 = Anonymous897.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous894.fromJS(resultData401);
+            result401 = Anonymous898.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous895.fromJS(resultData403);
+            result403 = Anonymous899.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous896.fromJS(resultData429);
+            result429 = Anonymous900.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -18241,28 +18314,28 @@ export class QuotationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous897.fromJS(resultData400);
+            result400 = Anonymous901.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous898.fromJS(resultData401);
+            result401 = Anonymous902.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous899.fromJS(resultData403);
+            result403 = Anonymous903.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous900.fromJS(resultData429);
+            result429 = Anonymous904.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -18309,28 +18382,28 @@ export class QuotationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous901.fromJS(resultData400);
+            result400 = Anonymous905.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous902.fromJS(resultData401);
+            result401 = Anonymous906.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous903.fromJS(resultData403);
+            result403 = Anonymous907.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous904.fromJS(resultData429);
+            result429 = Anonymous908.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -18381,28 +18454,28 @@ export class QuotationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous905.fromJS(resultData400);
+            result400 = Anonymous909.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous906.fromJS(resultData401);
+            result401 = Anonymous910.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous907.fromJS(resultData403);
+            result403 = Anonymous911.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous908.fromJS(resultData429);
+            result429 = Anonymous912.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -18449,28 +18522,28 @@ export class QuotationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous909.fromJS(resultData400);
+            result400 = Anonymous913.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous910.fromJS(resultData401);
+            result401 = Anonymous914.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous911.fromJS(resultData403);
+            result403 = Anonymous915.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous912.fromJS(resultData429);
+            result429 = Anonymous916.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -18517,28 +18590,28 @@ export class QuotationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous913.fromJS(resultData400);
+            result400 = Anonymous917.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous914.fromJS(resultData401);
+            result401 = Anonymous918.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous915.fromJS(resultData403);
+            result403 = Anonymous919.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous916.fromJS(resultData429);
+            result429 = Anonymous920.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -18589,28 +18662,28 @@ export class QuotationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous917.fromJS(resultData400);
+            result400 = Anonymous921.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous918.fromJS(resultData401);
+            result401 = Anonymous922.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous919.fromJS(resultData403);
+            result403 = Anonymous923.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous920.fromJS(resultData429);
+            result429 = Anonymous924.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -18661,28 +18734,28 @@ export class QuotationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous921.fromJS(resultData400);
+            result400 = Anonymous925.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous922.fromJS(resultData401);
+            result401 = Anonymous926.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous923.fromJS(resultData403);
+            result403 = Anonymous927.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous924.fromJS(resultData429);
+            result429 = Anonymous928.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -18729,28 +18802,28 @@ export class QuotationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous925.fromJS(resultData400);
+            result400 = Anonymous929.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous926.fromJS(resultData401);
+            result401 = Anonymous930.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous927.fromJS(resultData403);
+            result403 = Anonymous931.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous928.fromJS(resultData429);
+            result429 = Anonymous932.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -18801,28 +18874,28 @@ export class QuotationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous929.fromJS(resultData400);
+            result400 = Anonymous933.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous930.fromJS(resultData401);
+            result401 = Anonymous934.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous931.fromJS(resultData403);
+            result403 = Anonymous935.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous932.fromJS(resultData429);
+            result429 = Anonymous936.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -18901,28 +18974,28 @@ export class SupplierInvoicesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous933.fromJS(resultData400);
+            result400 = Anonymous937.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous934.fromJS(resultData401);
+            result401 = Anonymous938.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous935.fromJS(resultData403);
+            result403 = Anonymous939.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous936.fromJS(resultData429);
+            result429 = Anonymous940.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -18971,28 +19044,28 @@ export class SupplierInvoicesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous937.fromJS(resultData400);
+            result400 = Anonymous941.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous938.fromJS(resultData401);
+            result401 = Anonymous942.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous939.fromJS(resultData403);
+            result403 = Anonymous943.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous940.fromJS(resultData429);
+            result429 = Anonymous944.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -19039,28 +19112,28 @@ export class SupplierInvoicesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous941.fromJS(resultData400);
+            result400 = Anonymous945.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous942.fromJS(resultData401);
+            result401 = Anonymous946.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous943.fromJS(resultData403);
+            result403 = Anonymous947.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous944.fromJS(resultData429);
+            result429 = Anonymous948.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -19107,28 +19180,28 @@ export class SupplierInvoicesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous945.fromJS(resultData400);
+            result400 = Anonymous949.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous946.fromJS(resultData401);
+            result401 = Anonymous950.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous947.fromJS(resultData403);
+            result403 = Anonymous951.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous948.fromJS(resultData429);
+            result429 = Anonymous952.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -19175,28 +19248,28 @@ export class SupplierInvoicesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous949.fromJS(resultData400);
+            result400 = Anonymous953.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous950.fromJS(resultData401);
+            result401 = Anonymous954.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous951.fromJS(resultData403);
+            result403 = Anonymous955.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous952.fromJS(resultData429);
+            result429 = Anonymous956.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -19247,28 +19320,28 @@ export class SupplierInvoicesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous953.fromJS(resultData400);
+            result400 = Anonymous957.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous954.fromJS(resultData401);
+            result401 = Anonymous958.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous955.fromJS(resultData403);
+            result403 = Anonymous959.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous956.fromJS(resultData429);
+            result429 = Anonymous960.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -19331,28 +19404,28 @@ export class BankAccountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous957.fromJS(resultData400);
+            result400 = Anonymous961.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous958.fromJS(resultData401);
+            result401 = Anonymous962.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous959.fromJS(resultData403);
+            result403 = Anonymous963.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous960.fromJS(resultData429);
+            result429 = Anonymous964.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -19401,21 +19474,21 @@ export class BankAccountsClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous961.fromJS(resultData401);
+            result401 = Anonymous965.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous962.fromJS(resultData403);
+            result403 = Anonymous966.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous963.fromJS(resultData429);
+            result429 = Anonymous967.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -19463,28 +19536,28 @@ export class BankAccountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous964.fromJS(resultData400);
+            result400 = Anonymous968.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous965.fromJS(resultData401);
+            result401 = Anonymous969.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous966.fromJS(resultData403);
+            result403 = Anonymous970.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous967.fromJS(resultData429);
+            result429 = Anonymous971.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -19536,21 +19609,21 @@ export class BankAccountsClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous968.fromJS(resultData401);
+            result401 = Anonymous972.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous969.fromJS(resultData403);
+            result403 = Anonymous973.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous970.fromJS(resultData429);
+            result429 = Anonymous974.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -19598,28 +19671,28 @@ export class BankAccountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous971.fromJS(resultData400);
+            result400 = Anonymous975.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous972.fromJS(resultData401);
+            result401 = Anonymous976.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous973.fromJS(resultData403);
+            result403 = Anonymous977.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous974.fromJS(resultData429);
+            result429 = Anonymous978.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -19667,28 +19740,28 @@ export class BankAccountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous975.fromJS(resultData400);
+            result400 = Anonymous979.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous976.fromJS(resultData401);
+            result401 = Anonymous980.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous977.fromJS(resultData403);
+            result403 = Anonymous981.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous978.fromJS(resultData429);
+            result429 = Anonymous982.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -19766,28 +19839,28 @@ export class PaymentOrdersClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous979.fromJS(resultData400);
+            result400 = Anonymous983.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous980.fromJS(resultData401);
+            result401 = Anonymous984.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous981.fromJS(resultData403);
+            result403 = Anonymous985.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous982.fromJS(resultData429);
+            result429 = Anonymous986.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -19836,21 +19909,21 @@ export class PaymentOrdersClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous983.fromJS(resultData401);
+            result401 = Anonymous987.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous984.fromJS(resultData403);
+            result403 = Anonymous988.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous985.fromJS(resultData429);
+            result429 = Anonymous989.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -19898,28 +19971,28 @@ export class PaymentOrdersClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous986.fromJS(resultData400);
+            result400 = Anonymous990.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous987.fromJS(resultData401);
+            result401 = Anonymous991.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous988.fromJS(resultData403);
+            result403 = Anonymous992.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous989.fromJS(resultData429);
+            result429 = Anonymous993.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -19971,21 +20044,21 @@ export class PaymentOrdersClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous990.fromJS(resultData401);
+            result401 = Anonymous994.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous991.fromJS(resultData403);
+            result403 = Anonymous995.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous992.fromJS(resultData429);
+            result429 = Anonymous996.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -20033,28 +20106,28 @@ export class PaymentOrdersClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous993.fromJS(resultData400);
+            result400 = Anonymous997.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous994.fromJS(resultData401);
+            result401 = Anonymous998.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous995.fromJS(resultData403);
+            result403 = Anonymous999.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous996.fromJS(resultData429);
+            result429 = Anonymous1000.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -20098,28 +20171,28 @@ export class PaymentOrdersClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous997.fromJS(resultData400);
+            result400 = Anonymous1001.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous998.fromJS(resultData401);
+            result401 = Anonymous1002.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous999.fromJS(resultData403);
+            result403 = Anonymous1003.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1000.fromJS(resultData429);
+            result429 = Anonymous1004.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -20171,21 +20244,21 @@ export class PaymentOrdersClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1001.fromJS(resultData401);
+            result401 = Anonymous1005.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1002.fromJS(resultData403);
+            result403 = Anonymous1006.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1003.fromJS(resultData429);
+            result429 = Anonymous1007.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -20237,21 +20310,21 @@ export class PaymentOrdersClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1004.fromJS(resultData401);
+            result401 = Anonymous1008.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1005.fromJS(resultData403);
+            result403 = Anonymous1009.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1006.fromJS(resultData429);
+            result429 = Anonymous1010.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -20303,21 +20376,21 @@ export class PaymentOrdersClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1007.fromJS(resultData401);
+            result401 = Anonymous1011.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1008.fromJS(resultData403);
+            result403 = Anonymous1012.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1009.fromJS(resultData429);
+            result429 = Anonymous1013.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -20369,21 +20442,21 @@ export class PaymentOrdersClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1010.fromJS(resultData401);
+            result401 = Anonymous1014.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1011.fromJS(resultData403);
+            result403 = Anonymous1015.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1012.fromJS(resultData429);
+            result429 = Anonymous1016.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -20435,21 +20508,21 @@ export class PaymentOrdersClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1013.fromJS(resultData401);
+            result401 = Anonymous1017.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1014.fromJS(resultData403);
+            result403 = Anonymous1018.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1015.fromJS(resultData429);
+            result429 = Anonymous1019.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -20501,21 +20574,21 @@ export class PaymentOrdersClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1016.fromJS(resultData401);
+            result401 = Anonymous1020.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1017.fromJS(resultData403);
+            result403 = Anonymous1021.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1018.fromJS(resultData429);
+            result429 = Anonymous1022.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -20597,28 +20670,28 @@ export class PaymentsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1019.fromJS(resultData400);
+            result400 = Anonymous1023.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1020.fromJS(resultData401);
+            result401 = Anonymous1024.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1021.fromJS(resultData403);
+            result403 = Anonymous1025.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1022.fromJS(resultData429);
+            result429 = Anonymous1026.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -20666,28 +20739,28 @@ export class PaymentsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1023.fromJS(resultData400);
+            result400 = Anonymous1027.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1024.fromJS(resultData401);
+            result401 = Anonymous1028.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1025.fromJS(resultData403);
+            result403 = Anonymous1029.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1026.fromJS(resultData429);
+            result429 = Anonymous1030.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -20734,28 +20807,28 @@ export class PaymentsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1027.fromJS(resultData400);
+            result400 = Anonymous1031.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1028.fromJS(resultData401);
+            result401 = Anonymous1032.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1029.fromJS(resultData403);
+            result403 = Anonymous1033.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1030.fromJS(resultData429);
+            result429 = Anonymous1034.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -20832,28 +20905,28 @@ export class PartiesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1031.fromJS(resultData400);
+            result400 = Anonymous1035.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1032.fromJS(resultData401);
+            result401 = Anonymous1036.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1033.fromJS(resultData403);
+            result403 = Anonymous1037.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1034.fromJS(resultData429);
+            result429 = Anonymous1038.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -20902,28 +20975,28 @@ export class PartiesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1035.fromJS(resultData400);
+            result400 = Anonymous1039.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1036.fromJS(resultData401);
+            result401 = Anonymous1040.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1037.fromJS(resultData403);
+            result403 = Anonymous1041.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1038.fromJS(resultData429);
+            result429 = Anonymous1042.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -20970,28 +21043,28 @@ export class PartiesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1039.fromJS(resultData400);
+            result400 = Anonymous1043.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1040.fromJS(resultData401);
+            result401 = Anonymous1044.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1041.fromJS(resultData403);
+            result403 = Anonymous1045.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1042.fromJS(resultData429);
+            result429 = Anonymous1046.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -21042,28 +21115,28 @@ export class PartiesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1043.fromJS(resultData400);
+            result400 = Anonymous1047.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1044.fromJS(resultData401);
+            result401 = Anonymous1048.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1045.fromJS(resultData403);
+            result403 = Anonymous1049.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1046.fromJS(resultData429);
+            result429 = Anonymous1050.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -21110,28 +21183,28 @@ export class PartiesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1047.fromJS(resultData400);
+            result400 = Anonymous1051.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1048.fromJS(resultData401);
+            result401 = Anonymous1052.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1049.fromJS(resultData403);
+            result403 = Anonymous1053.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1050.fromJS(resultData429);
+            result429 = Anonymous1054.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -21185,28 +21258,28 @@ export class PartiesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1051.fromJS(resultData400);
+            result400 = Anonymous1055.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1052.fromJS(resultData401);
+            result401 = Anonymous1056.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1053.fromJS(resultData403);
+            result403 = Anonymous1057.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1054.fromJS(resultData429);
+            result429 = Anonymous1058.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -21259,28 +21332,28 @@ export class PartiesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1055.fromJS(resultData400);
+            result400 = Anonymous1059.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1056.fromJS(resultData401);
+            result401 = Anonymous1060.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1057.fromJS(resultData403);
+            result403 = Anonymous1061.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1058.fromJS(resultData429);
+            result429 = Anonymous1062.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -21344,28 +21417,28 @@ export class NotificationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1059.fromJS(resultData400);
+            result400 = Anonymous1063.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1060.fromJS(resultData401);
+            result401 = Anonymous1064.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1061.fromJS(resultData403);
+            result403 = Anonymous1065.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1062.fromJS(resultData429);
+            result429 = Anonymous1066.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -21410,28 +21483,28 @@ export class NotificationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1063.fromJS(resultData400);
+            result400 = Anonymous1067.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1064.fromJS(resultData401);
+            result401 = Anonymous1068.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1065.fromJS(resultData403);
+            result403 = Anonymous1069.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1066.fromJS(resultData429);
+            result429 = Anonymous1070.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -21475,68 +21548,6 @@ export class NotificationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1067.fromJS(resultData400);
-            return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            let result401: any = null;
-            let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1068.fromJS(resultData401);
-            return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            let result403: any = null;
-            let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1069.fromJS(resultData403);
-            return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
-            });
-        } else if (status === 429) {
-            return response.text().then((_responseText) => {
-            let result429: any = null;
-            let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1070.fromJS(resultData429);
-            return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * Mark all notifications as read
-     * @return No Content
-     */
-    readAll(): Promise<void> {
-        let url_ = this.baseUrl + "/api/Notifications/read-all";
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "PUT",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processReadAll(_response);
-        });
-    }
-
-    protected processReadAll(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 204) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            let result400: any = null;
-            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result400 = Anonymous1071.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
@@ -21570,28 +21581,25 @@ export class NotificationsClient {
     }
 
     /**
-     * Delete notification
+     * Mark all notifications as read
      * @return No Content
      */
-    notificationsDELETE(id: number): Promise<void> {
-        let url_ = this.baseUrl + "/api/Notifications/{id}";
-        if (id === undefined || id === null)
-            throw new globalThis.Error("The parameter 'id' must be defined.");
-        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+    readAll(): Promise<void> {
+        let url_ = this.baseUrl + "/api/Notifications/read-all";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
-            method: "DELETE",
+            method: "PUT",
             headers: {
             }
         };
 
         return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processNotificationsDELETE(_response);
+            return this.processReadAll(_response);
         });
     }
 
-    protected processNotificationsDELETE(response: Response): Promise<void> {
+    protected processReadAll(response: Response): Promise<void> {
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
         if (status === 204) {
@@ -21635,11 +21643,14 @@ export class NotificationsClient {
     }
 
     /**
-     * Clear all notifications
+     * Delete notification
      * @return No Content
      */
-    all(): Promise<void> {
-        let url_ = this.baseUrl + "/api/Notifications/all";
+    notificationsDELETE(id: number): Promise<void> {
+        let url_ = this.baseUrl + "/api/Notifications/{id}";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -21649,11 +21660,11 @@ export class NotificationsClient {
         };
 
         return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processAll(_response);
+            return this.processNotificationsDELETE(_response);
         });
     }
 
-    protected processAll(response: Response): Promise<void> {
+    protected processNotificationsDELETE(response: Response): Promise<void> {
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
         if (status === 204) {
@@ -21686,6 +21697,68 @@ export class NotificationsClient {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result429 = Anonymous1082.fromJS(resultData429);
+            return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * Clear all notifications
+     * @return No Content
+     */
+    all(): Promise<void> {
+        let url_ = this.baseUrl + "/api/Notifications/all";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "DELETE",
+            headers: {
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processAll(_response);
+        });
+    }
+
+    protected processAll(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 204) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = Anonymous1083.fromJS(resultData400);
+            return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            let result401: any = null;
+            let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result401 = Anonymous1084.fromJS(resultData401);
+            return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            let result403: any = null;
+            let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result403 = Anonymous1085.fromJS(resultData403);
+            return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
+            });
+        } else if (status === 429) {
+            return response.text().then((_responseText) => {
+            let result429: any = null;
+            let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result429 = Anonymous1086.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -21757,28 +21830,28 @@ export class ItemCategoriesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1083.fromJS(resultData400);
+            result400 = Anonymous1087.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1084.fromJS(resultData401);
+            result401 = Anonymous1088.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1085.fromJS(resultData403);
+            result403 = Anonymous1089.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1086.fromJS(resultData429);
+            result429 = Anonymous1090.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -21827,28 +21900,28 @@ export class ItemCategoriesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1087.fromJS(resultData400);
+            result400 = Anonymous1091.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1088.fromJS(resultData401);
+            result401 = Anonymous1092.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1089.fromJS(resultData403);
+            result403 = Anonymous1093.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1090.fromJS(resultData429);
+            result429 = Anonymous1094.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -21895,28 +21968,28 @@ export class ItemCategoriesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1091.fromJS(resultData400);
+            result400 = Anonymous1095.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1092.fromJS(resultData401);
+            result401 = Anonymous1096.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1093.fromJS(resultData403);
+            result403 = Anonymous1097.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1094.fromJS(resultData429);
+            result429 = Anonymous1098.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -21967,28 +22040,28 @@ export class ItemCategoriesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1095.fromJS(resultData400);
+            result400 = Anonymous1099.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1096.fromJS(resultData401);
+            result401 = Anonymous1100.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1097.fromJS(resultData403);
+            result403 = Anonymous1101.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1098.fromJS(resultData429);
+            result429 = Anonymous1102.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -22035,28 +22108,28 @@ export class ItemCategoriesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1099.fromJS(resultData400);
+            result400 = Anonymous1103.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1100.fromJS(resultData401);
+            result401 = Anonymous1104.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1101.fromJS(resultData403);
+            result403 = Anonymous1105.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1102.fromJS(resultData429);
+            result429 = Anonymous1106.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -22149,28 +22222,28 @@ export class ItemsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1103.fromJS(resultData400);
+            result400 = Anonymous1107.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1104.fromJS(resultData401);
+            result401 = Anonymous1108.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1105.fromJS(resultData403);
+            result403 = Anonymous1109.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1106.fromJS(resultData429);
+            result429 = Anonymous1110.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -22219,28 +22292,28 @@ export class ItemsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1107.fromJS(resultData400);
+            result400 = Anonymous1111.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1108.fromJS(resultData401);
+            result401 = Anonymous1112.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1109.fromJS(resultData403);
+            result403 = Anonymous1113.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1110.fromJS(resultData429);
+            result429 = Anonymous1114.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -22287,28 +22360,28 @@ export class ItemsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1111.fromJS(resultData400);
+            result400 = Anonymous1115.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1112.fromJS(resultData401);
+            result401 = Anonymous1116.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1113.fromJS(resultData403);
+            result403 = Anonymous1117.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1114.fromJS(resultData429);
+            result429 = Anonymous1118.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -22359,28 +22432,28 @@ export class ItemsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1115.fromJS(resultData400);
+            result400 = Anonymous1119.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1116.fromJS(resultData401);
+            result401 = Anonymous1120.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1117.fromJS(resultData403);
+            result403 = Anonymous1121.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1118.fromJS(resultData429);
+            result429 = Anonymous1122.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -22427,28 +22500,28 @@ export class ItemsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1119.fromJS(resultData400);
+            result400 = Anonymous1123.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1120.fromJS(resultData401);
+            result401 = Anonymous1124.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1121.fromJS(resultData403);
+            result403 = Anonymous1125.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1122.fromJS(resultData429);
+            result429 = Anonymous1126.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -22502,28 +22575,28 @@ export class ItemsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1123.fromJS(resultData400);
+            result400 = Anonymous1127.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1124.fromJS(resultData401);
+            result401 = Anonymous1128.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1125.fromJS(resultData403);
+            result403 = Anonymous1129.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1126.fromJS(resultData429);
+            result429 = Anonymous1130.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -22588,28 +22661,28 @@ export class ItemUnitsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1127.fromJS(resultData400);
+            result400 = Anonymous1131.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1128.fromJS(resultData401);
+            result401 = Anonymous1132.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1129.fromJS(resultData403);
+            result403 = Anonymous1133.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1130.fromJS(resultData429);
+            result429 = Anonymous1134.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -22661,28 +22734,28 @@ export class ItemUnitsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1131.fromJS(resultData400);
+            result400 = Anonymous1135.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1132.fromJS(resultData401);
+            result401 = Anonymous1136.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1133.fromJS(resultData403);
+            result403 = Anonymous1137.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1134.fromJS(resultData429);
+            result429 = Anonymous1138.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -22736,28 +22809,28 @@ export class ItemUnitsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1135.fromJS(resultData400);
+            result400 = Anonymous1139.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1136.fromJS(resultData401);
+            result401 = Anonymous1140.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1137.fromJS(resultData403);
+            result403 = Anonymous1141.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1138.fromJS(resultData429);
+            result429 = Anonymous1142.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -22807,28 +22880,28 @@ export class ItemUnitsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1139.fromJS(resultData400);
+            result400 = Anonymous1143.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1140.fromJS(resultData401);
+            result401 = Anonymous1144.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1141.fromJS(resultData403);
+            result403 = Anonymous1145.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1142.fromJS(resultData429);
+            result429 = Anonymous1146.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -22905,28 +22978,28 @@ export class LocationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1143.fromJS(resultData400);
+            result400 = Anonymous1147.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1144.fromJS(resultData401);
+            result401 = Anonymous1148.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1145.fromJS(resultData403);
+            result403 = Anonymous1149.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1146.fromJS(resultData429);
+            result429 = Anonymous1150.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -22975,28 +23048,28 @@ export class LocationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1147.fromJS(resultData400);
+            result400 = Anonymous1151.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1148.fromJS(resultData401);
+            result401 = Anonymous1152.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1149.fromJS(resultData403);
+            result403 = Anonymous1153.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1150.fromJS(resultData429);
+            result429 = Anonymous1154.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -23043,28 +23116,28 @@ export class LocationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1151.fromJS(resultData400);
+            result400 = Anonymous1155.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1152.fromJS(resultData401);
+            result401 = Anonymous1156.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1153.fromJS(resultData403);
+            result403 = Anonymous1157.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1154.fromJS(resultData429);
+            result429 = Anonymous1158.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -23115,28 +23188,28 @@ export class LocationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1155.fromJS(resultData400);
+            result400 = Anonymous1159.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1156.fromJS(resultData401);
+            result401 = Anonymous1160.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1157.fromJS(resultData403);
+            result403 = Anonymous1161.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1158.fromJS(resultData429);
+            result429 = Anonymous1162.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -23187,28 +23260,28 @@ export class LocationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1159.fromJS(resultData400);
+            result400 = Anonymous1163.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1160.fromJS(resultData401);
+            result401 = Anonymous1164.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1161.fromJS(resultData403);
+            result403 = Anonymous1165.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1162.fromJS(resultData429);
+            result429 = Anonymous1166.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -23259,28 +23332,28 @@ export class LocationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1163.fromJS(resultData400);
+            result400 = Anonymous1167.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1164.fromJS(resultData401);
+            result401 = Anonymous1168.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1165.fromJS(resultData403);
+            result403 = Anonymous1169.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1166.fromJS(resultData429);
+            result429 = Anonymous1170.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -23289,6 +23362,117 @@ export class LocationsClient {
             });
         }
         return Promise.resolve<ResultOfint>(null as any);
+    }
+}
+
+export class StockTransactionsClient {
+    private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(baseUrl?: string, http?: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> }) {
+        this.http = http ? http : window as any;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    /**
+     * @param search (optional) 
+     * @param itemId (optional) 
+     * @param warehouseId (optional) 
+     * @param locationId (optional) 
+     * @param transactionType (optional) 
+     * @param page (optional) 
+     * @param pageSize (optional) 
+     * @return OK
+     */
+    stockTransactions(search: string | undefined, itemId: number | undefined, warehouseId: number | undefined, locationId: number | undefined, transactionType: string | undefined, page: number | undefined, pageSize: number | undefined): Promise<PaginatedListOfStockTransaction> {
+        let url_ = this.baseUrl + "/api/StockTransactions?";
+        if (search === null)
+            throw new globalThis.Error("The parameter 'search' cannot be null.");
+        else if (search !== undefined)
+            url_ += "search=" + encodeURIComponent("" + search) + "&";
+        if (itemId === null)
+            throw new globalThis.Error("The parameter 'itemId' cannot be null.");
+        else if (itemId !== undefined)
+            url_ += "itemId=" + encodeURIComponent("" + itemId) + "&";
+        if (warehouseId === null)
+            throw new globalThis.Error("The parameter 'warehouseId' cannot be null.");
+        else if (warehouseId !== undefined)
+            url_ += "warehouseId=" + encodeURIComponent("" + warehouseId) + "&";
+        if (locationId === null)
+            throw new globalThis.Error("The parameter 'locationId' cannot be null.");
+        else if (locationId !== undefined)
+            url_ += "locationId=" + encodeURIComponent("" + locationId) + "&";
+        if (transactionType === null)
+            throw new globalThis.Error("The parameter 'transactionType' cannot be null.");
+        else if (transactionType !== undefined)
+            url_ += "transactionType=" + encodeURIComponent("" + transactionType) + "&";
+        if (page === null)
+            throw new globalThis.Error("The parameter 'page' cannot be null.");
+        else if (page !== undefined)
+            url_ += "page=" + encodeURIComponent("" + page) + "&";
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processStockTransactions(_response);
+        });
+    }
+
+    protected processStockTransactions(response: Response): Promise<PaginatedListOfStockTransaction> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfStockTransaction.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = Anonymous1171.fromJS(resultData400);
+            return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            let result401: any = null;
+            let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result401 = Anonymous1172.fromJS(resultData401);
+            return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            let result403: any = null;
+            let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result403 = Anonymous1173.fromJS(resultData403);
+            return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
+            });
+        } else if (status === 429) {
+            return response.text().then((_responseText) => {
+            let result429: any = null;
+            let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result429 = Anonymous1174.fromJS(resultData429);
+            return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<PaginatedListOfStockTransaction>(null as any);
     }
 }
 
@@ -23352,28 +23536,28 @@ export class UnitsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1167.fromJS(resultData400);
+            result400 = Anonymous1175.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1168.fromJS(resultData401);
+            result401 = Anonymous1176.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1169.fromJS(resultData403);
+            result403 = Anonymous1177.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1170.fromJS(resultData429);
+            result429 = Anonymous1178.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -23422,28 +23606,28 @@ export class UnitsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1171.fromJS(resultData400);
+            result400 = Anonymous1179.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1172.fromJS(resultData401);
+            result401 = Anonymous1180.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1173.fromJS(resultData403);
+            result403 = Anonymous1181.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1174.fromJS(resultData429);
+            result429 = Anonymous1182.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -23490,28 +23674,28 @@ export class UnitsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1175.fromJS(resultData400);
+            result400 = Anonymous1183.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1176.fromJS(resultData401);
+            result401 = Anonymous1184.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1177.fromJS(resultData403);
+            result403 = Anonymous1185.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1178.fromJS(resultData429);
+            result429 = Anonymous1186.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -23562,28 +23746,28 @@ export class UnitsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1179.fromJS(resultData400);
+            result400 = Anonymous1187.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1180.fromJS(resultData401);
+            result401 = Anonymous1188.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1181.fromJS(resultData403);
+            result403 = Anonymous1189.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1182.fromJS(resultData429);
+            result429 = Anonymous1190.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -23630,28 +23814,28 @@ export class UnitsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1183.fromJS(resultData400);
+            result400 = Anonymous1191.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1184.fromJS(resultData401);
+            result401 = Anonymous1192.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1185.fromJS(resultData403);
+            result403 = Anonymous1193.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1186.fromJS(resultData429);
+            result429 = Anonymous1194.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -23723,28 +23907,28 @@ export class WarehousesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1187.fromJS(resultData400);
+            result400 = Anonymous1195.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1188.fromJS(resultData401);
+            result401 = Anonymous1196.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1189.fromJS(resultData403);
+            result403 = Anonymous1197.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1190.fromJS(resultData429);
+            result429 = Anonymous1198.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -23793,28 +23977,28 @@ export class WarehousesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1191.fromJS(resultData400);
+            result400 = Anonymous1199.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1192.fromJS(resultData401);
+            result401 = Anonymous1200.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1193.fromJS(resultData403);
+            result403 = Anonymous1201.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1194.fromJS(resultData429);
+            result429 = Anonymous1202.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -23861,28 +24045,28 @@ export class WarehousesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1195.fromJS(resultData400);
+            result400 = Anonymous1203.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1196.fromJS(resultData401);
+            result401 = Anonymous1204.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1197.fromJS(resultData403);
+            result403 = Anonymous1205.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1198.fromJS(resultData429);
+            result429 = Anonymous1206.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -23933,28 +24117,28 @@ export class WarehousesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1199.fromJS(resultData400);
+            result400 = Anonymous1207.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1200.fromJS(resultData401);
+            result401 = Anonymous1208.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1201.fromJS(resultData403);
+            result403 = Anonymous1209.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1202.fromJS(resultData429);
+            result429 = Anonymous1210.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -24001,28 +24185,28 @@ export class WarehousesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1203.fromJS(resultData400);
+            result400 = Anonymous1211.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1204.fromJS(resultData401);
+            result401 = Anonymous1212.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1205.fromJS(resultData403);
+            result403 = Anonymous1213.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1206.fromJS(resultData429);
+            result429 = Anonymous1214.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -24084,28 +24268,28 @@ export class AvailabilityClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1207.fromJS(resultData400);
+            result400 = Anonymous1215.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1208.fromJS(resultData401);
+            result401 = Anonymous1216.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1209.fromJS(resultData403);
+            result403 = Anonymous1217.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1210.fromJS(resultData429);
+            result429 = Anonymous1218.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -24164,28 +24348,28 @@ export class FinalAccountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1211.fromJS(resultData400);
+            result400 = Anonymous1219.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1212.fromJS(resultData401);
+            result401 = Anonymous1220.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1213.fromJS(resultData403);
+            result403 = Anonymous1221.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1214.fromJS(resultData429);
+            result429 = Anonymous1222.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -24232,28 +24416,28 @@ export class FinalAccountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1215.fromJS(resultData400);
+            result400 = Anonymous1223.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1216.fromJS(resultData401);
+            result401 = Anonymous1224.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1217.fromJS(resultData403);
+            result403 = Anonymous1225.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1218.fromJS(resultData429);
+            result429 = Anonymous1226.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -24300,28 +24484,28 @@ export class FinalAccountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1219.fromJS(resultData400);
+            result400 = Anonymous1227.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1220.fromJS(resultData401);
+            result401 = Anonymous1228.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1221.fromJS(resultData403);
+            result403 = Anonymous1229.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1222.fromJS(resultData429);
+            result429 = Anonymous1230.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -24380,28 +24564,28 @@ export class StatementsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1223.fromJS(resultData400);
+            result400 = Anonymous1231.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1224.fromJS(resultData401);
+            result401 = Anonymous1232.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1225.fromJS(resultData403);
+            result403 = Anonymous1233.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1226.fromJS(resultData429);
+            result429 = Anonymous1234.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -24449,28 +24633,28 @@ export class StatementsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1227.fromJS(resultData400);
+            result400 = Anonymous1235.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1228.fromJS(resultData401);
+            result401 = Anonymous1236.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1229.fromJS(resultData403);
+            result403 = Anonymous1237.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1230.fromJS(resultData429);
+            result429 = Anonymous1238.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -24529,28 +24713,28 @@ export class YearClosingClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1231.fromJS(resultData400);
+            result400 = Anonymous1239.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1232.fromJS(resultData401);
+            result401 = Anonymous1240.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1233.fromJS(resultData403);
+            result403 = Anonymous1241.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1234.fromJS(resultData429);
+            result429 = Anonymous1242.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -24598,28 +24782,28 @@ export class YearClosingClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1235.fromJS(resultData400);
+            result400 = Anonymous1243.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1236.fromJS(resultData401);
+            result401 = Anonymous1244.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1237.fromJS(resultData403);
+            result403 = Anonymous1245.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1238.fromJS(resultData429);
+            result429 = Anonymous1246.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -24676,28 +24860,28 @@ export class DocumentsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1239.fromJS(resultData400);
+            result400 = Anonymous1247.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1240.fromJS(resultData401);
+            result401 = Anonymous1248.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1241.fromJS(resultData403);
+            result403 = Anonymous1249.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1242.fromJS(resultData429);
+            result429 = Anonymous1250.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -24743,28 +24927,28 @@ export class DocumentsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1243.fromJS(resultData400);
+            result400 = Anonymous1251.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1244.fromJS(resultData401);
+            result401 = Anonymous1252.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1245.fromJS(resultData403);
+            result403 = Anonymous1253.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1246.fromJS(resultData429);
+            result429 = Anonymous1254.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -24810,28 +24994,28 @@ export class DocumentsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1247.fromJS(resultData400);
+            result400 = Anonymous1255.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1248.fromJS(resultData401);
+            result401 = Anonymous1256.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1249.fromJS(resultData403);
+            result403 = Anonymous1257.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1250.fromJS(resultData429);
+            result429 = Anonymous1258.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -24890,134 +25074,6 @@ export class DocumentsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1251.fromJS(resultData400);
-            return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            let result401: any = null;
-            let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1252.fromJS(resultData401);
-            return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            let result403: any = null;
-            let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1253.fromJS(resultData403);
-            return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
-            });
-        } else if (status === 429) {
-            return response.text().then((_responseText) => {
-            let result429: any = null;
-            let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1254.fromJS(resultData429);
-            return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    attachmentRequirements(documentType: string): Promise<void> {
-        let url_ = this.baseUrl + "/api/Documents/{documentType}/attachment-requirements";
-        if (documentType === undefined || documentType === null)
-            throw new globalThis.Error("The parameter 'documentType' must be defined.");
-        url_ = url_.replace("{documentType}", encodeURIComponent("" + documentType));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "GET",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processAttachmentRequirements(_response);
-        });
-    }
-
-    protected processAttachmentRequirements(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            let result400: any = null;
-            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1255.fromJS(resultData400);
-            return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            let result401: any = null;
-            let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1256.fromJS(resultData401);
-            return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            let result403: any = null;
-            let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1257.fromJS(resultData403);
-            return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
-            });
-        } else if (status === 429) {
-            return response.text().then((_responseText) => {
-            let result429: any = null;
-            let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1258.fromJS(resultData429);
-            return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
-    }
-
-    /**
-     * @return OK
-     */
-    attachmentsDELETE(id: number): Promise<void> {
-        let url_ = this.baseUrl + "/api/Documents/attachments/{id}";
-        if (id === undefined || id === null)
-            throw new globalThis.Error("The parameter 'id' must be defined.");
-        url_ = url_.replace("{id}", encodeURIComponent("" + id));
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_: RequestInit = {
-            method: "DELETE",
-            headers: {
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processAttachmentsDELETE(_response);
-        });
-    }
-
-    protected processAttachmentsDELETE(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            let result400: any = null;
-            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result400 = Anonymous1259.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
@@ -25053,14 +25109,11 @@ export class DocumentsClient {
     /**
      * @return OK
      */
-    attachmentGateCheck(documentType: string, documentId: number): Promise<void> {
-        let url_ = this.baseUrl + "/api/Documents/{documentType}/{documentId}/attachment-gate-check";
+    attachmentRequirements(documentType: string): Promise<void> {
+        let url_ = this.baseUrl + "/api/Documents/{documentType}/attachment-requirements";
         if (documentType === undefined || documentType === null)
             throw new globalThis.Error("The parameter 'documentType' must be defined.");
         url_ = url_.replace("{documentType}", encodeURIComponent("" + documentType));
-        if (documentId === undefined || documentId === null)
-            throw new globalThis.Error("The parameter 'documentId' must be defined.");
-        url_ = url_.replace("{documentId}", encodeURIComponent("" + documentId));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -25070,11 +25123,11 @@ export class DocumentsClient {
         };
 
         return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processAttachmentGateCheck(_response);
+            return this.processAttachmentRequirements(_response);
         });
     }
 
-    protected processAttachmentGateCheck(response: Response): Promise<void> {
+    protected processAttachmentRequirements(response: Response): Promise<void> {
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
         if (status === 200) {
@@ -25120,25 +25173,25 @@ export class DocumentsClient {
     /**
      * @return OK
      */
-    download(id: number): Promise<void> {
-        let url_ = this.baseUrl + "/api/Documents/attachments/{id}/download";
+    attachmentsDELETE(id: number): Promise<void> {
+        let url_ = this.baseUrl + "/api/Documents/attachments/{id}";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
-            method: "GET",
+            method: "DELETE",
             headers: {
             }
         };
 
         return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processDownload(_response);
+            return this.processAttachmentsDELETE(_response);
         });
     }
 
-    protected processDownload(response: Response): Promise<void> {
+    protected processAttachmentsDELETE(response: Response): Promise<void> {
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
         if (status === 200) {
@@ -25184,11 +25237,14 @@ export class DocumentsClient {
     /**
      * @return OK
      */
-    preview(id: number): Promise<void> {
-        let url_ = this.baseUrl + "/api/Documents/attachments/{id}/preview";
-        if (id === undefined || id === null)
-            throw new globalThis.Error("The parameter 'id' must be defined.");
-        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+    attachmentGateCheck(documentType: string, documentId: number): Promise<void> {
+        let url_ = this.baseUrl + "/api/Documents/{documentType}/{documentId}/attachment-gate-check";
+        if (documentType === undefined || documentType === null)
+            throw new globalThis.Error("The parameter 'documentType' must be defined.");
+        url_ = url_.replace("{documentType}", encodeURIComponent("" + documentType));
+        if (documentId === undefined || documentId === null)
+            throw new globalThis.Error("The parameter 'documentId' must be defined.");
+        url_ = url_.replace("{documentId}", encodeURIComponent("" + documentId));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -25198,11 +25254,11 @@ export class DocumentsClient {
         };
 
         return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processPreview(_response);
+            return this.processAttachmentGateCheck(_response);
         });
     }
 
-    protected processPreview(response: Response): Promise<void> {
+    protected processAttachmentGateCheck(response: Response): Promise<void> {
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
         if (status === 200) {
@@ -25235,6 +25291,134 @@ export class DocumentsClient {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result429 = Anonymous1274.fromJS(resultData429);
+            return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    download(id: number): Promise<void> {
+        let url_ = this.baseUrl + "/api/Documents/attachments/{id}/download";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processDownload(_response);
+        });
+    }
+
+    protected processDownload(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = Anonymous1275.fromJS(resultData400);
+            return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            let result401: any = null;
+            let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result401 = Anonymous1276.fromJS(resultData401);
+            return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            let result403: any = null;
+            let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result403 = Anonymous1277.fromJS(resultData403);
+            return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
+            });
+        } else if (status === 429) {
+            return response.text().then((_responseText) => {
+            let result429: any = null;
+            let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result429 = Anonymous1278.fromJS(resultData429);
+            return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    preview(id: number): Promise<void> {
+        let url_ = this.baseUrl + "/api/Documents/attachments/{id}/preview";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processPreview(_response);
+        });
+    }
+
+    protected processPreview(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = Anonymous1279.fromJS(resultData400);
+            return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            let result401: any = null;
+            let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result401 = Anonymous1280.fromJS(resultData401);
+            return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            let result403: any = null;
+            let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result403 = Anonymous1281.fromJS(resultData403);
+            return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
+            });
+        } else if (status === 429) {
+            return response.text().then((_responseText) => {
+            let result429: any = null;
+            let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result429 = Anonymous1282.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -25306,28 +25490,28 @@ export class DisbursementRequestsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1275.fromJS(resultData400);
+            result400 = Anonymous1283.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1276.fromJS(resultData401);
+            result401 = Anonymous1284.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1277.fromJS(resultData403);
+            result403 = Anonymous1285.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1278.fromJS(resultData429);
+            result429 = Anonymous1286.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -25379,21 +25563,21 @@ export class DisbursementRequestsClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1279.fromJS(resultData401);
+            result401 = Anonymous1287.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1280.fromJS(resultData403);
+            result403 = Anonymous1288.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1281.fromJS(resultData429);
+            result429 = Anonymous1289.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -25440,28 +25624,28 @@ export class DisbursementRequestsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1282.fromJS(resultData400);
+            result400 = Anonymous1290.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1283.fromJS(resultData401);
+            result401 = Anonymous1291.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1284.fromJS(resultData403);
+            result403 = Anonymous1292.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1285.fromJS(resultData429);
+            result429 = Anonymous1293.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -25512,28 +25696,28 @@ export class DisbursementRequestsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1286.fromJS(resultData400);
+            result400 = Anonymous1294.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1287.fromJS(resultData401);
+            result401 = Anonymous1295.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1288.fromJS(resultData403);
+            result403 = Anonymous1296.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1289.fromJS(resultData429);
+            result429 = Anonymous1297.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -25580,28 +25764,28 @@ export class DisbursementRequestsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1290.fromJS(resultData400);
+            result400 = Anonymous1298.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1291.fromJS(resultData401);
+            result401 = Anonymous1299.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1292.fromJS(resultData403);
+            result403 = Anonymous1300.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1293.fromJS(resultData429);
+            result429 = Anonymous1301.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -25652,28 +25836,28 @@ export class DisbursementRequestsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1294.fromJS(resultData400);
+            result400 = Anonymous1302.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1295.fromJS(resultData401);
+            result401 = Anonymous1303.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1296.fromJS(resultData403);
+            result403 = Anonymous1304.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1297.fromJS(resultData429);
+            result429 = Anonymous1305.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -25724,28 +25908,28 @@ export class DisbursementRequestsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1298.fromJS(resultData400);
+            result400 = Anonymous1306.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1299.fromJS(resultData401);
+            result401 = Anonymous1307.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1300.fromJS(resultData403);
+            result403 = Anonymous1308.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1301.fromJS(resultData429);
+            result429 = Anonymous1309.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -25796,28 +25980,28 @@ export class DisbursementRequestsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1302.fromJS(resultData400);
+            result400 = Anonymous1310.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1303.fromJS(resultData401);
+            result401 = Anonymous1311.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1304.fromJS(resultData403);
+            result403 = Anonymous1312.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1305.fromJS(resultData429);
+            result429 = Anonymous1313.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -25831,7 +26015,7 @@ export class DisbursementRequestsClient {
     /**
      * @return OK
      */
-    accrualEntryPOST(id: number, body: CreateAccrualEntryRequest): Promise<ResultOfint> {
+    accrualEntryPOST2(id: number, body: CreateAccrualEntryRequest): Promise<ResultOfint> {
         let url_ = this.baseUrl + "/api/DisbursementRequests/{id}/accrual-entry";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
@@ -25850,11 +26034,11 @@ export class DisbursementRequestsClient {
         };
 
         return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processAccrualEntryPOST(_response);
+            return this.processAccrualEntryPOST2(_response);
         });
     }
 
-    protected processAccrualEntryPOST(response: Response): Promise<ResultOfint> {
+    protected processAccrualEntryPOST2(response: Response): Promise<ResultOfint> {
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
         if (status === 200) {
@@ -25868,28 +26052,28 @@ export class DisbursementRequestsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1306.fromJS(resultData400);
+            result400 = Anonymous1314.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1307.fromJS(resultData401);
+            result401 = Anonymous1315.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1308.fromJS(resultData403);
+            result403 = Anonymous1316.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1309.fromJS(resultData429);
+            result429 = Anonymous1317.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -25936,28 +26120,28 @@ export class DisbursementRequestsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1310.fromJS(resultData400);
+            result400 = Anonymous1318.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1311.fromJS(resultData401);
+            result401 = Anonymous1319.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1312.fromJS(resultData403);
+            result403 = Anonymous1320.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1313.fromJS(resultData429);
+            result429 = Anonymous1321.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -26022,28 +26206,28 @@ export class DashboardClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1314.fromJS(resultData400);
+            result400 = Anonymous1322.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1315.fromJS(resultData401);
+            result401 = Anonymous1323.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1316.fromJS(resultData403);
+            result403 = Anonymous1324.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1317.fromJS(resultData429);
+            result429 = Anonymous1325.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -26121,28 +26305,28 @@ export class CommitteeAssignmentsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1318.fromJS(resultData400);
+            result400 = Anonymous1326.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1319.fromJS(resultData401);
+            result401 = Anonymous1327.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1320.fromJS(resultData403);
+            result403 = Anonymous1328.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1321.fromJS(resultData429);
+            result429 = Anonymous1329.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -26191,21 +26375,21 @@ export class CommitteeAssignmentsClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1322.fromJS(resultData401);
+            result401 = Anonymous1330.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1323.fromJS(resultData403);
+            result403 = Anonymous1331.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1324.fromJS(resultData429);
+            result429 = Anonymous1332.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -26253,28 +26437,28 @@ export class CommitteeAssignmentsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1325.fromJS(resultData400);
+            result400 = Anonymous1333.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1326.fromJS(resultData401);
+            result401 = Anonymous1334.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1327.fromJS(resultData403);
+            result403 = Anonymous1335.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1328.fromJS(resultData429);
+            result429 = Anonymous1336.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -26326,21 +26510,21 @@ export class CommitteeAssignmentsClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1329.fromJS(resultData401);
+            result401 = Anonymous1337.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1330.fromJS(resultData403);
+            result403 = Anonymous1338.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1331.fromJS(resultData429);
+            result429 = Anonymous1339.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -26392,21 +26576,21 @@ export class CommitteeAssignmentsClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1332.fromJS(resultData401);
+            result401 = Anonymous1340.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1333.fromJS(resultData403);
+            result403 = Anonymous1341.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1334.fromJS(resultData429);
+            result429 = Anonymous1342.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -26483,28 +26667,28 @@ export class CommitteeMembersClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1335.fromJS(resultData400);
+            result400 = Anonymous1343.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1336.fromJS(resultData401);
+            result401 = Anonymous1344.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1337.fromJS(resultData403);
+            result403 = Anonymous1345.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1338.fromJS(resultData429);
+            result429 = Anonymous1346.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -26553,21 +26737,21 @@ export class CommitteeMembersClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1339.fromJS(resultData401);
+            result401 = Anonymous1347.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1340.fromJS(resultData403);
+            result403 = Anonymous1348.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1341.fromJS(resultData429);
+            result429 = Anonymous1349.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -26615,28 +26799,28 @@ export class CommitteeMembersClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1342.fromJS(resultData400);
+            result400 = Anonymous1350.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1343.fromJS(resultData401);
+            result401 = Anonymous1351.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1344.fromJS(resultData403);
+            result403 = Anonymous1352.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1345.fromJS(resultData429);
+            result429 = Anonymous1353.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -26688,21 +26872,21 @@ export class CommitteeMembersClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1346.fromJS(resultData401);
+            result401 = Anonymous1354.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1347.fromJS(resultData403);
+            result403 = Anonymous1355.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1348.fromJS(resultData429);
+            result429 = Anonymous1356.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -26754,21 +26938,21 @@ export class CommitteeMembersClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1349.fromJS(resultData401);
+            result401 = Anonymous1357.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1350.fromJS(resultData403);
+            result403 = Anonymous1358.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1351.fromJS(resultData429);
+            result429 = Anonymous1359.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -26820,21 +27004,21 @@ export class CommitteeMembersClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1352.fromJS(resultData401);
+            result401 = Anonymous1360.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1353.fromJS(resultData403);
+            result403 = Anonymous1361.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1354.fromJS(resultData429);
+            result429 = Anonymous1362.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -26907,28 +27091,28 @@ export class CommitteesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1355.fromJS(resultData400);
+            result400 = Anonymous1363.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1356.fromJS(resultData401);
+            result401 = Anonymous1364.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1357.fromJS(resultData403);
+            result403 = Anonymous1365.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1358.fromJS(resultData429);
+            result429 = Anonymous1366.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -26977,21 +27161,21 @@ export class CommitteesClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1359.fromJS(resultData401);
+            result401 = Anonymous1367.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1360.fromJS(resultData403);
+            result403 = Anonymous1368.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1361.fromJS(resultData429);
+            result429 = Anonymous1369.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -27039,28 +27223,28 @@ export class CommitteesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1362.fromJS(resultData400);
+            result400 = Anonymous1370.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1363.fromJS(resultData401);
+            result401 = Anonymous1371.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1364.fromJS(resultData403);
+            result403 = Anonymous1372.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1365.fromJS(resultData429);
+            result429 = Anonymous1373.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -27112,21 +27296,21 @@ export class CommitteesClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1366.fromJS(resultData401);
+            result401 = Anonymous1374.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1367.fromJS(resultData403);
+            result403 = Anonymous1375.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1368.fromJS(resultData429);
+            result429 = Anonymous1376.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -27178,21 +27362,21 @@ export class CommitteesClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1369.fromJS(resultData401);
+            result401 = Anonymous1377.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1370.fromJS(resultData403);
+            result403 = Anonymous1378.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1371.fromJS(resultData429);
+            result429 = Anonymous1379.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -27244,21 +27428,21 @@ export class CommitteesClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1372.fromJS(resultData401);
+            result401 = Anonymous1380.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1373.fromJS(resultData403);
+            result403 = Anonymous1381.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1374.fromJS(resultData429);
+            result429 = Anonymous1382.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -27310,21 +27494,21 @@ export class CommitteesClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1375.fromJS(resultData401);
+            result401 = Anonymous1383.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1376.fromJS(resultData403);
+            result403 = Anonymous1384.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1377.fromJS(resultData429);
+            result429 = Anonymous1385.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -27411,28 +27595,28 @@ export class AssetAttributesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1378.fromJS(resultData400);
+            result400 = Anonymous1386.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1379.fromJS(resultData401);
+            result401 = Anonymous1387.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1380.fromJS(resultData403);
+            result403 = Anonymous1388.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1381.fromJS(resultData429);
+            result429 = Anonymous1389.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -27481,28 +27665,28 @@ export class AssetAttributesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1382.fromJS(resultData400);
+            result400 = Anonymous1390.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1383.fromJS(resultData401);
+            result401 = Anonymous1391.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1384.fromJS(resultData403);
+            result403 = Anonymous1392.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1385.fromJS(resultData429);
+            result429 = Anonymous1393.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -27549,28 +27733,28 @@ export class AssetAttributesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1386.fromJS(resultData400);
+            result400 = Anonymous1394.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1387.fromJS(resultData401);
+            result401 = Anonymous1395.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1388.fromJS(resultData403);
+            result403 = Anonymous1396.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1389.fromJS(resultData429);
+            result429 = Anonymous1397.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -27622,28 +27806,28 @@ export class AssetAttributesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1390.fromJS(resultData400);
+            result400 = Anonymous1398.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1391.fromJS(resultData401);
+            result401 = Anonymous1399.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1392.fromJS(resultData403);
+            result403 = Anonymous1400.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1393.fromJS(resultData429);
+            result429 = Anonymous1401.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -27695,28 +27879,28 @@ export class AssetAttributesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1394.fromJS(resultData400);
+            result400 = Anonymous1402.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1395.fromJS(resultData401);
+            result401 = Anonymous1403.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1396.fromJS(resultData403);
+            result403 = Anonymous1404.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1397.fromJS(resultData429);
+            result429 = Anonymous1405.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -27725,6 +27909,760 @@ export class AssetAttributesClient {
             });
         }
         return Promise.resolve<number>(null as any);
+    }
+}
+
+export class AssetCostAdditionsClient {
+    private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(baseUrl?: string, http?: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> }) {
+        this.http = http ? http : window as any;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    /**
+     * @param search (optional) 
+     * @param status (optional) 
+     * @param assetId (optional) 
+     * @param currencyId (optional) 
+     * @param fromDate (optional) 
+     * @param toDate (optional) 
+     * @param page (optional) 
+     * @param pageSize (optional) 
+     * @return OK
+     */
+    assetCostAdditions_GetAll(search: string | undefined, status: string | undefined, assetId: number | undefined, currencyId: number | undefined, fromDate: any | undefined, toDate: any | undefined, page: number | undefined, pageSize: number | undefined): Promise<PaginatedListOfCostAdditionListResponse> {
+        let url_ = this.baseUrl + "/api/AssetCostAdditions?";
+        if (search === null)
+            throw new globalThis.Error("The parameter 'search' cannot be null.");
+        else if (search !== undefined)
+            url_ += "search=" + encodeURIComponent("" + search) + "&";
+        if (status === null)
+            throw new globalThis.Error("The parameter 'status' cannot be null.");
+        else if (status !== undefined)
+            url_ += "status=" + encodeURIComponent("" + status) + "&";
+        if (assetId === null)
+            throw new globalThis.Error("The parameter 'assetId' cannot be null.");
+        else if (assetId !== undefined)
+            url_ += "assetId=" + encodeURIComponent("" + assetId) + "&";
+        if (currencyId === null)
+            throw new globalThis.Error("The parameter 'currencyId' cannot be null.");
+        else if (currencyId !== undefined)
+            url_ += "currencyId=" + encodeURIComponent("" + currencyId) + "&";
+        if (fromDate === null)
+            throw new globalThis.Error("The parameter 'fromDate' cannot be null.");
+        else if (fromDate !== undefined)
+            url_ += "fromDate=" + encodeURIComponent(fromDate ? "" + fromDate.toISOString() : "") + "&";
+        if (toDate === null)
+            throw new globalThis.Error("The parameter 'toDate' cannot be null.");
+        else if (toDate !== undefined)
+            url_ += "toDate=" + encodeURIComponent(toDate ? "" + toDate.toISOString() : "") + "&";
+        if (page === null)
+            throw new globalThis.Error("The parameter 'page' cannot be null.");
+        else if (page !== undefined)
+            url_ += "page=" + encodeURIComponent("" + page) + "&";
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processAssetCostAdditions_GetAll(_response);
+        });
+    }
+
+    protected processAssetCostAdditions_GetAll(response: Response): Promise<PaginatedListOfCostAdditionListResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PaginatedListOfCostAdditionListResponse.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = Anonymous1406.fromJS(resultData400);
+            return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            let result401: any = null;
+            let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result401 = Anonymous1407.fromJS(resultData401);
+            return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            let result403: any = null;
+            let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result403 = Anonymous1408.fromJS(resultData403);
+            return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
+            });
+        } else if (status === 429) {
+            return response.text().then((_responseText) => {
+            let result429: any = null;
+            let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result429 = Anonymous1409.fromJS(resultData429);
+            return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<PaginatedListOfCostAdditionListResponse>(null as any);
+    }
+
+    /**
+     * @return Created
+     */
+    assetCostAdditions_Create(body: CreateCostAdditionRequest): Promise<number> {
+        let url_ = this.baseUrl + "/api/AssetCostAdditions";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processAssetCostAdditions_Create(_response);
+        });
+    }
+
+    protected processAssetCostAdditions_Create(response: Response): Promise<number> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 201) {
+            return response.text().then((_responseText) => {
+            let result201: any = null;
+            let resultData201 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result201 = resultData201 !== undefined ? resultData201 : null as any;
+    
+            return result201;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = Anonymous1410.fromJS(resultData400);
+            return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            let result401: any = null;
+            let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result401 = Anonymous1411.fromJS(resultData401);
+            return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            let result403: any = null;
+            let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result403 = Anonymous1412.fromJS(resultData403);
+            return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
+            });
+        } else if (status === 429) {
+            return response.text().then((_responseText) => {
+            let result429: any = null;
+            let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result429 = Anonymous1413.fromJS(resultData429);
+            return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<number>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    assetCostAdditions_GetById(assetOperationId: number): Promise<CostAdditionDetailResponse> {
+        let url_ = this.baseUrl + "/api/AssetCostAdditions/{assetOperationId}";
+        if (assetOperationId === undefined || assetOperationId === null)
+            throw new globalThis.Error("The parameter 'assetOperationId' must be defined.");
+        url_ = url_.replace("{assetOperationId}", encodeURIComponent("" + assetOperationId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processAssetCostAdditions_GetById(_response);
+        });
+    }
+
+    protected processAssetCostAdditions_GetById(response: Response): Promise<CostAdditionDetailResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = CostAdditionDetailResponse.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = Anonymous1414.fromJS(resultData400);
+            return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            let result401: any = null;
+            let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result401 = Anonymous1415.fromJS(resultData401);
+            return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            let result403: any = null;
+            let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result403 = Anonymous1416.fromJS(resultData403);
+            return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
+            });
+        } else if (status === 429) {
+            return response.text().then((_responseText) => {
+            let result429: any = null;
+            let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result429 = Anonymous1417.fromJS(resultData429);
+            return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<CostAdditionDetailResponse>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    assetCostAdditions_Update(assetOperationId: number, body: UpdateCostAdditionRequest): Promise<Result> {
+        let url_ = this.baseUrl + "/api/AssetCostAdditions/{assetOperationId}";
+        if (assetOperationId === undefined || assetOperationId === null)
+            throw new globalThis.Error("The parameter 'assetOperationId' must be defined.");
+        url_ = url_.replace("{assetOperationId}", encodeURIComponent("" + assetOperationId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processAssetCostAdditions_Update(_response);
+        });
+    }
+
+    protected processAssetCostAdditions_Update(response: Response): Promise<Result> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = Result.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = Anonymous1418.fromJS(resultData400);
+            return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            let result401: any = null;
+            let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result401 = Anonymous1419.fromJS(resultData401);
+            return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            let result403: any = null;
+            let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result403 = Anonymous1420.fromJS(resultData403);
+            return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
+            });
+        } else if (status === 429) {
+            return response.text().then((_responseText) => {
+            let result429: any = null;
+            let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result429 = Anonymous1421.fromJS(resultData429);
+            return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<Result>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    assetCostAdditions_Submit(assetOperationId: number, body: SubmitOperationRequest): Promise<Result> {
+        let url_ = this.baseUrl + "/api/AssetCostAdditions/{assetOperationId}/submit";
+        if (assetOperationId === undefined || assetOperationId === null)
+            throw new globalThis.Error("The parameter 'assetOperationId' must be defined.");
+        url_ = url_.replace("{assetOperationId}", encodeURIComponent("" + assetOperationId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processAssetCostAdditions_Submit(_response);
+        });
+    }
+
+    protected processAssetCostAdditions_Submit(response: Response): Promise<Result> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = Result.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = Anonymous1422.fromJS(resultData400);
+            return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            let result401: any = null;
+            let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result401 = Anonymous1423.fromJS(resultData401);
+            return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            let result403: any = null;
+            let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result403 = Anonymous1424.fromJS(resultData403);
+            return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
+            });
+        } else if (status === 429) {
+            return response.text().then((_responseText) => {
+            let result429: any = null;
+            let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result429 = Anonymous1425.fromJS(resultData429);
+            return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<Result>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    assetCostAdditions_Execute(assetOperationId: number): Promise<Result> {
+        let url_ = this.baseUrl + "/api/AssetCostAdditions/{assetOperationId}/execute";
+        if (assetOperationId === undefined || assetOperationId === null)
+            throw new globalThis.Error("The parameter 'assetOperationId' must be defined.");
+        url_ = url_.replace("{assetOperationId}", encodeURIComponent("" + assetOperationId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "POST",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processAssetCostAdditions_Execute(_response);
+        });
+    }
+
+    protected processAssetCostAdditions_Execute(response: Response): Promise<Result> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = Result.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = Anonymous1426.fromJS(resultData400);
+            return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            let result401: any = null;
+            let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result401 = Anonymous1427.fromJS(resultData401);
+            return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            let result403: any = null;
+            let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result403 = Anonymous1428.fromJS(resultData403);
+            return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
+            });
+        } else if (status === 429) {
+            return response.text().then((_responseText) => {
+            let result429: any = null;
+            let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result429 = Anonymous1429.fromJS(resultData429);
+            return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<Result>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    assetCostAdditions_Approve(assetOperationId: number, body: ApproveOperationRequest): Promise<Result> {
+        let url_ = this.baseUrl + "/api/AssetCostAdditions/{assetOperationId}/approve";
+        if (assetOperationId === undefined || assetOperationId === null)
+            throw new globalThis.Error("The parameter 'assetOperationId' must be defined.");
+        url_ = url_.replace("{assetOperationId}", encodeURIComponent("" + assetOperationId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processAssetCostAdditions_Approve(_response);
+        });
+    }
+
+    protected processAssetCostAdditions_Approve(response: Response): Promise<Result> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = Result.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = Anonymous1430.fromJS(resultData400);
+            return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            let result401: any = null;
+            let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result401 = Anonymous1431.fromJS(resultData401);
+            return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            let result403: any = null;
+            let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result403 = Anonymous1432.fromJS(resultData403);
+            return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
+            });
+        } else if (status === 429) {
+            return response.text().then((_responseText) => {
+            let result429: any = null;
+            let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result429 = Anonymous1433.fromJS(resultData429);
+            return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<Result>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    assetCostAdditions_Return(assetOperationId: number, body: ReturnOperationRequest): Promise<Result> {
+        let url_ = this.baseUrl + "/api/AssetCostAdditions/{assetOperationId}/return";
+        if (assetOperationId === undefined || assetOperationId === null)
+            throw new globalThis.Error("The parameter 'assetOperationId' must be defined.");
+        url_ = url_.replace("{assetOperationId}", encodeURIComponent("" + assetOperationId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processAssetCostAdditions_Return(_response);
+        });
+    }
+
+    protected processAssetCostAdditions_Return(response: Response): Promise<Result> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = Result.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = Anonymous1434.fromJS(resultData400);
+            return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            let result401: any = null;
+            let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result401 = Anonymous1435.fromJS(resultData401);
+            return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            let result403: any = null;
+            let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result403 = Anonymous1436.fromJS(resultData403);
+            return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
+            });
+        } else if (status === 429) {
+            return response.text().then((_responseText) => {
+            let result429: any = null;
+            let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result429 = Anonymous1437.fromJS(resultData429);
+            return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<Result>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    assetCostAdditions_Cancel(assetOperationId: number, body: CancelOperationRequest): Promise<Result> {
+        let url_ = this.baseUrl + "/api/AssetCostAdditions/{assetOperationId}/cancel";
+        if (assetOperationId === undefined || assetOperationId === null)
+            throw new globalThis.Error("The parameter 'assetOperationId' must be defined.");
+        url_ = url_.replace("{assetOperationId}", encodeURIComponent("" + assetOperationId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processAssetCostAdditions_Cancel(_response);
+        });
+    }
+
+    protected processAssetCostAdditions_Cancel(response: Response): Promise<Result> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = Result.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = Anonymous1438.fromJS(resultData400);
+            return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            let result401: any = null;
+            let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result401 = Anonymous1439.fromJS(resultData401);
+            return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            let result403: any = null;
+            let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result403 = Anonymous1440.fromJS(resultData403);
+            return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
+            });
+        } else if (status === 429) {
+            return response.text().then((_responseText) => {
+            let result429: any = null;
+            let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result429 = Anonymous1441.fromJS(resultData429);
+            return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<Result>(null as any);
+    }
+
+    /**
+     * @return Created
+     */
+    assetCostAdditions_Reverse(assetOperationId: number, body: ReverseOperationRequest): Promise<ReverseOperationResponse> {
+        let url_ = this.baseUrl + "/api/AssetCostAdditions/{assetOperationId}/reverse";
+        if (assetOperationId === undefined || assetOperationId === null)
+            throw new globalThis.Error("The parameter 'assetOperationId' must be defined.");
+        url_ = url_.replace("{assetOperationId}", encodeURIComponent("" + assetOperationId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processAssetCostAdditions_Reverse(_response);
+        });
+    }
+
+    protected processAssetCostAdditions_Reverse(response: Response): Promise<ReverseOperationResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 201) {
+            return response.text().then((_responseText) => {
+            let result201: any = null;
+            let resultData201 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result201 = ReverseOperationResponse.fromJS(resultData201);
+            return result201;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = Anonymous1442.fromJS(resultData400);
+            return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            let result401: any = null;
+            let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result401 = Anonymous1443.fromJS(resultData401);
+            return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            let result403: any = null;
+            let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result403 = Anonymous1444.fromJS(resultData403);
+            return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
+            });
+        } else if (status === 429) {
+            return response.text().then((_responseText) => {
+            let result429: any = null;
+            let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result429 = Anonymous1445.fromJS(resultData429);
+            return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<ReverseOperationResponse>(null as any);
     }
 }
 
@@ -27801,28 +28739,28 @@ export class AssetCountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1398.fromJS(resultData400);
+            result400 = Anonymous1446.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1399.fromJS(resultData401);
+            result401 = Anonymous1447.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1400.fromJS(resultData403);
+            result403 = Anonymous1448.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1401.fromJS(resultData429);
+            result429 = Anonymous1449.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -27871,28 +28809,28 @@ export class AssetCountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1402.fromJS(resultData400);
+            result400 = Anonymous1450.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1403.fromJS(resultData401);
+            result401 = Anonymous1451.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1404.fromJS(resultData403);
+            result403 = Anonymous1452.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1405.fromJS(resultData429);
+            result429 = Anonymous1453.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -27932,28 +28870,28 @@ export class AssetCountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1406.fromJS(resultData400);
+            result400 = Anonymous1454.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1407.fromJS(resultData401);
+            result401 = Anonymous1455.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1408.fromJS(resultData403);
+            result403 = Anonymous1456.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1409.fromJS(resultData429);
+            result429 = Anonymous1457.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -28000,28 +28938,28 @@ export class AssetCountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1410.fromJS(resultData400);
+            result400 = Anonymous1458.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1411.fromJS(resultData401);
+            result401 = Anonymous1459.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1412.fromJS(resultData403);
+            result403 = Anonymous1460.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1413.fromJS(resultData429);
+            result429 = Anonymous1461.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -28103,28 +29041,28 @@ export class AssetCountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1414.fromJS(resultData400);
+            result400 = Anonymous1462.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1415.fromJS(resultData401);
+            result401 = Anonymous1463.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1416.fromJS(resultData403);
+            result403 = Anonymous1464.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1417.fromJS(resultData429);
+            result429 = Anonymous1465.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -28176,28 +29114,28 @@ export class AssetCountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1418.fromJS(resultData400);
+            result400 = Anonymous1466.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1419.fromJS(resultData401);
+            result401 = Anonymous1467.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1420.fromJS(resultData403);
+            result403 = Anonymous1468.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1421.fromJS(resultData429);
+            result429 = Anonymous1469.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -28252,28 +29190,28 @@ export class AssetCountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1422.fromJS(resultData400);
+            result400 = Anonymous1470.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1423.fromJS(resultData401);
+            result401 = Anonymous1471.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1424.fromJS(resultData403);
+            result403 = Anonymous1472.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1425.fromJS(resultData429);
+            result429 = Anonymous1473.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -28323,28 +29261,28 @@ export class AssetCountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1426.fromJS(resultData400);
+            result400 = Anonymous1474.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1427.fromJS(resultData401);
+            result401 = Anonymous1475.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1428.fromJS(resultData403);
+            result403 = Anonymous1476.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1429.fromJS(resultData429);
+            result429 = Anonymous1477.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -28394,28 +29332,28 @@ export class AssetCountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1430.fromJS(resultData400);
+            result400 = Anonymous1478.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1431.fromJS(resultData401);
+            result401 = Anonymous1479.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1432.fromJS(resultData403);
+            result403 = Anonymous1480.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1433.fromJS(resultData429);
+            result429 = Anonymous1481.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -28466,28 +29404,28 @@ export class AssetCountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1434.fromJS(resultData400);
+            result400 = Anonymous1482.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1435.fromJS(resultData401);
+            result401 = Anonymous1483.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1436.fromJS(resultData403);
+            result403 = Anonymous1484.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1437.fromJS(resultData429);
+            result429 = Anonymous1485.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -28538,28 +29476,28 @@ export class AssetCountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1438.fromJS(resultData400);
+            result400 = Anonymous1486.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1439.fromJS(resultData401);
+            result401 = Anonymous1487.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1440.fromJS(resultData403);
+            result403 = Anonymous1488.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1441.fromJS(resultData429);
+            result429 = Anonymous1489.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -28610,28 +29548,28 @@ export class AssetCountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1442.fromJS(resultData400);
+            result400 = Anonymous1490.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1443.fromJS(resultData401);
+            result401 = Anonymous1491.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1444.fromJS(resultData403);
+            result403 = Anonymous1492.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1445.fromJS(resultData429);
+            result429 = Anonymous1493.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -28682,28 +29620,28 @@ export class AssetCountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1446.fromJS(resultData400);
+            result400 = Anonymous1494.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1447.fromJS(resultData401);
+            result401 = Anonymous1495.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1448.fromJS(resultData403);
+            result403 = Anonymous1496.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1449.fromJS(resultData429);
+            result429 = Anonymous1497.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -28754,28 +29692,28 @@ export class AssetCountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1450.fromJS(resultData400);
+            result400 = Anonymous1498.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1451.fromJS(resultData401);
+            result401 = Anonymous1499.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1452.fromJS(resultData403);
+            result403 = Anonymous1500.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1453.fromJS(resultData429);
+            result429 = Anonymous1501.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -28826,28 +29764,28 @@ export class AssetCountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1454.fromJS(resultData400);
+            result400 = Anonymous1502.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1455.fromJS(resultData401);
+            result401 = Anonymous1503.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1456.fromJS(resultData403);
+            result403 = Anonymous1504.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1457.fromJS(resultData429);
+            result429 = Anonymous1505.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -28898,28 +29836,28 @@ export class AssetCountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1458.fromJS(resultData400);
+            result400 = Anonymous1506.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1459.fromJS(resultData401);
+            result401 = Anonymous1507.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1460.fromJS(resultData403);
+            result403 = Anonymous1508.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1461.fromJS(resultData429);
+            result429 = Anonymous1509.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -29009,28 +29947,28 @@ export class AssetDepreciationClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1462.fromJS(resultData400);
+            result400 = Anonymous1510.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1463.fromJS(resultData401);
+            result401 = Anonymous1511.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1464.fromJS(resultData403);
+            result403 = Anonymous1512.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1465.fromJS(resultData429);
+            result429 = Anonymous1513.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -29078,28 +30016,28 @@ export class AssetDepreciationClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1466.fromJS(resultData400);
+            result400 = Anonymous1514.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1467.fromJS(resultData401);
+            result401 = Anonymous1515.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1468.fromJS(resultData403);
+            result403 = Anonymous1516.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1469.fromJS(resultData429);
+            result429 = Anonymous1517.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -29146,28 +30084,28 @@ export class AssetDepreciationClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1470.fromJS(resultData400);
+            result400 = Anonymous1518.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1471.fromJS(resultData401);
+            result401 = Anonymous1519.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1472.fromJS(resultData403);
+            result403 = Anonymous1520.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1473.fromJS(resultData429);
+            result429 = Anonymous1521.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -29224,28 +30162,28 @@ export class AssetDepreciationClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1474.fromJS(resultData400);
+            result400 = Anonymous1522.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1475.fromJS(resultData401);
+            result401 = Anonymous1523.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1476.fromJS(resultData403);
+            result403 = Anonymous1524.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1477.fromJS(resultData429);
+            result429 = Anonymous1525.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -29297,28 +30235,28 @@ export class AssetDepreciationClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1478.fromJS(resultData400);
+            result400 = Anonymous1526.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1479.fromJS(resultData401);
+            result401 = Anonymous1527.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1480.fromJS(resultData403);
+            result403 = Anonymous1528.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1481.fromJS(resultData429);
+            result429 = Anonymous1529.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -29366,28 +30304,28 @@ export class AssetDepreciationClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1482.fromJS(resultData400);
+            result400 = Anonymous1530.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1483.fromJS(resultData401);
+            result401 = Anonymous1531.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1484.fromJS(resultData403);
+            result403 = Anonymous1532.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1485.fromJS(resultData429);
+            result429 = Anonymous1533.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -29438,28 +30376,28 @@ export class AssetDepreciationClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1486.fromJS(resultData400);
+            result400 = Anonymous1534.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1487.fromJS(resultData401);
+            result401 = Anonymous1535.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1488.fromJS(resultData403);
+            result403 = Anonymous1536.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1489.fromJS(resultData429);
+            result429 = Anonymous1537.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -29506,28 +30444,28 @@ export class AssetDepreciationClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1490.fromJS(resultData400);
+            result400 = Anonymous1538.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1491.fromJS(resultData401);
+            result401 = Anonymous1539.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1492.fromJS(resultData403);
+            result403 = Anonymous1540.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1493.fromJS(resultData429);
+            result429 = Anonymous1541.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -29578,28 +30516,28 @@ export class AssetDepreciationClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1494.fromJS(resultData400);
+            result400 = Anonymous1542.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1495.fromJS(resultData401);
+            result401 = Anonymous1543.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1496.fromJS(resultData403);
+            result403 = Anonymous1544.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1497.fromJS(resultData429);
+            result429 = Anonymous1545.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -29650,28 +30588,28 @@ export class AssetDepreciationClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1498.fromJS(resultData400);
+            result400 = Anonymous1546.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1499.fromJS(resultData401);
+            result401 = Anonymous1547.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1500.fromJS(resultData403);
+            result403 = Anonymous1548.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1501.fromJS(resultData429);
+            result429 = Anonymous1549.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -29722,28 +30660,28 @@ export class AssetDepreciationClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1502.fromJS(resultData400);
+            result400 = Anonymous1550.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1503.fromJS(resultData401);
+            result401 = Anonymous1551.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1504.fromJS(resultData403);
+            result403 = Anonymous1552.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1505.fromJS(resultData429);
+            result429 = Anonymous1553.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -29794,28 +30732,28 @@ export class AssetDepreciationClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1506.fromJS(resultData400);
+            result400 = Anonymous1554.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1507.fromJS(resultData401);
+            result401 = Anonymous1555.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1508.fromJS(resultData403);
+            result403 = Anonymous1556.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1509.fromJS(resultData429);
+            result429 = Anonymous1557.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -29900,28 +30838,28 @@ export class AssetDisposalsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1510.fromJS(resultData400);
+            result400 = Anonymous1558.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1511.fromJS(resultData401);
+            result401 = Anonymous1559.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1512.fromJS(resultData403);
+            result403 = Anonymous1560.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1513.fromJS(resultData429);
+            result429 = Anonymous1561.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -29970,28 +30908,28 @@ export class AssetDisposalsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1514.fromJS(resultData400);
+            result400 = Anonymous1562.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1515.fromJS(resultData401);
+            result401 = Anonymous1563.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1516.fromJS(resultData403);
+            result403 = Anonymous1564.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1517.fromJS(resultData429);
+            result429 = Anonymous1565.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -30048,28 +30986,28 @@ export class AssetDisposalsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1518.fromJS(resultData400);
+            result400 = Anonymous1566.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1519.fromJS(resultData401);
+            result401 = Anonymous1567.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1520.fromJS(resultData403);
+            result403 = Anonymous1568.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1521.fromJS(resultData429);
+            result429 = Anonymous1569.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -30120,28 +31058,28 @@ export class AssetDisposalsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1522.fromJS(resultData400);
+            result400 = Anonymous1570.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1523.fromJS(resultData401);
+            result401 = Anonymous1571.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1524.fromJS(resultData403);
+            result403 = Anonymous1572.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1525.fromJS(resultData429);
+            result429 = Anonymous1573.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -30188,28 +31126,28 @@ export class AssetDisposalsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1526.fromJS(resultData400);
+            result400 = Anonymous1574.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1527.fromJS(resultData401);
+            result401 = Anonymous1575.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1528.fromJS(resultData403);
+            result403 = Anonymous1576.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1529.fromJS(resultData429);
+            result429 = Anonymous1577.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -30260,28 +31198,28 @@ export class AssetDisposalsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1530.fromJS(resultData400);
+            result400 = Anonymous1578.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1531.fromJS(resultData401);
+            result401 = Anonymous1579.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1532.fromJS(resultData403);
+            result403 = Anonymous1580.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1533.fromJS(resultData429);
+            result429 = Anonymous1581.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -30332,28 +31270,28 @@ export class AssetDisposalsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1534.fromJS(resultData400);
+            result400 = Anonymous1582.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1535.fromJS(resultData401);
+            result401 = Anonymous1583.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1536.fromJS(resultData403);
+            result403 = Anonymous1584.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1537.fromJS(resultData429);
+            result429 = Anonymous1585.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -30404,28 +31342,28 @@ export class AssetDisposalsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1538.fromJS(resultData400);
+            result400 = Anonymous1586.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1539.fromJS(resultData401);
+            result401 = Anonymous1587.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1540.fromJS(resultData403);
+            result403 = Anonymous1588.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1541.fromJS(resultData429);
+            result429 = Anonymous1589.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -30476,28 +31414,28 @@ export class AssetDisposalsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1542.fromJS(resultData400);
+            result400 = Anonymous1590.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1543.fromJS(resultData401);
+            result401 = Anonymous1591.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1544.fromJS(resultData403);
+            result403 = Anonymous1592.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1545.fromJS(resultData429);
+            result429 = Anonymous1593.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -30574,28 +31512,28 @@ export class AssetGroupsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1546.fromJS(resultData400);
+            result400 = Anonymous1594.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1547.fromJS(resultData401);
+            result401 = Anonymous1595.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1548.fromJS(resultData403);
+            result403 = Anonymous1596.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1549.fromJS(resultData429);
+            result429 = Anonymous1597.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -30644,28 +31582,28 @@ export class AssetGroupsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1550.fromJS(resultData400);
+            result400 = Anonymous1598.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1551.fromJS(resultData401);
+            result401 = Anonymous1599.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1552.fromJS(resultData403);
+            result403 = Anonymous1600.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1553.fromJS(resultData429);
+            result429 = Anonymous1601.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -30712,28 +31650,28 @@ export class AssetGroupsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1554.fromJS(resultData400);
+            result400 = Anonymous1602.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1555.fromJS(resultData401);
+            result401 = Anonymous1603.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1556.fromJS(resultData403);
+            result403 = Anonymous1604.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1557.fromJS(resultData429);
+            result429 = Anonymous1605.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -30785,28 +31723,28 @@ export class AssetGroupsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1558.fromJS(resultData400);
+            result400 = Anonymous1606.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1559.fromJS(resultData401);
+            result401 = Anonymous1607.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1560.fromJS(resultData403);
+            result403 = Anonymous1608.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1561.fromJS(resultData429);
+            result429 = Anonymous1609.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -30853,28 +31791,28 @@ export class AssetGroupsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1562.fromJS(resultData400);
+            result400 = Anonymous1610.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1563.fromJS(resultData401);
+            result401 = Anonymous1611.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1564.fromJS(resultData403);
+            result403 = Anonymous1612.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1565.fromJS(resultData429);
+            result429 = Anonymous1613.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -30926,28 +31864,28 @@ export class AssetGroupsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1566.fromJS(resultData400);
+            result400 = Anonymous1614.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1567.fromJS(resultData401);
+            result401 = Anonymous1615.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1568.fromJS(resultData403);
+            result403 = Anonymous1616.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1569.fromJS(resultData429);
+            result429 = Anonymous1617.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -30999,28 +31937,28 @@ export class AssetGroupsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1570.fromJS(resultData400);
+            result400 = Anonymous1618.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1571.fromJS(resultData401);
+            result401 = Anonymous1619.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1572.fromJS(resultData403);
+            result403 = Anonymous1620.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1573.fromJS(resultData429);
+            result429 = Anonymous1621.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -31071,28 +32009,28 @@ export class AssetGroupsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1574.fromJS(resultData400);
+            result400 = Anonymous1622.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1575.fromJS(resultData401);
+            result401 = Anonymous1623.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1576.fromJS(resultData403);
+            result403 = Anonymous1624.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1577.fromJS(resultData429);
+            result429 = Anonymous1625.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -31182,28 +32120,28 @@ export class AssetImpairmentsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1578.fromJS(resultData400);
+            result400 = Anonymous1626.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1579.fromJS(resultData401);
+            result401 = Anonymous1627.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1580.fromJS(resultData403);
+            result403 = Anonymous1628.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1581.fromJS(resultData429);
+            result429 = Anonymous1629.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -31252,28 +32190,28 @@ export class AssetImpairmentsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1582.fromJS(resultData400);
+            result400 = Anonymous1630.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1583.fromJS(resultData401);
+            result401 = Anonymous1631.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1584.fromJS(resultData403);
+            result403 = Anonymous1632.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1585.fromJS(resultData429);
+            result429 = Anonymous1633.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -31330,28 +32268,28 @@ export class AssetImpairmentsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1586.fromJS(resultData400);
+            result400 = Anonymous1634.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1587.fromJS(resultData401);
+            result401 = Anonymous1635.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1588.fromJS(resultData403);
+            result403 = Anonymous1636.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1589.fromJS(resultData429);
+            result429 = Anonymous1637.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -31403,28 +32341,28 @@ export class AssetImpairmentsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1590.fromJS(resultData400);
+            result400 = Anonymous1638.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1591.fromJS(resultData401);
+            result401 = Anonymous1639.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1592.fromJS(resultData403);
+            result403 = Anonymous1640.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1593.fromJS(resultData429);
+            result429 = Anonymous1641.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -31475,28 +32413,28 @@ export class AssetImpairmentsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1594.fromJS(resultData400);
+            result400 = Anonymous1642.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1595.fromJS(resultData401);
+            result401 = Anonymous1643.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1596.fromJS(resultData403);
+            result403 = Anonymous1644.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1597.fromJS(resultData429);
+            result429 = Anonymous1645.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -31543,28 +32481,28 @@ export class AssetImpairmentsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1598.fromJS(resultData400);
+            result400 = Anonymous1646.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1599.fromJS(resultData401);
+            result401 = Anonymous1647.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1600.fromJS(resultData403);
+            result403 = Anonymous1648.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1601.fromJS(resultData429);
+            result429 = Anonymous1649.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -31615,28 +32553,28 @@ export class AssetImpairmentsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1602.fromJS(resultData400);
+            result400 = Anonymous1650.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1603.fromJS(resultData401);
+            result401 = Anonymous1651.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1604.fromJS(resultData403);
+            result403 = Anonymous1652.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1605.fromJS(resultData429);
+            result429 = Anonymous1653.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -31687,28 +32625,28 @@ export class AssetImpairmentsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1606.fromJS(resultData400);
+            result400 = Anonymous1654.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1607.fromJS(resultData401);
+            result401 = Anonymous1655.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1608.fromJS(resultData403);
+            result403 = Anonymous1656.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1609.fromJS(resultData429);
+            result429 = Anonymous1657.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -31759,28 +32697,28 @@ export class AssetImpairmentsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1610.fromJS(resultData400);
+            result400 = Anonymous1658.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1611.fromJS(resultData401);
+            result401 = Anonymous1659.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1612.fromJS(resultData403);
+            result403 = Anonymous1660.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1613.fromJS(resultData429);
+            result429 = Anonymous1661.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -31831,28 +32769,28 @@ export class AssetImpairmentsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1614.fromJS(resultData400);
+            result400 = Anonymous1662.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1615.fromJS(resultData401);
+            result401 = Anonymous1663.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1616.fromJS(resultData403);
+            result403 = Anonymous1664.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1617.fromJS(resultData429);
+            result429 = Anonymous1665.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -31967,28 +32905,28 @@ export class AssetOperationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1618.fromJS(resultData400);
+            result400 = Anonymous1666.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1619.fromJS(resultData401);
+            result401 = Anonymous1667.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1620.fromJS(resultData403);
+            result403 = Anonymous1668.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1621.fromJS(resultData429);
+            result429 = Anonymous1669.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -32072,28 +33010,28 @@ export class AssetOperationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1622.fromJS(resultData400);
+            result400 = Anonymous1670.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1623.fromJS(resultData401);
+            result401 = Anonymous1671.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1624.fromJS(resultData403);
+            result403 = Anonymous1672.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1625.fromJS(resultData429);
+            result429 = Anonymous1673.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -32177,28 +33115,28 @@ export class AssetOperationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1626.fromJS(resultData400);
+            result400 = Anonymous1674.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1627.fromJS(resultData401);
+            result401 = Anonymous1675.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1628.fromJS(resultData403);
+            result403 = Anonymous1676.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1629.fromJS(resultData429);
+            result429 = Anonymous1677.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -32245,28 +33183,28 @@ export class AssetOperationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1630.fromJS(resultData400);
+            result400 = Anonymous1678.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1631.fromJS(resultData401);
+            result401 = Anonymous1679.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1632.fromJS(resultData403);
+            result403 = Anonymous1680.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1633.fromJS(resultData429);
+            result429 = Anonymous1681.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -32313,28 +33251,28 @@ export class AssetOperationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1634.fromJS(resultData400);
+            result400 = Anonymous1682.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1635.fromJS(resultData401);
+            result401 = Anonymous1683.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1636.fromJS(resultData403);
+            result403 = Anonymous1684.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1637.fromJS(resultData429);
+            result429 = Anonymous1685.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -32388,28 +33326,28 @@ export class AssetOperationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1638.fromJS(resultData400);
+            result400 = Anonymous1686.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1639.fromJS(resultData401);
+            result401 = Anonymous1687.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1640.fromJS(resultData403);
+            result403 = Anonymous1688.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1641.fromJS(resultData429);
+            result429 = Anonymous1689.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -32460,28 +33398,28 @@ export class AssetOperationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1642.fromJS(resultData400);
+            result400 = Anonymous1690.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1643.fromJS(resultData401);
+            result401 = Anonymous1691.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1644.fromJS(resultData403);
+            result403 = Anonymous1692.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1645.fromJS(resultData429);
+            result429 = Anonymous1693.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -32571,28 +33509,28 @@ export class AssetReceiptsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1646.fromJS(resultData400);
+            result400 = Anonymous1694.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1647.fromJS(resultData401);
+            result401 = Anonymous1695.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1648.fromJS(resultData403);
+            result403 = Anonymous1696.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1649.fromJS(resultData429);
+            result429 = Anonymous1697.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -32641,28 +33579,28 @@ export class AssetReceiptsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1650.fromJS(resultData400);
+            result400 = Anonymous1698.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1651.fromJS(resultData401);
+            result401 = Anonymous1699.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1652.fromJS(resultData403);
+            result403 = Anonymous1700.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1653.fromJS(resultData429);
+            result429 = Anonymous1701.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -32719,28 +33657,28 @@ export class AssetReceiptsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1654.fromJS(resultData400);
+            result400 = Anonymous1702.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1655.fromJS(resultData401);
+            result401 = Anonymous1703.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1656.fromJS(resultData403);
+            result403 = Anonymous1704.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1657.fromJS(resultData429);
+            result429 = Anonymous1705.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -32787,28 +33725,28 @@ export class AssetReceiptsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1658.fromJS(resultData400);
+            result400 = Anonymous1706.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1659.fromJS(resultData401);
+            result401 = Anonymous1707.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1660.fromJS(resultData403);
+            result403 = Anonymous1708.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1661.fromJS(resultData429);
+            result429 = Anonymous1709.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -32860,28 +33798,28 @@ export class AssetReceiptsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1662.fromJS(resultData400);
+            result400 = Anonymous1710.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1663.fromJS(resultData401);
+            result401 = Anonymous1711.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1664.fromJS(resultData403);
+            result403 = Anonymous1712.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1665.fromJS(resultData429);
+            result429 = Anonymous1713.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -32932,28 +33870,28 @@ export class AssetReceiptsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1666.fromJS(resultData400);
+            result400 = Anonymous1714.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1667.fromJS(resultData401);
+            result401 = Anonymous1715.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1668.fromJS(resultData403);
+            result403 = Anonymous1716.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1669.fromJS(resultData429);
+            result429 = Anonymous1717.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -33004,28 +33942,28 @@ export class AssetReceiptsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1670.fromJS(resultData400);
+            result400 = Anonymous1718.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1671.fromJS(resultData401);
+            result401 = Anonymous1719.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1672.fromJS(resultData403);
+            result403 = Anonymous1720.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1673.fromJS(resultData429);
+            result429 = Anonymous1721.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -33076,28 +34014,28 @@ export class AssetReceiptsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1674.fromJS(resultData400);
+            result400 = Anonymous1722.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1675.fromJS(resultData401);
+            result401 = Anonymous1723.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1676.fromJS(resultData403);
+            result403 = Anonymous1724.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1677.fromJS(resultData429);
+            result429 = Anonymous1725.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -33148,28 +34086,28 @@ export class AssetReceiptsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1678.fromJS(resultData400);
+            result400 = Anonymous1726.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1679.fromJS(resultData401);
+            result401 = Anonymous1727.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1680.fromJS(resultData403);
+            result403 = Anonymous1728.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1681.fromJS(resultData429);
+            result429 = Anonymous1729.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -33220,28 +34158,28 @@ export class AssetReceiptsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1682.fromJS(resultData400);
+            result400 = Anonymous1730.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1683.fromJS(resultData401);
+            result401 = Anonymous1731.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1684.fromJS(resultData403);
+            result403 = Anonymous1732.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1685.fromJS(resultData429);
+            result429 = Anonymous1733.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -33292,28 +34230,28 @@ export class AssetReceiptsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1686.fromJS(resultData400);
+            result400 = Anonymous1734.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1687.fromJS(resultData401);
+            result401 = Anonymous1735.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1688.fromJS(resultData403);
+            result403 = Anonymous1736.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1689.fromJS(resultData429);
+            result429 = Anonymous1737.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -33364,28 +34302,28 @@ export class AssetReceiptsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1690.fromJS(resultData400);
+            result400 = Anonymous1738.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1691.fromJS(resultData401);
+            result401 = Anonymous1739.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1692.fromJS(resultData403);
+            result403 = Anonymous1740.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1693.fromJS(resultData429);
+            result429 = Anonymous1741.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -33475,28 +34413,28 @@ export class AssetRegistrationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1694.fromJS(resultData400);
+            result400 = Anonymous1742.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1695.fromJS(resultData401);
+            result401 = Anonymous1743.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1696.fromJS(resultData403);
+            result403 = Anonymous1744.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1697.fromJS(resultData429);
+            result429 = Anonymous1745.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -33545,28 +34483,28 @@ export class AssetRegistrationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1698.fromJS(resultData400);
+            result400 = Anonymous1746.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1699.fromJS(resultData401);
+            result401 = Anonymous1747.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1700.fromJS(resultData403);
+            result403 = Anonymous1748.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1701.fromJS(resultData429);
+            result429 = Anonymous1749.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -33623,28 +34561,28 @@ export class AssetRegistrationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1702.fromJS(resultData400);
+            result400 = Anonymous1750.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1703.fromJS(resultData401);
+            result401 = Anonymous1751.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1704.fromJS(resultData403);
+            result403 = Anonymous1752.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1705.fromJS(resultData429);
+            result429 = Anonymous1753.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -33695,28 +34633,28 @@ export class AssetRegistrationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1706.fromJS(resultData400);
+            result400 = Anonymous1754.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1707.fromJS(resultData401);
+            result401 = Anonymous1755.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1708.fromJS(resultData403);
+            result403 = Anonymous1756.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1709.fromJS(resultData429);
+            result429 = Anonymous1757.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -33768,28 +34706,28 @@ export class AssetRegistrationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1710.fromJS(resultData400);
+            result400 = Anonymous1758.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1711.fromJS(resultData401);
+            result401 = Anonymous1759.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1712.fromJS(resultData403);
+            result403 = Anonymous1760.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1713.fromJS(resultData429);
+            result429 = Anonymous1761.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -33840,28 +34778,28 @@ export class AssetRegistrationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1714.fromJS(resultData400);
+            result400 = Anonymous1762.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1715.fromJS(resultData401);
+            result401 = Anonymous1763.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1716.fromJS(resultData403);
+            result403 = Anonymous1764.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1717.fromJS(resultData429);
+            result429 = Anonymous1765.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -33908,28 +34846,28 @@ export class AssetRegistrationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1718.fromJS(resultData400);
+            result400 = Anonymous1766.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1719.fromJS(resultData401);
+            result401 = Anonymous1767.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1720.fromJS(resultData403);
+            result403 = Anonymous1768.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1721.fromJS(resultData429);
+            result429 = Anonymous1769.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -33980,28 +34918,28 @@ export class AssetRegistrationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1722.fromJS(resultData400);
+            result400 = Anonymous1770.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1723.fromJS(resultData401);
+            result401 = Anonymous1771.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1724.fromJS(resultData403);
+            result403 = Anonymous1772.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1725.fromJS(resultData429);
+            result429 = Anonymous1773.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -34052,28 +34990,28 @@ export class AssetRegistrationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1726.fromJS(resultData400);
+            result400 = Anonymous1774.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1727.fromJS(resultData401);
+            result401 = Anonymous1775.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1728.fromJS(resultData403);
+            result403 = Anonymous1776.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1729.fromJS(resultData429);
+            result429 = Anonymous1777.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -34124,28 +35062,28 @@ export class AssetRegistrationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1730.fromJS(resultData400);
+            result400 = Anonymous1778.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1731.fromJS(resultData401);
+            result401 = Anonymous1779.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1732.fromJS(resultData403);
+            result403 = Anonymous1780.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1733.fromJS(resultData429);
+            result429 = Anonymous1781.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -34196,28 +35134,28 @@ export class AssetRegistrationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1734.fromJS(resultData400);
+            result400 = Anonymous1782.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1735.fromJS(resultData401);
+            result401 = Anonymous1783.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1736.fromJS(resultData403);
+            result403 = Anonymous1784.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1737.fromJS(resultData429);
+            result429 = Anonymous1785.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -34307,28 +35245,28 @@ export class AssetRevaluationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1738.fromJS(resultData400);
+            result400 = Anonymous1786.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1739.fromJS(resultData401);
+            result401 = Anonymous1787.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1740.fromJS(resultData403);
+            result403 = Anonymous1788.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1741.fromJS(resultData429);
+            result429 = Anonymous1789.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -34377,28 +35315,28 @@ export class AssetRevaluationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1742.fromJS(resultData400);
+            result400 = Anonymous1790.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1743.fromJS(resultData401);
+            result401 = Anonymous1791.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1744.fromJS(resultData403);
+            result403 = Anonymous1792.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1745.fromJS(resultData429);
+            result429 = Anonymous1793.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -34455,28 +35393,28 @@ export class AssetRevaluationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1746.fromJS(resultData400);
+            result400 = Anonymous1794.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1747.fromJS(resultData401);
+            result401 = Anonymous1795.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1748.fromJS(resultData403);
+            result403 = Anonymous1796.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1749.fromJS(resultData429);
+            result429 = Anonymous1797.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -34528,28 +35466,28 @@ export class AssetRevaluationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1750.fromJS(resultData400);
+            result400 = Anonymous1798.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1751.fromJS(resultData401);
+            result401 = Anonymous1799.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1752.fromJS(resultData403);
+            result403 = Anonymous1800.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1753.fromJS(resultData429);
+            result429 = Anonymous1801.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -34600,28 +35538,28 @@ export class AssetRevaluationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1754.fromJS(resultData400);
+            result400 = Anonymous1802.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1755.fromJS(resultData401);
+            result401 = Anonymous1803.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1756.fromJS(resultData403);
+            result403 = Anonymous1804.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1757.fromJS(resultData429);
+            result429 = Anonymous1805.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -34668,28 +35606,28 @@ export class AssetRevaluationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1758.fromJS(resultData400);
+            result400 = Anonymous1806.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1759.fromJS(resultData401);
+            result401 = Anonymous1807.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1760.fromJS(resultData403);
+            result403 = Anonymous1808.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1761.fromJS(resultData429);
+            result429 = Anonymous1809.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -34740,28 +35678,28 @@ export class AssetRevaluationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1762.fromJS(resultData400);
+            result400 = Anonymous1810.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1763.fromJS(resultData401);
+            result401 = Anonymous1811.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1764.fromJS(resultData403);
+            result403 = Anonymous1812.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1765.fromJS(resultData429);
+            result429 = Anonymous1813.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -34812,28 +35750,28 @@ export class AssetRevaluationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1766.fromJS(resultData400);
+            result400 = Anonymous1814.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1767.fromJS(resultData401);
+            result401 = Anonymous1815.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1768.fromJS(resultData403);
+            result403 = Anonymous1816.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1769.fromJS(resultData429);
+            result429 = Anonymous1817.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -34884,28 +35822,28 @@ export class AssetRevaluationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1770.fromJS(resultData400);
+            result400 = Anonymous1818.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1771.fromJS(resultData401);
+            result401 = Anonymous1819.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1772.fromJS(resultData403);
+            result403 = Anonymous1820.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1773.fromJS(resultData429);
+            result429 = Anonymous1821.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -34956,28 +35894,28 @@ export class AssetRevaluationsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1774.fromJS(resultData400);
+            result400 = Anonymous1822.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1775.fromJS(resultData401);
+            result401 = Anonymous1823.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1776.fromJS(resultData403);
+            result403 = Anonymous1824.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1777.fromJS(resultData429);
+            result429 = Anonymous1825.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -35067,28 +36005,28 @@ export class AssetsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1778.fromJS(resultData400);
+            result400 = Anonymous1826.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1779.fromJS(resultData401);
+            result401 = Anonymous1827.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1780.fromJS(resultData403);
+            result403 = Anonymous1828.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1781.fromJS(resultData429);
+            result429 = Anonymous1829.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -35137,28 +36075,28 @@ export class AssetsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1782.fromJS(resultData400);
+            result400 = Anonymous1830.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1783.fromJS(resultData401);
+            result401 = Anonymous1831.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1784.fromJS(resultData403);
+            result403 = Anonymous1832.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1785.fromJS(resultData429);
+            result429 = Anonymous1833.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -35205,28 +36143,28 @@ export class AssetsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1786.fromJS(resultData400);
+            result400 = Anonymous1834.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1787.fromJS(resultData401);
+            result401 = Anonymous1835.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1788.fromJS(resultData403);
+            result403 = Anonymous1836.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1789.fromJS(resultData429);
+            result429 = Anonymous1837.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -35277,28 +36215,28 @@ export class AssetsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1790.fromJS(resultData400);
+            result400 = Anonymous1838.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1791.fromJS(resultData401);
+            result401 = Anonymous1839.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1792.fromJS(resultData403);
+            result403 = Anonymous1840.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1793.fromJS(resultData429);
+            result429 = Anonymous1841.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -35357,28 +36295,28 @@ export class AssetsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1794.fromJS(resultData400);
+            result400 = Anonymous1842.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1795.fromJS(resultData401);
+            result401 = Anonymous1843.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1796.fromJS(resultData403);
+            result403 = Anonymous1844.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1797.fromJS(resultData429);
+            result429 = Anonymous1845.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -35429,28 +36367,28 @@ export class AssetsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1798.fromJS(resultData400);
+            result400 = Anonymous1846.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1799.fromJS(resultData401);
+            result401 = Anonymous1847.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1800.fromJS(resultData403);
+            result403 = Anonymous1848.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1801.fromJS(resultData429);
+            result429 = Anonymous1849.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -35535,28 +36473,28 @@ export class AssetTransfersClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1802.fromJS(resultData400);
+            result400 = Anonymous1850.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1803.fromJS(resultData401);
+            result401 = Anonymous1851.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1804.fromJS(resultData403);
+            result403 = Anonymous1852.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1805.fromJS(resultData429);
+            result429 = Anonymous1853.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -35605,28 +36543,28 @@ export class AssetTransfersClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1806.fromJS(resultData400);
+            result400 = Anonymous1854.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1807.fromJS(resultData401);
+            result401 = Anonymous1855.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1808.fromJS(resultData403);
+            result403 = Anonymous1856.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1809.fromJS(resultData429);
+            result429 = Anonymous1857.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -35683,28 +36621,28 @@ export class AssetTransfersClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1810.fromJS(resultData400);
+            result400 = Anonymous1858.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1811.fromJS(resultData401);
+            result401 = Anonymous1859.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1812.fromJS(resultData403);
+            result403 = Anonymous1860.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1813.fromJS(resultData429);
+            result429 = Anonymous1861.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -35755,28 +36693,28 @@ export class AssetTransfersClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1814.fromJS(resultData400);
+            result400 = Anonymous1862.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1815.fromJS(resultData401);
+            result401 = Anonymous1863.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1816.fromJS(resultData403);
+            result403 = Anonymous1864.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1817.fromJS(resultData429);
+            result429 = Anonymous1865.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -35827,28 +36765,28 @@ export class AssetTransfersClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1818.fromJS(resultData400);
+            result400 = Anonymous1866.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1819.fromJS(resultData401);
+            result401 = Anonymous1867.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1820.fromJS(resultData403);
+            result403 = Anonymous1868.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1821.fromJS(resultData429);
+            result429 = Anonymous1869.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -35895,28 +36833,28 @@ export class AssetTransfersClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1822.fromJS(resultData400);
+            result400 = Anonymous1870.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1823.fromJS(resultData401);
+            result401 = Anonymous1871.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1824.fromJS(resultData403);
+            result403 = Anonymous1872.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1825.fromJS(resultData429);
+            result429 = Anonymous1873.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -35967,28 +36905,28 @@ export class AssetTransfersClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1826.fromJS(resultData400);
+            result400 = Anonymous1874.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1827.fromJS(resultData401);
+            result401 = Anonymous1875.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1828.fromJS(resultData403);
+            result403 = Anonymous1876.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1829.fromJS(resultData429);
+            result429 = Anonymous1877.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -36039,28 +36977,28 @@ export class AssetTransfersClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1830.fromJS(resultData400);
+            result400 = Anonymous1878.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1831.fromJS(resultData401);
+            result401 = Anonymous1879.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1832.fromJS(resultData403);
+            result403 = Anonymous1880.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1833.fromJS(resultData429);
+            result429 = Anonymous1881.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -36111,28 +37049,28 @@ export class AssetTransfersClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1834.fromJS(resultData400);
+            result400 = Anonymous1882.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1835.fromJS(resultData401);
+            result401 = Anonymous1883.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1836.fromJS(resultData403);
+            result403 = Anonymous1884.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1837.fromJS(resultData429);
+            result429 = Anonymous1885.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -36183,28 +37121,28 @@ export class AssetTransfersClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1838.fromJS(resultData400);
+            result400 = Anonymous1886.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1839.fromJS(resultData401);
+            result401 = Anonymous1887.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1840.fromJS(resultData403);
+            result403 = Anonymous1888.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1841.fromJS(resultData429);
+            result429 = Anonymous1889.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -36281,28 +37219,28 @@ export class AccountGroupsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1842.fromJS(resultData400);
+            result400 = Anonymous1890.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1843.fromJS(resultData401);
+            result401 = Anonymous1891.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1844.fromJS(resultData403);
+            result403 = Anonymous1892.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1845.fromJS(resultData429);
+            result429 = Anonymous1893.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -36351,21 +37289,21 @@ export class AccountGroupsClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1846.fromJS(resultData401);
+            result401 = Anonymous1894.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1847.fromJS(resultData403);
+            result403 = Anonymous1895.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1848.fromJS(resultData429);
+            result429 = Anonymous1896.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -36413,28 +37351,28 @@ export class AccountGroupsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1849.fromJS(resultData400);
+            result400 = Anonymous1897.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1850.fromJS(resultData401);
+            result401 = Anonymous1898.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1851.fromJS(resultData403);
+            result403 = Anonymous1899.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1852.fromJS(resultData429);
+            result429 = Anonymous1900.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -36482,28 +37420,28 @@ export class AccountGroupsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1853.fromJS(resultData400);
+            result400 = Anonymous1901.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1854.fromJS(resultData401);
+            result401 = Anonymous1902.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1855.fromJS(resultData403);
+            result403 = Anonymous1903.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1856.fromJS(resultData429);
+            result429 = Anonymous1904.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -36551,28 +37489,28 @@ export class AccountGroupsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1857.fromJS(resultData400);
+            result400 = Anonymous1905.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1858.fromJS(resultData401);
+            result401 = Anonymous1906.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1859.fromJS(resultData403);
+            result403 = Anonymous1907.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1860.fromJS(resultData429);
+            result429 = Anonymous1908.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -36620,28 +37558,28 @@ export class AccountGroupsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1861.fromJS(resultData400);
+            result400 = Anonymous1909.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1862.fromJS(resultData401);
+            result401 = Anonymous1910.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1863.fromJS(resultData403);
+            result403 = Anonymous1911.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1864.fromJS(resultData429);
+            result429 = Anonymous1912.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -36724,28 +37662,28 @@ export class AccountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1865.fromJS(resultData400);
+            result400 = Anonymous1913.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1866.fromJS(resultData401);
+            result401 = Anonymous1914.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1867.fromJS(resultData403);
+            result403 = Anonymous1915.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1868.fromJS(resultData429);
+            result429 = Anonymous1916.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -36794,21 +37732,21 @@ export class AccountsClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1869.fromJS(resultData401);
+            result401 = Anonymous1917.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1870.fromJS(resultData403);
+            result403 = Anonymous1918.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1871.fromJS(resultData429);
+            result429 = Anonymous1919.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -36856,28 +37794,28 @@ export class AccountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1872.fromJS(resultData400);
+            result400 = Anonymous1920.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1873.fromJS(resultData401);
+            result401 = Anonymous1921.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1874.fromJS(resultData403);
+            result403 = Anonymous1922.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1875.fromJS(resultData429);
+            result429 = Anonymous1923.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -36925,28 +37863,28 @@ export class AccountsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1876.fromJS(resultData400);
+            result400 = Anonymous1924.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1877.fromJS(resultData401);
+            result401 = Anonymous1925.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1878.fromJS(resultData403);
+            result403 = Anonymous1926.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1879.fromJS(resultData429);
+            result429 = Anonymous1927.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -37029,28 +37967,28 @@ export class JournalEntriesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1880.fromJS(resultData400);
+            result400 = Anonymous1928.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1881.fromJS(resultData401);
+            result401 = Anonymous1929.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1882.fromJS(resultData403);
+            result403 = Anonymous1930.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1883.fromJS(resultData429);
+            result429 = Anonymous1931.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -37099,21 +38037,21 @@ export class JournalEntriesClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1884.fromJS(resultData401);
+            result401 = Anonymous1932.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1885.fromJS(resultData403);
+            result403 = Anonymous1933.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1886.fromJS(resultData429);
+            result429 = Anonymous1934.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -37161,28 +38099,28 @@ export class JournalEntriesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1887.fromJS(resultData400);
+            result400 = Anonymous1935.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1888.fromJS(resultData401);
+            result401 = Anonymous1936.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1889.fromJS(resultData403);
+            result403 = Anonymous1937.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1890.fromJS(resultData429);
+            result429 = Anonymous1938.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -37234,21 +38172,21 @@ export class JournalEntriesClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1891.fromJS(resultData401);
+            result401 = Anonymous1939.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1892.fromJS(resultData403);
+            result403 = Anonymous1940.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1893.fromJS(resultData429);
+            result429 = Anonymous1941.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -37300,21 +38238,21 @@ export class JournalEntriesClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1894.fromJS(resultData401);
+            result401 = Anonymous1942.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1895.fromJS(resultData403);
+            result403 = Anonymous1943.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1896.fromJS(resultData429);
+            result429 = Anonymous1944.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -37366,21 +38304,21 @@ export class JournalEntriesClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1897.fromJS(resultData401);
+            result401 = Anonymous1945.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1898.fromJS(resultData403);
+            result403 = Anonymous1946.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1899.fromJS(resultData429);
+            result429 = Anonymous1947.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -37432,21 +38370,21 @@ export class JournalEntriesClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1900.fromJS(resultData401);
+            result401 = Anonymous1948.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1901.fromJS(resultData403);
+            result403 = Anonymous1949.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1902.fromJS(resultData429);
+            result429 = Anonymous1950.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -37498,21 +38436,21 @@ export class JournalEntriesClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1903.fromJS(resultData401);
+            result401 = Anonymous1951.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1904.fromJS(resultData403);
+            result403 = Anonymous1952.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1905.fromJS(resultData429);
+            result429 = Anonymous1953.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -37564,21 +38502,21 @@ export class JournalEntriesClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1906.fromJS(resultData401);
+            result401 = Anonymous1954.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1907.fromJS(resultData403);
+            result403 = Anonymous1955.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1908.fromJS(resultData429);
+            result429 = Anonymous1956.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -37630,21 +38568,21 @@ export class JournalEntriesClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1909.fromJS(resultData401);
+            result401 = Anonymous1957.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1910.fromJS(resultData403);
+            result403 = Anonymous1958.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1911.fromJS(resultData429);
+            result429 = Anonymous1959.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -37699,21 +38637,21 @@ export class JournalEntriesClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1912.fromJS(resultData401);
+            result401 = Anonymous1960.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1913.fromJS(resultData403);
+            result403 = Anonymous1961.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1914.fromJS(resultData429);
+            result429 = Anonymous1962.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -37764,21 +38702,21 @@ export class JournalEntriesClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1915.fromJS(resultData401);
+            result401 = Anonymous1963.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1916.fromJS(resultData403);
+            result403 = Anonymous1964.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1917.fromJS(resultData429);
+            result429 = Anonymous1965.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -37858,28 +38796,28 @@ export class JournalEntriesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1918.fromJS(resultData400);
+            result400 = Anonymous1966.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1919.fromJS(resultData401);
+            result401 = Anonymous1967.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1920.fromJS(resultData403);
+            result403 = Anonymous1968.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1921.fromJS(resultData429);
+            result429 = Anonymous1969.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -37950,28 +38888,28 @@ export class JournalsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1922.fromJS(resultData400);
+            result400 = Anonymous1970.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1923.fromJS(resultData401);
+            result401 = Anonymous1971.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1924.fromJS(resultData403);
+            result403 = Anonymous1972.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1925.fromJS(resultData429);
+            result429 = Anonymous1973.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -38020,21 +38958,21 @@ export class JournalsClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1926.fromJS(resultData401);
+            result401 = Anonymous1974.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1927.fromJS(resultData403);
+            result403 = Anonymous1975.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1928.fromJS(resultData429);
+            result429 = Anonymous1976.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -38082,28 +39020,28 @@ export class JournalsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1929.fromJS(resultData400);
+            result400 = Anonymous1977.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1930.fromJS(resultData401);
+            result401 = Anonymous1978.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1931.fromJS(resultData403);
+            result403 = Anonymous1979.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1932.fromJS(resultData429);
+            result429 = Anonymous1980.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -38151,28 +39089,28 @@ export class JournalsClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1933.fromJS(resultData400);
+            result400 = Anonymous1981.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1934.fromJS(resultData401);
+            result401 = Anonymous1982.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1935.fromJS(resultData403);
+            result403 = Anonymous1983.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1936.fromJS(resultData429);
+            result429 = Anonymous1984.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -38251,28 +39189,28 @@ export class RecurringEntriesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1937.fromJS(resultData400);
+            result400 = Anonymous1985.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1938.fromJS(resultData401);
+            result401 = Anonymous1986.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1939.fromJS(resultData403);
+            result403 = Anonymous1987.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1940.fromJS(resultData429);
+            result429 = Anonymous1988.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -38321,21 +39259,21 @@ export class RecurringEntriesClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1941.fromJS(resultData401);
+            result401 = Anonymous1989.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1942.fromJS(resultData403);
+            result403 = Anonymous1990.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1943.fromJS(resultData429);
+            result429 = Anonymous1991.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -38383,28 +39321,28 @@ export class RecurringEntriesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1944.fromJS(resultData400);
+            result400 = Anonymous1992.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1945.fromJS(resultData401);
+            result401 = Anonymous1993.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1946.fromJS(resultData403);
+            result403 = Anonymous1994.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1947.fromJS(resultData429);
+            result429 = Anonymous1995.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -38456,21 +39394,21 @@ export class RecurringEntriesClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1948.fromJS(resultData401);
+            result401 = Anonymous1996.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1949.fromJS(resultData403);
+            result403 = Anonymous1997.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1950.fromJS(resultData429);
+            result429 = Anonymous1998.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -38522,21 +39460,21 @@ export class RecurringEntriesClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1951.fromJS(resultData401);
+            result401 = Anonymous1999.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1952.fromJS(resultData403);
+            result403 = Anonymous2000.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1953.fromJS(resultData429);
+            result429 = Anonymous2001.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -38588,21 +39526,21 @@ export class RecurringEntriesClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1954.fromJS(resultData401);
+            result401 = Anonymous2002.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1955.fromJS(resultData403);
+            result403 = Anonymous2003.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1956.fromJS(resultData429);
+            result429 = Anonymous2004.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -38678,28 +39616,28 @@ export class TemplatesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1957.fromJS(resultData400);
+            result400 = Anonymous2005.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1958.fromJS(resultData401);
+            result401 = Anonymous2006.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1959.fromJS(resultData403);
+            result403 = Anonymous2007.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1960.fromJS(resultData429);
+            result429 = Anonymous2008.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -38748,21 +39686,21 @@ export class TemplatesClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1961.fromJS(resultData401);
+            result401 = Anonymous2009.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1962.fromJS(resultData403);
+            result403 = Anonymous2010.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1963.fromJS(resultData429);
+            result429 = Anonymous2011.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -38810,28 +39748,28 @@ export class TemplatesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1964.fromJS(resultData400);
+            result400 = Anonymous2012.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1965.fromJS(resultData401);
+            result401 = Anonymous2013.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1966.fromJS(resultData403);
+            result403 = Anonymous2014.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1967.fromJS(resultData429);
+            result429 = Anonymous2015.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -38879,28 +39817,28 @@ export class TemplatesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1968.fromJS(resultData400);
+            result400 = Anonymous2016.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1969.fromJS(resultData401);
+            result401 = Anonymous2017.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1970.fromJS(resultData403);
+            result403 = Anonymous2018.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1971.fromJS(resultData429);
+            result429 = Anonymous2019.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -38955,28 +39893,28 @@ export class TemplatesClient {
             return response.text().then((_responseText) => {
             let result400: any = null;
             let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result400 = Anonymous1972.fromJS(resultData400);
+            result400 = Anonymous2020.fromJS(resultData400);
             return throwException("Bad Request \u2014 validation or business rule failure", status, _responseText, _headers, result400);
             });
         } else if (status === 401) {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1973.fromJS(resultData401);
+            result401 = Anonymous2021.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1974.fromJS(resultData403);
+            result403 = Anonymous2022.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1975.fromJS(resultData429);
+            result429 = Anonymous2023.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -39028,21 +39966,21 @@ export class TemplatesClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1976.fromJS(resultData401);
+            result401 = Anonymous2024.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1977.fromJS(resultData403);
+            result403 = Anonymous2025.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1978.fromJS(resultData429);
+            result429 = Anonymous2026.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -39097,21 +40035,21 @@ export class TemplatesClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1979.fromJS(resultData401);
+            result401 = Anonymous2027.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1980.fromJS(resultData403);
+            result403 = Anonymous2028.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1981.fromJS(resultData429);
+            result429 = Anonymous2029.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -39162,21 +40100,21 @@ export class TemplatesClient {
             return response.text().then((_responseText) => {
             let result401: any = null;
             let resultData401 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result401 = Anonymous1982.fromJS(resultData401);
+            result401 = Anonymous2030.fromJS(resultData401);
             return throwException("Unauthorized \u2014 authentication required", status, _responseText, _headers, result401);
             });
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             let result403: any = null;
             let resultData403 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result403 = Anonymous1983.fromJS(resultData403);
+            result403 = Anonymous2031.fromJS(resultData403);
             return throwException("Forbidden \u2014 insufficient permissions", status, _responseText, _headers, result403);
             });
         } else if (status === 429) {
             return response.text().then((_responseText) => {
             let result429: any = null;
             let resultData429 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result429 = Anonymous1984.fromJS(resultData429);
+            result429 = Anonymous2032.fromJS(resultData429);
             return throwException("Rate Limit Exceeded \u2014 reserved classification (not yet implemented)", status, _responseText, _headers, result429);
             });
         } else if (status !== 200 && status !== 204) {
@@ -40172,6 +41110,8 @@ export class AddRegistrationLineRequest implements IAddRegistrationLineRequest {
     residualValueBaseAmount!: number | undefined;
     availableForUseDate!: any;
     notes!: string | undefined;
+    unitPrice?: number | undefined;
+    quantity?: number;
 
     [key: string]: any;
 
@@ -40181,6 +41121,9 @@ export class AddRegistrationLineRequest implements IAddRegistrationLineRequest {
                 if (data.hasOwnProperty(property))
                     (this as any)[property] = (data as any)[property];
             }
+        }
+        if (!data) {
+            this.quantity = "1";
         }
     }
 
@@ -40206,6 +41149,8 @@ export class AddRegistrationLineRequest implements IAddRegistrationLineRequest {
             this.residualValueBaseAmount = _data["residualValueBaseAmount"];
             this.availableForUseDate = _data["availableForUseDate"] ? new Date(_data["availableForUseDate"].toString()) : undefined as any;
             this.notes = _data["notes"];
+            this.unitPrice = _data["unitPrice"];
+            this.quantity = _data["quantity"] !== undefined ? _data["quantity"] : "1";
         }
     }
 
@@ -40238,6 +41183,8 @@ export class AddRegistrationLineRequest implements IAddRegistrationLineRequest {
         data["residualValueBaseAmount"] = this.residualValueBaseAmount;
         data["availableForUseDate"] = this.availableForUseDate ? formatDate(this.availableForUseDate) : undefined as any;
         data["notes"] = this.notes;
+        data["unitPrice"] = this.unitPrice;
+        data["quantity"] = this.quantity;
         return data;
     }
 }
@@ -40259,6 +41206,8 @@ export interface IAddRegistrationLineRequest {
     residualValueBaseAmount: number | undefined;
     availableForUseDate: any;
     notes: string | undefined;
+    unitPrice?: number | undefined;
+    quantity?: number;
 
     [key: string]: any;
 }
@@ -41420,6 +42369,7 @@ export class AssetDetailResponse implements IAssetDetailResponse {
     assetTag!: string | undefined;
     barcode!: string | undefined;
     serialNumber!: string | undefined;
+    quantity!: number;
     status!: string;
     condition!: Condition | undefined;
     availableForUseDate!: any;
@@ -41471,6 +42421,7 @@ export class AssetDetailResponse implements IAssetDetailResponse {
             this.assetTag = _data["assetTag"];
             this.barcode = _data["barcode"];
             this.serialNumber = _data["serialNumber"];
+            this.quantity = _data["quantity"];
             this.status = _data["status"];
             this.condition = _data["condition"];
             this.availableForUseDate = _data["availableForUseDate"] ? new Date(_data["availableForUseDate"].toString()) : undefined as any;
@@ -41521,6 +42472,7 @@ export class AssetDetailResponse implements IAssetDetailResponse {
         data["assetTag"] = this.assetTag;
         data["barcode"] = this.barcode;
         data["serialNumber"] = this.serialNumber;
+        data["quantity"] = this.quantity;
         data["status"] = this.status;
         data["condition"] = this.condition;
         data["availableForUseDate"] = this.availableForUseDate ? formatDate(this.availableForUseDate) : undefined as any;
@@ -41560,6 +42512,7 @@ export interface IAssetDetailResponse {
     assetTag: string | undefined;
     barcode: string | undefined;
     serialNumber: string | undefined;
+    quantity: number;
     status: string;
     condition: Condition | undefined;
     availableForUseDate: any;
@@ -41673,6 +42626,7 @@ export class AssetGroupDetailResponse implements IAssetGroupDetailResponse {
     accumulatedDepreciationAccountId!: number | undefined;
     depreciationExpenseAccountId!: number | undefined;
     disposalAccountId!: number | undefined;
+    accumulatedImpairmentAccountId!: number | undefined;
     rowVersion!: string;
     created!: Date;
     createdBy!: string | undefined;
@@ -41717,6 +42671,7 @@ export class AssetGroupDetailResponse implements IAssetGroupDetailResponse {
             this.accumulatedDepreciationAccountId = _data["accumulatedDepreciationAccountId"];
             this.depreciationExpenseAccountId = _data["depreciationExpenseAccountId"];
             this.disposalAccountId = _data["disposalAccountId"];
+            this.accumulatedImpairmentAccountId = _data["accumulatedImpairmentAccountId"];
             this.rowVersion = _data["rowVersion"];
             this.created = _data["created"] ? new Date(_data["created"].toString()) : undefined as any;
             this.createdBy = _data["createdBy"];
@@ -41760,6 +42715,7 @@ export class AssetGroupDetailResponse implements IAssetGroupDetailResponse {
         data["accumulatedDepreciationAccountId"] = this.accumulatedDepreciationAccountId;
         data["depreciationExpenseAccountId"] = this.depreciationExpenseAccountId;
         data["disposalAccountId"] = this.disposalAccountId;
+        data["accumulatedImpairmentAccountId"] = this.accumulatedImpairmentAccountId;
         data["rowVersion"] = this.rowVersion;
         data["created"] = this.created ? this.created.toISOString() : undefined as any;
         data["createdBy"] = this.createdBy;
@@ -41792,6 +42748,7 @@ export interface IAssetGroupDetailResponse {
     accumulatedDepreciationAccountId: number | undefined;
     depreciationExpenseAccountId: number | undefined;
     disposalAccountId: number | undefined;
+    accumulatedImpairmentAccountId: number | undefined;
     rowVersion: string;
     created: Date;
     createdBy: string | undefined;
@@ -41994,6 +42951,7 @@ export enum AssetJournalEntryType {
     Revaluation = "Revaluation",
     Impairment = "Impairment",
     Reversal = "Reversal",
+    CostAddition = "CostAddition",
 }
 
 export enum AssetJournalLinkPurpose {
@@ -42190,6 +43148,7 @@ export enum AssetOperationType {
     Impairment = "Impairment",
     Depreciation = "Depreciation",
     Count = "Count",
+    CostAddition = "CostAddition",
 }
 
 export enum AssetProcessingEffect {
@@ -42199,6 +43158,7 @@ export enum AssetProcessingEffect {
     Revaluation = "Revaluation",
     Impairment = "Impairment",
     Reversal = "Reversal",
+    CostAddition = "CostAddition",
 }
 
 export enum AssetProcessingStage {
@@ -42783,6 +43743,8 @@ export class AssetRegistrationLineResponse implements IAssetRegistrationLineResp
     sourcePartyId!: number | undefined;
     documentNumber!: string | undefined;
     purchaseCost!: number | undefined;
+    unitPrice!: number | undefined;
+    quantity!: number;
     additionalCosts!: number;
     measurementAmount!: number | undefined;
     baseCurrencyId!: number;
@@ -42821,6 +43783,8 @@ export class AssetRegistrationLineResponse implements IAssetRegistrationLineResp
             this.sourcePartyId = _data["sourcePartyId"];
             this.documentNumber = _data["documentNumber"];
             this.purchaseCost = _data["purchaseCost"];
+            this.unitPrice = _data["unitPrice"];
+            this.quantity = _data["quantity"];
             this.additionalCosts = _data["additionalCosts"];
             this.measurementAmount = _data["measurementAmount"];
             this.baseCurrencyId = _data["baseCurrencyId"];
@@ -42857,6 +43821,8 @@ export class AssetRegistrationLineResponse implements IAssetRegistrationLineResp
         data["sourcePartyId"] = this.sourcePartyId;
         data["documentNumber"] = this.documentNumber;
         data["purchaseCost"] = this.purchaseCost;
+        data["unitPrice"] = this.unitPrice;
+        data["quantity"] = this.quantity;
         data["additionalCosts"] = this.additionalCosts;
         data["measurementAmount"] = this.measurementAmount;
         data["baseCurrencyId"] = this.baseCurrencyId;
@@ -42882,6 +43848,8 @@ export interface IAssetRegistrationLineResponse {
     sourcePartyId: number | undefined;
     documentNumber: string | undefined;
     purchaseCost: number | undefined;
+    unitPrice: number | undefined;
+    quantity: number;
     additionalCosts: number;
     measurementAmount: number | undefined;
     baseCurrencyId: number;
@@ -43012,6 +43980,7 @@ export class AssetResponse implements IAssetResponse {
     assetTag!: string | undefined;
     barcode!: string | undefined;
     serialNumber!: string | undefined;
+    quantity!: number;
     isActive!: boolean;
     currentDepartmentId!: number | undefined;
     currentDepartment!: string | undefined;
@@ -43047,6 +44016,7 @@ export class AssetResponse implements IAssetResponse {
             this.assetTag = _data["assetTag"];
             this.barcode = _data["barcode"];
             this.serialNumber = _data["serialNumber"];
+            this.quantity = _data["quantity"];
             this.isActive = _data["isActive"];
             this.currentDepartmentId = _data["currentDepartmentId"];
             this.currentDepartment = _data["currentDepartment"];
@@ -43080,6 +44050,7 @@ export class AssetResponse implements IAssetResponse {
         data["assetTag"] = this.assetTag;
         data["barcode"] = this.barcode;
         data["serialNumber"] = this.serialNumber;
+        data["quantity"] = this.quantity;
         data["isActive"] = this.isActive;
         data["currentDepartmentId"] = this.currentDepartmentId;
         data["currentDepartment"] = this.currentDepartment;
@@ -43102,6 +44073,7 @@ export interface IAssetResponse {
     assetTag: string | undefined;
     barcode: string | undefined;
     serialNumber: string | undefined;
+    quantity: number;
     isActive: boolean;
     currentDepartmentId: number | undefined;
     currentDepartment: string | undefined;
@@ -43122,6 +44094,7 @@ export class AssetValuationResponse implements IAssetValuationResponse {
     initialRecognitionDate!: any;
     baseCurrencyId!: number | undefined;
     grossRegistrationAmount!: number;
+    netCostAddition!: number;
     netRevaluation!: number;
     accumulatedDepreciation!: number;
     accumulatedImpairment!: number;
@@ -43151,6 +44124,7 @@ export class AssetValuationResponse implements IAssetValuationResponse {
             this.initialRecognitionDate = _data["initialRecognitionDate"] ? new Date(_data["initialRecognitionDate"].toString()) : undefined as any;
             this.baseCurrencyId = _data["baseCurrencyId"];
             this.grossRegistrationAmount = _data["grossRegistrationAmount"];
+            this.netCostAddition = _data["netCostAddition"];
             this.netRevaluation = _data["netRevaluation"];
             this.accumulatedDepreciation = _data["accumulatedDepreciation"];
             this.accumulatedImpairment = _data["accumulatedImpairment"];
@@ -43178,6 +44152,7 @@ export class AssetValuationResponse implements IAssetValuationResponse {
         data["initialRecognitionDate"] = this.initialRecognitionDate ? formatDate(this.initialRecognitionDate) : undefined as any;
         data["baseCurrencyId"] = this.baseCurrencyId;
         data["grossRegistrationAmount"] = this.grossRegistrationAmount;
+        data["netCostAddition"] = this.netCostAddition;
         data["netRevaluation"] = this.netRevaluation;
         data["accumulatedDepreciation"] = this.accumulatedDepreciation;
         data["accumulatedImpairment"] = this.accumulatedImpairment;
@@ -43194,6 +44169,7 @@ export interface IAssetValuationResponse {
     initialRecognitionDate: any;
     baseCurrencyId: number | undefined;
     grossRegistrationAmount: number;
+    netCostAddition: number;
     netRevaluation: number;
     accumulatedDepreciation: number;
     accumulatedImpairment: number;
@@ -44549,6 +45525,50 @@ export interface IBankStatementLineDto {
     [key: string]: any;
 }
 
+export class BaseEvent implements IBaseEvent {
+
+    [key: string]: any;
+
+    constructor(data?: IBaseEvent) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+        }
+    }
+
+    static fromJS(data: any): BaseEvent {
+        data = typeof data === 'object' ? data : {};
+        let result = new BaseEvent();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        return data;
+    }
+}
+
+export interface IBaseEvent {
+
+    [key: string]: any;
+}
+
 export class BounceCheckCommand implements IBounceCheckCommand {
     id?: number;
     bouncedAt?: Date;
@@ -45086,6 +46106,7 @@ export class BudgetExecutionLineDto implements IBudgetExecutionLineDto {
     encumberedAmount?: number;
     paidAmount?: number;
     availableAmount?: number;
+    overrunAmount?: number;
 
     [key: string]: any;
 
@@ -45118,6 +46139,7 @@ export class BudgetExecutionLineDto implements IBudgetExecutionLineDto {
             this.encumberedAmount = _data["encumberedAmount"];
             this.paidAmount = _data["paidAmount"];
             this.availableAmount = _data["availableAmount"];
+            this.overrunAmount = _data["overrunAmount"];
         }
     }
 
@@ -45148,6 +46170,7 @@ export class BudgetExecutionLineDto implements IBudgetExecutionLineDto {
         data["encumberedAmount"] = this.encumberedAmount;
         data["paidAmount"] = this.paidAmount;
         data["availableAmount"] = this.availableAmount;
+        data["overrunAmount"] = this.overrunAmount;
         return data;
     }
 }
@@ -45167,6 +46190,7 @@ export interface IBudgetExecutionLineDto {
     encumberedAmount?: number;
     paidAmount?: number;
     availableAmount?: number;
+    overrunAmount?: number;
 
     [key: string]: any;
 }
@@ -45244,6 +46268,7 @@ export class BudgetExecutionTotalDto implements IBudgetExecutionTotalDto {
     encumberedAmount?: number;
     paidAmount?: number;
     availableAmount?: number;
+    overrunAmount?: number;
 
     [key: string]: any;
 
@@ -45266,6 +46291,7 @@ export class BudgetExecutionTotalDto implements IBudgetExecutionTotalDto {
             this.encumberedAmount = _data["encumberedAmount"];
             this.paidAmount = _data["paidAmount"];
             this.availableAmount = _data["availableAmount"];
+            this.overrunAmount = _data["overrunAmount"];
         }
     }
 
@@ -45286,6 +46312,7 @@ export class BudgetExecutionTotalDto implements IBudgetExecutionTotalDto {
         data["encumberedAmount"] = this.encumberedAmount;
         data["paidAmount"] = this.paidAmount;
         data["availableAmount"] = this.availableAmount;
+        data["overrunAmount"] = this.overrunAmount;
         return data;
     }
 }
@@ -45295,6 +46322,7 @@ export interface IBudgetExecutionTotalDto {
     encumberedAmount?: number;
     paidAmount?: number;
     availableAmount?: number;
+    overrunAmount?: number;
 
     [key: string]: any;
 }
@@ -48152,6 +49180,246 @@ export interface ICompleteEvaluationRequest {
     [key: string]: any;
 }
 
+export class CostAdditionDetailResponse implements ICostAdditionDetailResponse {
+    assetOperationId!: number;
+    operationNumber!: string;
+    status!: AssetOperationStatus;
+    operationDate!: any;
+    assetId!: number;
+    assetCode!: string;
+    assetName!: string;
+    assetGroupId!: number;
+    assetGroupName!: string;
+    amount!: number;
+    currencyId!: number;
+    currencyCode!: string;
+    currencyName!: string;
+    exchangeRate!: number | undefined;
+    exchangeRateDate!: any;
+    amountBase!: number | undefined;
+    counterAccountId!: number;
+    counterAccountCode!: string;
+    counterAccountName!: string;
+    documentNumber!: string | undefined;
+    documentDate!: any;
+    notes!: string | undefined;
+    rowVersion!: string;
+
+    [key: string]: any;
+
+    constructor(data?: ICostAdditionDetailResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.assetOperationId = _data["assetOperationId"];
+            this.operationNumber = _data["operationNumber"];
+            this.status = _data["status"];
+            this.operationDate = _data["operationDate"] ? new Date(_data["operationDate"].toString()) : undefined as any;
+            this.assetId = _data["assetId"];
+            this.assetCode = _data["assetCode"];
+            this.assetName = _data["assetName"];
+            this.assetGroupId = _data["assetGroupId"];
+            this.assetGroupName = _data["assetGroupName"];
+            this.amount = _data["amount"];
+            this.currencyId = _data["currencyId"];
+            this.currencyCode = _data["currencyCode"];
+            this.currencyName = _data["currencyName"];
+            this.exchangeRate = _data["exchangeRate"];
+            this.exchangeRateDate = _data["exchangeRateDate"] ? new Date(_data["exchangeRateDate"].toString()) : undefined as any;
+            this.amountBase = _data["amountBase"];
+            this.counterAccountId = _data["counterAccountId"];
+            this.counterAccountCode = _data["counterAccountCode"];
+            this.counterAccountName = _data["counterAccountName"];
+            this.documentNumber = _data["documentNumber"];
+            this.documentDate = _data["documentDate"] ? new Date(_data["documentDate"].toString()) : undefined as any;
+            this.notes = _data["notes"];
+            this.rowVersion = _data["rowVersion"];
+        }
+    }
+
+    static fromJS(data: any): CostAdditionDetailResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new CostAdditionDetailResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["assetOperationId"] = this.assetOperationId;
+        data["operationNumber"] = this.operationNumber;
+        data["status"] = this.status;
+        data["operationDate"] = this.operationDate ? formatDate(this.operationDate) : undefined as any;
+        data["assetId"] = this.assetId;
+        data["assetCode"] = this.assetCode;
+        data["assetName"] = this.assetName;
+        data["assetGroupId"] = this.assetGroupId;
+        data["assetGroupName"] = this.assetGroupName;
+        data["amount"] = this.amount;
+        data["currencyId"] = this.currencyId;
+        data["currencyCode"] = this.currencyCode;
+        data["currencyName"] = this.currencyName;
+        data["exchangeRate"] = this.exchangeRate;
+        data["exchangeRateDate"] = this.exchangeRateDate ? formatDate(this.exchangeRateDate) : undefined as any;
+        data["amountBase"] = this.amountBase;
+        data["counterAccountId"] = this.counterAccountId;
+        data["counterAccountCode"] = this.counterAccountCode;
+        data["counterAccountName"] = this.counterAccountName;
+        data["documentNumber"] = this.documentNumber;
+        data["documentDate"] = this.documentDate ? formatDate(this.documentDate) : undefined as any;
+        data["notes"] = this.notes;
+        data["rowVersion"] = this.rowVersion;
+        return data;
+    }
+}
+
+export interface ICostAdditionDetailResponse {
+    assetOperationId: number;
+    operationNumber: string;
+    status: AssetOperationStatus;
+    operationDate: any;
+    assetId: number;
+    assetCode: string;
+    assetName: string;
+    assetGroupId: number;
+    assetGroupName: string;
+    amount: number;
+    currencyId: number;
+    currencyCode: string;
+    currencyName: string;
+    exchangeRate: number | undefined;
+    exchangeRateDate: any;
+    amountBase: number | undefined;
+    counterAccountId: number;
+    counterAccountCode: string;
+    counterAccountName: string;
+    documentNumber: string | undefined;
+    documentDate: any;
+    notes: string | undefined;
+    rowVersion: string;
+
+    [key: string]: any;
+}
+
+export class CostAdditionListResponse implements ICostAdditionListResponse {
+    assetOperationId!: number;
+    operationNumber!: string;
+    status!: AssetOperationStatus;
+    operationDate!: any;
+    assetId!: number;
+    assetCode!: string;
+    assetName!: string;
+    amount!: number;
+    currencyId!: number;
+    currencyName!: string;
+    amountBase!: number | undefined;
+    counterAccountId!: number;
+    counterAccountName!: string;
+    documentNumber!: string | undefined;
+    documentDate!: any;
+
+    [key: string]: any;
+
+    constructor(data?: ICostAdditionListResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.assetOperationId = _data["assetOperationId"];
+            this.operationNumber = _data["operationNumber"];
+            this.status = _data["status"];
+            this.operationDate = _data["operationDate"] ? new Date(_data["operationDate"].toString()) : undefined as any;
+            this.assetId = _data["assetId"];
+            this.assetCode = _data["assetCode"];
+            this.assetName = _data["assetName"];
+            this.amount = _data["amount"];
+            this.currencyId = _data["currencyId"];
+            this.currencyName = _data["currencyName"];
+            this.amountBase = _data["amountBase"];
+            this.counterAccountId = _data["counterAccountId"];
+            this.counterAccountName = _data["counterAccountName"];
+            this.documentNumber = _data["documentNumber"];
+            this.documentDate = _data["documentDate"] ? new Date(_data["documentDate"].toString()) : undefined as any;
+        }
+    }
+
+    static fromJS(data: any): CostAdditionListResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new CostAdditionListResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["assetOperationId"] = this.assetOperationId;
+        data["operationNumber"] = this.operationNumber;
+        data["status"] = this.status;
+        data["operationDate"] = this.operationDate ? formatDate(this.operationDate) : undefined as any;
+        data["assetId"] = this.assetId;
+        data["assetCode"] = this.assetCode;
+        data["assetName"] = this.assetName;
+        data["amount"] = this.amount;
+        data["currencyId"] = this.currencyId;
+        data["currencyName"] = this.currencyName;
+        data["amountBase"] = this.amountBase;
+        data["counterAccountId"] = this.counterAccountId;
+        data["counterAccountName"] = this.counterAccountName;
+        data["documentNumber"] = this.documentNumber;
+        data["documentDate"] = this.documentDate ? formatDate(this.documentDate) : undefined as any;
+        return data;
+    }
+}
+
+export interface ICostAdditionListResponse {
+    assetOperationId: number;
+    operationNumber: string;
+    status: AssetOperationStatus;
+    operationDate: any;
+    assetId: number;
+    assetCode: string;
+    assetName: string;
+    amount: number;
+    currencyId: number;
+    currencyName: string;
+    amountBase: number | undefined;
+    counterAccountId: number;
+    counterAccountName: string;
+    documentNumber: string | undefined;
+    documentDate: any;
+
+    [key: string]: any;
+}
+
 export class CostCenterDto implements ICostCenterDto {
     id?: number;
     code?: string;
@@ -49043,6 +50311,7 @@ export class CreateAssetGroupRequest implements ICreateAssetGroupRequest {
     accumulatedDepreciationAccountId!: number | undefined;
     depreciationExpenseAccountId!: number | undefined;
     disposalAccountId!: number | undefined;
+    accumulatedImpairmentAccountId!: number | undefined;
 
     [key: string]: any;
 
@@ -49075,6 +50344,7 @@ export class CreateAssetGroupRequest implements ICreateAssetGroupRequest {
             this.accumulatedDepreciationAccountId = _data["accumulatedDepreciationAccountId"];
             this.depreciationExpenseAccountId = _data["depreciationExpenseAccountId"];
             this.disposalAccountId = _data["disposalAccountId"];
+            this.accumulatedImpairmentAccountId = _data["accumulatedImpairmentAccountId"];
         }
     }
 
@@ -49105,6 +50375,7 @@ export class CreateAssetGroupRequest implements ICreateAssetGroupRequest {
         data["accumulatedDepreciationAccountId"] = this.accumulatedDepreciationAccountId;
         data["depreciationExpenseAccountId"] = this.depreciationExpenseAccountId;
         data["disposalAccountId"] = this.disposalAccountId;
+        data["accumulatedImpairmentAccountId"] = this.accumulatedImpairmentAccountId;
         return data;
     }
 }
@@ -49124,6 +50395,7 @@ export interface ICreateAssetGroupRequest {
     accumulatedDepreciationAccountId: number | undefined;
     depreciationExpenseAccountId: number | undefined;
     disposalAccountId: number | undefined;
+    accumulatedImpairmentAccountId: number | undefined;
 
     [key: string]: any;
 }
@@ -49142,6 +50414,7 @@ export class CreateAssetRequest implements ICreateAssetRequest {
     usefulLifeYears!: number | undefined;
     notes!: string | undefined;
     attributeValues!: AssetAttributeValueRequest[] | undefined;
+    quantity?: number;
 
     [key: string]: any;
 
@@ -49151,6 +50424,9 @@ export class CreateAssetRequest implements ICreateAssetRequest {
                 if (data.hasOwnProperty(property))
                     (this as any)[property] = (data as any)[property];
             }
+        }
+        if (!data) {
+            this.quantity = "1";
         }
     }
 
@@ -49177,6 +50453,7 @@ export class CreateAssetRequest implements ICreateAssetRequest {
                 for (let item of _data["attributeValues"])
                     this.attributeValues!.push(AssetAttributeValueRequest.fromJS(item));
             }
+            this.quantity = _data["quantity"] !== undefined ? _data["quantity"] : "1";
         }
     }
 
@@ -49210,6 +50487,7 @@ export class CreateAssetRequest implements ICreateAssetRequest {
             for (let item of this.attributeValues)
                 data["attributeValues"].push(item ? item.toJSON() : undefined as any);
         }
+        data["quantity"] = this.quantity;
         return data;
     }
 }
@@ -49228,6 +50506,7 @@ export interface ICreateAssetRequest {
     usefulLifeYears: number | undefined;
     notes: string | undefined;
     attributeValues: AssetAttributeValueRequest[] | undefined;
+    quantity?: number;
 
     [key: string]: any;
 }
@@ -50280,6 +51559,82 @@ export interface ICreateCommitteeCommand {
     validFrom?: Date;
     validTo?: Date | undefined;
     notes?: string | undefined;
+
+    [key: string]: any;
+}
+
+export class CreateCostAdditionRequest implements ICreateCostAdditionRequest {
+    assetId!: number;
+    amount!: number;
+    currencyId!: number;
+    counterAccountId!: number;
+    documentNumber?: string | undefined;
+    documentDate?: any;
+    notes?: string | undefined;
+    operationDate?: any;
+
+    [key: string]: any;
+
+    constructor(data?: ICreateCostAdditionRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.assetId = _data["assetId"];
+            this.amount = _data["amount"];
+            this.currencyId = _data["currencyId"];
+            this.counterAccountId = _data["counterAccountId"];
+            this.documentNumber = _data["documentNumber"];
+            this.documentDate = _data["documentDate"];
+            this.notes = _data["notes"];
+            this.operationDate = _data["operationDate"];
+        }
+    }
+
+    static fromJS(data: any): CreateCostAdditionRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateCostAdditionRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["assetId"] = this.assetId;
+        data["amount"] = this.amount;
+        data["currencyId"] = this.currencyId;
+        data["counterAccountId"] = this.counterAccountId;
+        data["documentNumber"] = this.documentNumber;
+        data["documentDate"] = this.documentDate;
+        data["notes"] = this.notes;
+        data["operationDate"] = this.operationDate;
+        return data;
+    }
+}
+
+export interface ICreateCostAdditionRequest {
+    assetId: number;
+    amount: number;
+    currencyId: number;
+    counterAccountId: number;
+    documentNumber?: string | undefined;
+    documentDate?: any;
+    notes?: string | undefined;
+    operationDate?: any;
 
     [key: string]: any;
 }
@@ -52322,6 +53677,70 @@ export interface ICreateProjectCommand {
     startDate?: any;
     endDate?: any;
     budgetAmount?: number | undefined;
+
+    [key: string]: any;
+}
+
+export class CreatePurchaseOrderAccrualEntryRequest implements ICreatePurchaseOrderAccrualEntryRequest {
+    expenseAccountId!: number;
+    liabilityAccountId!: number;
+    amount!: number;
+    costCenterId!: number | undefined;
+    narration!: string | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: ICreatePurchaseOrderAccrualEntryRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.expenseAccountId = _data["expenseAccountId"];
+            this.liabilityAccountId = _data["liabilityAccountId"];
+            this.amount = _data["amount"];
+            this.costCenterId = _data["costCenterId"];
+            this.narration = _data["narration"];
+        }
+    }
+
+    static fromJS(data: any): CreatePurchaseOrderAccrualEntryRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreatePurchaseOrderAccrualEntryRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["expenseAccountId"] = this.expenseAccountId;
+        data["liabilityAccountId"] = this.liabilityAccountId;
+        data["amount"] = this.amount;
+        data["costCenterId"] = this.costCenterId;
+        data["narration"] = this.narration;
+        return data;
+    }
+}
+
+export interface ICreatePurchaseOrderAccrualEntryRequest {
+    expenseAccountId: number;
+    liabilityAccountId: number;
+    amount: number;
+    costCenterId: number | undefined;
+    narration: string | undefined;
 
     [key: string]: any;
 }
@@ -59981,6 +61400,306 @@ export interface IIso4217CodeDto {
     [key: string]: any;
 }
 
+export class Item implements IItem {
+    code?: string;
+    name?: string;
+    nameEn?: string | undefined;
+    description?: string | undefined;
+    categoryId?: number | undefined;
+    unitId?: number;
+    supplierId?: number | undefined;
+    barcode?: string | undefined;
+    itemType?: string;
+    openingStock?: number | undefined;
+    availableQuantity?: number | undefined;
+    reservedQuantity?: number | undefined;
+    averageCost?: number | undefined;
+    minimumStock?: number | undefined;
+    maximumStock?: number | undefined;
+    reorderLevel?: number | undefined;
+    reorderQuantity?: number | undefined;
+    leadTimeDays?: number | undefined;
+    isActive?: boolean;
+    isStockManaged?: boolean;
+    rowVersion?: string;
+    category?: ItemCategory | undefined;
+    unit?: Unit | undefined;
+    created?: Date;
+    createdBy?: string | undefined;
+    lastModified?: Date;
+    lastModifiedBy?: string | undefined;
+    id?: number;
+    domainEvents?: BaseEvent[] | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: IItem) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.code = _data["code"];
+            this.name = _data["name"];
+            this.nameEn = _data["nameEn"];
+            this.description = _data["description"];
+            this.categoryId = _data["categoryId"];
+            this.unitId = _data["unitId"];
+            this.supplierId = _data["supplierId"];
+            this.barcode = _data["barcode"];
+            this.itemType = _data["itemType"];
+            this.openingStock = _data["openingStock"];
+            this.availableQuantity = _data["availableQuantity"];
+            this.reservedQuantity = _data["reservedQuantity"];
+            this.averageCost = _data["averageCost"];
+            this.minimumStock = _data["minimumStock"];
+            this.maximumStock = _data["maximumStock"];
+            this.reorderLevel = _data["reorderLevel"];
+            this.reorderQuantity = _data["reorderQuantity"];
+            this.leadTimeDays = _data["leadTimeDays"];
+            this.isActive = _data["isActive"];
+            this.isStockManaged = _data["isStockManaged"];
+            this.rowVersion = _data["rowVersion"];
+            this.category = _data["category"] ? ItemCategory.fromJS(_data["category"]) : undefined as any;
+            this.unit = _data["unit"] ? Unit.fromJS(_data["unit"]) : undefined as any;
+            this.created = _data["created"] ? new Date(_data["created"].toString()) : undefined as any;
+            this.createdBy = _data["createdBy"];
+            this.lastModified = _data["lastModified"] ? new Date(_data["lastModified"].toString()) : undefined as any;
+            this.lastModifiedBy = _data["lastModifiedBy"];
+            this.id = _data["id"];
+            if (Array.isArray(_data["domainEvents"])) {
+                this.domainEvents = [] as any;
+                for (let item of _data["domainEvents"])
+                    this.domainEvents!.push(BaseEvent.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): Item {
+        data = typeof data === 'object' ? data : {};
+        let result = new Item();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["code"] = this.code;
+        data["name"] = this.name;
+        data["nameEn"] = this.nameEn;
+        data["description"] = this.description;
+        data["categoryId"] = this.categoryId;
+        data["unitId"] = this.unitId;
+        data["supplierId"] = this.supplierId;
+        data["barcode"] = this.barcode;
+        data["itemType"] = this.itemType;
+        data["openingStock"] = this.openingStock;
+        data["availableQuantity"] = this.availableQuantity;
+        data["reservedQuantity"] = this.reservedQuantity;
+        data["averageCost"] = this.averageCost;
+        data["minimumStock"] = this.minimumStock;
+        data["maximumStock"] = this.maximumStock;
+        data["reorderLevel"] = this.reorderLevel;
+        data["reorderQuantity"] = this.reorderQuantity;
+        data["leadTimeDays"] = this.leadTimeDays;
+        data["isActive"] = this.isActive;
+        data["isStockManaged"] = this.isStockManaged;
+        data["rowVersion"] = this.rowVersion;
+        data["category"] = this.category ? this.category.toJSON() : undefined as any;
+        data["unit"] = this.unit ? this.unit.toJSON() : undefined as any;
+        data["created"] = this.created ? this.created.toISOString() : undefined as any;
+        data["createdBy"] = this.createdBy;
+        data["lastModified"] = this.lastModified ? this.lastModified.toISOString() : undefined as any;
+        data["lastModifiedBy"] = this.lastModifiedBy;
+        data["id"] = this.id;
+        if (Array.isArray(this.domainEvents)) {
+            data["domainEvents"] = [];
+            for (let item of this.domainEvents)
+                data["domainEvents"].push(item ? item.toJSON() : undefined as any);
+        }
+        return data;
+    }
+}
+
+export interface IItem {
+    code?: string;
+    name?: string;
+    nameEn?: string | undefined;
+    description?: string | undefined;
+    categoryId?: number | undefined;
+    unitId?: number;
+    supplierId?: number | undefined;
+    barcode?: string | undefined;
+    itemType?: string;
+    openingStock?: number | undefined;
+    availableQuantity?: number | undefined;
+    reservedQuantity?: number | undefined;
+    averageCost?: number | undefined;
+    minimumStock?: number | undefined;
+    maximumStock?: number | undefined;
+    reorderLevel?: number | undefined;
+    reorderQuantity?: number | undefined;
+    leadTimeDays?: number | undefined;
+    isActive?: boolean;
+    isStockManaged?: boolean;
+    rowVersion?: string;
+    category?: ItemCategory | undefined;
+    unit?: Unit | undefined;
+    created?: Date;
+    createdBy?: string | undefined;
+    lastModified?: Date;
+    lastModifiedBy?: string | undefined;
+    id?: number;
+    domainEvents?: BaseEvent[] | undefined;
+
+    [key: string]: any;
+}
+
+export class ItemCategory implements IItemCategory {
+    code?: string;
+    name?: string;
+    nameEn?: string | undefined;
+    description?: string | undefined;
+    parentItemCategoryId?: number | undefined;
+    level?: number | undefined;
+    breadcrumb?: string | undefined;
+    expenseAccountId?: number | undefined;
+    inventoryAccountId?: number | undefined;
+    taxAccountId?: number | undefined;
+    taxClass?: string | undefined;
+    isActive?: boolean;
+    rowVersion?: string;
+    parentItemCategory?: ItemCategory | undefined;
+    created?: Date;
+    createdBy?: string | undefined;
+    lastModified?: Date;
+    lastModifiedBy?: string | undefined;
+    id?: number;
+    domainEvents?: BaseEvent[] | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: IItemCategory) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.code = _data["code"];
+            this.name = _data["name"];
+            this.nameEn = _data["nameEn"];
+            this.description = _data["description"];
+            this.parentItemCategoryId = _data["parentItemCategoryId"];
+            this.level = _data["level"];
+            this.breadcrumb = _data["breadcrumb"];
+            this.expenseAccountId = _data["expenseAccountId"];
+            this.inventoryAccountId = _data["inventoryAccountId"];
+            this.taxAccountId = _data["taxAccountId"];
+            this.taxClass = _data["taxClass"];
+            this.isActive = _data["isActive"];
+            this.rowVersion = _data["rowVersion"];
+            this.parentItemCategory = _data["parentItemCategory"] ? ItemCategory.fromJS(_data["parentItemCategory"]) : undefined as any;
+            this.created = _data["created"] ? new Date(_data["created"].toString()) : undefined as any;
+            this.createdBy = _data["createdBy"];
+            this.lastModified = _data["lastModified"] ? new Date(_data["lastModified"].toString()) : undefined as any;
+            this.lastModifiedBy = _data["lastModifiedBy"];
+            this.id = _data["id"];
+            if (Array.isArray(_data["domainEvents"])) {
+                this.domainEvents = [] as any;
+                for (let item of _data["domainEvents"])
+                    this.domainEvents!.push(BaseEvent.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): ItemCategory {
+        data = typeof data === 'object' ? data : {};
+        let result = new ItemCategory();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["code"] = this.code;
+        data["name"] = this.name;
+        data["nameEn"] = this.nameEn;
+        data["description"] = this.description;
+        data["parentItemCategoryId"] = this.parentItemCategoryId;
+        data["level"] = this.level;
+        data["breadcrumb"] = this.breadcrumb;
+        data["expenseAccountId"] = this.expenseAccountId;
+        data["inventoryAccountId"] = this.inventoryAccountId;
+        data["taxAccountId"] = this.taxAccountId;
+        data["taxClass"] = this.taxClass;
+        data["isActive"] = this.isActive;
+        data["rowVersion"] = this.rowVersion;
+        data["parentItemCategory"] = this.parentItemCategory ? this.parentItemCategory.toJSON() : undefined as any;
+        data["created"] = this.created ? this.created.toISOString() : undefined as any;
+        data["createdBy"] = this.createdBy;
+        data["lastModified"] = this.lastModified ? this.lastModified.toISOString() : undefined as any;
+        data["lastModifiedBy"] = this.lastModifiedBy;
+        data["id"] = this.id;
+        if (Array.isArray(this.domainEvents)) {
+            data["domainEvents"] = [];
+            for (let item of this.domainEvents)
+                data["domainEvents"].push(item ? item.toJSON() : undefined as any);
+        }
+        return data;
+    }
+}
+
+export interface IItemCategory {
+    code?: string;
+    name?: string;
+    nameEn?: string | undefined;
+    description?: string | undefined;
+    parentItemCategoryId?: number | undefined;
+    level?: number | undefined;
+    breadcrumb?: string | undefined;
+    expenseAccountId?: number | undefined;
+    inventoryAccountId?: number | undefined;
+    taxAccountId?: number | undefined;
+    taxClass?: string | undefined;
+    isActive?: boolean;
+    rowVersion?: string;
+    parentItemCategory?: ItemCategory | undefined;
+    created?: Date;
+    createdBy?: string | undefined;
+    lastModified?: Date;
+    lastModifiedBy?: string | undefined;
+    id?: number;
+    domainEvents?: BaseEvent[] | undefined;
+
+    [key: string]: any;
+}
+
 export class ItemCategoryResponse implements IItemCategoryResponse {
     id!: number;
     code!: string;
@@ -61460,6 +63179,130 @@ export interface ILinkedAccountRefDto {
     name?: string;
     isActive?: boolean;
     isPostable?: boolean;
+
+    [key: string]: any;
+}
+
+export class Location implements ILocation {
+    code?: string;
+    name?: string;
+    barcode?: string | undefined;
+    parentLocationId?: number | undefined;
+    level?: number | undefined;
+    breadcrumb?: string | undefined;
+    city?: string | undefined;
+    address?: string | undefined;
+    capacity?: number | undefined;
+    isActive?: boolean;
+    rowVersion?: string;
+    parentLocation?: Location | undefined;
+    created?: Date;
+    createdBy?: string | undefined;
+    lastModified?: Date;
+    lastModifiedBy?: string | undefined;
+    id?: number;
+    domainEvents?: BaseEvent[] | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: ILocation) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.code = _data["code"];
+            this.name = _data["name"];
+            this.barcode = _data["barcode"];
+            this.parentLocationId = _data["parentLocationId"];
+            this.level = _data["level"];
+            this.breadcrumb = _data["breadcrumb"];
+            this.city = _data["city"];
+            this.address = _data["address"];
+            this.capacity = _data["capacity"];
+            this.isActive = _data["isActive"];
+            this.rowVersion = _data["rowVersion"];
+            this.parentLocation = _data["parentLocation"] ? Location.fromJS(_data["parentLocation"]) : undefined as any;
+            this.created = _data["created"] ? new Date(_data["created"].toString()) : undefined as any;
+            this.createdBy = _data["createdBy"];
+            this.lastModified = _data["lastModified"] ? new Date(_data["lastModified"].toString()) : undefined as any;
+            this.lastModifiedBy = _data["lastModifiedBy"];
+            this.id = _data["id"];
+            if (Array.isArray(_data["domainEvents"])) {
+                this.domainEvents = [] as any;
+                for (let item of _data["domainEvents"])
+                    this.domainEvents!.push(BaseEvent.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): Location {
+        data = typeof data === 'object' ? data : {};
+        let result = new Location();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["code"] = this.code;
+        data["name"] = this.name;
+        data["barcode"] = this.barcode;
+        data["parentLocationId"] = this.parentLocationId;
+        data["level"] = this.level;
+        data["breadcrumb"] = this.breadcrumb;
+        data["city"] = this.city;
+        data["address"] = this.address;
+        data["capacity"] = this.capacity;
+        data["isActive"] = this.isActive;
+        data["rowVersion"] = this.rowVersion;
+        data["parentLocation"] = this.parentLocation ? this.parentLocation.toJSON() : undefined as any;
+        data["created"] = this.created ? this.created.toISOString() : undefined as any;
+        data["createdBy"] = this.createdBy;
+        data["lastModified"] = this.lastModified ? this.lastModified.toISOString() : undefined as any;
+        data["lastModifiedBy"] = this.lastModifiedBy;
+        data["id"] = this.id;
+        if (Array.isArray(this.domainEvents)) {
+            data["domainEvents"] = [];
+            for (let item of this.domainEvents)
+                data["domainEvents"].push(item ? item.toJSON() : undefined as any);
+        }
+        return data;
+    }
+}
+
+export interface ILocation {
+    code?: string;
+    name?: string;
+    barcode?: string | undefined;
+    parentLocationId?: number | undefined;
+    level?: number | undefined;
+    breadcrumb?: string | undefined;
+    city?: string | undefined;
+    address?: string | undefined;
+    capacity?: number | undefined;
+    isActive?: boolean;
+    rowVersion?: string;
+    parentLocation?: Location | undefined;
+    created?: Date;
+    createdBy?: string | undefined;
+    lastModified?: Date;
+    lastModifiedBy?: string | undefined;
+    id?: number;
+    domainEvents?: BaseEvent[] | undefined;
 
     [key: string]: any;
 }
@@ -63138,6 +64981,89 @@ export interface IPaginatedListOfAssetResponse {
     [key: string]: any;
 }
 
+export class PaginatedListOfCostAdditionListResponse implements IPaginatedListOfCostAdditionListResponse {
+    items!: CostAdditionListResponse[];
+    totalCount!: number;
+    page!: number;
+    pageSize!: number;
+    totalPages?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    [key: string]: any;
+
+    constructor(data?: IPaginatedListOfCostAdditionListResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.items = [];
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(CostAdditionListResponse.fromJS(item));
+            }
+            this.totalCount = _data["totalCount"];
+            this.page = _data["page"];
+            this.pageSize = _data["pageSize"];
+            this.totalPages = _data["totalPages"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+            this.hasNextPage = _data["hasNextPage"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedListOfCostAdditionListResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedListOfCostAdditionListResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item ? item.toJSON() : undefined as any);
+        }
+        data["totalCount"] = this.totalCount;
+        data["page"] = this.page;
+        data["pageSize"] = this.pageSize;
+        data["totalPages"] = this.totalPages;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        data["hasNextPage"] = this.hasNextPage;
+        return data;
+    }
+}
+
+export interface IPaginatedListOfCostAdditionListResponse {
+    items: CostAdditionListResponse[];
+    totalCount: number;
+    page: number;
+    pageSize: number;
+    totalPages?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    [key: string]: any;
+}
+
 export class PaginatedListOfCountLineResponse implements IPaginatedListOfCountLineResponse {
     items!: CountLineResponse[];
     totalCount!: number;
@@ -64041,6 +65967,89 @@ export class PaginatedListOfReviewQueueItemResponse implements IPaginatedListOfR
 
 export interface IPaginatedListOfReviewQueueItemResponse {
     items: ReviewQueueItemResponse[];
+    totalCount: number;
+    page: number;
+    pageSize: number;
+    totalPages?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    [key: string]: any;
+}
+
+export class PaginatedListOfStockTransaction implements IPaginatedListOfStockTransaction {
+    items!: StockTransaction[];
+    totalCount!: number;
+    page!: number;
+    pageSize!: number;
+    totalPages?: number;
+    hasPreviousPage?: boolean;
+    hasNextPage?: boolean;
+
+    [key: string]: any;
+
+    constructor(data?: IPaginatedListOfStockTransaction) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.items = [];
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(StockTransaction.fromJS(item));
+            }
+            this.totalCount = _data["totalCount"];
+            this.page = _data["page"];
+            this.pageSize = _data["pageSize"];
+            this.totalPages = _data["totalPages"];
+            this.hasPreviousPage = _data["hasPreviousPage"];
+            this.hasNextPage = _data["hasNextPage"];
+        }
+    }
+
+    static fromJS(data: any): PaginatedListOfStockTransaction {
+        data = typeof data === 'object' ? data : {};
+        let result = new PaginatedListOfStockTransaction();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item ? item.toJSON() : undefined as any);
+        }
+        data["totalCount"] = this.totalCount;
+        data["page"] = this.page;
+        data["pageSize"] = this.pageSize;
+        data["totalPages"] = this.totalPages;
+        data["hasPreviousPage"] = this.hasPreviousPage;
+        data["hasNextPage"] = this.hasNextPage;
+        return data;
+    }
+}
+
+export interface IPaginatedListOfStockTransaction {
+    items: StockTransaction[];
     totalCount: number;
     page: number;
     pageSize: number;
@@ -65603,6 +67612,7 @@ export class PurchaseOrderDetailResponse implements IPurchaseOrderDetailResponse
     otherCharges!: number | undefined;
     grandTotal!: number | undefined;
     notes!: string | undefined;
+    accrualJournalEntryId!: number | undefined;
     lines!: PurchaseOrderDetailLineResponse[];
 
     [key: string]: any;
@@ -65643,6 +67653,7 @@ export class PurchaseOrderDetailResponse implements IPurchaseOrderDetailResponse
             this.otherCharges = _data["otherCharges"];
             this.grandTotal = _data["grandTotal"];
             this.notes = _data["notes"];
+            this.accrualJournalEntryId = _data["accrualJournalEntryId"];
             if (Array.isArray(_data["lines"])) {
                 this.lines = [] as any;
                 for (let item of _data["lines"])
@@ -65682,6 +67693,7 @@ export class PurchaseOrderDetailResponse implements IPurchaseOrderDetailResponse
         data["otherCharges"] = this.otherCharges;
         data["grandTotal"] = this.grandTotal;
         data["notes"] = this.notes;
+        data["accrualJournalEntryId"] = this.accrualJournalEntryId;
         if (Array.isArray(this.lines)) {
             data["lines"] = [];
             for (let item of this.lines)
@@ -65710,6 +67722,7 @@ export interface IPurchaseOrderDetailResponse {
     otherCharges: number | undefined;
     grandTotal: number | undefined;
     notes: string | undefined;
+    accrualJournalEntryId: number | undefined;
     lines: PurchaseOrderDetailLineResponse[];
 
     [key: string]: any;
@@ -71118,6 +73131,202 @@ export interface IStepDecisionRequest {
     [key: string]: any;
 }
 
+export class StockTransaction implements IStockTransaction {
+    transactionNumber?: string;
+    transactionType?: string;
+    transactionDate?: Date;
+    referenceType?: string | undefined;
+    referenceId?: number | undefined;
+    referenceNumber?: string | undefined;
+    warehouseId?: number;
+    locationId?: number;
+    binId?: number | undefined;
+    itemId?: number;
+    lotId?: number | undefined;
+    unitId?: number;
+    conversionFactor?: number | undefined;
+    quantity?: number;
+    assetUnitsConsumedBase?: number;
+    unitCost?: number | undefined;
+    totalCost?: number | undefined;
+    quantityBefore?: number | undefined;
+    quantityAfter?: number | undefined;
+    notes?: string | undefined;
+    isReversed?: boolean;
+    reversalOfId?: number | undefined;
+    reversalReason?: string | undefined;
+    reversalDate?: Date | undefined;
+    rowVersion?: string;
+    item?: Item | undefined;
+    warehouse?: Warehouse | undefined;
+    location?: Location | undefined;
+    unit?: Unit | undefined;
+    reversalOf?: StockTransaction | undefined;
+    created?: Date;
+    createdBy?: string | undefined;
+    lastModified?: Date;
+    lastModifiedBy?: string | undefined;
+    id?: number;
+    domainEvents?: BaseEvent[] | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: IStockTransaction) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.transactionNumber = _data["transactionNumber"];
+            this.transactionType = _data["transactionType"];
+            this.transactionDate = _data["transactionDate"] ? new Date(_data["transactionDate"].toString()) : undefined as any;
+            this.referenceType = _data["referenceType"];
+            this.referenceId = _data["referenceId"];
+            this.referenceNumber = _data["referenceNumber"];
+            this.warehouseId = _data["warehouseId"];
+            this.locationId = _data["locationId"];
+            this.binId = _data["binId"];
+            this.itemId = _data["itemId"];
+            this.lotId = _data["lotId"];
+            this.unitId = _data["unitId"];
+            this.conversionFactor = _data["conversionFactor"];
+            this.quantity = _data["quantity"];
+            this.assetUnitsConsumedBase = _data["assetUnitsConsumedBase"];
+            this.unitCost = _data["unitCost"];
+            this.totalCost = _data["totalCost"];
+            this.quantityBefore = _data["quantityBefore"];
+            this.quantityAfter = _data["quantityAfter"];
+            this.notes = _data["notes"];
+            this.isReversed = _data["isReversed"];
+            this.reversalOfId = _data["reversalOfId"];
+            this.reversalReason = _data["reversalReason"];
+            this.reversalDate = _data["reversalDate"] ? new Date(_data["reversalDate"].toString()) : undefined as any;
+            this.rowVersion = _data["rowVersion"];
+            this.item = _data["item"] ? Item.fromJS(_data["item"]) : undefined as any;
+            this.warehouse = _data["warehouse"] ? Warehouse.fromJS(_data["warehouse"]) : undefined as any;
+            this.location = _data["location"] ? Location.fromJS(_data["location"]) : undefined as any;
+            this.unit = _data["unit"] ? Unit.fromJS(_data["unit"]) : undefined as any;
+            this.reversalOf = _data["reversalOf"] ? StockTransaction.fromJS(_data["reversalOf"]) : undefined as any;
+            this.created = _data["created"] ? new Date(_data["created"].toString()) : undefined as any;
+            this.createdBy = _data["createdBy"];
+            this.lastModified = _data["lastModified"] ? new Date(_data["lastModified"].toString()) : undefined as any;
+            this.lastModifiedBy = _data["lastModifiedBy"];
+            this.id = _data["id"];
+            if (Array.isArray(_data["domainEvents"])) {
+                this.domainEvents = [] as any;
+                for (let item of _data["domainEvents"])
+                    this.domainEvents!.push(BaseEvent.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): StockTransaction {
+        data = typeof data === 'object' ? data : {};
+        let result = new StockTransaction();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["transactionNumber"] = this.transactionNumber;
+        data["transactionType"] = this.transactionType;
+        data["transactionDate"] = this.transactionDate ? this.transactionDate.toISOString() : undefined as any;
+        data["referenceType"] = this.referenceType;
+        data["referenceId"] = this.referenceId;
+        data["referenceNumber"] = this.referenceNumber;
+        data["warehouseId"] = this.warehouseId;
+        data["locationId"] = this.locationId;
+        data["binId"] = this.binId;
+        data["itemId"] = this.itemId;
+        data["lotId"] = this.lotId;
+        data["unitId"] = this.unitId;
+        data["conversionFactor"] = this.conversionFactor;
+        data["quantity"] = this.quantity;
+        data["assetUnitsConsumedBase"] = this.assetUnitsConsumedBase;
+        data["unitCost"] = this.unitCost;
+        data["totalCost"] = this.totalCost;
+        data["quantityBefore"] = this.quantityBefore;
+        data["quantityAfter"] = this.quantityAfter;
+        data["notes"] = this.notes;
+        data["isReversed"] = this.isReversed;
+        data["reversalOfId"] = this.reversalOfId;
+        data["reversalReason"] = this.reversalReason;
+        data["reversalDate"] = this.reversalDate ? this.reversalDate.toISOString() : undefined as any;
+        data["rowVersion"] = this.rowVersion;
+        data["item"] = this.item ? this.item.toJSON() : undefined as any;
+        data["warehouse"] = this.warehouse ? this.warehouse.toJSON() : undefined as any;
+        data["location"] = this.location ? this.location.toJSON() : undefined as any;
+        data["unit"] = this.unit ? this.unit.toJSON() : undefined as any;
+        data["reversalOf"] = this.reversalOf ? this.reversalOf.toJSON() : undefined as any;
+        data["created"] = this.created ? this.created.toISOString() : undefined as any;
+        data["createdBy"] = this.createdBy;
+        data["lastModified"] = this.lastModified ? this.lastModified.toISOString() : undefined as any;
+        data["lastModifiedBy"] = this.lastModifiedBy;
+        data["id"] = this.id;
+        if (Array.isArray(this.domainEvents)) {
+            data["domainEvents"] = [];
+            for (let item of this.domainEvents)
+                data["domainEvents"].push(item ? item.toJSON() : undefined as any);
+        }
+        return data;
+    }
+}
+
+export interface IStockTransaction {
+    transactionNumber?: string;
+    transactionType?: string;
+    transactionDate?: Date;
+    referenceType?: string | undefined;
+    referenceId?: number | undefined;
+    referenceNumber?: string | undefined;
+    warehouseId?: number;
+    locationId?: number;
+    binId?: number | undefined;
+    itemId?: number;
+    lotId?: number | undefined;
+    unitId?: number;
+    conversionFactor?: number | undefined;
+    quantity?: number;
+    assetUnitsConsumedBase?: number;
+    unitCost?: number | undefined;
+    totalCost?: number | undefined;
+    quantityBefore?: number | undefined;
+    quantityAfter?: number | undefined;
+    notes?: string | undefined;
+    isReversed?: boolean;
+    reversalOfId?: number | undefined;
+    reversalReason?: string | undefined;
+    reversalDate?: Date | undefined;
+    rowVersion?: string;
+    item?: Item | undefined;
+    warehouse?: Warehouse | undefined;
+    location?: Location | undefined;
+    unit?: Unit | undefined;
+    reversalOf?: StockTransaction | undefined;
+    created?: Date;
+    createdBy?: string | undefined;
+    lastModified?: Date;
+    lastModifiedBy?: string | undefined;
+    id?: number;
+    domainEvents?: BaseEvent[] | undefined;
+
+    [key: string]: any;
+}
+
 export class SubmitJournalEntryCommand implements ISubmitJournalEntryCommand {
     id?: number;
     rowVersion?: string;
@@ -72361,6 +74570,118 @@ export interface ITrialBalanceTotalDto {
     [key: string]: any;
 }
 
+export class Unit implements IUnit {
+    code?: string;
+    name?: string;
+    nameAr?: string | undefined;
+    unitType?: string | undefined;
+    baseUnitId?: number | undefined;
+    conversionToBase?: number | undefined;
+    isActive?: boolean;
+    rowVersion?: string;
+    baseUnit?: Unit | undefined;
+    created?: Date;
+    createdBy?: string | undefined;
+    lastModified?: Date;
+    lastModifiedBy?: string | undefined;
+    id?: number;
+    domainEvents?: BaseEvent[] | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: IUnit) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.code = _data["code"];
+            this.name = _data["name"];
+            this.nameAr = _data["nameAr"];
+            this.unitType = _data["unitType"];
+            this.baseUnitId = _data["baseUnitId"];
+            this.conversionToBase = _data["conversionToBase"];
+            this.isActive = _data["isActive"];
+            this.rowVersion = _data["rowVersion"];
+            this.baseUnit = _data["baseUnit"] ? Unit.fromJS(_data["baseUnit"]) : undefined as any;
+            this.created = _data["created"] ? new Date(_data["created"].toString()) : undefined as any;
+            this.createdBy = _data["createdBy"];
+            this.lastModified = _data["lastModified"] ? new Date(_data["lastModified"].toString()) : undefined as any;
+            this.lastModifiedBy = _data["lastModifiedBy"];
+            this.id = _data["id"];
+            if (Array.isArray(_data["domainEvents"])) {
+                this.domainEvents = [] as any;
+                for (let item of _data["domainEvents"])
+                    this.domainEvents!.push(BaseEvent.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): Unit {
+        data = typeof data === 'object' ? data : {};
+        let result = new Unit();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["code"] = this.code;
+        data["name"] = this.name;
+        data["nameAr"] = this.nameAr;
+        data["unitType"] = this.unitType;
+        data["baseUnitId"] = this.baseUnitId;
+        data["conversionToBase"] = this.conversionToBase;
+        data["isActive"] = this.isActive;
+        data["rowVersion"] = this.rowVersion;
+        data["baseUnit"] = this.baseUnit ? this.baseUnit.toJSON() : undefined as any;
+        data["created"] = this.created ? this.created.toISOString() : undefined as any;
+        data["createdBy"] = this.createdBy;
+        data["lastModified"] = this.lastModified ? this.lastModified.toISOString() : undefined as any;
+        data["lastModifiedBy"] = this.lastModifiedBy;
+        data["id"] = this.id;
+        if (Array.isArray(this.domainEvents)) {
+            data["domainEvents"] = [];
+            for (let item of this.domainEvents)
+                data["domainEvents"].push(item ? item.toJSON() : undefined as any);
+        }
+        return data;
+    }
+}
+
+export interface IUnit {
+    code?: string;
+    name?: string;
+    nameAr?: string | undefined;
+    unitType?: string | undefined;
+    baseUnitId?: number | undefined;
+    conversionToBase?: number | undefined;
+    isActive?: boolean;
+    rowVersion?: string;
+    baseUnit?: Unit | undefined;
+    created?: Date;
+    createdBy?: string | undefined;
+    lastModified?: Date;
+    lastModifiedBy?: string | undefined;
+    id?: number;
+    domainEvents?: BaseEvent[] | undefined;
+
+    [key: string]: any;
+}
+
 export class UnitResponse implements IUnitResponse {
     id!: number;
     code!: string;
@@ -72799,6 +75120,7 @@ export class UpdateAssetGroupRequest implements IUpdateAssetGroupRequest {
     accumulatedDepreciationAccountId!: number | undefined;
     depreciationExpenseAccountId!: number | undefined;
     disposalAccountId!: number | undefined;
+    accumulatedImpairmentAccountId!: number | undefined;
     rowVersion!: string;
 
     [key: string]: any;
@@ -72831,6 +75153,7 @@ export class UpdateAssetGroupRequest implements IUpdateAssetGroupRequest {
             this.accumulatedDepreciationAccountId = _data["accumulatedDepreciationAccountId"];
             this.depreciationExpenseAccountId = _data["depreciationExpenseAccountId"];
             this.disposalAccountId = _data["disposalAccountId"];
+            this.accumulatedImpairmentAccountId = _data["accumulatedImpairmentAccountId"];
             this.rowVersion = _data["rowVersion"];
         }
     }
@@ -72861,6 +75184,7 @@ export class UpdateAssetGroupRequest implements IUpdateAssetGroupRequest {
         data["accumulatedDepreciationAccountId"] = this.accumulatedDepreciationAccountId;
         data["depreciationExpenseAccountId"] = this.depreciationExpenseAccountId;
         data["disposalAccountId"] = this.disposalAccountId;
+        data["accumulatedImpairmentAccountId"] = this.accumulatedImpairmentAccountId;
         data["rowVersion"] = this.rowVersion;
         return data;
     }
@@ -72880,6 +75204,7 @@ export interface IUpdateAssetGroupRequest {
     accumulatedDepreciationAccountId: number | undefined;
     depreciationExpenseAccountId: number | undefined;
     disposalAccountId: number | undefined;
+    accumulatedImpairmentAccountId: number | undefined;
     rowVersion: string;
 
     [key: string]: any;
@@ -72901,6 +75226,7 @@ export class UpdateAssetRequest implements IUpdateAssetRequest {
     notes!: string | undefined;
     rowVersion!: string;
     attributeValues!: AssetAttributeValueRequest[] | undefined;
+    quantity?: number;
 
     [key: string]: any;
 
@@ -72910,6 +75236,9 @@ export class UpdateAssetRequest implements IUpdateAssetRequest {
                 if (data.hasOwnProperty(property))
                     (this as any)[property] = (data as any)[property];
             }
+        }
+        if (!data) {
+            this.quantity = "1";
         }
     }
 
@@ -72938,6 +75267,7 @@ export class UpdateAssetRequest implements IUpdateAssetRequest {
                 for (let item of _data["attributeValues"])
                     this.attributeValues!.push(AssetAttributeValueRequest.fromJS(item));
             }
+            this.quantity = _data["quantity"] !== undefined ? _data["quantity"] : "1";
         }
     }
 
@@ -72973,6 +75303,7 @@ export class UpdateAssetRequest implements IUpdateAssetRequest {
             for (let item of this.attributeValues)
                 data["attributeValues"].push(item ? item.toJSON() : undefined as any);
         }
+        data["quantity"] = this.quantity;
         return data;
     }
 }
@@ -72993,6 +75324,7 @@ export interface IUpdateAssetRequest {
     notes: string | undefined;
     rowVersion: string;
     attributeValues: AssetAttributeValueRequest[] | undefined;
+    quantity?: number;
 
     [key: string]: any;
 }
@@ -73633,6 +75965,86 @@ export interface IUpdateCommitteeMemberCommand {
     effectiveFrom?: Date;
     effectiveTo?: Date | undefined;
     rowVersion?: string;
+
+    [key: string]: any;
+}
+
+export class UpdateCostAdditionRequest implements IUpdateCostAdditionRequest {
+    assetId!: number;
+    amount!: number;
+    currencyId!: number;
+    counterAccountId!: number;
+    operationDate!: any;
+    documentNumber!: string | undefined;
+    documentDate!: any;
+    notes!: string | undefined;
+    rowVersion!: string;
+
+    [key: string]: any;
+
+    constructor(data?: IUpdateCostAdditionRequest) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.assetId = _data["assetId"];
+            this.amount = _data["amount"];
+            this.currencyId = _data["currencyId"];
+            this.counterAccountId = _data["counterAccountId"];
+            this.operationDate = _data["operationDate"] ? new Date(_data["operationDate"].toString()) : undefined as any;
+            this.documentNumber = _data["documentNumber"];
+            this.documentDate = _data["documentDate"] ? new Date(_data["documentDate"].toString()) : undefined as any;
+            this.notes = _data["notes"];
+            this.rowVersion = _data["rowVersion"];
+        }
+    }
+
+    static fromJS(data: any): UpdateCostAdditionRequest {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpdateCostAdditionRequest();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["assetId"] = this.assetId;
+        data["amount"] = this.amount;
+        data["currencyId"] = this.currencyId;
+        data["counterAccountId"] = this.counterAccountId;
+        data["operationDate"] = this.operationDate ? formatDate(this.operationDate) : undefined as any;
+        data["documentNumber"] = this.documentNumber;
+        data["documentDate"] = this.documentDate ? formatDate(this.documentDate) : undefined as any;
+        data["notes"] = this.notes;
+        data["rowVersion"] = this.rowVersion;
+        return data;
+    }
+}
+
+export interface IUpdateCostAdditionRequest {
+    assetId: number;
+    amount: number;
+    currencyId: number;
+    counterAccountId: number;
+    operationDate: any;
+    documentNumber: string | undefined;
+    documentDate: any;
+    notes: string | undefined;
+    rowVersion: string;
 
     [key: string]: any;
 }
@@ -77013,6 +79425,134 @@ export interface IVoidPaymentOrderCommand {
     id?: number;
     voidReason?: string;
     rowVersion?: string;
+
+    [key: string]: any;
+}
+
+export class Warehouse implements IWarehouse {
+    code?: string;
+    name?: string;
+    locationId?: number | undefined;
+    managerId?: number | undefined;
+    address?: string | undefined;
+    city?: string | undefined;
+    phone?: string | undefined;
+    email?: string | undefined;
+    totalCapacity?: number | undefined;
+    currentLoad?: number | undefined;
+    isActive?: boolean;
+    rowVersion?: string;
+    location?: Location | undefined;
+    created?: Date;
+    createdBy?: string | undefined;
+    lastModified?: Date;
+    lastModifiedBy?: string | undefined;
+    id?: number;
+    domainEvents?: BaseEvent[] | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: IWarehouse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.code = _data["code"];
+            this.name = _data["name"];
+            this.locationId = _data["locationId"];
+            this.managerId = _data["managerId"];
+            this.address = _data["address"];
+            this.city = _data["city"];
+            this.phone = _data["phone"];
+            this.email = _data["email"];
+            this.totalCapacity = _data["totalCapacity"];
+            this.currentLoad = _data["currentLoad"];
+            this.isActive = _data["isActive"];
+            this.rowVersion = _data["rowVersion"];
+            this.location = _data["location"] ? Location.fromJS(_data["location"]) : undefined as any;
+            this.created = _data["created"] ? new Date(_data["created"].toString()) : undefined as any;
+            this.createdBy = _data["createdBy"];
+            this.lastModified = _data["lastModified"] ? new Date(_data["lastModified"].toString()) : undefined as any;
+            this.lastModifiedBy = _data["lastModifiedBy"];
+            this.id = _data["id"];
+            if (Array.isArray(_data["domainEvents"])) {
+                this.domainEvents = [] as any;
+                for (let item of _data["domainEvents"])
+                    this.domainEvents!.push(BaseEvent.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): Warehouse {
+        data = typeof data === 'object' ? data : {};
+        let result = new Warehouse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["code"] = this.code;
+        data["name"] = this.name;
+        data["locationId"] = this.locationId;
+        data["managerId"] = this.managerId;
+        data["address"] = this.address;
+        data["city"] = this.city;
+        data["phone"] = this.phone;
+        data["email"] = this.email;
+        data["totalCapacity"] = this.totalCapacity;
+        data["currentLoad"] = this.currentLoad;
+        data["isActive"] = this.isActive;
+        data["rowVersion"] = this.rowVersion;
+        data["location"] = this.location ? this.location.toJSON() : undefined as any;
+        data["created"] = this.created ? this.created.toISOString() : undefined as any;
+        data["createdBy"] = this.createdBy;
+        data["lastModified"] = this.lastModified ? this.lastModified.toISOString() : undefined as any;
+        data["lastModifiedBy"] = this.lastModifiedBy;
+        data["id"] = this.id;
+        if (Array.isArray(this.domainEvents)) {
+            data["domainEvents"] = [];
+            for (let item of this.domainEvents)
+                data["domainEvents"].push(item ? item.toJSON() : undefined as any);
+        }
+        return data;
+    }
+}
+
+export interface IWarehouse {
+    code?: string;
+    name?: string;
+    locationId?: number | undefined;
+    managerId?: number | undefined;
+    address?: string | undefined;
+    city?: string | undefined;
+    phone?: string | undefined;
+    email?: string | undefined;
+    totalCapacity?: number | undefined;
+    currentLoad?: number | undefined;
+    isActive?: boolean;
+    rowVersion?: string;
+    location?: Location | undefined;
+    created?: Date;
+    createdBy?: string | undefined;
+    lastModified?: Date;
+    lastModifiedBy?: string | undefined;
+    id?: number;
+    domainEvents?: BaseEvent[] | undefined;
 
     [key: string]: any;
 }
@@ -283864,6 +286404,4998 @@ export class Anonymous1984 implements IAnonymous1984 {
 }
 
 export interface IAnonymous1984 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous1985 implements IAnonymous1985 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous1985) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous1985 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous1985();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous1985 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous1986 implements IAnonymous1986 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous1986) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous1986 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous1986();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous1986 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous1987 implements IAnonymous1987 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous1987) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous1987 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous1987();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous1987 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous1988 implements IAnonymous1988 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous1988) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous1988 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous1988();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous1988 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous1989 implements IAnonymous1989 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous1989) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous1989 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous1989();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous1989 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous1990 implements IAnonymous1990 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous1990) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous1990 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous1990();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous1990 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous1991 implements IAnonymous1991 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous1991) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous1991 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous1991();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous1991 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous1992 implements IAnonymous1992 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous1992) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous1992 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous1992();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous1992 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous1993 implements IAnonymous1993 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous1993) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous1993 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous1993();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous1993 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous1994 implements IAnonymous1994 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous1994) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous1994 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous1994();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous1994 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous1995 implements IAnonymous1995 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous1995) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous1995 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous1995();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous1995 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous1996 implements IAnonymous1996 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous1996) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous1996 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous1996();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous1996 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous1997 implements IAnonymous1997 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous1997) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous1997 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous1997();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous1997 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous1998 implements IAnonymous1998 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous1998) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous1998 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous1998();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous1998 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous1999 implements IAnonymous1999 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous1999) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous1999 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous1999();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous1999 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2000 implements IAnonymous2000 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2000) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2000 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2000();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2000 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2001 implements IAnonymous2001 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2001) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2001 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2001();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2001 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2002 implements IAnonymous2002 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2002) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2002 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2002();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2002 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2003 implements IAnonymous2003 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2003) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2003 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2003();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2003 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2004 implements IAnonymous2004 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2004) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2004 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2004();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2004 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2005 implements IAnonymous2005 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2005) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2005 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2005();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2005 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2006 implements IAnonymous2006 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2006) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2006 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2006();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2006 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2007 implements IAnonymous2007 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2007) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2007 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2007();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2007 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2008 implements IAnonymous2008 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2008) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2008 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2008();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2008 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2009 implements IAnonymous2009 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2009) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2009 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2009();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2009 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2010 implements IAnonymous2010 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2010) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2010 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2010();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2010 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2011 implements IAnonymous2011 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2011) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2011 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2011();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2011 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2012 implements IAnonymous2012 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2012) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2012 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2012();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2012 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2013 implements IAnonymous2013 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2013) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2013 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2013();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2013 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2014 implements IAnonymous2014 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2014) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2014 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2014();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2014 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2015 implements IAnonymous2015 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2015) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2015 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2015();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2015 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2016 implements IAnonymous2016 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2016) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2016 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2016();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2016 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2017 implements IAnonymous2017 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2017) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2017 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2017();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2017 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2018 implements IAnonymous2018 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2018) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2018 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2018();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2018 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2019 implements IAnonymous2019 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2019) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2019 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2019();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2019 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2020 implements IAnonymous2020 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2020) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2020 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2020();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2020 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2021 implements IAnonymous2021 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2021) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2021 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2021();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2021 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2022 implements IAnonymous2022 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2022) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2022 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2022();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2022 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2023 implements IAnonymous2023 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2023) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2023 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2023();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2023 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2024 implements IAnonymous2024 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2024) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2024 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2024();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2024 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2025 implements IAnonymous2025 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2025) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2025 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2025();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2025 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2026 implements IAnonymous2026 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2026) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2026 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2026();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2026 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2027 implements IAnonymous2027 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2027) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2027 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2027();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2027 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2028 implements IAnonymous2028 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2028) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2028 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2028();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2028 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2029 implements IAnonymous2029 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2029) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2029 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2029();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2029 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2030 implements IAnonymous2030 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2030) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2030 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2030();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2030 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2031 implements IAnonymous2031 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2031) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2031 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2031();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2031 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+}
+
+export class Anonymous2032 implements IAnonymous2032 {
+    /** Problem type URI */
+    type?: string;
+    /** Short human-readable summary */
+    title?: string;
+    /** HTTP status code */
+    status?: number;
+    /** Safe explanation */
+    detail?: string;
+    /** Safe request path or occurrence identifier */
+    instance?: string;
+    /** Stable machine-readable error code */
+    code?: string;
+    /** Correlation identifier for diagnostics */
+    traceId?: string;
+    /** Optional map of canonical field paths to arrays of safe messages */
+    errors?: { [key: string]: string[]; };
+
+    [key: string]: any;
+
+    constructor(data?: IAnonymous2032) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            this.code = _data["code"];
+            this.traceId = _data["traceId"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): Anonymous2032 {
+        data = typeof data === 'object' ? data : {};
+        let result = new Anonymous2032();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        data["code"] = this.code;
+        data["traceId"] = this.traceId;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IAnonymous2032 {
     /** Problem type URI */
     type?: string;
     /** Short human-readable summary */

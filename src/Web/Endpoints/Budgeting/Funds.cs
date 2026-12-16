@@ -2,6 +2,7 @@ using ERP_Government.Application.Budgeting.Commands.Funds;
 using ERP_Government.Application.Budgeting.Common;
 using ERP_Government.Application.Budgeting.Queries.Funds;
 using ERP_Government.Application.Common.Security;
+using ERP_Government.Application.Reporting.TrialBalance.GetLedgerMovement;
 using ERP_Government.Web.Infrastructure;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -18,6 +19,11 @@ public class Funds : IEndpointGroup
 
         groupBuilder.MapGet("/{id:int}", GetFundById)
             .Produces<FundDto>()
+            .Produces(StatusCodes.Status404NotFound)
+            .RequireAuthorization(PermissionCodes.FundsView);
+
+        groupBuilder.MapGet("/{id:int}/movement", GetFundMovement)
+            .Produces<LedgerMovementDto>()
             .Produces(StatusCodes.Status404NotFound)
             .RequireAuthorization(PermissionCodes.FundsView);
 
@@ -53,6 +59,15 @@ public class Funds : IEndpointGroup
         return result.ToProblemDetails();
     }
 
+    [EndpointSummary("Get posted ledger movement for a fund")]
+    public static async Task<IResult> GetFundMovement(
+        [FromServices] ISender sender,
+        int id)
+    {
+        var result = await sender.Send(new GetFundMovementQuery(id));
+        return result.ToProblemDetails();
+    }
+
     [EndpointSummary("Create a new fund")]
     public static async Task<IResult> CreateFund(
         [FromServices] ISender sender,
@@ -60,8 +75,7 @@ public class Funds : IEndpointGroup
     {
         var result = await sender.Send(new CreateFundCommand(
             body.FundNumber, body.FundName, body.FundType, body.FundCategory,
-            body.LegalAuthority, body.Description,
-            body.DefaultRevenueAccountId, body.CurrencyId));
+            body.Description, body.FundAccountId, body.CurrencyId));
         if (!result.Succeeded)
             return result.ToProblemDetails();
         return Results.Created($"/api/Funds/{result.Value}", result.Value);
@@ -75,8 +89,7 @@ public class Funds : IEndpointGroup
     {
         var result = await sender.Send(new UpdateFundCommand(
             id, body.FundNumber, body.FundName, body.FundType, body.FundCategory,
-            body.LegalAuthority, body.Description,
-            body.DefaultRevenueAccountId, body.CurrencyId, body.RowVersion));
+            body.Description, body.FundAccountId, body.CurrencyId, body.RowVersion));
         if (!result.Succeeded)
             return result.ToProblemDetails();
         return Results.NoContent();
@@ -100,9 +113,8 @@ public record CreateFundRequest(
     string FundName,
     ERP_Government.Domain.Budgeting.Enums.FundType FundType,
     ERP_Government.Domain.Budgeting.Enums.FundCategory FundCategory,
-    string LegalAuthority,
     string? Description,
-    int? DefaultRevenueAccountId,
+    int FundAccountId,
     int? CurrencyId);
 
 public record FundToggleActiveRequest(byte[] RowVersion);
@@ -112,8 +124,7 @@ public record UpdateFundRequest(
     string FundName,
     ERP_Government.Domain.Budgeting.Enums.FundType FundType,
     ERP_Government.Domain.Budgeting.Enums.FundCategory FundCategory,
-    string LegalAuthority,
     string? Description,
-    int? DefaultRevenueAccountId,
+    int FundAccountId,
     int? CurrencyId,
     byte[] RowVersion);

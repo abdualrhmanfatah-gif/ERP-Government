@@ -103,6 +103,43 @@ public static class AssetValuationPostingLines
         return lines;
     }
 
+    /// <summary>
+    /// قيد إضافة التكلفة (DEP-043): مدين حساب الأصل، دائن الحساب المقابل،
+    /// بالمبلغ الأساسي المجمّد وبسعر صرف ١ لأن الأسطر بعملة الأساس.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">المبلغ غير موجب — لا يوجد قيد.</exception>
+    public static IReadOnlyList<AssetOperationEntryLine> BuildCostAddition(
+        int assetAccountId,
+        int counterAccountId,
+        decimal amountBase,
+        int currencyId,
+        string narration)
+    {
+        if (amountBase <= 0m)
+            throw new ArgumentOutOfRangeException(
+                nameof(amountBase), amountBase, "A cost addition must be positive.");
+
+        return
+        [
+            new AssetOperationEntryLine
+            {
+                AccountId = assetAccountId,
+                CurrencyId = currencyId,
+                ExchangeRate = 1,
+                Debit = amountBase,
+                Description = narration
+            },
+            new AssetOperationEntryLine
+            {
+                AccountId = counterAccountId,
+                CurrencyId = currencyId,
+                ExchangeRate = 1,
+                Credit = amountBase,
+                Description = narration
+            }
+        ];
+    }
+
     private static decimal Residual(ValuationGroupMovement movement) =>
         -(movement.GrossDelta
             - movement.AccumulatedDepreciationDelta

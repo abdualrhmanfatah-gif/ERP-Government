@@ -118,9 +118,8 @@ export interface FundDto {
   fundName: string;
   fundType: FundType;
   fundCategory: FundCategory;
-  legalAuthority: string;
+  fundAccountId: number;
   description?: string;
-  defaultRevenueDebitAccountId?: number;
   isActive: boolean;
   rowVersion: string;
 }
@@ -252,9 +251,8 @@ export interface CreateFundCommand {
   fundName: string;
   fundType: FundType;
   fundCategory: FundCategory;
-  legalAuthority: string;
+  fundAccountId: number;
   description?: string;
-  defaultRevenueDebitAccountId?: number;
 }
 
 export interface UpdateFundCommand {
@@ -264,9 +262,8 @@ export interface UpdateFundCommand {
   fundName: string;
   fundType: FundType;
   fundCategory: FundCategory;
-  legalAuthority: string;
+  fundAccountId: number;
   description?: string;
-  defaultRevenueDebitAccountId?: number;
 }
 
 // ─── Problem Details (Error Contract) ─────────────────────────────────────────

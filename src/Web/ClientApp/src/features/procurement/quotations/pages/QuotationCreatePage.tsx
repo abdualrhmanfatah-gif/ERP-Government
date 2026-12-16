@@ -48,7 +48,7 @@ export default function QuotationCreatePage() {
     <Page
       title="إنشاء عرض سعر"
       description="إضافة عرض سعر إلى دورة المشتريات"
-      maxWidth="lg"
+      maxWidth="full"
       loading={isLoading}
       onBack={() => navigate('/procurement/quotations')}
       actions={
@@ -63,6 +63,7 @@ export default function QuotationCreatePage() {
       }
     >
       <QuotationForm
+        constrainHeader
         formId="quotation-form"
         showActions={false}
         onSubmit={onSubmit}

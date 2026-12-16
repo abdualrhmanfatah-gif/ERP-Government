@@ -34,6 +34,7 @@ interface PurchaseRequestFormProps {
   onCancel: () => void;
   isPending?: boolean;
   readOnly?: boolean;
+  constrainHeader?: boolean;
   isCreate?: boolean;
   formId?: string;
   showActions?: boolean;
@@ -49,6 +50,7 @@ export function PurchaseRequestForm({
   onCancel,
   isPending = false,
   readOnly = false,
+  constrainHeader = false,
   isCreate = false,
   formId = 'purchase-request-form',
   showActions = true,
@@ -226,7 +228,7 @@ export function PurchaseRequestForm({
 
   return (
     <form id={formId} onSubmit={submit} aria-label="طلب شراء">
-      <Card className="mb-6">
+      <Card className={constrainHeader ? 'mb-6 mx-auto w-full max-w-6xl' : 'mb-6'}>
         <h2 className="text-label-md mb-4 text-[var(--color-on-surface)]">بيانات طلب الشراء</h2>
         <div className="grid grid-cols-2 md:grid-cols-10 gap-2">
           <Input

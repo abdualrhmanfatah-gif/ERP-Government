@@ -50,7 +50,7 @@ public class Users : IEndpointGroup
         groupBuilder.MapPost("/{id:int}/sessions", CreateUserSession)
             .Produces<int>(StatusCodes.Status201Created)
             .Produces(StatusCodes.Status400BadRequest)
-            .RequireAuthorization();
+            .RequireAuthorization(PermissionCodes.UsersManageSessions);
 
         groupBuilder.MapPost("/sessions", CreateCurrentUserSession)
             .Produces<int>(StatusCodes.Status201Created)

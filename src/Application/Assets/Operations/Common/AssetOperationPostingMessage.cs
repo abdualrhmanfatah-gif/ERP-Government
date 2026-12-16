@@ -29,7 +29,8 @@ public enum AssetProcessingEffect
     Disposal,
     Revaluation,
     Impairment,
-    Reversal
+    Reversal,
+    CostAddition
 }
 
 /// <summary>Derived health of one stage. Never a stored status.</summary>
@@ -63,6 +64,7 @@ public static class AssetProcessingEffects
         AssetJournalEntryType.Revaluation => AssetProcessingEffect.Revaluation,
         AssetJournalEntryType.Impairment => AssetProcessingEffect.Impairment,
         AssetJournalEntryType.Reversal => AssetProcessingEffect.Reversal,
+        AssetJournalEntryType.CostAddition => AssetProcessingEffect.CostAddition,
         _ => throw new ArgumentOutOfRangeException(nameof(entryType), entryType, "Unknown financial effect.")
     };
 
@@ -74,6 +76,7 @@ public static class AssetProcessingEffects
         AssetProcessingEffect.Revaluation => AssetJournalEntryType.Revaluation,
         AssetProcessingEffect.Impairment => AssetJournalEntryType.Impairment,
         AssetProcessingEffect.Reversal => AssetJournalEntryType.Reversal,
+        AssetProcessingEffect.CostAddition => AssetJournalEntryType.CostAddition,
         _ => throw new ArgumentOutOfRangeException(nameof(effect), effect, "Unknown financial effect.")
     };
 }

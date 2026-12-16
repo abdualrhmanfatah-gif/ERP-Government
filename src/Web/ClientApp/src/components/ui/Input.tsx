@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes } from 'react';
+import { useId, type ChangeEvent, type InputHTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
 interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
@@ -12,10 +12,28 @@ const inputSizeClasses = {
   compact: 'h-[var(--density-compact-control-height)] py-1.5',
 } as const;
 
-export function Input({ label, error, size = 'default', className, id, required, ...rest }: InputProps) {
+function normalizeNumberInput(value: string): string {
+  return value
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+    .replace(/٫/g, '.')
+    .replace(/٬/g, '');
+}
+
+export function Input({ label, error, size = 'default', className, id, required, type, onChange, ...rest }: InputProps) {
   const autoId = useId();
   const inputId = id ?? autoId;
   const errorId = `${inputId}-error`;
+  const isNumber = type === 'number';
+  const step = rest.step;
+  const hasDecimalStep = step === 'any' || (step != null && Number(step) % 1 !== 0);
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    if (isNumber) {
+      event.currentTarget.value = normalizeNumberInput(event.currentTarget.value);
+    }
+    onChange?.(event);
+  };
 
   return (
     <div className="flex flex-col gap-1">
@@ -42,6 +60,11 @@ export function Input({ label, error, size = 'default', className, id, required,
           className
         )}
         {...rest}
+        type={isNumber ? 'text' : type}
+        autoComplete={rest.autoComplete ?? (isNumber ? 'off' : undefined)}
+        inputMode={rest.inputMode ?? (isNumber ? (hasDecimalStep ? 'decimal' : 'numeric') : undefined)}
+        dir={rest.dir ?? (isNumber ? 'ltr' : undefined)}
+        onChange={handleChange}
       />
       {error && (
         <p id={errorId} role="alert" className="text-body-sm text-[var(--color-error)]">

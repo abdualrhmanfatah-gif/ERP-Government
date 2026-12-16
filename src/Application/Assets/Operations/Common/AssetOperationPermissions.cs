@@ -10,7 +10,7 @@ namespace ERP_Government.Application.Assets.Operations.Common;
 /// Every operation type has the same seven mutating actions plus its own read
 /// permission, so the shared lifecycle commands cannot hard-code a single policy:
 /// the policy depends on the operation's own type. The mapping is declared once here
-/// so the eight types cannot drift apart, and an unmapped type throws instead of
+/// so the nine types cannot drift apart, and an unmapped type throws instead of
 /// silently defaulting to a broader permission.
 /// </remarks>
 public static class AssetOperationPermissions
@@ -81,6 +81,14 @@ public static class AssetOperationPermissions
             [(AssetOperationType.Count, AssetOperationAction.Cancel)] = PermissionCodes.AssetCountsCancel,
             [(AssetOperationType.Count, AssetOperationAction.Reverse)] = PermissionCodes.AssetCountsReverse,
             [(AssetOperationType.Count, AssetOperationAction.View)] = PermissionCodes.AssetCountsView,
+
+            [(AssetOperationType.CostAddition, AssetOperationAction.Submit)] = PermissionCodes.AssetCostAdditionsSubmit,
+            [(AssetOperationType.CostAddition, AssetOperationAction.Approve)] = PermissionCodes.AssetCostAdditionsApprove,
+            [(AssetOperationType.CostAddition, AssetOperationAction.ReturnForCorrection)] = PermissionCodes.AssetCostAdditionsReturnForCorrection,
+            [(AssetOperationType.CostAddition, AssetOperationAction.Execute)] = PermissionCodes.AssetCostAdditionsExecute,
+            [(AssetOperationType.CostAddition, AssetOperationAction.Cancel)] = PermissionCodes.AssetCostAdditionsCancel,
+            [(AssetOperationType.CostAddition, AssetOperationAction.Reverse)] = PermissionCodes.AssetCostAdditionsReverse,
+            [(AssetOperationType.CostAddition, AssetOperationAction.View)] = PermissionCodes.AssetCostAdditionsView,
         };
 
     /// <summary>

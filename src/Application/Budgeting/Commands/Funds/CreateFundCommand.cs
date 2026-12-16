@@ -9,9 +9,8 @@ public record CreateFundCommand(
     string FundName,
     FundType FundType,
     FundCategory FundCategory,
-    string LegalAuthority,
     string? Description,
-    int? DefaultRevenueAccountId,
+    int FundAccountId,
     int? CurrencyId) : IRequest<Result<int>>;
 
 public class CreateFundCommandHandler(
@@ -33,9 +32,8 @@ public class CreateFundCommandHandler(
             FundName = request.FundName,
             FundType = request.FundType,
             FundCategory = request.FundCategory,
-            LegalAuthority = request.LegalAuthority,
             Description = request.Description,
-            DefaultRevenueAccountId = request.DefaultRevenueAccountId,
+            FundAccountId = request.FundAccountId,
             CurrencyId = request.CurrencyId,
             IsActive = true
         };
@@ -57,7 +55,7 @@ public class CreateFundCommandValidator : AbstractValidator<CreateFundCommand>
         RuleFor(x => x.FundName)
             .NotEmpty().WithMessage("Fund name is required.");
 
-        RuleFor(x => x.LegalAuthority)
-            .NotEmpty().WithMessage("Legal authority is required.");
+        RuleFor(x => x.FundAccountId)
+            .GreaterThan(0).WithMessage("Fund account is required.");
     }
 }

@@ -164,6 +164,9 @@ public interface IApplicationDbContext
     DbSet<AssetImpairment> AssetImpairments { get; }
     DbSet<AssetImpairmentLine> AssetImpairmentLines { get; }
 
+    // إضافة التكلفة (DEP-043): الرأس هو المستند كله — لا جدول سطور.
+    DbSet<AssetCostAddition> AssetCostAdditions { get; }
+
     // The remaining target sets (registration, transfer, disposal, count
     // headers and lines) are registered by the story that creates each
     // entity, not here.

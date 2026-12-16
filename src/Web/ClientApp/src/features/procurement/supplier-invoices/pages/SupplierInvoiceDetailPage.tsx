@@ -63,7 +63,7 @@ export default function SupplierInvoiceDetailPage() {
   const canSubmit = status === 'Draft';
   const canMatch = status === 'Submitted';
   const canCancel = status === 'Draft' || status === 'Submitted' || status === 'Matched' || status === 'Disputed';
-  const invoiceLines = invoice.details ?? [];
+  const invoiceLines = invoice.lines ?? [];
 
   return (
     <Page

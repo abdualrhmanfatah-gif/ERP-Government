@@ -148,7 +148,7 @@ export default function PurchaseOrderCreatePage() {
     <Page
       title={title}
       description="إضافة أمر شراء إلى دورة المشتريات"
-      maxWidth="lg"
+      maxWidth="full"
       onBack={() => navigate('/procurement/purchase-orders')}
       actions={
         <div className="flex gap-2">
@@ -162,6 +162,7 @@ export default function PurchaseOrderCreatePage() {
       }
     >
       <ProcurementPurchaseOrdersForm
+        constrainHeader
         formId="purchase-order-form"
         showActions={false}
         initialData={initialData}

@@ -13,7 +13,7 @@ public static class DepreciationEligibilityFilter
         if (asset.AssetGroup is null || !asset.AssetGroup.IsActive || !asset.AssetGroup.IsDepreciable) return false;
         var usefulLife = asset.UsefulLifeYears ?? asset.AssetGroup.DefaultUsefulLifeYears;
         if (usefulLife is null or <= 0) return false;
-        if (valuation.GrossRegistrationAmount <= 0) return false;
+        if (valuation.GrossRegistrationAmount + valuation.NetCostAddition <= 0) return false;
         return !DepreciationCalculator.IsFullyDepreciated(asset, valuation);
     }
 

@@ -58,6 +58,15 @@ public class AssetRegistrationLine : BaseEntity<int>
 
     public decimal? PurchaseCost { get; set; }
 
+    /// <summary>
+    /// سعر الوحدة قبل الكمية (DEP-043). <see cref="PurchaseCost"/> يُحتسب منه:
+    /// <c>UnitPrice × Quantity</c>، ولا يُدخل مباشرة.
+    /// </summary>
+    public decimal? UnitPrice { get; set; }
+
+    /// <summary>الكمية المجمّدة وقت التنفيذ؛ منسوخة من بطاقة الأصل (DEP-043).</summary>
+    public int Quantity { get; set; } = 1;
+
     public decimal AdditionalCosts { get; set; }
 
     /// <summary>

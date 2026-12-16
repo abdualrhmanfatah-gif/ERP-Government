@@ -45,7 +45,7 @@ As a decision maker, I need to see the execution status of every budget item —
 
 **Acceptance Scenarios**:
 
-1. **Given** a fiscal year with appropriations, encumbrances, and payments, **When** the user opens the report with filters (fiscal year / fund / program / project), **Then** the report displays one line per budget item with columns: item code, item name, fund, program, project, appropriated, encumbered, paid, available — plus a totals row with the four amounts fixed at the bottom.
+1. **Given** a fiscal year with appropriations, encumbrances, and payments, **When** the user opens the report with filters (fiscal year / fund / program / project), **Then** the report displays one line per budget item with columns: item code, item name, fund, program, project, appropriated, overrun, paid, available — plus a totals row with the four amounts fixed at the bottom.
 2. **Given** budget items across multiple funds, **When** the user filters by a specific fund, **Then** only lines belonging to that fund are displayed and the totals row recomputes over the filtered set.
 3. **Given** the report is displayed, **When** the user reads the usage-ratio column, **Then** it shows paid/appropriated computed by the display layer, clearly marked as a display-only column (not a server-issued field).
 4. **Given** a fiscal year with no data for the selected filters, **When** the report loads, **Then** an explicit empty state renders with Arabic artwork and the message "لا توجد بيانات للفترة المحددة" (RC-3).
@@ -70,7 +70,7 @@ As a decision maker, I need to export the report to a paper/electronic output th
 
 ### Functional Requirements
 
-- **FR-001**: The report MUST display a table with columns: itemCode, itemName, fund (number + name), program (code), project (code), appropriated, encumbered, paid, available. The `available` amount is computed server-side as `appropriated - encumbered - paid` and returned in the DTO; the frontend MUST NOT recompute it.
+- **FR-001**: The report MUST display a table with columns: itemCode, itemName, fund (number + name), program (code), project (code), appropriated, overrun (paid - appropriated), paid, available. The `available` amount is computed server-side as `appropriated - encumbered - paid` and returned in the DTO; the `overrun` amount is computed server-side as `paid - appropriated` and returned in the DTO; the frontend MUST NOT recompute it.
 - **FR-002**: The report MUST display a totals row with the four amounts fixed at the bottom. Totals MUST be computed over ALL rows in the result set.
 - **FR-003**: The usage ratio (paid/appropriated) MUST be computed by the display layer as an additional column labeled "عرض" — it MUST NOT be issued as a server field.
 - **FR-004**: The budget item detail MUST present encumbrances and payments in two tabs.
@@ -81,8 +81,8 @@ As a decision maker, I need to export the report to a paper/electronic output th
 ### Data Contract
 
 - **BudgetExecutionReportDto**: `{fiscalYearId, fiscalYearName, lines[], totals}`
-- **BudgetExecutionLineDto**: budgetItemId, itemCode, itemName, fundId, fundNumber, fundName, programId?, programCode?, projectId?, projectCode?, appropriatedAmount, encumberedAmount, paidAmount, availableAmount
-- **BudgetExecutionTotalDto**: appropriatedAmount, encumberedAmount, paidAmount, availableAmount
+- **BudgetExecutionLineDto**: budgetItemId, itemCode, itemName, fundId, fundNumber, fundName, programId?, programCode?, projectId?, projectCode?, appropriatedAmount, encumberedAmount, paidAmount, availableAmount, overrunAmount (paid - appropriated)
+- **BudgetExecutionTotalDto**: appropriatedAmount, encumberedAmount, paidAmount, availableAmount, overrunAmount
 - **BudgetExecutionDetailDto**: budgetItemId, itemCode, itemName, fundId, fundNumber, encumbrances: EncumbranceDetailDto[], payments: PaymentDetailDto[]
 
 ### API

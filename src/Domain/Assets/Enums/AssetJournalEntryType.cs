@@ -10,5 +10,8 @@ public enum AssetJournalEntryType
     Disposal = 2,
     Revaluation = 3,
     Impairment = 4,
-    Reversal = 5
+    Reversal = 5,
+
+    /// <summary>قيد إضافة تكلفة إلى أصل (DEP-043).</summary>
+    CostAddition = 6
 }

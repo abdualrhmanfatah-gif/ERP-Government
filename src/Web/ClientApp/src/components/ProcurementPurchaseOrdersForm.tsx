@@ -14,6 +14,7 @@ interface PurchaseOrdersFormProps {
   onCancel: () => void;
   isPending?: boolean;
   readOnly?: boolean;
+  constrainHeader?: boolean;
   isCreate?: boolean;
   formId?: string;
   showActions?: boolean;
@@ -51,6 +52,7 @@ export function ProcurementPurchaseOrdersForm({
   onCancel,
   isPending = false,
   readOnly = false,
+  constrainHeader = false,
   isCreate = false,
   formId = 'purchase-order-form',
   showActions = true,
@@ -231,7 +233,7 @@ export function ProcurementPurchaseOrdersForm({
 
   return (
     <form id={formId} onSubmit={handleSubmit(onSubmit)} aria-label="أمر شراء">
-      <Card className="mb-6">
+      <Card className={constrainHeader ? 'mb-6 mx-auto w-full max-w-6xl' : 'mb-6'}>
         <h2 className="text-label-md mb-4 text-[var(--color-on-surface)]">بيانات أمر الشراء</h2>
         <div className="grid grid-cols-2 md:grid-cols-10 gap-2">
             <Combobox

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Page, Button, Badge, DataGrid, ConfirmDialog, Switch } from '@/components/ui';
+import { Page, Button, Badge, DataGrid, ConfirmDialog, Switch, Dialog, Input, Select } from '@/components/ui';
 import { type DataGridColumn } from '@/components/ui/DataGrid';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
-import { useItemById, useToggleItemActive, useRemoveItemUnit } from '../hooks/useItems';
+import { useItemById, useToggleItemActive, useRemoveItemUnit, useAddItemUnit, useUpdateItemUnit } from '../hooks/useItems';
 import { useItemCategoriesList } from '../../item-categories/hooks/useItemCategories';
 import { useUnitsList } from '../../units/hooks/useUnits';
 import { type ItemUnit } from '../shared/types';
@@ -21,9 +21,14 @@ export default function ItemDetailPage() {
   const { data: units = [] } = useUnitsList();
   const toggleMutation = useToggleItemActive();
   const removeUnitMutation = useRemoveItemUnit();
+  const addUnitMutation = useAddItemUnit();
+  const updateUnitMutation = useUpdateItemUnit();
 
   const [confirmToggle, setConfirmToggle] = useState(false);
   const [removeUnit, setRemoveUnit] = useState<ItemUnit | null>(null);
+  const [addUnitOpen, setAddUnitOpen] = useState(false);
+  const [editUnit, setEditUnit] = useState<ItemUnit | null>(null);
+  const [unitForm, setUnitForm] = useState({ unitId: '', conversionFactor: '1', isBase: false });
 
   const categoryOptions = categories.map((c) => ({ value: String(c.id), label: c.name }));
   const unitOptions = units.map((u) => ({ value: String(u.id), label: u.name }));
@@ -52,6 +57,48 @@ export default function ItemDetailPage() {
     );
   }
 
+  function handleAddUnit() {
+    if (!unitForm.unitId) return;
+    addUnitMutation.mutate(
+      {
+        itemId,
+        data: {
+          unitId: Number(unitForm.unitId),
+          conversionFactor: Number(unitForm.conversionFactor) || 1,
+          isBase: unitForm.isBase,
+        },
+      },
+      {
+        onSuccess: () => {
+          notify({ type: 'success', title: 'تمت إضافة الوحدة بنجاح' });
+          setAddUnitOpen(false);
+        },
+        onError: () => notify({ type: 'error', title: 'حدث خطأ أثناء الإضافة' }),
+      },
+    );
+  }
+
+  function handleEditUnit() {
+    if (!editUnit) return;
+    updateUnitMutation.mutate(
+      {
+        itemId,
+        id: editUnit.id,
+        data: {
+          conversionFactor: Number(unitForm.conversionFactor) || 1,
+          isBase: unitForm.isBase,
+        },
+      },
+      {
+        onSuccess: () => {
+          notify({ type: 'success', title: 'تم تعديل الوحدة بنجاح' });
+          setEditUnit(null);
+        },
+        onError: () => notify({ type: 'error', title: 'حدث خطأ أثناء التعديل' }),
+      },
+    );
+  }
+
   const unitColumns: DataGridColumn<ItemUnit>[] = [
     { header: 'الوحدة', cell: (row) => row.unitName },
     { header: 'معامل التحويل', cell: (row) => <span className="tabular-nums">{row.conversionFactor}</span>, align: 'right' },
@@ -71,7 +118,14 @@ export default function ItemDetailPage() {
             <Button
               variant="ghost"
               size="icon-xs"
-              onClick={() => navigate(`/inventory/items/${itemId}/units/${row.id}/edit`)}
+              onClick={() => {
+                setEditUnit(row);
+                setUnitForm({
+                  unitId: String(row.unitId ?? ''),
+                  conversionFactor: String(row.conversionFactor ?? 1),
+                  isBase: row.isBase ?? false,
+                });
+              }}
               aria-label="تعديل الوحدة"
             >
               <Pencil size={14} />
@@ -137,7 +191,10 @@ export default function ItemDetailPage() {
               <Button
                 size="sm"
                 icon={<Plus size={14} />}
-                onClick={() => navigate(`/inventory/items/${itemId}/units/create`)}
+                onClick={() => {
+                  setAddUnitOpen(true);
+                  setUnitForm({ unitId: '', conversionFactor: '1', isBase: false });
+                }}
                 aria-label="إضافة وحدة"
               >
                 إضافة وحدة
@@ -171,6 +228,78 @@ export default function ItemDetailPage() {
         destructive
         loading={removeUnitMutation.isPending}
       />
+
+      <Dialog
+        open={addUnitOpen}
+        onClose={() => setAddUnitOpen(false)}
+        title="إضافة وحدة"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setAddUnitOpen(false)} disabled={addUnitMutation.isPending}>
+              تراجع
+            </Button>
+            <Button variant="primary" loading={addUnitMutation.isPending} onClick={handleAddUnit}>
+              حفظ
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          <Select
+            label="الوحدة"
+            value={unitForm.unitId}
+            onChange={(e) => setUnitForm((f) => ({ ...f, unitId: e.target.value }))}
+            options={unitOptions}
+            required
+          />
+          <Input
+            label="معامل التحويل"
+            type="number"
+            step="0.0001"
+            value={unitForm.conversionFactor}
+            onChange={(e) => setUnitForm((f) => ({ ...f, conversionFactor: e.target.value }))}
+            required
+          />
+          <Switch
+            checked={unitForm.isBase}
+            onChange={(checked) => setUnitForm((f) => ({ ...f, isBase: checked }))}
+            label="وحدة أساسية"
+          />
+        </div>
+      </Dialog>
+
+      <Dialog
+        open={!!editUnit}
+        onClose={() => setEditUnit(null)}
+        title="تعديل وحدة"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setEditUnit(null)} disabled={updateUnitMutation.isPending}>
+              تراجع
+            </Button>
+            <Button variant="primary" loading={updateUnitMutation.isPending} onClick={handleEditUnit}>
+              حفظ
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          <Input label="الوحدة" value={editUnit?.unitName ?? ''} disabled readOnly />
+          <Input
+            label="معامل التحويل"
+            type="number"
+            step="0.0001"
+            value={unitForm.conversionFactor}
+            onChange={(e) => setUnitForm((f) => ({ ...f, conversionFactor: e.target.value }))}
+            required
+          />
+          <Switch
+            checked={unitForm.isBase}
+            onChange={(checked) => setUnitForm((f) => ({ ...f, isBase: checked }))}
+            label="وحدة أساسية"
+          />
+        </div>
+      </Dialog>
     </Page>
   );
 }

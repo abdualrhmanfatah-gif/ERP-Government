@@ -32,7 +32,7 @@ export interface SupplierInvoice {
 }
 
 export interface SupplierInvoiceDetail extends SupplierInvoice {
-  details: SupplierInvoiceDetailLine[];
+  lines: SupplierInvoiceDetailLine[];
 }
 
 export interface SupplierInvoiceDetailLine {

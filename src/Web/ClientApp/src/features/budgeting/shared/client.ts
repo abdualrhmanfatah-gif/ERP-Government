@@ -1,5 +1,5 @@
-// Budgeting Shared Client — generated NSwag clients on the canonical apiFetchFn
-// transport for the sub-clients consumed by feature hooks.
+// Budgeting API clients use NSwag transports where their contracts are stable,
+// and the shared API wrapper for fund contracts currently being updated.
 
 import {
   BudgetClassificationToggleActiveRequest,
@@ -8,14 +8,11 @@ import {
   BudgetTypesClient,
   CreateBudgetClassificationRequest,
   CreateBudgetTypeRequest,
-  CreateFundRequest,
-  FundToggleActiveRequest,
-  FundsClient,
   UpdateBudgetClassificationRequest,
   UpdateBudgetTypeRequest,
-  UpdateFundRequest,
 } from '../../../web-api-client';
 import { apiFetchFn } from '@/shared/api/http';
+import { api } from '@/shared/api';
 import type {
   BudgetTypeDto,
   FundDto,
@@ -29,7 +26,6 @@ import type {
 } from './types';
 
 const budgetTypes = new BudgetTypesClient("", apiFetchFn);
-const funds = new FundsClient("", apiFetchFn);
 const classifications = new BudgetClassificationsClient("", apiFetchFn);
 
 
@@ -51,6 +47,7 @@ export const budgetingKeys = {
     all: [BUDGETING_KEY, 'funds'] as const,
     list: (filters?: Record<string, unknown>) => [BUDGETING_KEY, 'funds', 'list', filters] as const,
     detail: (id: number) => [BUDGETING_KEY, 'funds', 'detail', id] as const,
+    movement: (id: number) => [BUDGETING_KEY, 'funds', 'movement', id] as const,
   },
 
   budgetClassifications: {
@@ -118,44 +115,29 @@ export const budgetTypesClient = {
 export const fundsClient = {
   // The backend list endpoint exposes no filter parameter; callers filter locally.
   async list(_isActive?: boolean): Promise<FundDto[]> {
-    return (await funds.fundsAll()) as unknown as FundDto[];
+    return api.get<FundDto[]>('/api/Funds');
   },
 
   async getById(id: number): Promise<FundDto> {
-    return (await funds.fundsGET(id)) as unknown as FundDto;
+    return api.get<FundDto>(`/api/Funds/${id}`);
   },
 
-  // NOTE: the backend request field is DefaultRevenueAccountId; the feature type
-  // keeps its historical DefaultRevenueDebitAccountId name and is mapped here.
+  async movement(id: number) {
+    return api.get<import('@/web-api-client').LedgerMovementDto>(
+      `/api/Funds/${id}/movement`,
+    );
+  },
+
   async create(data: CreateFundCommand): Promise<number> {
-    return funds.fundsPOST(new CreateFundRequest({
-      fundNumber: data.fundNumber,
-      fundName: data.fundName,
-      fundType: data.fundType,
-      fundCategory: data.fundCategory,
-      legalAuthority: data.legalAuthority,
-      description: data.description,
-      defaultRevenueAccountId: data.defaultRevenueDebitAccountId,
-      currencyId: undefined,
-    }));
+    return api.post<number>('/api/Funds', data);
   },
 
   async update(id: number, data: UpdateFundCommand): Promise<void> {
-    await funds.fundsPUT(id, new UpdateFundRequest({
-      fundNumber: data.fundNumber,
-      fundName: data.fundName,
-      fundType: data.fundType,
-      fundCategory: data.fundCategory,
-      legalAuthority: data.legalAuthority,
-      description: data.description,
-      defaultRevenueAccountId: data.defaultRevenueDebitAccountId,
-      currencyId: undefined,
-      rowVersion: data.rowVersion,
-    }));
+    await api.put<void>(`/api/Funds/${id}`, data);
   },
 
   async toggleActive(id: number, rowVersion: string): Promise<void> {
-    await funds.toggleActivePATCH3(id, new FundToggleActiveRequest({ rowVersion }));
+    await api.patch<void>(`/api/Funds/${id}/toggle-active`, { rowVersion });
   },
 };
 

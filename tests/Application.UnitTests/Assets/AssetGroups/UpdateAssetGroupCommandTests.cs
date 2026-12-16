@@ -41,7 +41,7 @@ public class UpdateAssetGroupCommandTests
     [Test]
     public async Task Handle_ValidCommand_ShouldUpdateAndReturnSuccess()
     {
-        SetupAssetGroups(new AssetGroup
+        var group = new AssetGroup
         {
             Id = 1,
             Code = "AG-001",
@@ -52,7 +52,8 @@ public class UpdateAssetGroupCommandTests
             IsDepreciable = true,
             DepreciationMethod = AssetDepreciationMethod.StraightLine,
             RowVersion = [1, 2, 3, 4, 5, 6, 7, 8]
-        });
+        };
+        SetupAssetGroups(group);
         _contextMock.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(1);
 
@@ -71,12 +72,14 @@ public class UpdateAssetGroupCommandTests
             AccumulatedDepreciationAccountId: null,
             DepreciationExpenseAccountId: null,
             DisposalAccountId: null,
+            AccumulatedImpairmentAccountId: 7,
             RowVersion: [1, 2, 3, 4, 5, 6, 7, 8]);
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
         result.Succeeded.ShouldBeTrue();
         result.Value.ShouldBe(1);
+        group.AccumulatedImpairmentAccountId.ShouldBe(7);
         _contextMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -111,6 +114,7 @@ public class UpdateAssetGroupCommandTests
             AccumulatedDepreciationAccountId: null,
             DepreciationExpenseAccountId: null,
             DisposalAccountId: null,
+            AccumulatedImpairmentAccountId: null,
             RowVersion: [1, 2, 3, 4, 5, 6, 7, 8]);
 
         var result = await _handler.Handle(command, CancellationToken.None);
@@ -139,6 +143,7 @@ public class UpdateAssetGroupCommandTests
             AccumulatedDepreciationAccountId: null,
             DepreciationExpenseAccountId: null,
             DisposalAccountId: null,
+            AccumulatedImpairmentAccountId: null,
             RowVersion: [1, 2, 3, 4, 5, 6, 7, 8]);
 
         var result = await _handler.Handle(command, CancellationToken.None);
@@ -180,6 +185,7 @@ public class UpdateAssetGroupCommandTests
             AccumulatedDepreciationAccountId: null,
             DepreciationExpenseAccountId: null,
             DisposalAccountId: null,
+            AccumulatedImpairmentAccountId: null,
             RowVersion: [1, 2, 3, 4, 5, 6, 7, 8]);
 
         var result = await _handler.Handle(command, CancellationToken.None);

@@ -129,8 +129,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Page content */}
-        <main id="main-content" className="flex-1 px-4 sm:px-6 lg:px-8 py-0.5 sm:py-1 bg-[var(--color-surface-container-low)] min-w-0">
-          <div className="max-w-[1440px] mx-auto w-full">
+        <main id="main-content" className="flex-1 px-4 sm:px-5 lg:px-6 2xl:px-8 py-0.5 sm:py-1 bg-[var(--color-surface-container-low)] min-w-0">
+          <div className="w-full min-w-0">
             {children}
           </div>
         </main>

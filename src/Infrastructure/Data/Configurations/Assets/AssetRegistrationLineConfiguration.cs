@@ -29,6 +29,14 @@ public class AssetRegistrationLineConfiguration : IEntityTypeConfiguration<Asset
         builder.Property(e => e.PurchaseCost)
             .HasColumnType("decimal(23,2)");
 
+        // DEP-043: سعر الوحدة قبل الكمية، والكمية المجمّدة وقت التنفيذ.
+        builder.Property(e => e.UnitPrice)
+            .HasColumnType("decimal(23,2)");
+
+        builder.Property(e => e.Quantity)
+            .HasDefaultValue(1)
+            .IsRequired();
+
         builder.Property(e => e.AdditionalCosts)
             .HasColumnType("decimal(23,2)");
 

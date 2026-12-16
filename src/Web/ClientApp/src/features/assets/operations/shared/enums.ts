@@ -115,6 +115,7 @@ export const journalEntryTypeLabels: EnumLabels = {
   Disposal: 'استبعاد',
   Revaluation: 'إعادة تقييم',
   Impairment: 'هبوط قيمة',
+  CostAddition: 'إضافة تكلفة',
   Reversal: 'عكس',
 };
 

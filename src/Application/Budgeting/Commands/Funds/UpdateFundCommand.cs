@@ -10,9 +10,8 @@ public record UpdateFundCommand(
     string FundName,
     FundType FundType,
     FundCategory FundCategory,
-    string LegalAuthority,
     string? Description,
-    int? DefaultRevenueAccountId,
+    int FundAccountId,
     int? CurrencyId,
     byte[] RowVersion) : IRequest<Result>;
 
@@ -42,9 +41,8 @@ public class UpdateFundCommandHandler(
         entity.FundName = request.FundName;
         entity.FundType = request.FundType;
         entity.FundCategory = request.FundCategory;
-        entity.LegalAuthority = request.LegalAuthority;
         entity.Description = request.Description;
-        entity.DefaultRevenueAccountId = request.DefaultRevenueAccountId;
+        entity.FundAccountId = request.FundAccountId;
         entity.CurrencyId = request.CurrencyId;
 
         await context.SaveChangesAsync(cancellationToken);
@@ -66,7 +64,7 @@ public class UpdateFundCommandValidator : AbstractValidator<UpdateFundCommand>
         RuleFor(x => x.FundName)
             .NotEmpty().WithMessage("Fund name is required.");
 
-        RuleFor(x => x.LegalAuthority)
-            .NotEmpty().WithMessage("Legal authority is required.");
+        RuleFor(x => x.FundAccountId)
+            .GreaterThan(0).WithMessage("Fund account is required.");
     }
 }

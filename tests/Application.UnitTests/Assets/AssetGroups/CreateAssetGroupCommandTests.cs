@@ -64,13 +64,16 @@ public class CreateAssetGroupCommandTests
             AssetAccountId: null,
             AccumulatedDepreciationAccountId: null,
             DepreciationExpenseAccountId: null,
-            DisposalAccountId: null);
+            DisposalAccountId: null,
+            AccumulatedImpairmentAccountId: 7);
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
         result.Succeeded.ShouldBeTrue();
         result.Value.ShouldBeGreaterThan(0);
-        _contextMock.Verify(x => x.AssetGroups.Add(It.IsAny<AssetGroup>()), Times.Once);
+        _contextMock.Verify(
+            x => x.AssetGroups.Add(It.Is<AssetGroup>(g => g.AccumulatedImpairmentAccountId == 7)),
+            Times.Once);
         _contextMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -93,7 +96,8 @@ public class CreateAssetGroupCommandTests
             AssetAccountId: null,
             AccumulatedDepreciationAccountId: null,
             DepreciationExpenseAccountId: null,
-            DisposalAccountId: null);
+            DisposalAccountId: null,
+            AccumulatedImpairmentAccountId: null);
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
@@ -120,7 +124,8 @@ public class CreateAssetGroupCommandTests
             AssetAccountId: null,
             AccumulatedDepreciationAccountId: null,
             DepreciationExpenseAccountId: null,
-            DisposalAccountId: null);
+            DisposalAccountId: null,
+            AccumulatedImpairmentAccountId: null);
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
@@ -150,7 +155,8 @@ public class CreateAssetGroupCommandTests
             AssetAccountId: null,
             AccumulatedDepreciationAccountId: null,
             DepreciationExpenseAccountId: null,
-            DisposalAccountId: null);
+            DisposalAccountId: null,
+            AccumulatedImpairmentAccountId: null);
 
         var result = await _handler.Handle(command, CancellationToken.None);
 

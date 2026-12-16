@@ -69,9 +69,12 @@ export default function GRNCreatePage() {
     clearErrors('root');
     try {
       const payload = {
-        ...data,
+        grnDate: data.grnDate,
+        purchaseOrderId: data.purchaseOrderId,
+        warehouseId: data.warehouseId,
         locationId: data.locationId ?? 0,
-        lines: data.lines.map((line) => ({
+        notes: data.notes,
+        details: data.lines.map((line) => ({
           ...line,
           totalCost: (line.unitCost ?? 0) * line.receivedQuantity,
         })),
@@ -103,7 +106,7 @@ export default function GRNCreatePage() {
     <Page
       title="إنشاء إشعار استلام"
       description="تسجيل استلام أصناف مقابل أمر شراء"
-      maxWidth="lg"
+      maxWidth="full"
       onBack={() => navigate('/procurement/goods-receipt-notes')}
       actions={
         <div className="flex gap-2">
@@ -121,7 +124,7 @@ export default function GRNCreatePage() {
           <Alert variant="error" role="alert">{errors.root.message}</Alert>
         )}
 
-        <Card className="mb-6">
+        <Card className="mb-6 mx-auto w-full max-w-6xl">
           <h2 className="text-label-md mb-4 text-[var(--color-on-surface)]">بيانات إشعار الاستلام</h2>
           <div className="grid grid-cols-2 md:grid-cols-10 gap-2">
             <Combobox

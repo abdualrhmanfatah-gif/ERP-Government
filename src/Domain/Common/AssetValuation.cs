@@ -17,6 +17,7 @@ public record AssetValuation(
     DateOnly? InitialRecognitionDate,
     int? BaseCurrencyId,
     decimal GrossRegistrationAmount,
+    decimal NetCostAddition,
     decimal NetRevaluation,
     decimal AccumulatedDepreciation,
     decimal AccumulatedImpairment,

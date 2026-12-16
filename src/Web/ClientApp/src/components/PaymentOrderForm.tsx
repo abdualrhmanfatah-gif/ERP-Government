@@ -59,6 +59,7 @@ function toDeductionList(raw: unknown[]): PaymentOrderDeduction[] {
 
 interface PaymentOrderFormProps {
   mode: 'create' | 'detail';
+  constrainHeader?: boolean;
   initialData?: {
     id: number;
     paymentOrderNumber?: string;
@@ -93,6 +94,7 @@ interface PaymentOrderFormProps {
 
 export function PaymentOrderForm({
   mode,
+  constrainHeader = false,
   initialData,
   editing = false,
   onToggleEditing,
@@ -350,7 +352,11 @@ export function PaymentOrderForm({
         })}
       />
       {/* ── Header ─────────────────────────────────────────────────── */}
-      <Card variant="default" padding="none">
+      <Card
+        variant="default"
+        padding="none"
+        className={constrainHeader ? 'mx-auto w-full max-w-6xl' : undefined}
+      >
         <div className="px-4 py-2.5 border-b border-[var(--color-outline-variant)] bg-[var(--color-surface-container-low)]">
           <h2 className="text-sm font-bold text-[var(--color-on-surface)]">بيانات أمر الصرف</h2>
         </div>

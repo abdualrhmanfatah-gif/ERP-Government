@@ -130,7 +130,7 @@ public class GetBalanceSheetQueryHandlerTests
     }
 
     [Test]
-    public void Validator_RejectsFutureAsOfDate()
+    public void Validator_AllowsFutureAsOfDate()
     {
         var validator = new GetBalanceSheetQueryValidator();
 
@@ -139,8 +139,7 @@ public class GetBalanceSheetQueryHandlerTests
             AsOfDate = DateOnly.FromDateTime(DateTime.Today.AddDays(1)).ToString("yyyy-MM-dd")
         });
 
-        result.IsValid.ShouldBeFalse();
-        result.Errors.ShouldContain(x => x.ErrorMessage == "As of date cannot be in the future.");
+        result.IsValid.ShouldBeTrue();
     }
 
     private void SetupJournalEntryLines(List<JournalEntryLine> lines)

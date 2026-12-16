@@ -11,9 +11,8 @@ public class FundDto
     public FundType FundType { get; init; }
     public FundCategory FundCategory { get; init; }
     public int? FiscalYearId { get; init; }
-    public string LegalAuthority { get; init; } = string.Empty;
     public string? Description { get; init; }
-    public int? DefaultRevenueDebitAccountId { get; init; }
+    public int FundAccountId { get; init; }
     public bool IsActive { get; init; }
     public byte[] RowVersion { get; init; } = [];
     public DateTimeOffset Created { get; init; }

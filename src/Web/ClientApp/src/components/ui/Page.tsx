@@ -42,7 +42,7 @@ export function Page({
   children,
 }: PageProps) {
   return (
-    <div className={cn('flex flex-col gap-6 p-6 min-h-[calc(100vh-64px)]', maxWidthClasses[maxWidth], className)}>
+    <div className={cn('flex flex-col gap-4 py-4 sm:gap-5 sm:py-5 lg:gap-6 lg:py-6 min-h-[calc(100vh-64px)]', maxWidthClasses[maxWidth], className)}>
       
       {/* مسار التنقل (Breadcrumbs) */}
       {breadcrumbs && breadcrumbs.length > 0 && (

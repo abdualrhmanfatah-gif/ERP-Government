@@ -24,7 +24,7 @@ public class ErrorHandlingTests : TestBase
         await TestApp.AddAsync(existing);
 
         var command = new Application.Assets.AssetGroups.Commands.CreateAssetGroup.CreateAssetGroupCommand(
-            "AG-E01", "חדשה", null, null, "Building", true, AssetDepreciationMethod.StraightLine, null, null, null, null, null, null, null);
+            "AG-E01", "חדשה", null, null, "Building", true, AssetDepreciationMethod.StraightLine, null, null, null, null, null, null, null, null);
 
         var result = await TestApp.SendAsync(command);
 
@@ -36,7 +36,7 @@ public class ErrorHandlingTests : TestBase
     public async Task Create_EmptyCode_ShouldReturnValidationError()
     {
         var command = new Application.Assets.AssetGroups.Commands.CreateAssetGroup.CreateAssetGroupCommand(
-            "", "חדשה", null, null, "Building", true, AssetDepreciationMethod.StraightLine, null, null, null, null, null, null, null);
+            "", "חדשה", null, null, "Building", true, AssetDepreciationMethod.StraightLine, null, null, null, null, null, null, null, null);
 
         var result = await TestApp.SendAsync(command);
 
@@ -49,7 +49,7 @@ public class ErrorHandlingTests : TestBase
         var group2RowVersion = new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 };
 
         var command = new Application.Assets.AssetGroups.Commands.UpdateAssetGroup.UpdateAssetGroupCommand(
-            999, "اسم", null, null, "Building", true, AssetDepreciationMethod.StraightLine, null, null, null, null, null, null, null,
+            999, "اسم", null, null, "Building", true, AssetDepreciationMethod.StraightLine, null, null, null, null, null, null, null, null,
             group2RowVersion);
 
         var result = await TestApp.SendAsync(command);
@@ -111,7 +111,7 @@ public class ErrorHandlingTests : TestBase
         await TestApp.AddAsync(level3);
 
         var command = new Application.Assets.AssetGroups.Commands.CreateAssetGroup.CreateAssetGroupCommand(
-            "AG-E06", "مستوى 4", null, level3.Id, "Building", true, AssetDepreciationMethod.StraightLine, null, null, null, null, null, null, null);
+            "AG-E06", "مستوى 4", null, level3.Id, "Building", true, AssetDepreciationMethod.StraightLine, null, null, null, null, null, null, null, null);
 
         var result = await TestApp.SendAsync(command);
 

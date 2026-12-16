@@ -99,6 +99,7 @@ public static class AssetOperationLedgerSource
         AssetJournalEntryType.Revaluation => 4,
         AssetJournalEntryType.Impairment => 5,
         AssetJournalEntryType.Reversal => 6,
+        AssetJournalEntryType.CostAddition => 7,
         _ => throw new ArgumentOutOfRangeException(nameof(effect), effect, "Unknown financial effect.")
     };
 }

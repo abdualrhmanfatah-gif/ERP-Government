@@ -17,6 +17,14 @@ export function useFundDetail(id: number) {
   });
 }
 
+export function useFundMovement(id: number | undefined) {
+  return useQuery({
+    queryKey: budgetingKeys.funds.movement(id ?? 0),
+    queryFn: () => fundsClient.movement(id!),
+    enabled: id !== undefined && Number.isFinite(id),
+  });
+}
+
 export function useCreateFund() {
   const qc = useQueryClient();
   return useMutation({

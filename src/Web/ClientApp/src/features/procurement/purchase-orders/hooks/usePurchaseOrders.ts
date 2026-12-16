@@ -99,3 +99,13 @@ export function useClosePurchaseOrder() {
     onError: handleLifecycleError,
   });
 }
+
+export function useCreatePurchaseOrderAccrual() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, cmd }: { id: number; cmd: Record<string, unknown> }) =>
+      api.post<number>(`/api/PurchaseOrders/${id}/accrual-entry`, cmd),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.all }),
+    onError: handleLifecycleError,
+  });
+}

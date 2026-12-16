@@ -16,6 +16,9 @@ public class CreateSupplierInvoiceCommandHandler(
         if (po is null)
             return Result<int>.Failure(["Purchase order not found."]);
 
+        if (request.Details is null || request.Details.Count == 0)
+            return Result<int>.Failure(["At least one line item is required."]);
+
         var validationError = await SupplierInvoiceQuantityGuard.ValidateAsync(
             context,
             request.PurchaseOrderId,

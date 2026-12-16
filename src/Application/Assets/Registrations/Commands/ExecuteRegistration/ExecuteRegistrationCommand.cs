@@ -86,6 +86,27 @@ public class ExecuteRegistrationCommandHandler(
                 "لا يمكن تنفيذ تسجيل بدون أسطر.",
                 nameof(ExecuteRegistrationCommand.AssetOperationId));
 
+        // DEP-043: re-freeze each line's quantity from the card and re-derive the
+        // cost from its unit price, so a quantity edited while the card was still a
+        // draft cannot leave the line on a stale total.
+        var registrationAssetIds = lines.Select(l => l.AssetId).Distinct().ToList();
+        var assetQuantities = await context.Assets
+            .Where(a => registrationAssetIds.Contains(a.Id))
+            .ToDictionaryAsync(a => a.Id, a => a.Quantity, ct);
+
+        foreach (var line in lines)
+        {
+            var quantity = assetQuantities.GetValueOrDefault(line.AssetId, 1);
+            var quantityFailure = RegistrationRules.QuantityAndUnitPrice(quantity, line.UnitPrice);
+            if (!quantityFailure.Succeeded)
+                return quantityFailure;
+
+            line.Quantity = quantity;
+            if (line.UnitPrice is decimal unitPrice)
+                line.PurchaseCost = Math.Round(
+                    unitPrice * quantity, 2, MidpointRounding.AwayFromZero);
+        }
+
         var baseCurrencyId = await context.Currencies
             .Where(c => c.IsBase && c.IsActive)
             .Select(c => (int?)c.Id)
@@ -195,7 +216,11 @@ public class ExecuteRegistrationCommandHandler(
             if (rateResult is not null)
                 return rateResult;
 
-            var documentAmount = line.MeasurementAmount ?? (line.PurchaseCost ?? 0m) + line.AdditionalCosts;
+            // MeasurementAmount is per unit (DEP-041 clarification): total = amount × quantity.
+            var measurementTotal = line.MeasurementAmount.HasValue
+                ? line.MeasurementAmount.Value * line.Quantity
+                : (decimal?)null;
+            var documentAmount = measurementTotal ?? (line.PurchaseCost ?? 0m) + line.AdditionalCosts;
             if (documentAmount <= 0m)
                 return Result.Failure(
                     ErrorCodes.Request.ValidationFailed, ErrorCategory.Validation,

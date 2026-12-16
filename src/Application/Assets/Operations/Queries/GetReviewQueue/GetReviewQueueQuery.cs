@@ -168,5 +168,7 @@ public class GetReviewQueueQueryHandler(
         + await context.AssetRevaluationLines.CountAsync(l => l.AssetOperationId == assetOperationId, cancellationToken)
         + await context.AssetImpairmentLines.CountAsync(l => l.AssetOperationId == assetOperationId, cancellationToken)
         + await context.AssetDepreciationLines.CountAsync(l => l.AssetOperationId == assetOperationId, cancellationToken)
-        + await context.AssetCountLines.CountAsync(l => l.AssetOperationId == assetOperationId, cancellationToken);
+        + await context.AssetCountLines.CountAsync(l => l.AssetOperationId == assetOperationId, cancellationToken)
+        // إضافة التكلفة (DEP-043): الرأس هو السطر الوحيد في المستند.
+        + await context.AssetCostAdditions.CountAsync(h => h.AssetOperationId == assetOperationId, cancellationToken);
 }

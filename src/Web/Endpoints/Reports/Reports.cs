@@ -13,6 +13,8 @@ namespace ERP_Government.Web.Endpoints.Reports;
 
 public class Reports : IEndpointGroup
 {
+    private const int SummaryMaxAccountLevel = 6;
+
     public static void Map(RouteGroupBuilder groupBuilder)
     {
         groupBuilder.MapGet("/balance-sheet", GetBalanceSheet)
@@ -94,7 +96,8 @@ public class Reports : IEndpointGroup
         [FromQuery] int? fiscalYearId,
         [FromQuery] int? fiscalPeriodId,
         [FromQuery] string? pageSize,
-        [FromQuery] bool? isLandscape)
+        [FromQuery] bool? isLandscape,
+        [FromQuery] bool? isAnalytical)
     {
         ReportResult reportResult;
         string reportName;
@@ -110,13 +113,13 @@ public class Reports : IEndpointGroup
                 });
 
                 var col1Sections = new List<ReportSection>();
-                AddBalanceSheetSection(col1Sections, "الأصول المتداولة", "Current Assets", bsResult.CurrentAssets);
-                AddBalanceSheetSection(col1Sections, "الأصول غير المتداولة", "Non-current Assets", bsResult.NonCurrentAssets);
+                AddBalanceSheetSection(col1Sections, "الأصول المتداولة", "Current Assets", bsResult.CurrentAssets, isAnalytical ?? true);
+                AddBalanceSheetSection(col1Sections, "الأصول غير المتداولة", "Non-current Assets", bsResult.NonCurrentAssets, isAnalytical ?? true);
 
                 var col2Sections = new List<ReportSection>();
-                AddBalanceSheetSection(col2Sections, "الخصوم المتداولة", "Current Liabilities", bsResult.CurrentLiabilities);
-                AddBalanceSheetSection(col2Sections, "الخصوم غير المتداولة", "Non-current Liabilities", bsResult.NonCurrentLiabilities);
-                AddBalanceSheetSection(col2Sections, "حقوق الملكية / صافي الأصول", "Equity / Net Assets", bsResult.Equity);
+                AddBalanceSheetSection(col2Sections, "الخصوم المتداولة", "Current Liabilities", bsResult.CurrentLiabilities, isAnalytical ?? true);
+                AddBalanceSheetSection(col2Sections, "الخصوم غير المتداولة", "Non-current Liabilities", bsResult.NonCurrentLiabilities, isAnalytical ?? true);
+                AddBalanceSheetSection(col2Sections, "حقوق الملكية / صافي الأصول", "Equity / Net Assets", bsResult.Equity, isAnalytical ?? true);
 
                 var assetsTotal = (bsResult.Assets?.Total ?? 0) != 0
                     ? bsResult.Assets!.Total
@@ -203,7 +206,8 @@ public class Reports : IEndpointGroup
         List<ReportSection> sections,
         string title,
         string titleEn,
-        BalanceSheetGroup? group)
+        BalanceSheetGroup? group,
+        bool includeDetails)
     {
         if (group?.Sections is null) return;
 
@@ -214,7 +218,8 @@ public class Reports : IEndpointGroup
                 Title = $"{title} - {section.Title}",
                 TitleEn = $"{titleEn} - {section.TitleEn}",
                 Lines = section.Lines
-                    ?.Select(line => new ReportLine
+                    ?.Where(line => includeDetails || (line.AccountCode?.Length ?? 0) <= SummaryMaxAccountLevel)
+                    .Select(line => new ReportLine
                     {
                         AccountCode = line.AccountCode ?? "",
                         AccountName = line.AccountName ?? "",

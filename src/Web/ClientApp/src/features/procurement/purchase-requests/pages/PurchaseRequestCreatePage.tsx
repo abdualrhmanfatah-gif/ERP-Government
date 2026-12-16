@@ -25,7 +25,7 @@ export default function PurchaseRequestCreatePage() {
     <Page
       title="طلب شراء جديد"
       description="إضافة طلب شراء إلى دورة المشتريات"
-      maxWidth="lg"
+      maxWidth="full"
       loading={isLoading}
       onBack={() => navigate('/procurement/purchase-requests')}
       actions={
@@ -40,6 +40,7 @@ export default function PurchaseRequestCreatePage() {
       }
     >
       <PurchaseRequestForm
+        constrainHeader
         formId="purchase-request-form"
         showActions={false}
         onSubmit={onSubmit}

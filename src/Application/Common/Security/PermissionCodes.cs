@@ -172,6 +172,7 @@ public static class PermissionCodes
     public const string PurchaseOrdersIssue = "PurchaseOrders.Issue";
     public const string PurchaseOrdersCancel = "PurchaseOrders.Cancel";
     public const string PurchaseOrdersClose = "PurchaseOrders.Close";
+    public const string PurchaseOrdersCreateAccrual = "PurchaseOrders.CreateAccrual";
 
     public const string SupplierInvoicesView = "SupplierInvoices.View";
     public const string SupplierInvoicesCreate = "SupplierInvoices.Create";
@@ -340,6 +341,15 @@ public static class PermissionCodes
     public const string AssetCountsReturnForCorrection = "AssetCounts.ReturnForCorrection";
     public const string AssetCountsCancel = "AssetCounts.Cancel";
     public const string AssetCountsReverse = "AssetCounts.Reverse";
+
+    public const string AssetCostAdditionsView = "AssetCostAdditions.View";
+    public const string AssetCostAdditionsPrepare = "AssetCostAdditions.Prepare";
+    public const string AssetCostAdditionsSubmit = "AssetCostAdditions.Submit";
+    public const string AssetCostAdditionsApprove = "AssetCostAdditions.Approve";
+    public const string AssetCostAdditionsReturnForCorrection = "AssetCostAdditions.ReturnForCorrection";
+    public const string AssetCostAdditionsExecute = "AssetCostAdditions.Execute";
+    public const string AssetCostAdditionsCancel = "AssetCostAdditions.Cancel";
+    public const string AssetCostAdditionsReverse = "AssetCostAdditions.Reverse";
 
     /// <summary>
     /// Shared read permission for cross-type operation screens: the shared list, review queue,

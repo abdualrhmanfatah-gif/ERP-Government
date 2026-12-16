@@ -24,7 +24,9 @@ interface OperationDetailShellProps {
   rowVersion: string;
   processingState?: string;
   reviewedAt?: string;
-  summaryFields: SummaryField[];
+  summaryFields?: SummaryField[];
+  /** Optional custom summary region. When provided it replaces the default field grid. */
+  summary?: ReactNode;
   extraActions?: ReactNode;
   /** Overrides the default detail title (e.g. edit routes). */
   title?: string;
@@ -52,6 +54,7 @@ export function OperationDetailShell({
   processingState,
   reviewedAt,
   summaryFields,
+  summary,
   extraActions,
   title,
   onBack,
@@ -69,7 +72,7 @@ export function OperationDetailShell({
     <Page
       title={title ?? `${config.detailTitle} — ${operationNumber}`}
       description={`تاريخ العملية: ${operationDate}`}
-      maxWidth="xl"
+      maxWidth="full"
       onBack={onBack ?? (() => navigate(config.routeBase))}
       loading={loading}
       error={error}
@@ -93,22 +96,26 @@ export function OperationDetailShell({
     >
       <div className="flex flex-col gap-[var(--density-compact-section-spacing)]">
         <Card padding="md">
-          <dl className="grid grid-cols-1 gap-x-[var(--density-compact-section-spacing)] gap-y-[var(--density-compact-field-gap)] sm:grid-cols-2 lg:grid-cols-4">
-            {summaryFields.map((field) => (
-              <div
-                key={field.label}
-                className={cn(
-                  'flex flex-col gap-1',
-                  // Wide fields take half a row so they fill the remaining cells
-                  // instead of forcing an almost-empty row of their own.
-                  field.span === 'full' && 'sm:col-span-2',
-                )}
-              >
-                <dt className="text-label-sm text-[var(--color-on-surface-variant)]">{field.label}</dt>
-                <dd className="text-body-md text-[var(--color-on-surface)]">{field.value}</dd>
-              </div>
-            ))}
-          </dl>
+          {summary ? (
+            summary
+          ) : (
+            <dl className="grid grid-cols-1 gap-x-[var(--density-compact-section-spacing)] gap-y-[var(--density-compact-field-gap)] sm:grid-cols-2 lg:grid-cols-4">
+              {(summaryFields ?? []).map((field) => (
+                <div
+                  key={field.label}
+                  className={cn(
+                    'flex flex-col gap-1',
+                    // Wide fields take half a row so they fill the remaining cells
+                    // instead of forcing an almost-empty row of their own.
+                    field.span === 'full' && 'sm:col-span-2',
+                  )}
+                >
+                  <dt className="text-label-sm text-[var(--color-on-surface-variant)]">{field.label}</dt>
+                  <dd className="text-body-md text-[var(--color-on-surface)]">{field.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </Card>
         {children}
       </div>

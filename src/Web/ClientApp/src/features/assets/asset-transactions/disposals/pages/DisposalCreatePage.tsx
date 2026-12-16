@@ -233,7 +233,7 @@ export function DisposalCreatePage() {
                 />
                 <div className="flex items-end gap-2 md:col-span-2">
                   <Input
-                    label="ملاحظات السطر"
+                    label="ملاحظات"
                     value={row.notes}
                     onChange={(event) => setRow(index, { notes: event.target.value })}
                     className="flex-1"

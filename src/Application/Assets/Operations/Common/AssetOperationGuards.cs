@@ -77,7 +77,7 @@ public static class AssetOperationAuthorization
         return Result.Success();
     }
 
-    /// <summary>The eight operation types, used by the query and permission helpers.</summary>
+    /// <summary>The nine operation types, used by the query and permission helpers.</summary>
     public static IReadOnlyList<AssetOperationType> AllTypes { get; } =
     [
         AssetOperationType.Receipt,
@@ -88,5 +88,6 @@ public static class AssetOperationAuthorization
         AssetOperationType.Impairment,
         AssetOperationType.Depreciation,
         AssetOperationType.Count,
+        AssetOperationType.CostAddition,
     ];
 }

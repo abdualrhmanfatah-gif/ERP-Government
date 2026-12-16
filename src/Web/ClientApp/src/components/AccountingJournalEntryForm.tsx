@@ -14,7 +14,6 @@ import { useJournalsList } from '@/features/accounting/hooks/useJournalsList';
 import { useCurrenciesList } from '@/features/accounting/hooks/useCurrenciesList';
 import { useAccountsList } from '@/features/accounting/hooks/useAccountsList';
 import { useCostCenters } from '@/features/organization/hooks/useCostCenters';
-import { FiscalYearIndicator } from '@/components/AccountingFiscalYearIndicator';
 import { BalanceIndicator } from '@/components/AccountingBalanceIndicator';
 import { notify } from '@/features/notifications/notify';
 import { Button, Card, Combobox, DataGrid, Input, MoneyDisplay, Select, Textarea, Badge } from '@/components/ui';
@@ -406,11 +405,6 @@ export function AccountingJournalEntryForm({ mode, entry, onSuccess, onSaved, on
               )}
             />
           </div>
-          {isCreate && watchedDate && (
-            <div className="mt-3">
-              <FiscalYearIndicator date={watchedDate} />
-            </div>
-          )}
         </div>
 
         <div className="px-4 py-2.5 border-t border-b border-[var(--color-outline-variant)] bg-[var(--color-surface-container-low)]">
@@ -430,54 +424,8 @@ export function AccountingJournalEntryForm({ mode, entry, onSuccess, onSaved, on
         </div>
 
         <div className="p-4">
-          <DataGrid<EntryLine>
-            data={lines}
-            rowKey={(line) => line.key}
-            emptyMessage="لا يوجد بيان بعد"
-            columns={[
-              { id: 'sequence', accessorKey: 'sequence', header: '#', width: 56, align: 'center' },
-              {
-                id: 'accountId',
-                accessorKey: 'accountId',
-                header: 'الحساب',
-                cell: (line) => accountMap.get(line.accountId) ?? (line.accountCode ? `${line.accountCode} - ${line.accountName ?? ''}` : String(line.accountId)),
-              },
-              { id: 'costCenterId', accessorKey: 'costCenterId', header: 'مركز التكلفة', cell: (line) => (line.costCenterId ? costCenterMap.get(line.costCenterId) ?? '—' : '—') },
-              { id: 'debit', accessorKey: 'debit', header: 'مدين', align: 'right', cell: (line) => line.debit > 0 ? <MoneyDisplay value={line.debit} /> : '—' },
-              { id: 'credit', accessorKey: 'credit', header: 'دائن', align: 'right', cell: (line) => line.credit > 0 ? <MoneyDisplay value={line.credit} /> : '—' },
-              { id: 'description', accessorKey: 'description', header: 'البيان', cell: (line) => line.description || '—' },
-              ...(isEditable ? [{
-                id: 'actions',
-                header: 'إجراء',
-                width: 110,
-                align: 'center' as const,
-                cell: (line: EntryLine) => (
-                  <div className="flex justify-center gap-1">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      icon={<Pencil size={14} />}
-                      aria-label={`تعديل البيان ${line.sequence}`}
-                      onClick={() => handleEditLine(line)}
-                    />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      icon={<Trash2 size={14} />}
-                      aria-label={`حذف البيان ${line.sequence}`}
-                      className="text-[var(--color-error)] hover:text-[var(--color-error)]"
-                      onClick={() => handleRemoveLine(line.key)}
-                    />
-                  </div>
-                ),
-              }] : []),
-            ]}
-          />
-
           {isEditable && editingLine && (
-            <div className="mt-3 rounded-lg border p-3 bg-[var(--color-surface-container-low)] border-[var(--color-outline-variant)]">
+            <div className="mb-3 rounded-lg border p-3 bg-[var(--color-surface-container-low)] border-[var(--color-outline-variant)]">
               <div className="grid grid-cols-6 gap-3">
                 <div className="col-span-2">
                   <Combobox
@@ -525,6 +473,52 @@ export function AccountingJournalEntryForm({ mode, entry, onSuccess, onSaved, on
               </div>
             </div>
           )}
+
+          <DataGrid<EntryLine>
+            data={lines}
+            rowKey={(line) => line.key}
+            emptyMessage="لا يوجد بيان بعد"
+            columns={[
+              { id: 'sequence', accessorKey: 'sequence', header: '#', width: 56, align: 'center' },
+              {
+                id: 'accountId',
+                accessorKey: 'accountId',
+                header: 'الحساب',
+                cell: (line) => accountMap.get(line.accountId) ?? (line.accountCode ? `${line.accountCode} - ${line.accountName ?? ''}` : String(line.accountId)),
+              },
+              { id: 'costCenterId', accessorKey: 'costCenterId', header: 'مركز التكلفة', cell: (line) => (line.costCenterId ? costCenterMap.get(line.costCenterId) ?? '—' : '—') },
+              { id: 'debit', accessorKey: 'debit', header: 'مدين', align: 'right', cell: (line) => line.debit > 0 ? <MoneyDisplay value={line.debit} /> : '—' },
+              { id: 'credit', accessorKey: 'credit', header: 'دائن', align: 'right', cell: (line) => line.credit > 0 ? <MoneyDisplay value={line.credit} /> : '—' },
+              { id: 'description', accessorKey: 'description', header: 'البيان', cell: (line) => line.description || '—' },
+              ...(isEditable ? [{
+                id: 'actions',
+                header: 'إجراء',
+                width: 110,
+                align: 'center' as const,
+                cell: (line: EntryLine) => (
+                  <div className="flex justify-center gap-1">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      icon={<Pencil size={14} />}
+                      aria-label={`تعديل البيان ${line.sequence}`}
+                      onClick={() => handleEditLine(line)}
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      icon={<Trash2 size={14} />}
+                      aria-label={`حذف البيان ${line.sequence}`}
+                      className="text-[var(--color-error)] hover:text-[var(--color-error)]"
+                      onClick={() => handleRemoveLine(line.key)}
+                    />
+                  </div>
+                ),
+              }] : []),
+            ]}
+          />
 
           <div className="mt-3">
             <BalanceIndicator totalDebit={totalDebit} totalCredit={totalCredit} />

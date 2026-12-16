@@ -151,6 +151,7 @@ export function AssetForm({
           condition: (initialData.condition as UpdateAssetInput['condition']) ?? undefined,
           availableForUseDate: initialData.availableForUseDate ?? undefined,
           usefulLifeYears: initialData.usefulLifeYears ?? undefined,
+          quantity: initialData.quantity ?? 1,
           rowVersion: initialData.rowVersion,
         }
       : {
@@ -160,6 +161,7 @@ export function AssetForm({
           barcode: '',
           serialNumber: '',
           notes: '',
+          quantity: 1,
         },
   });
   const selectedGroupId = Number(useWatch({ control, name: 'assetGroupId' })) || 0;
@@ -242,8 +244,21 @@ export function AssetForm({
             <Input label="الكود" value={initialData?.code ?? ''} disabled readOnly dir="ltr" className="tabular-nums font-mono" />
           </Field>
         )}
-        <Field detail={isDetail} label="اسم الأصل" value={initialData?.name} className="sm:col-span-3">
+        <Field detail={isDetail} label="اسم الأصل" value={initialData?.name} className="sm:col-span-2">
           <Input label="اسم الأصل" {...register('name')} error={errors.name?.message} required disabled={isDetail} />
+        </Field>
+        <Field detail={isDetail} label="الكمية" value={initialData?.quantity} className="sm:col-span-1">
+          <Input
+            label="الكمية"
+            type="number"
+            min={1}
+            step={1}
+            {...register('quantity')}
+            error={errors.quantity?.message}
+            required
+            disabled={isDetail || isLocked}
+            title={isLocked && !isDetail ? 'لا يمكن تعديل كمية أصل مسجَّل' : undefined}
+          />
         </Field>
         <Field detail={isDetail} label="المجموعة" value={groupLabel} className="sm:col-span-3">
           <Select
@@ -370,6 +385,12 @@ export function AssetForm({
             <span className="text-label-md text-[var(--color-on-surface)]">الإهلاك المتراكم</span>
             <div className="flex min-h-[var(--density-comfortable-control-height)] items-center text-sm text-[var(--color-on-surface)]">
               <MoneyDisplay value={initialData?.valuation?.accumulatedDepreciation ?? 0} />
+            </div>
+          </div>
+          <div className="flex flex-col gap-1 sm:col-span-3">
+            <span className="text-label-md text-[var(--color-on-surface)]">إضافات التكلفة</span>
+            <div className="flex min-h-[var(--density-comfortable-control-height)] items-center text-sm text-[var(--color-on-surface)]">
+              <MoneyDisplay value={initialData?.valuation?.netCostAddition ?? 0} />
             </div>
           </div>
           <div className="flex flex-col gap-1 sm:col-span-3">

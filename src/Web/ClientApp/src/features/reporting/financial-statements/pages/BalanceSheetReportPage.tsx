@@ -16,6 +16,7 @@ import { balanceSheetFilterSchema } from '../shared/schemas';
 import {
   Alert,
   Button,
+  DataGrid,
   EmptyState,
   ErrorState,
   FilterDate,
@@ -23,6 +24,7 @@ import {
   MoneyDisplay,
   Page,
 } from '@/components/ui';
+import type { DataGridColumn } from '@/components/ui/DataGrid';
 
 type BalanceSheetLine = {
   accountCode?: string;
@@ -44,9 +46,9 @@ type BalanceSheetGroup = {
 type DetailedBalanceSheet = {
   asOfDate?: string | Date;
   assets?: BalanceSheetGroup;
+  liabilities?: BalanceSheetGroup;
   currentAssets?: BalanceSheetGroup;
   nonCurrentAssets?: BalanceSheetGroup;
-  liabilities?: BalanceSheetGroup;
   currentLiabilities?: BalanceSheetGroup;
   nonCurrentLiabilities?: BalanceSheetGroup;
   equity?: BalanceSheetGroup;
@@ -75,23 +77,23 @@ function toDateInputValue(value: string | Date | undefined) {
   return value.slice(0, 10);
 }
 
-function minDateInputValue(first: string, second: string) {
-  return first <= second ? first : second;
+function todayDateInputValue() {
+  const today = new Date();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+
+  return `${today.getFullYear()}-${month}-${day}`;
 }
 
 function fiscalYearDefaultAsOfDate(year: FiscalYearWithDates | undefined) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayDateInputValue();
   const endDate = toDateInputValue(year?.endDate);
 
-  return endDate ? minDateInputValue(endDate, today) : today;
+  return endDate ?? today;
 }
 
 function hasLines(group: BalanceSheetGroup | undefined) {
   return group?.sections?.some((section) => section.lines?.length) ?? false;
-}
-
-function groupTotal(group: BalanceSheetGroup | undefined) {
-  return group?.total ?? 0;
 }
 
 function displayText(value: string | undefined) {
@@ -100,116 +102,97 @@ function displayText(value: string | undefined) {
   return text && text.length > 0 ? text : '-';
 }
 
-function StatementGroup({
-  title,
-  group,
-}: {
-  title: string;
-  group?: BalanceSheetGroup;
-}) {
-  if (!group) {
-    return null;
+type StatementTableRow = {
+  kind: 'section' | 'line' | 'subtotal' | 'total';
+  name: string;
+  accountCode?: string;
+  balance?: number;
+};
+
+type StatementTableRowPair = {
+  id: number;
+  assets: StatementTableRow;
+  liabilities: StatementTableRow;
+};
+
+const SUMMARY_MAX_ACCOUNT_LEVEL = 6;
+
+function buildStatementRows(group: BalanceSheetGroup | undefined, title: string, showDetails: boolean): StatementTableRow[] {
+  if (!group) return [];
+  const rows: StatementTableRow[] = [{ kind: 'section', name: title }];
+  for (const section of group.sections ?? []) {
+    const lines = (section.lines ?? []).filter((line) =>
+      (line.balance ?? 0) !== 0 && (showDetails || (line.accountCode?.length ?? 0) <= SUMMARY_MAX_ACCOUNT_LEVEL)
+    );
+    if (!lines.length && !(section.total ?? 0)) continue;
+    rows.push({
+      kind: 'section',
+      name: section.title ?? '\u063a\u064a\u0631 \u0645\u0635\u0646\u0641',
+      accountCode: lines[0]?.accountCode?.slice(0, 2),
+    });
+    for (const line of lines) {
+      rows.push({ kind: 'line', name: displayText(line.accountName), accountCode: line.accountCode, balance: line.balance ?? 0 });
+    }
+    rows.push({ kind: 'subtotal', name: '\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a', balance: section.total ?? 0 });
   }
-
-  const visibleSections = group.sections?.filter(
-    (section) =>
-      (section.lines?.length ?? 0) > 0 || (section.total ?? 0) !== 0
-  );
-
-  if (!visibleSections?.length) {
-    return null;
-  }
-
-  return (
-    <section className="overflow-hidden rounded-lg border bg-[var(--color-surface)]">
-      <div className="flex items-center justify-between gap-4 border-b bg-muted/30 px-4 py-3">
-        <h2 className="text-sm font-bold sm:text-base">{title}</h2>
-
-        <div className="text-sm font-bold tabular-nums">
-          <MoneyDisplay value={group.total ?? 0} />
-        </div>
-      </div>
-
-      <div>
-        {visibleSections.map((section, sectionIndex) => (
-          <div key={`${section.title ?? 'section'}-${sectionIndex}`} className="border-b last:border-b-0">
-            <div className="flex items-center justify-between gap-4 bg-muted/10 px-4 py-2.5">
-              <h3 className="text-sm font-semibold">{section.title ?? 'غير مصنف'}</h3>
-
-              <div className="text-sm font-semibold tabular-nums">
-                <MoneyDisplay value={section.total ?? 0} />
-              </div>
-            </div>
-
-            {section.lines?.length ? (
-              <div className="divide-y">
-                {section.lines.map((line, lineIndex) => (
-                  <div
-                    key={`${line.accountCode ?? line.accountName ?? 'line'}-${lineIndex}`}
-                    className="grid grid-cols-[80px_minmax(0,1fr)_minmax(110px,auto)] items-center gap-3 px-4 py-2.5 transition-colors hover:bg-muted/20"
-                  >
-                    <span dir="ltr" className="font-mono text-sm">
-                      {displayText(line.accountCode)}
-                    </span>
-
-                    <span className="min-w-0 text-sm">{displayText(line.accountName)}</span>
-
-                    <span className="text-end text-sm tabular-nums">
-                      <MoneyDisplay value={line.balance ?? 0} />
-                    </span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="px-4 py-5 text-center text-sm text-muted-foreground">
-                لا توجد تفاصيل
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
-
-      <div className="flex items-center justify-between gap-4 border-t bg-muted/20 px-4 py-3">
-        <span className="text-sm font-bold">إجمالي {title}</span>
-
-        <span className="text-sm font-bold tabular-nums">
-          <MoneyDisplay value={group.total ?? 0} />
-        </span>
-      </div>
-    </section>
-  );
+  rows.push({ kind: 'total', name: `\u0625\u062c\u0645\u0627\u0644\u064a ${title}`, balance: group.total ?? 0 });
+  return rows;
 }
 
-function StatementTotal({
-  title,
-  hint,
-  value,
-}: {
-  title: string;
-  hint?: string;
-  value: number;
+function StatementBalanceTable({ assets, liabilities, equity, totalLiabilitiesAndEquity, showDetails }: {
+  assets?: BalanceSheetGroup;
+  liabilities?: BalanceSheetGroup;
+  equity?: BalanceSheetGroup;
+  totalLiabilitiesAndEquity: number;
+  showDetails: boolean;
 }) {
-  return (
-    <div className="rounded-lg border-2 bg-muted/20 px-4 py-4">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <p className="font-bold">{title}</p>
-          {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
-        </div>
-
-        <div className="text-lg font-bold tabular-nums">
-          <MoneyDisplay value={value} />
-        </div>
-      </div>
-    </div>
+  const leftRows = buildStatementRows(assets, '\u0627\u0644\u0645\u0648\u062c\u0648\u062f\u0627\u062a', showDetails);
+  const rightSections = [...(liabilities?.sections ?? []), ...(equity?.sections ?? [])]
+    .sort((first, second) =>
+      (first.lines?.[0]?.accountCode ?? '').localeCompare(second.lines?.[0]?.accountCode ?? '')
+    );
+  const rightRows = buildStatementRows(
+    { sections: rightSections, total: totalLiabilitiesAndEquity },
+    'المطاليب وحقوق الملكية',
+    showDetails
   );
-}
+  const rowCount = Math.max(leftRows.length, rightRows.length);
+  const emptyRow: StatementTableRow = { kind: 'line', name: '' };
+  const rows = Array.from({ length: rowCount }, (_, index) => ({
+    id: index,
+    assets: leftRows[index] ?? emptyRow,
+    liabilities: rightRows[index] ?? emptyRow,
+  }));
+  function statementHighlightClass(row: StatementTableRow) {
+    if (row.kind === 'section') return 'bg-surface-container-low font-semibold';
+    if (row.kind === 'subtotal') return 'bg-surface-container font-semibold';
+    if (row.kind === 'total') return 'bg-surface-container-high font-bold';
+    return '';
+  }
 
+  function statementIndentClass(row: StatementTableRow) {
+    return row.kind === 'line'
+      ? ['ps-0', 'ps-4', 'ps-8', 'ps-12'][Math.min(Math.max((row.accountCode?.length ?? 3) - 3, 0), 3)]
+      : '';
+  }
+
+  const columns: DataGridColumn<StatementTableRowPair>[] = [
+    { id: 'assets-name', header: 'الموجودات', cellClassName: (row) => statementHighlightClass(row.assets), cell: (row) => <span className={statementIndentClass(row.assets)}>{row.assets.name}</span> },
+    { id: 'assets-account-code', header: 'رقم الحساب', align: 'center', cellClassName: (row) => statementHighlightClass(row.assets), cell: (row) => <span dir="ltr" className="font-mono">{row.assets.accountCode ?? ''}</span> },
+    { id: 'assets-balance', header: 'الرصيد', align: 'right', cellClassName: (row) => statementHighlightClass(row.assets), cell: (row) => row.assets.balance === undefined ? null : <MoneyDisplay value={row.assets.balance} /> },
+    { id: 'liabilities-name', header: 'المطاليب وحقوق الملكية', cellClassName: (row) => statementHighlightClass(row.liabilities), cell: (row) => <span className={statementIndentClass(row.liabilities)}>{row.liabilities.name}</span> },
+    { id: 'liabilities-account-code', header: 'رقم الحساب', align: 'center', cellClassName: (row) => statementHighlightClass(row.liabilities), cell: (row) => <span dir="ltr" className="font-mono">{row.liabilities.accountCode ?? ''}</span> },
+    { id: 'liabilities-balance', header: 'الرصيد', align: 'right', cellClassName: (row) => statementHighlightClass(row.liabilities), cell: (row) => row.liabilities.balance === undefined ? null : <MoneyDisplay value={row.liabilities.balance} /> },
+  ];
+
+  return <DataGrid columns={columns} data={rows} rowKey={(row) => row.id} striped={false} emptyMessage="لا توجد بيانات للميزانية" />;
+}
 export default function BalanceSheetReportPage() {
   const { data: fiscalYears, isLoading: yearsLoading } = useFinancialStatementFiscalYears();
 
   const [filters, setFilters] = useState<Partial<FinancialStatementFilters>>({});
   const [exporting, setExporting] = useState(false);
+  const [detailLevel, setDetailLevel] = useState<'summary' | 'analytical'>('analytical');
 
   const defaultYear = useMemo(() => selectDefaultFiscalYear(fiscalYears), [fiscalYears]);
 
@@ -237,13 +220,6 @@ export default function BalanceSheetReportPage() {
 
   const report = reportData as DetailedBalanceSheet | undefined;
 
-  const assetsTotal =
-    report?.assets?.total ?? groupTotal(report?.currentAssets) + groupTotal(report?.nonCurrentAssets);
-
-  const liabilitiesAndEquity =
-    report?.liabilitiesAndEquity ??
-    groupTotal(report?.currentLiabilities) + groupTotal(report?.nonCurrentLiabilities) + groupTotal(report?.equity);
-
   const hasReportDetails =
     hasLines(report?.currentAssets) ||
     hasLines(report?.nonCurrentAssets) ||
@@ -264,6 +240,7 @@ export default function BalanceSheetReportPage() {
         fiscalYearId: validFilters.fiscalYearId,
         fiscalPeriodId: validFilters.fiscalPeriodId,
         asOfDate: validFilters.asOfDate,
+        isAnalytical: detailLevel === 'analytical',
       });
 
       await downloadBlobExport(url, `BalanceSheet-${validFilters.asOfDate}.${format}`);
@@ -348,6 +325,17 @@ export default function BalanceSheetReportPage() {
               }
             />
           </div>
+          <div className="min-w-[180px]">
+            <FilterSelect
+              label={'\u0645\u0633\u062a\u0648\u0649 \u0627\u0644\u0639\u0631\u0636'}
+              value={detailLevel}
+              onChange={(value) => setDetailLevel(value === 'summary' ? 'summary' : 'analytical')}
+              options={[
+                { value: 'summary', label: '\u0625\u062c\u0645\u0627\u0644\u064a' },
+                { value: 'analytical', label: '\u062a\u062d\u0644\u064a\u0644\u064a' },
+              ]}
+            />
+          </div>
         </div>
       }
     >
@@ -358,46 +346,33 @@ export default function BalanceSheetReportPage() {
           <EmptyState message="لا توجد بيانات للفترة المحددة" />
         ) : (
           <>
-            {report.balanced === false && (
-              <Alert variant="error">
-                الميزانية غير متوازنة. إجمالي الأصول لا يساوي إجمالي الخصوم وحقوق الملكية.
-              </Alert>
-            )}
+            <div className="space-y-5">
+              {report.balanced === false && (
+                <Alert variant="error">
+                  الميزانية غير متوازنة. إجمالي الأصول لا يساوي إجمالي الخصوم وحقوق الملكية.
+                </Alert>
+              )}
 
-            <div className="grid items-start gap-5 xl:grid-cols-2">
-              <div className="space-y-5">
-                <StatementGroup title="الأصول المتداولة" group={report.currentAssets} />
-                <StatementGroup title="الأصول غير المتداولة" group={report.nonCurrentAssets} />
-                <StatementTotal
-                  title="إجمالي الأصول"
-                  hint="الأصول المتداولة وغير المتداولة"
-                  value={assetsTotal}
-                />
-              </div>
+              <StatementBalanceTable
+                assets={report.assets}
+                liabilities={report.liabilities}
+                equity={report.equity}
+                totalLiabilitiesAndEquity={report.liabilitiesAndEquity ?? 0}
+                showDetails={detailLevel === 'analytical'}
+              />
 
-              <div className="space-y-5">
-                <StatementGroup title="الخصوم المتداولة" group={report.currentLiabilities} />
-                <StatementGroup title="الخصوم غير المتداولة" group={report.nonCurrentLiabilities} />
-                <StatementGroup title="حقوق الملكية / صافي الأصول" group={report.equity} />
-                <StatementTotal
-                  title="إجمالي الخصوم وحقوق الملكية"
-                  hint="يجب أن يساوي إجمالي الأصول"
-                  value={liabilitiesAndEquity}
-                />
-              </div>
-            </div>
-
-            <div className="flex justify-center pt-1">
-              <div
-                className={[
-                  'inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold',
-                  report.balanced
-                    ? 'bg-muted/30'
-                    : 'border-destructive/30 bg-destructive/5 text-destructive',
-                ].join(' ')}
-              >
-                <Scale size={16} />
-                {report.balanced ? 'الميزانية متوازنة' : 'الميزانية غير متوازنة'}
+              <div className="flex justify-center pt-1">
+                <div
+                  className={[
+                    'inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold',
+                    report.balanced
+                      ? 'bg-muted/30'
+                      : 'border-destructive/30 bg-destructive/5 text-destructive',
+                  ].join(' ')}
+                >
+                  <Scale size={16} />
+                  {report.balanced ? 'الميزانية متوازنة' : 'الميزانية غير متوازنة'}
+                </div>
               </div>
             </div>
           </>

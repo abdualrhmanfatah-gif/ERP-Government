@@ -60,7 +60,7 @@ export default function PurchaseRequestEditPage() {
     <Page
       title={`تعديل طلب شراء ${detail.requestNumber}`}
       description="تحديث بيانات طلب الشراء وبنوده"
-      maxWidth="lg"
+      maxWidth="full"
       onBack={() => navigate(`/procurement/purchase-requests/${numericId}`)}
       actions={
         <div className="flex gap-2">
@@ -74,6 +74,7 @@ export default function PurchaseRequestEditPage() {
       }
     >
       <PurchaseRequestForm
+        constrainHeader
         formId="purchase-request-form"
         showActions={false}
         initialData={detail}

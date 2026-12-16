@@ -134,7 +134,10 @@ export const fiscalYearsClient = {
   },
 
   async create(data: CreateFiscalYearCommand): Promise<void> {
-    await fiscalYears.fiscalYearsPOST(asRequest(data));
+    await fiscalYears.fiscalYearsPOST(asRequest({
+      ...data,
+      yearNumber: Number(data.startDate.slice(0, 4)),
+    }));
   },
 
   async update(id: number, data: UpdateFiscalYearCommand): Promise<void> {

@@ -56,4 +56,7 @@ public sealed record AssetOperationEffect
 
     /// <summary>The frozen snapshot after accruing depreciation to the disposal date (FR-058).</summary>
     public decimal BookValueAtDisposal { get; init; }
+
+    /// <summary>المبلغ الأساسي المجمّد لإضافة التكلفة؛ يرفع التكلفة الكلية (DEP-043).</summary>
+    public decimal CostAdditionAmount { get; init; }
 }

@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Pencil } from 'lucide-react';
+import { FileText, Pencil } from 'lucide-react';
 import { Page, Button, Tabs, StatusBadge, EmptyState, ErrorState, DataGrid } from '@/components/ui';
 import { AccountDetail } from '@/components/AccountingAccountDetail';
 import { useAccountDetail } from '../hooks/useAccountDetail';
 import { useAccountsList } from '../hooks/useAccountsList';
+import { usePermission } from '@/shared/hooks/usePermission';
 import { getQueryErrorMessage } from '@/shared/api/query-error';
 import { getActiveStatusLabel } from '@/shared/constants/labels';
 
@@ -14,6 +15,7 @@ export function AccountDetailPage() {
   const accountId = id ? Number(id) : null;
   const { data: account, isLoading, error } = useAccountDetail(accountId);
   const { data: allAccounts, isLoading: isAccountsLoading, error: accountsError, refetch: refetchAccounts } = useAccountsList();
+  const { hasPermission: canViewStatement } = usePermission('Reporting.ViewTrialBalanceReport');
 
   const subAccounts = useMemo(() => {
     if (!allAccounts || !account) return [];
@@ -57,13 +59,24 @@ export function AccountDetailPage() {
       }
       onBack={() => navigate('/accounting/accounts')}
       actions={
-        <Button
-          variant="primary"
-          icon={<Pencil size={14} />}
-          onClick={() => navigate(`/accounting/accounts/${accountId}/edit`)}
-        >
-          تعديل
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {canViewStatement && (
+            <Button
+              variant="outline"
+              icon={<FileText size={14} />}
+              onClick={() => navigate(`/accounting/accounts/${accountId}/statement`)}
+            >
+              كشف الحساب
+            </Button>
+          )}
+          <Button
+            variant="primary"
+            icon={<Pencil size={14} />}
+            onClick={() => navigate(`/accounting/accounts/${accountId}/edit`)}
+          >
+            تعديل
+          </Button>
+        </div>
       }
       toolbar={
         <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">

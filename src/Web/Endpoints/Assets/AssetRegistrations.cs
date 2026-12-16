@@ -179,7 +179,9 @@ public record AddRegistrationLineRequest(
     decimal AccumulatedImpairment,
     decimal? ResidualValueBaseAmount,
     DateOnly? AvailableForUseDate,
-    string? Notes)
+    string? Notes,
+    decimal? UnitPrice = null,
+    int Quantity = 1)
 {
     public AddRegistrationLineCommand ToCommand(int assetOperationId) => new(
         assetOperationId,
@@ -198,5 +200,7 @@ public record AddRegistrationLineRequest(
         AccumulatedImpairment,
         ResidualValueBaseAmount,
         AvailableForUseDate,
-        Notes);
+        Notes,
+        UnitPrice,
+        Quantity);
 }

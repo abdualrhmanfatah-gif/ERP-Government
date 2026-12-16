@@ -53,6 +53,7 @@ public class GetPurchaseOrderByIdQueryHandler(
             entity.OtherCharges,
             entity.GrandTotal,
             entity.Notes,
+            entity.AccrualJournalEntryId,
             entity.Details.Select(d => new PurchaseOrderDetailLineResponse(
                 d.Id,
                 d.ItemId,

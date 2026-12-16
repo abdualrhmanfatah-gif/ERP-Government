@@ -23,7 +23,8 @@ export type OperationType =
   | 'Revaluation'
   | 'Impairment'
   | 'Depreciation'
-  | 'Count';
+  | 'Count'
+  | 'CostAddition';
 
 export interface StatusPresentation {
   variant: BadgeVariant;
@@ -82,6 +83,7 @@ export const operationTypeLabels: Record<OperationType, string> = {
   Impairment: 'هبوط قيمة',
   Depreciation: 'إهلاك',
   Count: 'جرد فعلي',
+  CostAddition: 'إضافة تكلفة',
 };
 
 export const processingStageLabels: Record<string, string> = {
@@ -95,6 +97,7 @@ export const processingEffectLabels: Record<string, string> = {
   Disposal: 'استبعاد',
   Revaluation: 'إعادة تقييم',
   Impairment: 'هبوط قيمة',
+  CostAddition: 'إضافة تكلفة',
   Reversal: 'عكس',
 };
 
