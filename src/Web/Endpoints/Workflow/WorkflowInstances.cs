@@ -28,17 +28,17 @@ public class WorkflowInstances : IEndpointGroup
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.WorkflowInstancesExecute);
 
-        groupBuilder.MapPost("/{id:int}/steps/{stepId:int}/approve", ApproveStep)
+        groupBuilder.MapPost("/{id:int}/steps/{stepId:int}/approve", ApproveStep).WithName("WorkflowInstances_ApproveStep")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.WorkflowInstancesExecute);
 
-        groupBuilder.MapPost("/{id:int}/steps/{stepId:int}/reject", RejectStep)
+        groupBuilder.MapPost("/{id:int}/steps/{stepId:int}/reject", RejectStep).WithName("WorkflowInstances_RejectStep")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.WorkflowInstancesExecute);
 
-        groupBuilder.MapPost("/{id:int}/cancel", CancelWorkflowInstance)
+        groupBuilder.MapPost("/{id:int}/cancel", CancelWorkflowInstance).WithName("WorkflowInstances_CancelWorkflowInstance")
             .Produces(StatusCodes.Status204NoContent)
             .RequireAuthorization(PermissionCodes.WorkflowInstancesExecute);
     }

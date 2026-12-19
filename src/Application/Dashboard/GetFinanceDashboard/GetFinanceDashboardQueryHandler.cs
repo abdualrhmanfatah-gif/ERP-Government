@@ -1,5 +1,6 @@
 using ERP_Government.Application.Common.Errors;
 using ERP_Government.Application.Common.Security;
+using ERP_Government.Application.Payments.Common.Services;
 using ERP_Government.Application.Reporting.BudgetExecution.GetBudgetExecutionReport;
 using ERP_Government.Domain.Accounting.Enums;
 using ERP_Government.Domain.Budgeting.Enums;
@@ -27,7 +28,8 @@ public class GetFinanceDashboardQueryHandler(
     IApplicationDbContext dbContext,
     IIdentityService identityService,
     IUser user,
-    ISender sender)
+    ISender sender,
+    IBankAccountBalanceService balanceService)
     : IRequestHandler<GetFinanceDashboardQuery, Result<FinanceDashboardResponse>>
 {
     private static readonly EntryStatus[] UnpostedEntryStatuses =
@@ -119,15 +121,17 @@ public class GetFinanceDashboardQueryHandler(
         }
         else
         {
-            var balances = await dbContext.BankAccounts
+            var activeAccountIds = await dbContext.BankAccounts
                 .AsNoTracking()
                 .Where(a => a.IsActive)
-                .Select(a => a.CurrentBalance ?? 0m)
+                .Select(a => a.Id)
                 .ToListAsync(cancellationToken);
+
+            var balances = await balanceService.GetBalancesAsync(activeAccountIds, cancellationToken);
 
             cashBalance = balances.Count == 0
                 ? DashboardMetricDto.NotConfigured()
-                : DashboardMetricDto.Ok(balances.Sum());
+                : DashboardMetricDto.Ok(balances.Values.Sum(b => b.Current));
         }
 
         var approvedRevenueLines = dbContext.ReceiptVoucherLines

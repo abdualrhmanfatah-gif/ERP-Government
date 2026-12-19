@@ -62,7 +62,7 @@ public class RevenueCollectionsReports : IEndpointGroup
 
         var reportResult = result.ToReportResult(currencyCode);
 
-        await exporter.ExportExcelAsync(reportResult, "Revenue Collections", stream);
+        await exporter.ExportExcelAsync(reportResult, "سجل التحصيلات", stream);
         stream.Position = 0;
 
         var extension = format?.ToLower() == "pdf" ? "pdf" : "xlsx";

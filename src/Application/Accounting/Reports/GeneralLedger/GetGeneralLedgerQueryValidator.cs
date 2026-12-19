@@ -1,3 +1,5 @@
+using ERP_Government.Application.Accounting.Reports.Common;
+
 namespace ERP_Government.Application.Accounting.Reports.GeneralLedger;
 
 public class GetGeneralLedgerQueryValidator : AbstractValidator<GetGeneralLedgerQuery>
@@ -25,12 +27,12 @@ public class GetGeneralLedgerQueryValidator : AbstractValidator<GetGeneralLedger
             .WithMessage("Page must be greater than 0.");
 
         RuleFor(x => x.StartDate)
-            .Must(date => DateOnly.TryParse(date, out _))
+            .Must(date => ReportDateParser.TryParse(date, out _))
             .When(x => !string.IsNullOrEmpty(x.StartDate))
             .WithMessage("Invalid start date format. Use YYYY-MM-DD.");
 
         RuleFor(x => x.EndDate)
-            .Must(date => DateOnly.TryParse(date, out _))
+            .Must(date => ReportDateParser.TryParse(date, out _))
             .When(x => !string.IsNullOrEmpty(x.EndDate))
             .WithMessage("Invalid end date format. Use YYYY-MM-DD.");
     }

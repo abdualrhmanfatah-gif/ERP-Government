@@ -31,10 +31,10 @@ public class AssetGroups : IEndpointGroup
         group.MapPut("/{id:int}", HandleUpdate)
             .RequireAuthorization(PermissionCodes.AssetGroupsUpdate)
             .Produces<int>();
-        group.MapPost("/{id:int}/deactivate", HandleDeactivate)
+        group.MapPost("/{id:int}/deactivate", HandleDeactivate).WithName("AssetGroups_HandleDeactivate")
             .RequireAuthorization(PermissionCodes.AssetGroupsDeactivate)
             .Produces<int>();
-        group.MapPost("/{id:int}/activate", HandleActivate)
+        group.MapPost("/{id:int}/activate", HandleActivate).WithName("AssetGroups_HandleActivate")
             .RequireAuthorization(PermissionCodes.AssetGroupsActivate)
             .Produces<int>();
         group.MapPut("/{id:int}/depreciation-policy", HandleChangeDepreciationPolicy)

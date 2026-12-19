@@ -24,7 +24,8 @@ interface PageProps {
   onBack?: () => void; // إضافة خاصية زر الرجوع
   maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
   className?: string;
-  children: ReactNode;
+  /** Optional: loading and error states render their own content. */
+  children?: ReactNode;
 }
 
 export function Page({
@@ -42,7 +43,7 @@ export function Page({
   children,
 }: PageProps) {
   return (
-    <div className={cn('flex flex-col gap-4 py-4 sm:gap-5 sm:py-5 lg:gap-6 lg:py-6 min-h-[calc(100vh-64px)]', maxWidthClasses[maxWidth], className)}>
+    <div className={cn('flex flex-col gap-3 py-3 sm:gap-4 sm:py-4 min-h-[calc(100vh-64px)]', maxWidthClasses[maxWidth], className)}>
       
       {/* مسار التنقل (Breadcrumbs) */}
       {breadcrumbs && breadcrumbs.length > 0 && (
@@ -50,8 +51,8 @@ export function Page({
       )}
 
       {/* رأس الصفحة (Header) */}
-      <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-        <div className="flex flex-col gap-1.5">
+      <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+        <div className="flex flex-col gap-1">
           {/* حاوية زر الرجوع والعنوان معاً على نفس السطر */}
           <div className="flex items-center gap-3">
             {onBack && (
@@ -85,7 +86,7 @@ export function Page({
 
           {/* الوصف (يظهر أسفل العنوان والسهم) */}
           {description && (
-            <div className="text-body-sm text-[var(--color-on-surface-variant)] mt-1">
+            <div className="text-body-sm text-[var(--color-on-surface-variant)]">
               {description}
             </div>
           )}
@@ -93,7 +94,7 @@ export function Page({
 
         {/* الأزرار الجانبية (Actions) */}
         {actions && (
-          <div className="flex items-center gap-2 mt-2 sm:mt-0">
+          <div className="flex items-center gap-2">
             {actions}
           </div>
         )}

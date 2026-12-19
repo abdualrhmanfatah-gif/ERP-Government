@@ -1,4 +1,5 @@
 using ERP_Government.Application.Accounting.Common;
+using ERP_Government.Application.Accounting.Reports.Common;
 using ERP_Government.Application.Common.Security;
 using ERP_Government.Application.FinancialSettings.Common.Services;
 using ERP_Government.Domain.Accounting.Entities;
@@ -38,6 +39,9 @@ public class ReverseJournalEntryCommandHandler(
         if (original.EntryStatus != EntryStatus.Posted)
             return Result<int>.Failure(["Only posted journal entries can be reversed."]);
 
+        if (original.SourceType == "YearOpening" && original.SourceOperation == "Reverse")
+            return Result<int>.Failure(["An opening-entry reversal cannot be reversed. Recreate the opening after re-closing its source fiscal year."]);
+
         // Validate not already reversed
         var alreadyReversed = await context.JournalEntries
             .AnyAsync(x => x.ReversalOfId == request.Id, cancellationToken);
@@ -57,6 +61,28 @@ public class ReverseJournalEntryCommandHandler(
             return Result<int>.Failure(["Fiscal year not found."]);
         if (fiscalYear.Status != FiscalYearStatus.Open)
             return Result<int>.Failure(["Fiscal year is not Open."]);
+
+        var isOfficialYearOpening = FiscalYearBalanceResolver.IsYearOpeningJournal(original)
+                                 && original.SourceOperation == "Create";
+        if (isOfficialYearOpening)
+        {
+            var dependentFiscalYearIds = await context.FiscalYears
+                .Where(year => year.StartDate >= fiscalYear.StartDate)
+                .Select(year => year.Id)
+                .ToListAsync(cancellationToken);
+
+            if (await FiscalYearReversalGuard.HasUnreversedPostedEntriesAsync(
+                    context,
+                    dependentFiscalYearIds,
+                    [original.Id],
+                    cancellationToken))
+            {
+                return Result<int>.Failure([
+                    "Cannot reverse the opening entry while this or a later fiscal year contains posted activity. " +
+                    "Reverse downstream transactions and closings first."
+                ]);
+            }
+        }
 
         // FR-020 (revised): finalized-period blocking handled by IsLockedForPosting check above (AccountBalances removed — DEP-026)
 
@@ -138,8 +164,12 @@ public class ReverseJournalEntryCommandHandler(
             context.JournalEntryLines.Add(reversalLine);
         }
 
-        // Mark original as reversed
-        original.EntryStatus = EntryStatus.Reversed;
+        // Keep a system opening entry in the posted ledger with its posted reversal so the
+        // two entries net to zero. Other journal reversals retain the existing lifecycle.
+        if (!isOfficialYearOpening)
+        {
+            original.EntryStatus = EntryStatus.Reversed;
+        }
 
         // No asset special-case here (T010). Reversing an entry is a pure ledger
         // act; an asset operation's own reversal is a *new* operation created by the

@@ -157,6 +157,10 @@ public class JournalEntryDto
     public string? CancelledByName { get; init; }
     public DateTimeOffset? CancelledAt { get; init; }
     public bool IsSystemGenerated { get; init; }
+    public string? SourceType { get; init; }
+    public int? SourceId { get; init; }
+    public int? SourceAttempt { get; init; }
+    public string? SourceOperation { get; init; }
     public byte[] RowVersion { get; init; } = [];
     // Ephemeral base-currency conversion surface (AR-001, DEC-002) — NOT persisted columns
     public int? BaseCurrencyId { get; init; }

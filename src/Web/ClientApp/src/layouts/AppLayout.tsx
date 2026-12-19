@@ -58,7 +58,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       {/* Main area */}
       <div className="flex-1 flex flex-col min-h-screen min-w-0">
         {/* Header — 64px sticky, z-30 per scale */}
-        <header className="h-16 sticky top-0 z-30 bg-[var(--color-primary)] border-b border-white/10 flex items-center px-3 sm:px-6 gap-2 sm:gap-3 shadow-sm min-w-0">
+        <header className="h-16 sticky top-0 z-30 bg-[var(--color-primary)] border-b border-white/10 flex items-center px-4 sm:px-5 lg:px-6 gap-3 shadow-sm min-w-0">
           {/* Mobile menu toggle */}
           <Button
             variant="header"
@@ -82,8 +82,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
           {/* Top navigation — desktop dropdowns */}
           <TopNav />
-
-          <div className="flex-1 min-w-[4px]" aria-hidden="true" />
 
           {/* Right side actions */}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0 ms-auto">

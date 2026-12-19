@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Download, FileText, AlertTriangle } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { notify } from '@/features/notifications/notify';
+import { ReportExportActions } from '@/components/ReportExportActions';
 import {
   useTrialBalanceReport,
   useTrialBalanceFiscalYears,
@@ -15,7 +16,8 @@ import {
 import { trialBalanceFilterSchema } from '../shared/schemas';
 import { ReportingTrialBalanceFilters } from '@/components/ReportingTrialBalanceFilters';
 import { ReportingTrialBalanceDetail } from '@/components/ReportingTrialBalanceDetail';
-import { Page, DataGrid, MoneyDisplay, EmptyState, ErrorState, Button, Badge } from '@/components/ui';
+import { Page, DataGrid, MoneyDisplay, EmptyState, ErrorState, Badge } from '@/components/ui';
+import { ReportAccountLevelSelect } from '@/components/ReportAccountLevelSelect';
 import type { DataGridColumn } from '@/components/ui/DataGrid';
 
 const accountTypeLabels: Record<string, string> = {
@@ -30,6 +32,7 @@ export default function TrialBalanceReportPage() {
   const { data: fiscalYears, isLoading: yearsLoading } = useTrialBalanceFiscalYears();
 
   const [filters, setFilters] = useState<Partial<TrialBalanceFilters>>({});
+  const [displayLevel, setDisplayLevel] = useState(3);
   const defaultYear = useMemo(
     () => selectDefaultFiscalYear(fiscalYears),
     [fiscalYears],
@@ -46,7 +49,7 @@ export default function TrialBalanceReportPage() {
   const parsed = trialBalanceFilterSchema.safeParse(filters);
   const validFilters = parsed.success ? (parsed.data as TrialBalanceFilters) : null;
 
-  const { data: report, isLoading, isError, refetch } = useTrialBalanceReport(validFilters);
+  const { data: report, isLoading, isError, refetch } = useTrialBalanceReport(validFilters, displayLevel);
 
   const [detailAccountId, setDetailAccountId] = useState<number | null>(null);
 
@@ -73,7 +76,7 @@ export default function TrialBalanceReportPage() {
     if (!validFilters) return;
     setExporting(true);
     try {
-      await downloadTrialBalanceExport(validFilters, format);
+      await downloadTrialBalanceExport({ ...validFilters, displayLevel }, format);
       notify({ type: 'success', title: 'تم تصدير الميزان بنجاح' });
     } catch {
       notify({ type: 'error', title: 'فشل تصدير الميزان' });
@@ -86,25 +89,16 @@ export default function TrialBalanceReportPage() {
     <Page
       title="ميزان المراجعة"
       loading={yearsLoading || (isLoading && !report)}
-      actions={
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" disabled={!validFilters || exporting} onClick={() => handleExport('xlsx')}>
-            <Download size={16} className="ms-1" />
-            تصدير Excel
-          </Button>
-          <Button variant="outline" size="sm" disabled={!validFilters || exporting} onClick={() => handleExport('pdf')}>
-            <FileText size={16} className="ms-1" />
-            تصدير PDF
-          </Button>
-        </div>
-      }
+      actions={<ReportExportActions disabled={!validFilters || exporting} onExport={handleExport} />}
       toolbar={
         <ReportingTrialBalanceFilters
           fiscalYears={fiscalYears}
           periods={periods}
           value={filters}
           onChange={setFilters}
-        />
+        >
+          <ReportAccountLevelSelect value={displayLevel} onChange={setDisplayLevel} className="min-w-[180px]" />
+        </ReportingTrialBalanceFilters>
       }
     >
 
@@ -137,6 +131,7 @@ export default function TrialBalanceReportPage() {
           <ReportingTrialBalanceDetail
             accountId={detailAccountId}
             fiscalYearId={validFilters?.fiscalYearId ?? 0}
+            displayLevel={displayLevel}
             onClose={() => setDetailAccountId(null)}
           />
           {totals && (

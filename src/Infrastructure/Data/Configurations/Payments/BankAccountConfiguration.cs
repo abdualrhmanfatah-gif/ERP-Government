@@ -48,10 +48,6 @@ public class BankAccountConfiguration : IEntityTypeConfiguration<BankAccount>
             .HasColumnType("decimal(23,2)")
             .HasSentinel(null);
 
-        builder.Property(e => e.CurrentBalance)
-            .HasColumnType("decimal(23,2)")
-            .HasSentinel(null);
-
         builder.Property(e => e.RowVersion)
             .IsRowVersion();
 

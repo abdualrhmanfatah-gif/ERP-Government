@@ -17,7 +17,7 @@ export function useCreateJournalEntryLine() {
       journalEntryId: number;
       command: CreateJournalEntryLineData;
     }) =>
-      client.linesPOST3(
+      client.journalEntries_CreateJournalEntryLine(
         journalEntryId,
         new CreateJournalEntryLineCommand({
           journalEntryId,

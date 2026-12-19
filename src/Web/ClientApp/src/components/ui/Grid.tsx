@@ -14,8 +14,9 @@ interface ResponsiveColumns {
 }
 
 interface GridProps {
-  /** Number = max columns on desktop (mobile stacks to 1). Object = explicit per-breakpoint. */
-  columns?: GridColumns | ResponsiveColumns;
+  /** Number = max columns on desktop (mobile stacks to 1). Object = explicit per-breakpoint.
+   *  'auto' = content-aware tracks that follow the number of fields and available width. */
+  columns?: GridColumns | ResponsiveColumns | 'auto';
   /** Breakpoint at which a numeric `columns` kicks in (default: md). */
   breakpoint?: Breakpoint;
   gap?: GridGap;
@@ -50,7 +51,12 @@ export function Grid({
 }: GridProps) {
   const parts: string[] = ['grid'];
 
-  if (typeof columns === 'number') {
+  if (columns === 'auto') {
+    // Auto-fit collapses unused tracks, so sections with fewer fields never
+    // leave phantom columns; the minimum width keeps columns from collapsing
+    // on small screens. Spacing value comes from the generated token scale.
+    parts.push('grid-cols-[repeat(auto-fit,minmax(min(100%,theme(spacing.48)),1fr))]');
+  } else if (typeof columns === 'number') {
     parts.push('grid-cols-1');
     if (columns > 1) parts.push(`${breakpoint}:grid-cols-${columns}`);
   } else {

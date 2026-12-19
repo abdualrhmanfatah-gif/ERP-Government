@@ -40,6 +40,10 @@ public class CashFlowSection
 
 public class CashFlowLineItem
 {
+    public string AccountCode { get; init; } = string.Empty;
+
+    public string AccountName { get; init; } = string.Empty;
+
     public string Description { get; init; } = string.Empty;
 
     public decimal Amount { get; init; }

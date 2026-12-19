@@ -1,5 +1,6 @@
 using ERP_Government.Infrastructure.Data;
 using ERP_Government.Infrastructure.Data.Seeds;
+using ERP_Government.Domain.Accounting.Enums;
 using NUnit.Framework;
 using Shouldly;
 
@@ -9,63 +10,43 @@ namespace ERP_Government.Application.UnitTests.Accounting;
 public class JournalEntrySeedTests
 {
     [Test]
-    public void OpeningBalance_IsBalanced()
+    public void AllSeedEntries_AreBalanced()
     {
-        var bp = JournalEntrySeedData.OpeningBalance2026;
-
-        var totalDebit = bp.Lines.Sum(l => l.Debit);
-        var totalCredit = bp.Lines.Sum(l => l.Credit);
-
-        totalDebit.ShouldBe(totalCredit,
-            $"Debits ({totalDebit:N0}) must equal Credits ({totalCredit:N0})");
-    }
-
-    [Test]
-    public void OpeningBalance_AllAccountCodesExist()
-    {
-        var bp = JournalEntrySeedData.OpeningBalance2026;
-        var accountCodes = AccountSeedData.GetBlueprints().Select(a => a.Code).ToHashSet();
-
-        foreach (var line in bp.Lines)
+        foreach (var entry in JournalEntrySeedData.All)
         {
-            accountCodes.ShouldContain(line.AccountCode,
-                $"Account code '{line.AccountCode}' does not exist in chart of accounts");
+            var totalDebit = entry.Lines.Sum(line => line.Debit);
+            var totalCredit = entry.Lines.Sum(line => line.Credit);
+
+            totalDebit.ShouldBe(totalCredit, $"{entry.EntryNumber} must balance");
         }
     }
 
     [Test]
-    public void OpeningBalance_AllAccountsArePostable()
+    public void AllSeedEntries_UseExistingPostableAccounts()
     {
-        var bp = JournalEntrySeedData.OpeningBalance2026;
-        var accounts = AccountSeedData.GetBlueprints();
+        var accounts = AccountSeedData.GetBlueprints().ToDictionary(account => account.Code);
 
-        foreach (var line in bp.Lines)
+        foreach (var entry in JournalEntrySeedData.All)
         {
-            var account = accounts.Single(a => a.Code == line.AccountCode);
-            account.IsPostable.ShouldBeTrue(
-                $"Account '{line.AccountCode}' ({account.Name}) must be postable");
+            foreach (var line in entry.Lines)
+            {
+                accounts.ShouldContainKey(line.AccountCode);
+                accounts[line.AccountCode].IsPostable.ShouldBeTrue(
+                    $"Account '{line.AccountCode}' must be postable");
+            }
         }
     }
 
     [Test]
-    public void OpeningBalance_AllAmountsAreZeroed()
+    public void OpeningEntry_IsTheOnlyOpeningTypeAndStartsTheFiscalYear()
     {
-        var bp = JournalEntrySeedData.OpeningBalance2026;
+        var openingEntries = JournalEntrySeedData.All
+            .Where(entry => entry.EntryType == MoveEntryType.Opening)
+            .ToList();
 
-        foreach (var line in bp.Lines)
-        {
-            line.Debit.ShouldBe(0m,
-                $"Line '{line.AccountCode}': the seed carries no financial figures");
-            line.Credit.ShouldBe(0m,
-                $"Line '{line.AccountCode}': the seed carries no financial figures");
-        }
-    }
-
-    [Test]
-    public void OpeningBalance_DocumentDateIsFirstDayOfYear()
-    {
-        var bp = JournalEntrySeedData.OpeningBalance2026;
-        bp.DocumentDate.ShouldBe(new DateOnly(bp.FiscalYearNumber, 1, 1));
+        openingEntries.Count.ShouldBe(1);
+        openingEntries[0].FiscalYearNumber.ShouldBe(2025);
+        openingEntries[0].DocumentDate.ShouldBe(new DateOnly(2025, 1, 1));
     }
 
     [Test]

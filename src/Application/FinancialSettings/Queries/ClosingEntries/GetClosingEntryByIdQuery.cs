@@ -2,6 +2,10 @@ using ERP_Government.Application.Common.Errors;
 using ERP_Government.Application.Common.Models;
 using ERP_Government.Application.Common.Security;
 using ERP_Government.Application.FinancialSettings.Common.DTOs;
+using ERP_Government.Application.FinancialSettings.Common.Services;
+using ERP_Government.Domain.Accounting.Enums;
+using ERP_Government.Domain.FinancialSettings.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace ERP_Government.Application.FinancialSettings.Queries.ClosingEntries;
 
@@ -28,6 +32,34 @@ public class GetClosingEntryByIdQueryHandler(
         if (entry is null)
             return Result<ClosingEntryDto>.Failure(ErrorCodes.FinancialSettings.ClosingEntryNotFound, ErrorCategory.NotFound, $"Closing entry with ID {request.Id} not found.");
 
-        return Result<ClosingEntryDto>.Success(mapper.Map<ClosingEntryDto>(entry));
+        var dto = mapper.Map<ClosingEntryDto>(entry);
+
+        // مقترح الإقفال يُحسب عند الطلب للسجلات غير المرحلة (M8).
+        // بعد الترحيل يمثل القيد المرتبط الحقيقة، وإعادة الحساب من دفتر الأستاذ
+        // (الذي صُفّرت فيه الحسابات) يعطي نتائج مضللة — فلا يُحسب.
+        if (entry.Status is ClosingEntryStatus.Draft or ClosingEntryStatus.Approved)
+        {
+            dto.Proposal = await BuildProposalAsync(entry.FiscalYearId, cancellationToken);
+        }
+
+        return Result<ClosingEntryDto>.Success(dto);
+    }
+
+    private async Task<ClosingProposalDto?> BuildProposalAsync(
+        int fiscalYearId,
+        CancellationToken cancellationToken)
+    {
+        var accountNets = await ClosingProposalCalculator.GetAccountNetsAsync(
+            context, fiscalYearId, cancellationToken);
+
+        var resultAccountIds = await ClosingProposalCalculator.GetResultAccountIdsAsync(
+            context, cancellationToken);
+
+        if (!resultAccountIds.ContainsKey(ClosingProposalCalculator.CurrentSurplusAccountCode))
+        {
+            return null; // دليل بلا حسابات النتائج — لا مقترح صالح
+        }
+
+        return ClosingProposalCalculator.Build(accountNets, resultAccountIds);
     }
 }

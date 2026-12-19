@@ -24,7 +24,7 @@ public class BankReconciliations : IEndpointGroup
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.BankReconciliationCreate);
 
-        groupBuilder.MapPost("/{id:int}/approve", ApproveBankReconciliation)
+        groupBuilder.MapPost("/{id:int}/approve", ApproveBankReconciliation).WithName("BankReconciliations_ApproveBankReconciliation")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.BankReconciliationApprove);
@@ -34,7 +34,7 @@ public class BankReconciliations : IEndpointGroup
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.BankReconciliationCreate);
 
-        groupBuilder.MapPost("/{id:int}/reject", RejectBankReconciliation)
+        groupBuilder.MapPost("/{id:int}/reject", RejectBankReconciliation).WithName("BankReconciliations_RejectBankReconciliation")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.BankReconciliationApprove);
@@ -43,7 +43,7 @@ public class BankReconciliations : IEndpointGroup
             .Produces<List<BankReconciliationLineDto>>()
             .RequireAuthorization(PermissionCodes.BankReconciliationView);
 
-        groupBuilder.MapPost("/{id:int}/lines", CreateBankReconciliationLine)
+        groupBuilder.MapPost("/{id:int}/lines", CreateBankReconciliationLine).WithName("BankReconciliations_CreateBankReconciliationLine")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.BankReconciliationCreate);

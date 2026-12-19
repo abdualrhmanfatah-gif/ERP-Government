@@ -1,4 +1,5 @@
 using ERP_Government.Application.Common.Interfaces;
+using ERP_Government.Application.Accounting.Reports.Common;
 using ERP_Government.Domain.Accounting.Enums;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,32 +11,48 @@ internal static class LedgerMovementReader
         IApplicationDbContext dbContext,
         int accountId,
         int fiscalYearId,
+        int displayLevel,
         CancellationToken cancellationToken)
     {
-        var account = await dbContext.Accounts
+        var accounts = await dbContext.Accounts
             .AsNoTracking()
-            .FirstAsync(a => a.Id == accountId, cancellationToken);
+            .ToListAsync(cancellationToken);
+        var accountsById = accounts.ToDictionary(account => account.Id);
+        var displayAccountById = AccountDisplayLevel.MapToDisplayAccounts(
+            accounts.Select(account => new AccountDisplayNode(account.Id, account.ParentId)),
+            displayLevel);
+        var selectedAccountId = displayAccountById[accountId];
+        var includedAccountIds = accounts
+            .Where(account => IsInSubtree(account.Id, selectedAccountId, accountsById))
+            .Select(account => account.Id)
+            .ToHashSet();
+        var account = accountsById[selectedAccountId];
 
         var fiscalYear = await dbContext.FiscalYears
             .AsNoTracking()
             .FirstAsync(fy => fy.Id == fiscalYearId, cancellationToken);
 
-        var lines = await dbContext.JournalEntryLines
+        var yearLines = await dbContext.JournalEntryLines
             .AsNoTracking()
             .Include(line => line.JournalEntry)
-            .Where(line => line.AccountId == accountId
+            .Where(line => includedAccountIds.Contains(line.AccountId)
                         && line.JournalEntry.FiscalYearId == fiscalYearId
                         && line.JournalEntry.EntryStatus == EntryStatus.Posted)
             .OrderBy(line => line.JournalEntry.DocumentDate)
             .ThenBy(line => line.JournalEntry.EntryNumber)
             .ToListAsync(cancellationToken);
+        var lines = yearLines
+            .Where(line => !FiscalYearBalanceResolver.IsYearOpeningJournal(line.JournalEntry))
+            .ToList();
 
-        var runningBalance = await dbContext.JournalEntryLines
-            .AsNoTracking()
-            .Where(line => line.AccountId == accountId
-                        && line.JournalEntry.EntryStatus == EntryStatus.Posted
-                        && line.JournalEntry.DocumentDate < fiscalYear.StartDate)
-            .SumAsync(line => line.Debit - line.Credit, cancellationToken);
+        var opening = await FiscalYearBalanceResolver.GetOpeningBalancesAsync(
+            dbContext,
+            fiscalYearId,
+            fiscalYear.StartDate,
+            cancellationToken);
+        var runningBalance = opening.Balances
+            .Where(balance => includedAccountIds.Contains(balance.Key))
+            .Sum(balance => balance.Value);
 
         var entries = lines.Select(line =>
         {
@@ -44,6 +61,8 @@ internal static class LedgerMovementReader
             return new LedgerMovementLineDto
             {
                 JournalEntryId = line.JournalEntryId,
+                AccountCode = accountsById[displayAccountById[line.AccountId]].Code,
+                AccountName = accountsById[displayAccountById[line.AccountId]].Name,
                 EntryNumber = line.JournalEntry.EntryNumber,
                 EntryDate = line.JournalEntry.DocumentDate,
                 Description = line.Description ?? line.JournalEntry.Narration,
@@ -66,5 +85,29 @@ internal static class LedgerMovementReader
                 FinalBalance = runningBalance
             }
         };
+    }
+
+    private static bool IsInSubtree(
+        int accountId,
+        int rootAccountId,
+        IReadOnlyDictionary<int, Domain.Accounting.Entities.Account> accountsById)
+    {
+        var currentId = accountId;
+        while (accountsById.TryGetValue(currentId, out var current))
+        {
+            if (currentId == rootAccountId)
+            {
+                return true;
+            }
+
+            if (current.ParentId is not int parentId)
+            {
+                return false;
+            }
+
+            currentId = parentId;
+        }
+
+        return false;
     }
 }

@@ -210,7 +210,6 @@ As an administrator, I need to generate and manage year-end closing entries so t
 - **FR-PERM-002**: `FiscalYears.Create` — Create fiscal year
 - **FR-PERM-003**: `FiscalYears.Update` — Edit fiscal year
 - **FR-PERM-004**: `FiscalYears.Open` — Open fiscal year
-- **FR-PERM-005**: `FiscalYears.Close` — Close fiscal year
 - **FR-PERM-006**: `FiscalPeriods.View` — View periods
 - **FR-PERM-007**: `FiscalPeriods.Create` — Create period
 - **FR-PERM-008**: `FiscalPeriods.Update` — Edit period

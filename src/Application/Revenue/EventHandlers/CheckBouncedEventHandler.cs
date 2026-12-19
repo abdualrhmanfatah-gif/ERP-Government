@@ -10,14 +10,14 @@ public class CheckBouncedEventHandler(RevenueJournalEntryService journalService)
     public async Task Handle(CheckBouncedEvent notification, CancellationToken cancellationToken)
     {
         var pendingCheckReceiptsAccId = await journalService.GetOrCreateSystemAccountAsync(
-            "210901",
-            "متحصلات شيكات معلقة",
+            "2533",
+            "دائنين ذمم موقوفة",
             NormalBalanceType.Credit,
             cancellationToken);
 
         var checksUnderCollectionAccId = await journalService.GetOrCreateSystemAccountAsync(
-            "110202",
-            "شيكات تحت التحصيل",
+            "1832",
+            "شيكات مرسلة للتحصيل",
             NormalBalanceType.Debit,
             cancellationToken);
 
@@ -30,6 +30,9 @@ public class CheckBouncedEventHandler(RevenueJournalEntryService journalService)
         await journalService.CreateSystemJournalEntryAsync(
             $"إلغاء وتصفية القيد الوسيط للشيك المرتجع رقم #{notification.CheckNumber} (السبب: {notification.Reason ?? "غير محدد"})",
             lines,
-            cancellationToken);
+            cancellationToken,
+            sourceType: "Check",
+            sourceId: notification.SourceEntityId,
+            sourceOperation: "Bounce");
     }
 }

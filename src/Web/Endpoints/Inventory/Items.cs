@@ -22,7 +22,7 @@ public class Items : IEndpointGroup
         group.MapGet("/{id:int}", HandleGetById)
             .RequireAuthorization(PermissionCodes.ItemsView)
             .Produces<ItemDetailResponse?>();
-        group.MapPost("/", HandleCreate)
+        group.MapPost("/", HandleCreate).WithName("Items_HandleCreate")
             .RequireAuthorization(PermissionCodes.ItemsCreate)
             .Produces<int>();
         group.MapPut("/{id:int}", HandleUpdate)

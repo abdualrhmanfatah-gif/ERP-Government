@@ -20,7 +20,7 @@ public class CollectionOrders : IEndpointGroup
         group.MapPost("/", HandleCreate)
             .RequireAuthorization(PermissionCodes.CollectionOrdersCreate)
             .Produces<Result<CollectionOrderDto>>();
-        group.MapPost("/{id:int}/approve", HandleApprove)
+        group.MapPost("/{id:int}/approve", HandleApprove).WithName("CollectionOrders_HandleApprove")
             .RequireAuthorization(PermissionCodes.CollectionOrdersApprove)
             .Produces<Result>();
     }

@@ -21,7 +21,7 @@ public class RevenueClaims : IEndpointGroup
         group.MapPost("/", HandleCreate)
             .RequireAuthorization(PermissionCodes.RevenueClaimsCreate)
             .Produces<Result<RevenueClaimDto>>();
-        group.MapPost("/{id:int}/approve", HandleApprove)
+        group.MapPost("/{id:int}/approve", HandleApprove).WithName("RevenueClaims_HandleApprove")
             .RequireAuthorization(PermissionCodes.RevenueClaimsApprove)
             .Produces<Result>();
         group.MapPost("/{id:int}/writeoff", HandleWriteOff)

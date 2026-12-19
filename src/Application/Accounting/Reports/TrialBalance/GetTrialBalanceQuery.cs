@@ -11,6 +11,8 @@ public class GetTrialBalanceQuery : IRequest<TrialBalanceDto>
     public int FiscalYearId { get; init; }
 
     public int FiscalPeriodId { get; init; }
+
+    public int? DisplayLevel { get; init; }
 }
 
 public class GetTrialBalanceQueryHandler(
@@ -32,6 +34,9 @@ public class GetTrialBalanceQueryHandler(
                          && x.JournalEntry.FiscalYearId == request.FiscalYearId
                          && x.JournalEntry.PeriodId == request.FiscalPeriodId)
                 .ToListAsync(cancellationToken);
+            lines = lines
+                .Where(line => !FiscalYearBalanceResolver.IsYearOpeningJournal(line.JournalEntry))
+                .ToList();
 
             var fiscalYearName = await context.FiscalYears
                 .Where(f => f.Id == request.FiscalYearId)
@@ -46,29 +51,47 @@ public class GetTrialBalanceQueryHandler(
                 .GroupBy(x => x.Account)
                 .ToList();
 
+            var accounts = await context.Accounts
+                .Include(account => account.AccountGroup)
+                .ToListAsync(cancellationToken);
+            var accountsById = accounts.ToDictionary(account => account.Id);
+            var displayAccountById = AccountDisplayLevel.MapToDisplayAccounts(
+                accounts.Select(account => new AccountDisplayNode(account.Id, account.ParentId)),
+                AccountDisplayLevel.Normalize(request.DisplayLevel));
+
+            var accountTotals = perAccount
+                .GroupBy(group => displayAccountById[group.Key.Id])
+                .Select(group => new
+                {
+                    Account = accountsById[group.Key],
+                    Debit = group.Sum(account => account.Sum(line => line.Debit)),
+                    Credit = group.Sum(account => account.Sum(line => line.Credit)),
+                })
+                .ToList();
+
             var currencyCode = "YER";
 
-            var sections = perAccount
-                .GroupBy(x => x.Key.AccountGroup)
+            var sections = accountTotals
+                .GroupBy(x => x.Account.AccountGroup)
                 .OrderBy(g => g.Key.Code)
                 .Select(g => new ReportSection
                 {
                     Title = g.Key.Name,
                     TitleEn = g.Key.Name,
-                    Lines = g.Select(x => new ReportLine
+                    Lines = g.OrderBy(x => x.Account.Code).Select(x => new ReportLine
                     {
-                        AccountCode = x.Key.Code,
-                        AccountName = x.Key.Name,
-                        Debit = x.Sum(l => l.Debit),
-                        Credit = x.Sum(l => l.Credit),
-                        Balance = x.Sum(l => l.Debit) - x.Sum(l => l.Credit),
+                        AccountCode = x.Account.Code,
+                        AccountName = x.Account.Name,
+                        Debit = x.Debit,
+                        Credit = x.Credit,
+                        Balance = x.Debit - x.Credit,
                     }).ToList(),
-                    Total = g.Sum(x => x.Sum(l => l.Debit) - x.Sum(l => l.Credit)),
+                    Total = g.Sum(x => x.Debit - x.Credit),
                 })
                 .ToList();
 
-            var totalDebit = perAccount.Sum(x => x.Sum(l => l.Debit));
-            var totalCredit = perAccount.Sum(x => x.Sum(l => l.Credit));
+            var totalDebit = accountTotals.Sum(x => x.Debit);
+            var totalCredit = accountTotals.Sum(x => x.Credit);
 
             var result = new TrialBalanceDto
             {

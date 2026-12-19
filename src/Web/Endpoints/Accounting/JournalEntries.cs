@@ -40,33 +40,33 @@ public class JournalEntries : IEndpointGroup
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization("Accounting.JournalEntries.Create");
 
-        groupBuilder.MapPost("/{id:int}/cancel", CancelJournalEntry)
+        groupBuilder.MapPost("/{id:int}/cancel", CancelJournalEntry).WithName("JournalEntries_CancelJournalEntry")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization("Accounting.JournalEntries.Cancel");
 
-        groupBuilder.MapPost("/{id:int}/submit", SubmitJournalEntry)
+        groupBuilder.MapPost("/{id:int}/submit", SubmitJournalEntry).WithName("JournalEntries_SubmitJournalEntry")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization("Accounting.JournalEntries.Submit");
 
-        groupBuilder.MapPost("/{id:int}/approve", ApproveJournalEntry)
+        groupBuilder.MapPost("/{id:int}/approve", ApproveJournalEntry).WithName("JournalEntries_ApproveJournalEntry")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization("Accounting.JournalEntries.Approve");
 
-        groupBuilder.MapPost("/{id:int}/post", PostJournalEntry)
+        groupBuilder.MapPost("/{id:int}/post", PostJournalEntry).WithName("JournalEntries_PostJournalEntry")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization("Accounting.JournalEntries.Post");
 
-        groupBuilder.MapPost("/{id:int}/reverse", ReverseJournalEntry)
+        groupBuilder.MapPost("/{id:int}/reverse", ReverseJournalEntry).WithName("JournalEntries_ReverseJournalEntry")
             .Produces(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization("Accounting.JournalEntries.Reverse");
 
         // JournalEntryLines — US1 line management (Draft only, UpdateLines permission)
-        groupBuilder.MapPost("/{id:int}/lines", CreateJournalEntryLine)
+        groupBuilder.MapPost("/{id:int}/lines", CreateJournalEntryLine).WithName("JournalEntries_CreateJournalEntryLine")
             .Produces(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization("Accounting.JournalEntries.UpdateLines");
@@ -311,7 +311,7 @@ public class JournalEntries : IEndpointGroup
 
         var sections = entries.Select(e => new Application.Accounting.Reports.Common.ReportSection
         {
-            Title = $"قيد رقم {e.EntryNumber}",
+            Title = $"قيد يومية رقم ({e.EntryNumber}) - التاريخ: {e.DocumentDate:dd-MM-yyyy}",
             TitleEn = $"Entry {e.EntryNumber}",
             Description = e.Narration,
             Lines = linesByEntry.TryGetValue(e.Id, out var entryLines)
@@ -339,12 +339,12 @@ public class JournalEntries : IEndpointGroup
         if (format?.ToLower() == "pdf")
         {
             var exporter = new ERP_Government.Infrastructure.Services.PdfReportExporter();
-            await exporter.ExportPdfAsync(reportResult, "Journal Entries", stream);
+            await exporter.ExportPdfAsync(reportResult, "قيود اليومية", stream);
         }
         else
         {
             var exporter = new ERP_Government.Infrastructure.Services.ExcelReportExporter();
-            await exporter.ExportExcelAsync(reportResult, "Journal Entries", stream);
+            await exporter.ExportJournalEntriesExcelAsync(reportResult, "قيود اليومية", stream);
         }
         stream.Position = 0;
 

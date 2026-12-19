@@ -62,7 +62,7 @@ export function useSubmitReceiptVoucher() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (args: { id: number; rowVersion: string }) =>
-      client.approvePOST7(
+      client.receiptVouchers_HandleApprove(
         args.id,
         new ApproveReceiptVoucherCommand({ id: args.id, rowVersion: args.rowVersion }),
       ),
@@ -75,7 +75,7 @@ export function useApproveReceiptVoucher() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (args: { id: number; rowVersion: string; reason?: string | undefined }) =>
-      client.approvePOST7(
+      client.receiptVouchers_HandleApprove(
         args.id,
         new ApproveReceiptVoucherCommand({ id: args.id, rowVersion: args.rowVersion, reason: args.reason }),
       ),
@@ -88,7 +88,7 @@ export function useCancelReceiptVoucher() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (args: { id: number; rowVersion: string; reason: string }) =>
-      client.cancelPOST4(
+      client.receiptVouchers_HandleCancel(
         args.id,
         new CancelReceiptVoucherCommand({ id: args.id, rowVersion: args.rowVersion, reason: args.reason }),
       ),

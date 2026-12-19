@@ -33,11 +33,11 @@ public class BankAccounts : IEndpointGroup
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.BankAccountsUpdate);
 
-        groupBuilder.MapPost("/{id:int}/activate", ActivateBankAccount)
+        groupBuilder.MapPost("/{id:int}/activate", ActivateBankAccount).WithName("BankAccounts_ActivateBankAccount")
             .Produces(StatusCodes.Status204NoContent)
             .RequireAuthorization(PermissionCodes.BankAccountsActivate);
 
-        groupBuilder.MapPost("/{id:int}/deactivate", DeactivateBankAccount)
+        groupBuilder.MapPost("/{id:int}/deactivate", DeactivateBankAccount).WithName("BankAccounts_DeactivateBankAccount")
             .Produces(StatusCodes.Status204NoContent)
             .RequireAuthorization(PermissionCodes.BankAccountsDeactivate);
     }

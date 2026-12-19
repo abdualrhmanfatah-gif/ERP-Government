@@ -40,7 +40,7 @@ public class Roles : IEndpointGroup
             .Produces<List<RolePermissionDto>>()
             .RequireAuthorization(PermissionCodes.RolesView);
 
-        groupBuilder.MapPost("/{roleId:int}/permissions", AssignRolePermission)
+        groupBuilder.MapPost("/{roleId:int}/permissions", AssignRolePermission).WithName("Roles_AssignRolePermission")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.RolesUpdate);

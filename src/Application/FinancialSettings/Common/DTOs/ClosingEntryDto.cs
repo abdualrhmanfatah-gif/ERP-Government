@@ -21,6 +21,8 @@ public class ClosingEntryDto
     public string? ApprovedById { get; init; }
     public bool IsActive { get; init; }
     public string? RowVersion { get; init; }
+    /// <summary>مقترح الإقفال المحسوب — يُملأ للسجلات Draft/Approved فقط (M8).</summary>
+    public ClosingProposalDto? Proposal { get; set; }
 
     private class Mapping : Profile
     {

@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import {
-  TrialBalanceReportsClient,
   FiscalYearsClient,
   FiscalPeriodsClient,
   type TrialBalanceReportDto,
@@ -9,28 +8,32 @@ import {
 import { reportingKeys } from '@/shared/api/query-keys';
 import type { TrialBalanceFilters } from '../shared/types';
 import { apiFetchFn } from '@/shared/api/http';
+import { api } from '@/shared/api';
 
-const reportsClient = new TrialBalanceReportsClient("", apiFetchFn);
 const fiscalYearsClient = new FiscalYearsClient("", apiFetchFn);
 const fiscalPeriodsClient = new FiscalPeriodsClient("", apiFetchFn);
 
-export function useTrialBalanceReport(filters: TrialBalanceFilters | null) {
+export function useTrialBalanceReport(filters: TrialBalanceFilters | null, displayLevel: number) {
   return useQuery({
-    queryKey: reportingKeys.trialBalance(filters),
-    queryFn: (): Promise<TrialBalanceReportDto> =>
-      reportsClient.trialBalanceReports(
-        filters!.fiscalYearId,
-        filters!.fiscalPeriodId,
-      ),
+    queryKey: [...reportingKeys.trialBalance(filters), displayLevel],
+    queryFn: (): Promise<TrialBalanceReportDto> => api.get<TrialBalanceReportDto>('/api/TrialBalanceReports', {
+      params: {
+        FiscalYearId: filters!.fiscalYearId,
+        FiscalPeriodId: filters!.fiscalPeriodId,
+        DisplayLevel: displayLevel,
+      },
+    }),
     enabled: filters !== null,
   });
 }
 
-export function useLedgerMovement(accountId: number | null, fiscalYearId: number | null) {
+export function useLedgerMovement(accountId: number | null, fiscalYearId: number | null, displayLevel: number) {
   return useQuery({
-    queryKey: reportingKeys.ledgerMovement(accountId ?? 0, fiscalYearId ?? 0),
-    queryFn: (): Promise<LedgerMovementDto> =>
-      reportsClient.ledgerMovement(accountId!, fiscalYearId!),
+    queryKey: [...reportingKeys.ledgerMovement(accountId ?? 0, fiscalYearId ?? 0), displayLevel],
+    queryFn: (): Promise<LedgerMovementDto> => api.get<LedgerMovementDto>(
+      `/api/TrialBalanceReports/${accountId!}/ledger-movement`,
+      { params: { FiscalYearId: fiscalYearId!, DisplayLevel: displayLevel } },
+    ),
     enabled: accountId !== null && Number.isFinite(accountId) && fiscalYearId !== null,
   });
 }

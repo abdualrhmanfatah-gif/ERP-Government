@@ -37,7 +37,6 @@ public static class PermissionCodes
     public const string FiscalYearsCreate = "FiscalYears.Create";
     public const string FiscalYearsUpdate = "FiscalYears.Update";
     public const string FiscalYearsOpen = "FiscalYears.Open";
-    public const string FiscalYearsClose = "FiscalYears.Close";
 
     public const string FiscalPeriodsView = "FiscalPeriods.View";
     public const string FiscalPeriodsCreate = "FiscalPeriods.Create";
@@ -48,6 +47,7 @@ public static class PermissionCodes
     public const string ClosingEntriesView = "ClosingEntries.View";
     public const string ClosingEntriesGenerate = "ClosingEntries.Generate";
     public const string ClosingEntriesApprove = "ClosingEntries.Approve";
+    public const string ClosingEntriesPost = "ClosingEntries.Post";
     public const string ClosingEntriesReverse = "ClosingEntries.Reverse";
 
     public const string DocumentSequencesView = "DocumentSequences.View";

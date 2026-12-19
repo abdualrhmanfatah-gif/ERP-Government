@@ -10,16 +10,16 @@ export function TopNav() {
   return (
     <nav
       aria-label="التنقل الرئيسي"
-      className="hidden lg:flex items-center gap-0.5 sm:gap-1 min-w-0 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-1"
+      className="hidden lg:flex items-center gap-1 min-w-0 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-1"
     >
       {groups.map((group) => {
         const active = group.items.some((i) => location.pathname.startsWith(i.path));
         return (
           <DropdownMenu key={group.label}>
             <DropdownMenuTrigger
-              className={`inline-flex shrink-0 items-center justify-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer transition-all outline-none focus-visible:ring-1 focus-visible:ring-white/40 ${
+              className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-label-sm cursor-pointer transition-colors outline-none focus-visible:ring-1 focus-visible:ring-white/40 ${
                 active
-                  ? 'bg-white/20 text-white font-semibold shadow-xs'
+                  ? 'bg-white/20 text-white shadow-xs'
                   : 'text-white/85 hover:bg-white/10 hover:text-white'
               }`}
             >

@@ -236,9 +236,9 @@ public static class RolePermissionSeedData
             // Financial Settings
             Make("Currencies.View"), Make("Currencies.Create"), Make("Currencies.Update"), Make("Currencies.Activate"), Make("Currencies.Deactivate"),
             Make("ExchangeRates.View"), Make("ExchangeRates.Create"), Make("ExchangeRates.Update"), Make("ExchangeRates.Activate"), Make("ExchangeRates.Deactivate"),
-            Make("FiscalYears.View"), Make("FiscalYears.Create"), Make("FiscalYears.Update"), Make("FiscalYears.Open"), Make("FiscalYears.Close"),
+            Make("FiscalYears.View"), Make("FiscalYears.Create"), Make("FiscalYears.Update"), Make("FiscalYears.Open"),
             Make("FiscalPeriods.View"), Make("FiscalPeriods.Create"), Make("FiscalPeriods.Update"), Make("FiscalPeriods.Lock"), Make("FiscalPeriods.Unlock"),
-            Make("ClosingEntries.View"), Make("ClosingEntries.Generate"), Make("ClosingEntries.Approve"), Make("ClosingEntries.Reverse"),
+            Make("ClosingEntries.View"), Make("ClosingEntries.Generate"), Make("ClosingEntries.Approve"), Make("ClosingEntries.Post"), Make("ClosingEntries.Reverse"),
             Make("DocumentSequences.View"), Make("DocumentSequences.Create"), Make("DocumentSequences.Update"), Make("DocumentSequences.Deactivate"),
 
             // Accounting

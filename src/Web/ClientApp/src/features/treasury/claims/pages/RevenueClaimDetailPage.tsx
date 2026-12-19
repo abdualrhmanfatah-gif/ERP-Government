@@ -28,7 +28,7 @@ export default function RevenueClaimDetailPage() {
   const claim = claims.find((c) => c.id === claimId);
 
   const approveMutation = useMutation({
-    mutationFn: (cmd: ApproveRevenueClaimCommand) => client.approvePOST8(claimId, cmd),
+    mutationFn: (cmd: ApproveRevenueClaimCommand) => client.revenueClaims_HandleApprove(claimId, cmd),
     onSuccess: () => {
       notify({ type: 'success', title: 'تم اعتماد المطالبة بنجاح' });
       queryClient.invalidateQueries({ queryKey: ['revenue-claims'] });

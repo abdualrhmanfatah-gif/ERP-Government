@@ -1,6 +1,7 @@
 using ERP_Government.Application.Reporting.BudgetExecution.GetBudgetExecutionReport;
 using ERP_Government.Application.Reporting.DisbursementRegister.GetDisbursementRegisterQuery;
 using ERP_Government.Application.Reporting.RevenueCollections.GetRevenueCollectionsReport;
+using ERP_Government.Application.Reporting.TrialBalance.GetLedgerMovement;
 using ERP_Government.Application.Reporting.TrialBalance.GetTrialBalanceReport;
 using ERP_Government.Application.Accounting.Reports.Common;
 
@@ -120,6 +121,44 @@ public static class ReportResultMapper
                         Balance = l.ClosingBalance
                     }).ToList(),
                     Total = report.Totals.TotalClosingBalance
+                }
+            ]
+        };
+
+    public static ReportResult ToReportResult(this LedgerMovementDto report, string? currencyCode) =>
+        new()
+        {
+            Currency = currencyCode ?? string.Empty,
+            GeneratedAt = DateTimeOffset.UtcNow,
+            Sections =
+            [
+                new ReportSection
+                {
+                    Title = $"كشف حساب — {report.AccountCode} {report.AccountName}",
+                    TitleEn = "Account Statement",
+                    ColumnHeaders =
+                    [
+                        "التاريخ",
+                        "رقم القيد / البيان",
+                        "مدين",
+                        "دائن",
+                        "الرصيد الجاري"
+                    ],
+                    Lines = report.Entries.Select(l => new ReportLine
+                    {
+                        AccountCode = l.EntryDate.ToString("yyyy-MM-dd"),
+                        AccountName = string.IsNullOrWhiteSpace(l.Description)
+                            ? l.EntryNumber
+                            : $"{l.EntryNumber} — {l.Description}",
+                        Values = [l.Debit, l.Credit, l.RunningBalance]
+                    }).ToList(),
+                    ColumnTotals =
+                    [
+                        report.Totals.TotalDebits,
+                        report.Totals.TotalCredits,
+                        report.Totals.FinalBalance
+                    ],
+                    Total = report.Totals.FinalBalance
                 }
             ]
         };

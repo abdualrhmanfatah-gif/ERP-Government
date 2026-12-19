@@ -17,6 +17,7 @@ import {
 import { useItems, useUnits, useSuppliers, useWarehouses, useLocations, useCurrencies } from '../../shared/catalog-hooks';
 import { useAccountsList } from '@/features/accounting/hooks/useAccountsList';
 import { Page, Button, Card, Dialog, Textarea, EmptyState, StatusBadge, Badge, MoneyDisplay } from '@/components/ui';
+import { Combobox } from '@/components/ui/Combobox';
 import { StatusLogPanel } from '@/components/DocumentsStatusLogPanel';
 import { AttachmentsPanel } from '@/components/DocumentsAttachmentsPanel';
 import { ProcurementPurchaseOrdersForm } from '@/components/ProcurementPurchaseOrdersForm';
@@ -422,30 +423,24 @@ export default function PurchaseOrderDetailPage() {
       >
         <div className="space-y-4">
           <div>
-            <label className="text-sm">حساب المصاريف</label>
-            <select
-              className="w-full border rounded p-2"
-              value={accrualExpenseAccountId}
-              onChange={(e) => setAccrualExpenseAccountId(Number(e.target.value))}
-            >
-              <option value={0}>اختر...</option>
-              {accounts.map((a) => (
-                <option key={a.id} value={a.id}>{a.code} - {a.name}</option>
-              ))}
-            </select>
+            <Combobox
+              label="حساب المصاريف"
+              value={accrualExpenseAccountId ? String(accrualExpenseAccountId) : ''}
+              onChange={(value) => setAccrualExpenseAccountId(Number(value) || 0)}
+              placeholder="اختر حساب المصاريف..."
+              searchPlaceholder="بحث برقم أو اسم الحساب..."
+              options={accounts.map((account) => ({ value: String(account.id), label: `${account.code} - ${account.name}` }))}
+            />
           </div>
           <div>
-            <label className="text-sm">حساب الالتزام</label>
-            <select
-              className="w-full border rounded p-2"
-              value={accrualLiabilityAccountId}
-              onChange={(e) => setAccrualLiabilityAccountId(Number(e.target.value))}
-            >
-              <option value={0}>اختر...</option>
-              {accounts.map((a) => (
-                <option key={a.id} value={a.id}>{a.code} - {a.name}</option>
-              ))}
-            </select>
+            <Combobox
+              label="حساب الالتزام"
+              value={accrualLiabilityAccountId ? String(accrualLiabilityAccountId) : ''}
+              onChange={(value) => setAccrualLiabilityAccountId(Number(value) || 0)}
+              placeholder="اختر حساب الالتزام..."
+              searchPlaceholder="بحث برقم أو اسم الحساب..."
+              options={accounts.map((account) => ({ value: String(account.id), label: `${account.code} - ${account.name}` }))}
+            />
           </div>
           <div>
             <label className="text-sm">المبلغ</label>

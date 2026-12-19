@@ -122,6 +122,113 @@ public class ExcelReportExporter : IReportExporter
     return Task.CompletedTask;
 }
 
+public Task ExportJournalEntriesExcelAsync(
+    ReportResult result,
+    string reportName,
+    Stream outputStream,
+    CancellationToken cancellationToken = default)
+{
+    ArgumentNullException.ThrowIfNull(result);
+    ArgumentNullException.ThrowIfNull(outputStream);
+    ArgumentException.ThrowIfNullOrWhiteSpace(reportName);
+    if (!outputStream.CanWrite)
+        throw new ArgumentException("The output stream must be writable.", nameof(outputStream));
+
+    cancellationToken.ThrowIfCancellationRequested();
+
+    if (result.Sections.Count == 0)
+        return ExportExcelAsync(result, reportName, outputStream, cancellationToken);
+
+    using var workbook = new XLWorkbook();
+    foreach (var section in result.Sections)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var worksheet = workbook.Worksheets.Add(XLHelper.CreateSafeSheetName(section.Title));
+        worksheet.Column(1).Width = 18;
+        worksheet.Column(2).Width = 21;
+        worksheet.Column(3).Width = 21;
+        worksheet.Column(4).Width = 22;
+        worksheet.Column(5).Width = 22;
+
+        var row = OfficialExcelTemplate.Compose(worksheet, result, reportName, 5, 1);
+        worksheet.PageSetup.FitToPages(1, 1);
+        worksheet.PageSetup.PageOrientation = XLPageOrientation.Landscape;
+
+        var titleRange = worksheet.Range(row, 1, row, 5);
+        titleRange.Merge();
+        titleRange.FirstCell().Value = section.Title;
+        titleRange.Style.Font.Bold = true;
+        titleRange.Style.Font.FontSize = 12;
+        titleRange.Style.Font.FontColor = XLColor.FromHtml("#1F4E79");
+        titleRange.Style.Fill.BackgroundColor = XLColor.FromHtml("#D9EAF7");
+        titleRange.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+        titleRange.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+        worksheet.Row(row).Height = 30;
+        row++;
+
+        if (!string.IsNullOrWhiteSpace(section.Description))
+        {
+            var descriptionRange = worksheet.Range(row, 1, row, 5);
+            descriptionRange.Merge();
+            descriptionRange.FirstCell().Value = section.Description;
+            descriptionRange.Style.Font.Bold = true;
+            descriptionRange.Style.Font.FontSize = 11;
+            descriptionRange.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+            descriptionRange.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+            descriptionRange.Style.Alignment.WrapText = true;
+            worksheet.Row(row).Height = 30;
+            row++;
+        }
+
+        ApplyJournalEntryHeader(worksheet, row);
+        row++;
+
+        foreach (var line in section.Lines)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            ApplyDataCell(worksheet.Cell(row, 1), line.AccountCode);
+            var accountNameRange = worksheet.Range(row, 2, row, 3);
+            accountNameRange.Merge();
+            ApplyDataCell(accountNameRange.FirstCell(), line.AccountName);
+            accountNameRange.Style.Border.BottomBorder = XLBorderStyleValues.Thin;
+            accountNameRange.Style.Border.BottomBorderColor = XLColor.FromHtml("#F3F4F6");
+            ApplyNumberCell(worksheet.Cell(row, 4), line.Debit);
+            ApplyNumberCell(worksheet.Cell(row, 5), line.Credit);
+            worksheet.Row(row).Height = GetRowHeight(line.AccountName);
+            row++;
+        }
+
+        var totalLabel = worksheet.Range(row, 1, row, 3);
+        totalLabel.Merge();
+        totalLabel.FirstCell().Value = "إجمالي القيد";
+        ApplyFooterRange(totalLabel);
+        ApplyFooterNumberCell(worksheet.Cell(row, 4), section.Lines.Sum(line => line.Debit));
+        ApplyFooterNumberCell(worksheet.Cell(row, 5), section.Lines.Sum(line => line.Credit));
+        worksheet.Row(row).Height = 28;
+
+        worksheet.PageSetup.PrintAreas.Add($"A1:E{row}");
+    }
+
+    cancellationToken.ThrowIfCancellationRequested();
+    workbook.SaveAs(outputStream);
+    return Task.CompletedTask;
+}
+
+private static void ApplyJournalEntryHeader(IXLWorksheet worksheet, int row)
+{
+    var headers = new[] { "رقم الحساب", "اسم الحساب", "", "مدين (منه)", "دائن (إليه)" };
+    foreach (var (header, index) in headers.Select((header, index) => (header, index)))
+        ApplyHeaderCell(worksheet.Cell(row, index + 1), header);
+
+    worksheet.Range(row, 2, row, 3).Merge();
+    var headerRange = worksheet.Range(row, 1, row, 5);
+    headerRange.Style.Fill.BackgroundColor = XLColor.FromHtml("#1F3B68");
+    headerRange.Style.Font.FontColor = XLColor.White;
+    worksheet.Row(row).Height = 30;
+}
+
     // =====================================================
     // COLUMN WIDTHS
     // =====================================================
@@ -449,7 +556,9 @@ public class ExcelReportExporter : IReportExporter
             section.Lines.Sum(x => x.Credit);
 
         decimal totalBalance =
-            section.Lines.Sum(x => x.Balance);
+            section.Lines.Count == 0
+                ? section.Total
+                : section.Lines.Sum(x => x.Balance);
 
         var footerRange = worksheet.Range(
             row,

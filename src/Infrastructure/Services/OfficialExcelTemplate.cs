@@ -23,9 +23,13 @@ public static class OfficialExcelTemplate
     private const int PictureMarginPx = 6;
     private const int OfficialRightColumnCount = 2; // Three separate A:B rows.
     private const int LogoFirstColumn = 3;             // C
-    private const int LogoLastColumn = 5;              // E
+    private const int LogoLastColumn = 5;              // E (standard layout)
+    private const int CompactLogoLastColumn = 4;       // D (five-column layout)
+    private const int CompactReferencesColumn = 5;     // E (five-column layout)
     private const int MinOfficialRightWidthPx = 190;
     private const int MinReferencesWidthPx = 200;
+    private const int MinCompactReferencesWidthPx = 145;
+    private const int MinCompactLogoWidthPx = 130;
     private const double PixelsPerPoint = 96.0 / 72.0;
 
     // Approximation for Excel character widths at a 7 px maximum digit width.
@@ -36,11 +40,14 @@ public static class OfficialExcelTemplate
 
     private static readonly XLColor Black = XLColor.Black;
     private static readonly XLColor Dark = XLColor.FromHtml("#1F2937");
+    private static readonly XLColor BorderGray = XLColor.FromHtml("#9CA3AF");
+    private static readonly XLColor LightFill = XLColor.FromHtml("#F9FAFB");
 
     /// <summary>
-    /// Creates an official header with A:B merged separately on each row,
-    /// C1:E3 merged into one logo region, and references in F:last column
-    /// where room permits. Narrow reports place references below the logo.
+    /// Creates an official header with a stable three-part layout.
+    /// Five-column reports use A:B for official text, C:D for the emblem,
+    /// and E for references. Wider reports use C:E for the emblem and F:last
+    /// for references when sufficient width is available.
     /// Returns the first report-body row.
     /// </summary>
     public static int Compose(
@@ -61,6 +68,7 @@ public static class OfficialExcelTemplate
 
         worksheet.RightToLeft = true;
         worksheet.ShowGridLines = false;
+        ConfigurePrintLayout(worksheet);
 
         // Validate first: a missing image must not produce a successful but
         // incomplete official report.
@@ -72,10 +80,9 @@ public static class OfficialExcelTemplate
         int officialEndRow = startRow + 2;
         for (int r = startRow; r <= officialEndRow; r++)
             worksheet.Row(r).Height = OfficialRowHeightPt;
+        worksheet.Row(officialEndRow).Height = 38;
 
         // Official right-hand block: three independent merged rows A:B.
-        // Keep these merges separate; a vertical merge would place the
-        // organization name next to the two wordmarks.
         for (int i = 0; i < 3; i++)
             worksheet.Range(startRow + i, 1, startRow + i,
                 OfficialRightColumnCount).Merge();
@@ -85,47 +92,49 @@ public static class OfficialExcelTemplate
         organization.FirstCell().Value = ReportBranding.OrganizationName ?? string.Empty;
         StyleOrganization(organization);
 
-        // Merge the COMPLETE emblem area, horizontally C:E and vertically
-        // across all three official rows. Do not merge it with A:B or F:last.
+        // The emblem occupies only the columns assigned by CalculateLayout.
         worksheet.Range(startRow, LogoFirstColumn,
-            officialEndRow, LogoLastColumn).Merge();
+            officialEndRow, layout.LogoLastColumn).Merge();
+
+        var references = new (string Label, string Value)[]
+        {
+            ("التاريخ:", $"{result.GeneratedAt:yyyy/MM/dd} م"),
+            ("الرقم:", string.Empty),
+            ("المرجع:", string.Empty)
+        };
 
         int row = officialEndRow + 1;
-
-        string[] references =
-        [
-            $"التاريخ: {result.GeneratedAt:yyyy/MM/dd} م",
-            "الرقم:",
-            "المرجع:"
-        ];
-
         if (layout.ReferencesStartColumn > 0)
         {
-            // F:last is sufficiently wide and does not overlap merged C:E.
+            // References sit beside the emblem: E for five-column reports,
+            // or F:last for wider reports. They no longer create extra rows.
             for (int i = 0; i < references.Length; i++)
+            {
+                string value = string.IsNullOrWhiteSpace(references[i].Value)
+                    ? $"{references[i].Label} __________________"
+                    : $"{references[i].Label} {references[i].Value}";
                 WriteReference(worksheet, startRow + i,
-                    layout.ReferencesStartColumn, totalColumns, references[i]);
+                    layout.ReferencesStartColumn, layout.ReferencesEndColumn, value);
+            }
         }
         else
         {
-            // With five columns there is no F. Preserve C:E as one logo
-            // region and put references on three separate full-width rows.
-            foreach (string reference in references)
+            // If the side reference area is too narrow, place each label and
+            // its writing area in separate cells below the official block.
+            foreach (var reference in references)
             {
-                WriteReference(worksheet, row, 1, totalColumns, reference);
-                worksheet.Row(row).Height = 27;
+                WriteFallbackReference(worksheet, row, totalColumns,
+                    reference.Label, reference.Value);
+                worksheet.Row(row).Height = 24;
                 row++;
             }
             officialEndRow = row - 1;
         }
 
-        var official = worksheet.Range(startRow, 1, officialEndRow, totalColumns);
-        official.Style.Border.OutsideBorder = XLBorderStyleValues.Medium;
-        official.Style.Border.OutsideBorderColor = Black;
-        official.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+        StyleHeaderBorders(worksheet, startRow, officialEndRow,
+            layout, totalColumns);
 
-        // Image positions follow A:B (official text) and merged C:E (emblem).
-        // ReadPicture switches to Move placement before scaling.
+        // Images are anchored to the same regions used by the cell layout.
         AddOfficialPicture(worksheet, republic, $"Official_Republic_{startRow}",
             startRow, layout.ColumnWidthsPx, OfficialRightColumnCount,
             OfficialImageMaxWidthPx, OfficialImageMaxHeightPx);
@@ -133,13 +142,13 @@ public static class OfficialExcelTemplate
             startRow + 1, layout.ColumnWidthsPx, OfficialRightColumnCount,
             OfficialImageMaxWidthPx, OfficialImageMaxHeightPx);
         AddCenteredLogo(worksheet, logo, $"Official_Emblem_{startRow}",
-            startRow, layout.ColumnWidthsPx);
+            startRow, layout.ColumnWidthsPx, layout.LogoLastColumn);
 
         worksheet.Row(row).Height = 8;
         row++;
 
-        WriteMetadata(worksheet, result, row, layout.ColumnWidthsPx);
-        worksheet.Row(row).Height = 26;
+        WriteMetadata(worksheet, result, row, totalColumns);
+        worksheet.Row(row).Height = 22;
         row++;
 
         if (!string.IsNullOrWhiteSpace(result.DataWarning))
@@ -155,7 +164,8 @@ public static class OfficialExcelTemplate
             warning.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
             warning.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
             warning.Style.Alignment.WrapText = true;
-            worksheet.Row(row).Height = 32;
+            worksheet.Row(row).Height = EstimateWrappedRowHeight(
+                result.DataWarning, layout.ColumnWidthsPx.Sum(), 32, 72);
             row++;
         }
 
@@ -183,7 +193,7 @@ public static class OfficialExcelTemplate
     {
         if (totalColumns < LogoLastColumn)
             throw new InvalidOperationException(
-                "The official header requires at least five columns for merged A:B and C:E.");
+                "The official header requires at least five columns for merged A:B and the emblem area.");
 
         int[] widths = Enumerable.Range(1, totalColumns)
             .Select(c => GetColumnWidthPx(worksheet, c))
@@ -195,21 +205,45 @@ public static class OfficialExcelTemplate
                 $"Merged A:B is {rightWidth}px wide; at least " +
                 $"{MinOfficialRightWidthPx}px is needed for the official wordmarks.");
 
+        int logoLastColumn = LogoLastColumn;
+        int referencesStart = 0;
+        int referencesEnd = 0;
+
+        if (totalColumns == 5)
+        {
+            // A:B = official marks/text, C:D = emblem, E = references.
+            // This compact arrangement prevents three full-width rows from
+            // being appended under the emblem in the common five-column case.
+            int compactLogoWidth = widths.Skip(LogoFirstColumn - 1)
+                .Take(CompactLogoLastColumn - LogoFirstColumn + 1).Sum();
+            int compactReferencesWidth = widths[CompactReferencesColumn - 1];
+
+            if (compactLogoWidth >= MinCompactLogoWidthPx &&
+                compactReferencesWidth >= MinCompactReferencesWidthPx)
+            {
+                logoLastColumn = CompactLogoLastColumn;
+                referencesStart = CompactReferencesColumn;
+                referencesEnd = CompactReferencesColumn;
+            }
+        }
+        else
+        {
+            int referencesWidth = widths.Skip(LogoLastColumn).Sum();
+            if (totalColumns > LogoLastColumn && referencesWidth >= MinReferencesWidthPx)
+            {
+                referencesStart = LogoLastColumn + 1;
+                referencesEnd = totalColumns;
+            }
+        }
+
         int logoWidth = widths.Skip(LogoFirstColumn - 1)
-            .Take(LogoLastColumn - LogoFirstColumn + 1).Sum();
+            .Take(logoLastColumn - LogoFirstColumn + 1).Sum();
         if (logoWidth <= 2 * PictureMarginPx)
             throw new InvalidOperationException(
-                "Merged C:E is too narrow for the official emblem.");
+                "The allocated emblem area is too narrow for the official emblem.");
 
-        // On 7, 8, 10-column reports, references occupy F:last when wide
-        // enough. On 5 columns (or a narrow F:last) they get rows below.
-        int referencesWidth = widths.Skip(LogoLastColumn).Sum();
-        int referencesStart = totalColumns > LogoLastColumn &&
-                              referencesWidth >= MinReferencesWidthPx
-            ? LogoLastColumn + 1
-            : 0;
-
-        return new HeaderLayout(widths, referencesStart);
+        return new HeaderLayout(widths, logoLastColumn,
+            referencesStart, referencesEnd);
     }
 
     private static void StyleOrganization(IXLRange range)
@@ -232,62 +266,88 @@ public static class OfficialExcelTemplate
         range.Merge();
         range.FirstCell().Value = text;
         range.Style.Font.FontName = "Arial";
+        range.Style.Font.FontSize = 9;
+        range.Style.Font.Bold = true;
+        range.Style.Font.FontColor = Black;
+        range.Style.Fill.BackgroundColor = LightFill;
+        range.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+        range.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+        range.Style.Alignment.WrapText = false;
+        range.Style.Border.BottomBorder = XLBorderStyleValues.Hair;
+        range.Style.Border.BottomBorderColor = BorderGray;
+    }
+
+    private static void WriteFallbackReference(
+        IXLWorksheet worksheet, int row, int totalColumns,
+        string label, string value)
+    {
+        var labelRange = worksheet.Range(row, 1, row, OfficialRightColumnCount);
+        labelRange.Merge();
+        labelRange.FirstCell().Value = label;
+        StyleReferenceCell(labelRange, XLAlignmentHorizontalValues.Right);
+
+        var valueRange = worksheet.Range(row, OfficialRightColumnCount + 1,
+            row, totalColumns);
+        valueRange.Merge();
+        valueRange.FirstCell().Value = value;
+        StyleReferenceCell(valueRange, XLAlignmentHorizontalValues.Right);
+        valueRange.Style.Border.BottomBorder = XLBorderStyleValues.Thin;
+        valueRange.Style.Border.BottomBorderColor = BorderGray;
+    }
+
+    private static void StyleReferenceCell(
+        IXLRange range, XLAlignmentHorizontalValues alignment)
+    {
+        range.Style.Font.FontName = "Arial";
         range.Style.Font.FontSize = 10;
         range.Style.Font.Bold = true;
         range.Style.Font.FontColor = Black;
-        range.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+        range.Style.Alignment.Horizontal = alignment;
         range.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
-        // Each reference occupies its own merged row (F:G on 7-column reports).
-        // No internal horizontal separators: only the header's outer frame
-        // is drawn in Compose after all three reference rows are written.
         range.Style.Alignment.WrapText = false;
-        range.Style.Border.TopBorder = XLBorderStyleValues.None;
-        range.Style.Border.BottomBorder = XLBorderStyleValues.None;
     }
 
-    private static void WriteMetadata(
-        IXLWorksheet worksheet, ReportResult result,
-        int row, int[] widths)
+    private static void StyleHeaderBorders(
+        IXLWorksheet worksheet, int firstRow, int lastRow,
+        HeaderLayout layout, int totalColumns)
     {
-        int totalColumns = widths.Length;
-        int reportWidth = widths.Sum();
-        int prefix = 0;
-        int split = 0;
-        int bestDistance = int.MaxValue;
-        for (int col = 1; col < totalColumns; col++)
+        if (layout.ReferencesStartColumn > 0)
         {
-            prefix += widths[col - 1];
-            int leftWidth = reportWidth - prefix;
-            if (prefix < 180 || leftWidth < 180)
-                continue;
-            int distance = Math.Abs(prefix - reportWidth / 2);
-            if (distance < bestDistance)
-            {
-                bestDistance = distance;
-                split = col;
-            }
-        }
+            var officialText = worksheet.Range(firstRow, 1, firstRow + 2,
+                OfficialRightColumnCount);
+            var emblem = worksheet.Range(firstRow, LogoFirstColumn,
+                firstRow + 2, layout.LogoLastColumn);
+            var references = worksheet.Range(firstRow, layout.ReferencesStartColumn,
+                firstRow + 2, layout.ReferencesEndColumn);
 
-        if (split == 0)
-        {
-            // A single full-width metadata cell for unusually narrow sheets.
-            var cell = worksheet.Range(row, 1, row, totalColumns);
-            cell.Merge();
-            cell.FirstCell().Value =
-                $"العملة: {result.Currency}    |    تاريخ الإنشاء: {result.GeneratedAt:yyyy-MM-dd HH:mm}";
-            StyleMetadata(cell, XLAlignmentHorizontalValues.Center);
+            ApplySectionBorder(officialText);
+            ApplySectionBorder(emblem);
+            ApplySectionBorder(references);
             return;
         }
 
-        var currency = worksheet.Range(row, 1, row, split);
-        currency.Merge();
-        currency.FirstCell().Value = $"العملة: {result.Currency}";
-        StyleMetadata(currency, XLAlignmentHorizontalValues.Right);
+        var completeHeader = worksheet.Range(firstRow, 1, lastRow, totalColumns);
+        completeHeader.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+        completeHeader.Style.Border.OutsideBorderColor = BorderGray;
+    }
 
-        var generated = worksheet.Range(row, split + 1, row, totalColumns);
-        generated.Merge();
-        generated.FirstCell().Value = $"تاريخ الإنشاء: {result.GeneratedAt:yyyy-MM-dd HH:mm}";
-        StyleMetadata(generated, XLAlignmentHorizontalValues.Left);
+    private static void ApplySectionBorder(IXLRange range)
+    {
+        range.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+        range.Style.Border.OutsideBorderColor = BorderGray;
+    }
+
+    private static void WriteMetadata(
+        IXLWorksheet worksheet, ReportResult result, int row, int totalColumns)
+    {
+        // The calendar date is shown in the reference area. Keep only the
+        // creation time here so the same date is not repeated.
+        var currency = worksheet.Range(row, 1, row, totalColumns);
+        currency.Merge();
+        currency.FirstCell().Value =
+            $"العملة: {result.Currency}    |    وقت الإنشاء: {result.GeneratedAt:HH:mm}";
+        StyleMetadata(currency, XLAlignmentHorizontalValues.Right);
+        currency.Style.Fill.BackgroundColor = LightFill;
     }
 
     private static void StyleMetadata(IXLRange range, XLAlignmentHorizontalValues alignment)
@@ -298,6 +358,36 @@ public static class OfficialExcelTemplate
         range.Style.Alignment.Horizontal = alignment;
         range.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
         range.Style.Alignment.WrapText = true;
+    }
+
+    private static void ConfigurePrintLayout(IXLWorksheet worksheet)
+    {
+        // Fit horizontally to one page but allow as many vertical pages as
+        // the report needs. Do not force portrait/landscape or define a print
+        // area here: the caller owns report orientation and final data extent.
+        worksheet.PageSetup.FitToPages(1, 0);
+        worksheet.PageSetup.CenterHorizontally = true;
+        worksheet.PageSetup.CenterVertically = false;
+        worksheet.PageSetup.ShowGridlines = false;
+        worksheet.PageSetup.ShowRowAndColumnHeadings = false;
+        worksheet.PageSetup.Margins.Top = 0.35;
+        worksheet.PageSetup.Margins.Bottom = 0.35;
+        worksheet.PageSetup.Margins.Left = 0.30;
+        worksheet.PageSetup.Margins.Right = 0.30;
+        worksheet.PageSetup.Margins.Header = 0.15;
+        worksheet.PageSetup.Margins.Footer = 0.15;
+    }
+
+    private static double EstimateWrappedRowHeight(
+        string text, int availableWidthPx, double minimumHeightPt, double maximumHeightPt)
+    {
+        // Conservative estimate to reduce clipping for long Arabic warnings.
+        // Excel remains responsible for the final font metrics and wrapping.
+        int estimatedCharactersPerLine = Math.Max(24, availableWidthPx / 7);
+        int lineCount = Math.Max(1,
+            (int)Math.Ceiling(text.Length / (double)estimatedCharactersPerLine));
+        double estimatedHeight = 10 + lineCount * 14;
+        return Math.Clamp(estimatedHeight, minimumHeightPt, maximumHeightPt);
     }
 
     private static void AddOfficialPicture(
@@ -329,18 +419,18 @@ public static class OfficialExcelTemplate
 
     private static void AddCenteredLogo(
         IXLWorksheet worksheet, string path, string pictureName,
-        int firstRow, int[] widths)
+        int firstRow, int[] widths, int logoLastColumn)
     {
         var picture = ReadPicture(worksheet, path, pictureName,
             firstRow, LogoFirstColumn);
         try
         {
             int groupWidth = widths.Skip(LogoFirstColumn - 1)
-                .Take(LogoLastColumn - LogoFirstColumn + 1).Sum();
+                .Take(logoLastColumn - LogoFirstColumn + 1).Sum();
             int totalHeight = Enumerable.Range(firstRow, 3)
                 .Sum(r => GetRowHeightPx(worksheet, r));
 
-            // A slightly larger emblem, constrained strictly to merged C:E.
+            // Keep the emblem inside the dynamically allocated logo region.
             double scale = CalculateScale(picture,
                 Math.Min(LogoMaxWidthPx, groupWidth - 2 * PictureMarginPx),
                 Math.Min(LogoMaxHeightPx, totalHeight - 2 * PictureMarginPx));
@@ -449,5 +539,7 @@ public static class OfficialExcelTemplate
 
     private sealed record HeaderLayout(
         int[] ColumnWidthsPx,
-        int ReferencesStartColumn);
+        int LogoLastColumn,
+        int ReferencesStartColumn,
+        int ReferencesEndColumn);
 }

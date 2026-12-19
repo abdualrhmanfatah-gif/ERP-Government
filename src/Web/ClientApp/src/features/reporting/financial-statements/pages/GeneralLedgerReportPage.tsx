@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Download, FileText } from 'lucide-react';
 import { notify } from '@/features/notifications/notify';
+import { ReportExportActions } from '@/components/ReportExportActions';
 import { downloadBlobExport, buildExportUrl } from '@/shared/utils/download';
+import { ReportAccountLevelSelect } from '@/components/ReportAccountLevelSelect';
 import {
   useGeneralLedger,
   useFinancialStatementFiscalYears,
@@ -13,13 +14,14 @@ import {
   type GeneralLedgerLine,
 } from '../shared/types';
 import { generalLedgerFilterSchema } from '../shared/schemas';
-import { Page, DataGrid, MoneyDisplay, EmptyState, ErrorState, Button, Pagination, FilterSelect } from '@/components/ui';
+import { Page, DataGrid, MoneyDisplay, EmptyState, ErrorState, Pagination, FilterSelect, FilterBar } from '@/components/ui';
 import type { DataGridColumn } from '@/components/ui/DataGrid';
 
 export default function GeneralLedgerReportPage() {
   const { data: fiscalYears, isLoading: yearsLoading } = useFinancialStatementFiscalYears();
 
   const [filters, setFilters] = useState<Partial<GeneralLedgerFilters>>({});
+  const [displayLevel, setDisplayLevel] = useState(3);
   const defaultYear = useMemo(
     () => selectDefaultFiscalYear(fiscalYears),
     [fiscalYears],
@@ -38,7 +40,7 @@ export default function GeneralLedgerReportPage() {
   const parsed = generalLedgerFilterSchema.safeParse(filters);
   const validFilters = parsed.success ? (parsed.data as GeneralLedgerFilters) : null;
 
-  const { data: report, isLoading, isError, refetch } = useGeneralLedger(validFilters);
+  const { data: report, isLoading, isError, refetch } = useGeneralLedger(validFilters, displayLevel);
 
   const lines = useMemo(() => report?.lines ?? [], [report]);
   const totals = report?.totals;
@@ -56,6 +58,7 @@ export default function GeneralLedgerReportPage() {
         format,
         AccountId: validFilters?.accountId,
         FiscalPeriodId: validFilters?.fiscalPeriodId,
+        displayLevel,
       });
       await downloadBlobExport(url, `GeneralLedger-${new Date().toISOString().slice(0, 10)}.${format}`);
       notify({ type: 'success', title: 'تم تصدير دفتر الأستاذ العام بنجاح' });
@@ -89,20 +92,9 @@ export default function GeneralLedgerReportPage() {
     <Page
       title="دفتر الأستاذ العام"
       loading={yearsLoading || (isLoading && !report)}
-      actions={
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" disabled={!report || exporting} onClick={() => handleExport('xlsx')}>
-            <Download size={16} className="ms-1" />
-            تصدير Excel
-          </Button>
-          <Button variant="outline" size="sm" disabled={!report || exporting} onClick={() => handleExport('pdf')}>
-            <FileText size={16} className="ms-1" />
-            تصدير PDF
-          </Button>
-        </div>
-      }
+      actions={<ReportExportActions disabled={!report || exporting} onExport={handleExport} />}
       toolbar={
-        <div className="flex gap-2 items-center flex-wrap">
+        <FilterBar>
           <FilterSelect
             value={filters.fiscalYearId ? String(filters.fiscalYearId) : ''}
             onChange={(v) => setFilters((f) => ({ ...f, fiscalYearId: v ? Number(v) : undefined }))}
@@ -117,7 +109,8 @@ export default function GeneralLedgerReportPage() {
             placeholder="الفترة"
             label="الفترة"
           />
-        </div>
+          <ReportAccountLevelSelect value={displayLevel} onChange={setDisplayLevel} className="min-w-[180px]" />
+        </FilterBar>
       }
     >
       {isError ? (

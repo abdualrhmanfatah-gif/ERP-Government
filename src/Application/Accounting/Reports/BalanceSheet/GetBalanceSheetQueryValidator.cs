@@ -1,3 +1,5 @@
+using ERP_Government.Application.Accounting.Reports.Common;
+
 namespace ERP_Government.Application.Accounting.Reports.BalanceSheet;
 
 public class GetBalanceSheetQueryValidator : AbstractValidator<GetBalanceSheetQuery>
@@ -9,7 +11,7 @@ public class GetBalanceSheetQueryValidator : AbstractValidator<GetBalanceSheetQu
             .WithMessage("As of date is required.");
 
         RuleFor(x => x.AsOfDate)
-            .Must(date => DateOnly.TryParse(date, out _))
+            .Must(date => ReportDateParser.TryParse(date, out _))
             .When(x => !string.IsNullOrEmpty(x.AsOfDate))
             .WithMessage("Invalid date format. Use YYYY-MM-DD.");
 

@@ -97,19 +97,23 @@ public class Reports : IEndpointGroup
         [FromQuery] int? fiscalPeriodId,
         [FromQuery] string? pageSize,
         [FromQuery] bool? isLandscape,
-        [FromQuery] bool? isAnalytical)
+        [FromQuery] bool? isAnalytical,
+        [FromQuery] int? displayLevel)
     {
         ReportResult reportResult;
         string reportName;
+        string reportTitle;
 
         switch (reportType.ToLower())
         {
             case "balance-sheet":
                 reportName = "Balance Sheet";
+        reportTitle = "الميزانية العمومية";
                 var bsResult = await sender.Send(new GetBalanceSheetQuery
                 {
                     AsOfDate = (asOfDate ?? DateOnly.FromDateTime(DateTime.Today)).ToString("yyyy-MM-dd"),
-                    FiscalPeriodId = fiscalPeriodId
+                    FiscalPeriodId = fiscalPeriodId,
+                    DisplayLevel = displayLevel ?? AccountDisplayLevel.Default
                 });
 
                 var col1Sections = new List<ReportSection>();
@@ -150,24 +154,51 @@ public class Reports : IEndpointGroup
                 };
                 break;
             case "income-statement":
-                reportName = "Income Statement";
-                var isResult = await sender.Send(new GetIncomeStatementQuery { StartDate = (startDate ?? DateOnly.FromDateTime(DateTime.Today.AddDays(-30))).ToString("yyyy-MM-dd"), EndDate = (endDate ?? DateOnly.FromDateTime(DateTime.Today)).ToString("yyyy-MM-dd") });
+            case "current-operations":
+                reportName = reportType.Equals("current-operations", StringComparison.OrdinalIgnoreCase)
+                    ? "Current Operations"
+                    : "Income Statement";
+        reportTitle = reportType.Equals("current-operations", StringComparison.OrdinalIgnoreCase)
+                    ? "تقرير العمليات الجارية"
+                    : "قائمة الدخل";
+                var isResult = await sender.Send(new GetIncomeStatementQuery
+                {
+                    StartDate = (startDate ?? DateOnly.FromDateTime(DateTime.Today.AddDays(-30))).ToString("yyyy-MM-dd"),
+                    EndDate = (endDate ?? DateOnly.FromDateTime(DateTime.Today)).ToString("yyyy-MM-dd"),
+                    DisplayLevel = displayLevel
+                });
                 var isSections = new List<ReportSection>();
                 if (isResult.Revenue?.Sections?.Count > 0)
                     isSections.Add(new ReportSection { Title = "الإيرادات", TitleEn = "Revenue", Lines = isResult.Revenue.Sections.SelectMany(s => s.Lines ?? []).Select(l => new ReportLine { AccountCode = l.AccountCode ?? "", AccountName = l.AccountName ?? "", Debit = l.Debit, Credit = l.Credit, Balance = l.Balance }).ToList(), Total = isResult.Revenue.Total });
                 if (isResult.Expenses?.Sections?.Count > 0)
                     isSections.Add(new ReportSection { Title = "المصروفات", TitleEn = "Expenses", Lines = isResult.Expenses.Sections.SelectMany(s => s.Lines ?? []).Select(l => new ReportLine { AccountCode = l.AccountCode ?? "", AccountName = l.AccountName ?? "", Debit = l.Debit, Credit = l.Credit, Balance = l.Balance }).ToList(), Total = isResult.Expenses.Total });
+                if (reportType.Equals("current-operations", StringComparison.OrdinalIgnoreCase))
+                    isSections.Add(new ReportSection { Title = "فائض / عجز العمليات الجارية", TitleEn = "Current Operations Surplus / Deficit", Total = isResult.NetIncome });
                 reportResult = new ReportResult { Currency = isResult.Currency, GeneratedAt = isResult.GeneratedAt, Sections = isSections, PaperSize = pageSize, IsLandscape = isLandscape ?? true };
                 break;
             case "general-ledger":
                 reportName = "General Ledger";
-                var glResult = await sender.Send(new GetGeneralLedgerQuery { AccountId = accountId, AccountCode = accountCode, StartDate = startDate?.ToString("yyyy-MM-dd"), EndDate = endDate?.ToString("yyyy-MM-dd") });
+        reportTitle = "دفتر الأستاذ العام";
+                var glResult = await sender.Send(new GetGeneralLedgerQuery
+                {
+                    AccountId = accountId,
+                    AccountCode = accountCode,
+                    StartDate = startDate?.ToString("yyyy-MM-dd"),
+                    EndDate = endDate?.ToString("yyyy-MM-dd"),
+                    DisplayLevel = displayLevel
+                });
                 var glLines = glResult.Lines?.Select(l => new ReportLine { AccountCode = l.AccountCode ?? "", AccountName = l.AccountName ?? "", Debit = l.Debit, Credit = l.Credit, Balance = l.RunningBalance }).ToList() ?? [];
                 reportResult = new ReportResult { Currency = glResult.Currency, GeneratedAt = glResult.GeneratedAt, TotalLines = glResult.TotalLines, Sections = [new ReportSection { Title = "دفتر الأستاذ العام", TitleEn = "General Ledger", Lines = glLines, Total = 0 }], PaperSize = pageSize, IsLandscape = isLandscape ?? true };
                 break;
             case "cash-flow":
                 reportName = "Cash Flow Statement";
-                var cfResult = await sender.Send(new GetCashFlowStatementQuery { StartDate = (startDate ?? DateOnly.FromDateTime(DateTime.Today.AddDays(-30))).ToString("yyyy-MM-dd"), EndDate = (endDate ?? DateOnly.FromDateTime(DateTime.Today)).ToString("yyyy-MM-dd") });
+        reportTitle = "تقرير العمليات الجارية";
+                var cfResult = await sender.Send(new GetCashFlowStatementQuery
+                {
+                    StartDate = (startDate ?? DateOnly.FromDateTime(DateTime.Today.AddDays(-30))).ToString("yyyy-MM-dd"),
+                    EndDate = (endDate ?? DateOnly.FromDateTime(DateTime.Today)).ToString("yyyy-MM-dd"),
+                    DisplayLevel = displayLevel
+                });
                 var cfSections = new List<ReportSection>();
                 if (cfResult.Operating?.Items?.Count > 0)
                     cfSections.Add(new ReportSection { Title = "التدفقات التشغيلية", TitleEn = "Operating", Lines = cfResult.Operating.Items.Select(i => new ReportLine { AccountCode = "", AccountName = i.Description ?? "", Balance = i.Amount }).ToList(), Total = cfResult.Operating.Total });
@@ -179,7 +210,13 @@ public class Reports : IEndpointGroup
                 break;
             case "trial-balance":
                 reportName = "Trial Balance";
-                var tbResult = await sender.Send(new GetTrialBalanceQuery { FiscalYearId = fiscalYearId ?? 0, FiscalPeriodId = fiscalPeriodId ?? 0 });
+        reportTitle = "ميزان المراجعة";
+                var tbResult = await sender.Send(new GetTrialBalanceQuery
+                {
+                    FiscalYearId = fiscalYearId ?? 0,
+                    FiscalPeriodId = fiscalPeriodId ?? 0,
+                    DisplayLevel = displayLevel
+                });
                 reportResult = new ReportResult { Currency = tbResult.Currency, GeneratedAt = tbResult.GeneratedAt, Sections = tbResult.Sections, PaperSize = pageSize, IsLandscape = isLandscape ?? true };
                 break;
             default:
@@ -189,11 +226,11 @@ public class Reports : IEndpointGroup
         var stream = new MemoryStream();
         if (format?.ToLower() == "pdf")
         {
-            await pdfExporter.ExportPdfAsync(reportResult, reportName, stream);
+            await pdfExporter.ExportPdfAsync(reportResult, reportTitle, stream);
         }
         else
         {
-            await excelExporter.ExportExcelAsync(reportResult, reportName, stream);
+            await excelExporter.ExportExcelAsync(reportResult, reportTitle, stream);
         }
         stream.Position = 0;
 

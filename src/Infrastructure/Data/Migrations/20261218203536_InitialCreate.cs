@@ -112,7 +112,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     RequiresDualApproval = table.Column<bool>(type: "bit", nullable: false),
                     LastReconciliationDate = table.Column<DateOnly>(type: "date", nullable: true),
                     OpeningBalance = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    CurrentBalance = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
                     IsActive = table.Column<bool>(type: "bit", nullable: false),
                     RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
                     Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
@@ -390,32 +389,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_FiscalYears", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Funds",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    FundNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    FundName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    FundType = table.Column<int>(type: "int", nullable: false),
-                    FundCategory = table.Column<int>(type: "int", nullable: false),
-                    LegalAuthority = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
-                    DefaultRevenueAccountId = table.Column<int>(type: "int", nullable: true),
-                    CurrencyId = table.Column<int>(type: "int", nullable: true),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
-                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Funds", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -1120,55 +1093,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Budgets",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    BudgetNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    BudgetName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    BudgetTypeId = table.Column<int>(type: "int", nullable: false),
-                    FiscalYearId = table.Column<int>(type: "int", nullable: false),
-                    FundId = table.Column<int>(type: "int", nullable: false),
-                    Status = table.Column<int>(type: "int", nullable: false),
-                    AllowOverrun = table.Column<bool>(type: "bit", nullable: true),
-                    EffectiveFrom = table.Column<DateOnly>(type: "date", nullable: false),
-                    EffectiveTo = table.Column<DateOnly>(type: "date", nullable: true),
-                    Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
-                    ApprovedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
-                    ApprovedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    ClosedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
-                    ClosedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
-                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Budgets", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Budgets_BudgetTypes_BudgetTypeId",
-                        column: x => x.BudgetTypeId,
-                        principalTable: "BudgetTypes",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_Budgets_FiscalYears_FiscalYearId",
-                        column: x => x.FiscalYearId,
-                        principalTable: "FiscalYears",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_Budgets_Funds_FundId",
-                        column: x => x.FundId,
-                        principalTable: "Funds",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Warehouses",
                 columns: table => new
                 {
@@ -1611,6 +1535,37 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Funds",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    FundNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    FundName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    FundType = table.Column<int>(type: "int", nullable: false),
+                    FundCategory = table.Column<int>(type: "int", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    FundAccountId = table.Column<int>(type: "int", nullable: false),
+                    CurrencyId = table.Column<int>(type: "int", nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
+                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Funds", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Funds_Accounts_FundAccountId",
+                        column: x => x.FundAccountId,
+                        principalTable: "Accounts",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Journals",
                 columns: table => new
                 {
@@ -1706,85 +1661,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         name: "FK_BankReconciliationLines_BankStatementLines_BankStatementLineId",
                         column: x => x.BankStatementLineId,
                         principalTable: "BankStatementLines",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "FinalAccounts",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    FiscalYearId = table.Column<int>(type: "int", nullable: false),
-                    FundId = table.Column<int>(type: "int", nullable: false),
-                    YearClosingRunId = table.Column<int>(type: "int", nullable: false),
-                    Status = table.Column<int>(type: "int", nullable: false),
-                    GeneratedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    GeneratedById = table.Column<int>(type: "int", nullable: false),
-                    ReviewedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
-                    ReviewedById = table.Column<int>(type: "int", nullable: true),
-                    IssuedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
-                    IssuedById = table.Column<int>(type: "int", nullable: true),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
-                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_FinalAccounts", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_FinalAccounts_FiscalYears_FiscalYearId",
-                        column: x => x.FiscalYearId,
-                        principalTable: "FiscalYears",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_FinalAccounts_Funds_FundId",
-                        column: x => x.FundId,
-                        principalTable: "Funds",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_FinalAccounts_YearClosingRuns_YearClosingRunId",
-                        column: x => x.YearClosingRunId,
-                        principalTable: "YearClosingRuns",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "BudgetItems",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    ItemCode = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    ItemName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    BudgetId = table.Column<int>(type: "int", nullable: false),
-                    ParentId = table.Column<int>(type: "int", nullable: true),
-                    AccountId = table.Column<int>(type: "int", nullable: true),
-                    CostCenterId = table.Column<int>(type: "int", nullable: true),
-                    BudgetClassificationId = table.Column<int>(type: "int", nullable: true),
-                    ControlMethod = table.Column<int>(type: "int", nullable: true),
-                    AllowOverrun = table.Column<bool>(type: "bit", nullable: true),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false),
-                    Remarks = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
-                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_BudgetItems", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_BudgetItems_Budgets_BudgetId",
-                        column: x => x.BudgetId,
-                        principalTable: "Budgets",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -2418,6 +2294,100 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Budgets",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    BudgetNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    BudgetName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    BudgetTypeId = table.Column<int>(type: "int", nullable: false),
+                    FiscalYearId = table.Column<int>(type: "int", nullable: false),
+                    FundId = table.Column<int>(type: "int", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    AllowOverrun = table.Column<bool>(type: "bit", nullable: true),
+                    EffectiveFrom = table.Column<DateOnly>(type: "date", nullable: false),
+                    EffectiveTo = table.Column<DateOnly>(type: "date", nullable: true),
+                    Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    ApprovedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
+                    ApprovedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ClosedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
+                    ClosedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
+                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Budgets", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Budgets_BudgetTypes_BudgetTypeId",
+                        column: x => x.BudgetTypeId,
+                        principalTable: "BudgetTypes",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Budgets_FiscalYears_FiscalYearId",
+                        column: x => x.FiscalYearId,
+                        principalTable: "FiscalYears",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Budgets_Funds_FundId",
+                        column: x => x.FundId,
+                        principalTable: "Funds",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "FinalAccounts",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    FiscalYearId = table.Column<int>(type: "int", nullable: false),
+                    FundId = table.Column<int>(type: "int", nullable: false),
+                    YearClosingRunId = table.Column<int>(type: "int", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    GeneratedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    GeneratedById = table.Column<int>(type: "int", nullable: false),
+                    ReviewedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
+                    ReviewedById = table.Column<int>(type: "int", nullable: true),
+                    IssuedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
+                    IssuedById = table.Column<int>(type: "int", nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
+                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_FinalAccounts", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_FinalAccounts_FiscalYears_FiscalYearId",
+                        column: x => x.FiscalYearId,
+                        principalTable: "FiscalYears",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_FinalAccounts_Funds_FundId",
+                        column: x => x.FundId,
+                        principalTable: "Funds",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_FinalAccounts_YearClosingRuns_YearClosingRunId",
+                        column: x => x.YearClosingRunId,
+                        principalTable: "YearClosingRuns",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "JournalEntries",
                 columns: table => new
                 {
@@ -2519,126 +2489,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         name: "FK_JournalEntryTemplates_Journals_JournalId",
                         column: x => x.JournalId,
                         principalTable: "Journals",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "FinalAccountLines",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    FinalAccountId = table.Column<int>(type: "int", nullable: false),
-                    Dimension = table.Column<int>(type: "int", nullable: false),
-                    DimensionId = table.Column<int>(type: "int", nullable: true),
-                    DimensionCode = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    DimensionName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    OriginalBudgetAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
-                    RevisedBudgetAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
-                    EncumberedAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
-                    ActualAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
-                    VarianceAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_FinalAccountLines", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_FinalAccountLines_FinalAccounts_FinalAccountId",
-                        column: x => x.FinalAccountId,
-                        principalTable: "FinalAccounts",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "BudgetItemAllocations",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    BudgetId = table.Column<int>(type: "int", nullable: false),
-                    BudgetItemId = table.Column<int>(type: "int", nullable: false),
-                    ProposedAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
-                    ApprovedAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
-                    Remarks = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
-                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_BudgetItemAllocations", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_BudgetItemAllocations_BudgetItems_BudgetItemId",
-                        column: x => x.BudgetItemId,
-                        principalTable: "BudgetItems",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_BudgetItemAllocations_Budgets_BudgetId",
-                        column: x => x.BudgetId,
-                        principalTable: "Budgets",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "BudgetItemMonthlyPlans",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    BudgetItemId = table.Column<int>(type: "int", nullable: false),
-                    FiscalPeriodId = table.Column<int>(type: "int", nullable: false),
-                    PlannedAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
-                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_BudgetItemMonthlyPlans", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_BudgetItemMonthlyPlans_BudgetItems_BudgetItemId",
-                        column: x => x.BudgetItemId,
-                        principalTable: "BudgetItems",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "EncumbranceLines",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    EncumbranceId = table.Column<int>(type: "int", nullable: false),
-                    BudgetItemId = table.Column<int>(type: "int", nullable: false),
-                    Amount = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
-                    LiquidatedAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
-                    CancelledAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_EncumbranceLines", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_EncumbranceLines_BudgetItems_BudgetItemId",
-                        column: x => x.BudgetItemId,
-                        principalTable: "BudgetItems",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_EncumbranceLines_Encumbrances_EncumbranceId",
-                        column: x => x.EncumbranceId,
-                        principalTable: "Encumbrances",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -3026,6 +2876,69 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "BudgetItems",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ItemCode = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    ItemName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    BudgetId = table.Column<int>(type: "int", nullable: false),
+                    ParentId = table.Column<int>(type: "int", nullable: true),
+                    AccountId = table.Column<int>(type: "int", nullable: true),
+                    CostCenterId = table.Column<int>(type: "int", nullable: true),
+                    BudgetClassificationId = table.Column<int>(type: "int", nullable: true),
+                    ControlMethod = table.Column<int>(type: "int", nullable: true),
+                    AllowOverrun = table.Column<bool>(type: "bit", nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    Remarks = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
+                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_BudgetItems", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_BudgetItems_Budgets_BudgetId",
+                        column: x => x.BudgetId,
+                        principalTable: "Budgets",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "FinalAccountLines",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    FinalAccountId = table.Column<int>(type: "int", nullable: false),
+                    Dimension = table.Column<int>(type: "int", nullable: false),
+                    DimensionId = table.Column<int>(type: "int", nullable: true),
+                    DimensionCode = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    DimensionName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    OriginalBudgetAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
+                    RevisedBudgetAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
+                    EncumberedAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
+                    ActualAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
+                    VarianceAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_FinalAccountLines", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_FinalAccountLines_FinalAccounts_FinalAccountId",
+                        column: x => x.FinalAccountId,
+                        principalTable: "FinalAccounts",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "DisbursementRequests",
                 columns: table => new
                 {
@@ -3268,50 +3181,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         name: "FK_RecurringEntries_Projects_ProjectId",
                         column: x => x.ProjectId,
                         principalTable: "Projects",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "BudgetTransactions",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    TransactionNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    BudgetId = table.Column<int>(type: "int", nullable: false),
-                    BudgetItemAllocationId = table.Column<int>(type: "int", nullable: false),
-                    TransactionType = table.Column<int>(type: "int", nullable: false),
-                    TransactionDate = table.Column<DateOnly>(type: "date", nullable: false),
-                    Amount = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
-                    Direction = table.Column<int>(type: "int", nullable: false),
-                    DocumentType = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    DocumentId = table.Column<int>(type: "int", nullable: true),
-                    Description = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
-                    Status = table.Column<int>(type: "int", nullable: false),
-                    ApprovedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
-                    ApprovedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    PostedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
-                    PostedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
-                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_BudgetTransactions", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_BudgetTransactions_BudgetItemAllocations_BudgetItemAllocationId",
-                        column: x => x.BudgetItemAllocationId,
-                        principalTable: "BudgetItemAllocations",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_BudgetTransactions_Budgets_BudgetId",
-                        column: x => x.BudgetId,
-                        principalTable: "Budgets",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -3735,6 +3604,97 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "BudgetItemAllocations",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    BudgetId = table.Column<int>(type: "int", nullable: false),
+                    BudgetItemId = table.Column<int>(type: "int", nullable: false),
+                    ProposedAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
+                    ApprovedAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: true),
+                    Remarks = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
+                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_BudgetItemAllocations", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_BudgetItemAllocations_BudgetItems_BudgetItemId",
+                        column: x => x.BudgetItemId,
+                        principalTable: "BudgetItems",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_BudgetItemAllocations_Budgets_BudgetId",
+                        column: x => x.BudgetId,
+                        principalTable: "Budgets",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "BudgetItemMonthlyPlans",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    BudgetItemId = table.Column<int>(type: "int", nullable: false),
+                    FiscalPeriodId = table.Column<int>(type: "int", nullable: false),
+                    PlannedAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
+                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_BudgetItemMonthlyPlans", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_BudgetItemMonthlyPlans_BudgetItems_BudgetItemId",
+                        column: x => x.BudgetItemId,
+                        principalTable: "BudgetItems",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "EncumbranceLines",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    EncumbranceId = table.Column<int>(type: "int", nullable: false),
+                    BudgetItemId = table.Column<int>(type: "int", nullable: false),
+                    Amount = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
+                    LiquidatedAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
+                    CancelledAmount = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_EncumbranceLines", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_EncumbranceLines_BudgetItems_BudgetItemId",
+                        column: x => x.BudgetItemId,
+                        principalTable: "BudgetItems",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_EncumbranceLines_Encumbrances_EncumbranceId",
+                        column: x => x.EncumbranceId,
+                        principalTable: "Encumbrances",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "PaymentOrders",
                 columns: table => new
                 {
@@ -3988,6 +3948,50 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         name: "FK_SupplierInvoices_PurchaseOrders_PurchaseOrderId",
                         column: x => x.PurchaseOrderId,
                         principalTable: "PurchaseOrders",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "BudgetTransactions",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    TransactionNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    BudgetId = table.Column<int>(type: "int", nullable: false),
+                    BudgetItemAllocationId = table.Column<int>(type: "int", nullable: false),
+                    TransactionType = table.Column<int>(type: "int", nullable: false),
+                    TransactionDate = table.Column<DateOnly>(type: "date", nullable: false),
+                    Amount = table.Column<decimal>(type: "decimal(23,2)", nullable: false),
+                    Direction = table.Column<int>(type: "int", nullable: false),
+                    DocumentType = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    DocumentId = table.Column<int>(type: "int", nullable: true),
+                    Description = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    ApprovedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
+                    ApprovedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PostedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
+                    PostedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false),
+                    Created = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    LastModified = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    LastModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_BudgetTransactions", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_BudgetTransactions_BudgetItemAllocations_BudgetItemAllocationId",
+                        column: x => x.BudgetItemAllocationId,
+                        principalTable: "BudgetItemAllocations",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_BudgetTransactions_Budgets_BudgetId",
+                        column: x => x.BudgetId,
+                        principalTable: "Budgets",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -5309,9 +5313,9 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_Funds_DefaultRevenueAccountId",
+                name: "IX_Funds_FundAccountId",
                 table: "Funds",
-                column: "DefaultRevenueAccountId");
+                column: "FundAccountId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Funds_FundNumber",

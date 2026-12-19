@@ -14,7 +14,7 @@ import { useBudgetTypesList } from '../../budget-types/hooks/useBudgetTypes';
 import { useFiscalYearsList } from '../../../financial-settings/hooks/useFiscalYears';
 import { useFundsList } from '../../funds/hooks/useFunds';
 
-import { Page, Button, Badge, Card, Stack, Label, ConfirmDialog, Switch, Input, Select, Textarea } from '@/components/ui';
+import { Page, Button, Badge, Card, Stack, Label, ConfirmDialog, Switch, Input, Select, Textarea, Combobox } from '@/components/ui';
 import { ArrowRight, Plus, Calendar, Pencil, X, Check } from 'lucide-react';
 import { notify } from '@/features/notifications/notify';
 import { handleLifecycleError } from '@/shared/api/result-to-ui';
@@ -368,14 +368,13 @@ export default function BudgetDetailPage() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Select
+                <Combobox
                   value={String(newAccountId)}
-                  onChange={(e) => setNewAccountId(Number(e.target.value))}
+                  onChange={(value) => setNewAccountId(Number(value) || 0)}
                   label="الحساب"
-                  options={[
-                    { value: '0', label: 'اختر الحساب...' },
-                    ...accountOptions.map((a) => ({ value: String(a.id), label: a.label })),
-                  ]}
+                  placeholder="اختر الحساب..."
+                  searchPlaceholder="بحث برقم أو اسم الحساب..."
+                  options={accountOptions.map((a) => ({ value: String(a.id), label: a.label }))}
                 />
                 <Select
                   value={String(newCostCenterId)}
@@ -491,16 +490,14 @@ export default function BudgetDetailPage() {
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <Select
+                      <Combobox
                         label="الحساب"
                         value={isEditingItem ? String(editAccountId) : String(itemDetail.accountId ?? 0)}
                         disabled={!isEditingItem}
-                        onChange={isEditingItem ? (e) => setEditAccountId(Number(e.target.value)) : undefined}
-                        options={
-                          isEditingItem
-                            ? [{ value: '0', label: 'اختر الحساب...' }, ...accountOptions.map((a) => ({ value: String(a.id), label: a.label }))]
-                            : [{ value: String(itemDetail.accountId ?? 0), label: itemDetail.accountName || 'غير محدد' }]
-                        }
+                        onChange={isEditingItem ? (value) => setEditAccountId(Number(value) || 0) : undefined}
+                        placeholder="اختر الحساب..."
+                        searchPlaceholder="بحث برقم أو اسم الحساب..."
+                        options={accountOptions.map((a) => ({ value: String(a.id), label: a.label }))}
                       />
                       <Select
                         label="مركز التكلفة"

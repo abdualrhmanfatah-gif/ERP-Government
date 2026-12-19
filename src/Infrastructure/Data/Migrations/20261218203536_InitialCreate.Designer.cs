@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace ERP_Government.Infrastructure.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261213141818_InitialCreate")]
+    [Migration("20261218203536_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -3336,12 +3336,12 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.Property<int?>("CurrencyId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("DefaultRevenueAccountId")
-                        .HasColumnType("int");
-
                     b.Property<string>("Description")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("FundAccountId")
+                        .HasColumnType("int");
 
                     b.Property<int>("FundCategory")
                         .HasColumnType("int");
@@ -3368,11 +3368,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("LegalAuthority")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
@@ -3381,7 +3376,7 @@ namespace ERP_Government.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DefaultRevenueAccountId");
+                    b.HasIndex("FundAccountId");
 
                     b.HasIndex("FundNumber")
                         .IsUnique();
@@ -5228,9 +5223,6 @@ namespace ERP_Government.Infrastructure.Data.Migrations
 
                     b.Property<int>("CurrencyId")
                         .HasColumnType("int");
-
-                    b.Property<decimal?>("CurrentBalance")
-                        .HasColumnType("decimal(23,2)");
 
                     b.Property<int?>("FundId")
                         .HasColumnType("int");
@@ -9271,6 +9263,17 @@ namespace ERP_Government.Infrastructure.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("FinalAccount");
+                });
+
+            modelBuilder.Entity("ERP_Government.Domain.Budgeting.Entities.Fund", b =>
+                {
+                    b.HasOne("ERP_Government.Domain.Accounting.Entities.Account", "FundAccount")
+                        .WithMany()
+                        .HasForeignKey("FundAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("FundAccount");
                 });
 
             modelBuilder.Entity("ERP_Government.Domain.Budgeting.Entities.YearClosingRun", b =>

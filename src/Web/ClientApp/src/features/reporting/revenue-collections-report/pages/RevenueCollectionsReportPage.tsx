@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Download, FileText } from 'lucide-react';
 import { notify } from '@/features/notifications/notify';
+import { ReportExportActions } from '@/components/ReportExportActions';
 import {
   useRevenueCollectionsReport,
   useRevenueCollectionsFiscalYears,
@@ -16,7 +16,7 @@ import {
 import { revenueCollectionsFilterSchema } from '../shared/schemas';
 import { ReportingRevenueCollectionsFilters } from '@/components/ReportingRevenueCollectionsFilters';
 import { ReportingRevenueCollectionsDetail } from '@/components/ReportingRevenueCollectionsDetail';
-import { Page, DataGrid, MoneyDisplay, Badge, EmptyState, ErrorState, Button, Alert } from '@/components/ui';
+import { Page, DataGrid, MoneyDisplay, Badge, EmptyState, ErrorState, Alert } from '@/components/ui';
 import type { DataGridColumn } from '@/components/ui/DataGrid';
 
 export default function RevenueCollectionsReportPage() {
@@ -88,18 +88,7 @@ export default function RevenueCollectionsReportPage() {
     <Page
       title="تقرير تحصيل الإيرادات"
       loading={yearsLoading || (isLoading && !report)}
-      actions={
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" disabled={!validFilters || exporting} onClick={() => handleExport('xlsx')}>
-            <Download size={16} className="ms-1" />
-            تصدير Excel
-          </Button>
-          <Button variant="outline" size="sm" disabled={!validFilters || exporting} onClick={() => handleExport('pdf')}>
-            <FileText size={16} className="ms-1" />
-            تصدير PDF
-          </Button>
-        </div>
-      }
+      actions={<ReportExportActions disabled={!validFilters || exporting} onExport={handleExport} />}
       toolbar={
         <ReportingRevenueCollectionsFilters
           fiscalYears={fiscalYears}

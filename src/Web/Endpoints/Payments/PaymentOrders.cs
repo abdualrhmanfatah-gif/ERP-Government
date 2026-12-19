@@ -42,22 +42,22 @@ public class PaymentOrders : IEndpointGroup
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.PaymentOrdersCreate);
 
-        groupBuilder.MapPost("/{id:int}/submit", SubmitPaymentOrder)
+        groupBuilder.MapPost("/{id:int}/submit", SubmitPaymentOrder).WithName("PaymentOrders_SubmitPaymentOrder")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.PaymentOrdersSubmit);
 
-        groupBuilder.MapPost("/{id:int}/approve", ApprovePaymentOrder)
+        groupBuilder.MapPost("/{id:int}/approve", ApprovePaymentOrder).WithName("PaymentOrders_ApprovePaymentOrder")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.PaymentOrdersApprove);
 
-        groupBuilder.MapPost("/{id:int}/reject", RejectPaymentOrder)
+        groupBuilder.MapPost("/{id:int}/reject", RejectPaymentOrder).WithName("PaymentOrders_RejectPaymentOrder")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.PaymentOrdersReject);
 
-        groupBuilder.MapPost("/{id:int}/cancel", CancelPaymentOrder)
+        groupBuilder.MapPost("/{id:int}/cancel", CancelPaymentOrder).WithName("PaymentOrders_CancelPaymentOrder")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.PaymentOrdersCancel);

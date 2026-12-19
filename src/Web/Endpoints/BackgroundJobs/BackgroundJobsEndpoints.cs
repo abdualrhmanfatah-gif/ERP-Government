@@ -21,7 +21,7 @@ public class BackgroundJobsEndpoints : IEndpointGroup
             .Produces<BackgroundJobHistoryResponse>()
             .RequireAuthorization(PermissionCodes.BackgroundJobsView);
 
-        groupBuilder.MapPost("/{id:int}/cancel", CancelBackgroundJob)
+        groupBuilder.MapPost("/{id:int}/cancel", CancelBackgroundJob).WithName("BackgroundJobsEndpoints_CancelBackgroundJob")
             .Produces<CancelBackgroundJobResponse>()
             .Produces(StatusCodes.Status404NotFound)
             .Produces(StatusCodes.Status409Conflict)

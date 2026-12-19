@@ -37,21 +37,10 @@ public class GenerateYearEndClosingCommandHandler(
             period.IsLockedForPosting = true;
         }
 
-        // Generate closing entry number
+        // Generate the closing entry number
         var entryNumber = await GenerateEntryNumber(cancellationToken);
 
-        // Collect all journal entry lines for the fiscal year to calculate net balances per account
-        var journalEntryLines = await context.JournalEntryLines
-            .Where(ml => ml.JournalEntry.FiscalYearId == request.FiscalYearId && ml.JournalEntry.EntryStatus == EntryStatus.Posted)
-            .GroupBy(ml => ml.AccountId)
-            .Select(g => new
-            {
-                AccountId = g.Key,
-                TotalDebit = g.Sum(ml => ml.Debit),
-                TotalCredit = g.Sum(ml => ml.Credit)
-            })
-            .ToListAsync(cancellationToken);
-
+        // المبالغ/المقترح يُحسب عند الطلب (M8) — لا يُخزَّن في هذه المرحلة.
         // Create the closing entry entity
         var closingEntry = new YearEndClosingEntry
         {

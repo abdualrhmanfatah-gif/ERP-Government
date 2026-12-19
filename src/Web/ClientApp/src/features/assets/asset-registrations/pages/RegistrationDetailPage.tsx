@@ -199,10 +199,12 @@ function HeaderEditDialog(props: {
             </p>
           ) : null}
         </div>
-        <Select
+        <Combobox
           label="الحساب المقابل"
           value={form.counterAccountId}
-          onChange={(event) => set('counterAccountId', event.target.value)}
+          onChange={(value) => set('counterAccountId', value)}
+          placeholder="اختر الحساب..."
+          searchPlaceholder="بحث برقم أو اسم الحساب..."
           options={(accounts ?? []).map((account) => ({
             value: String(account.id),
             label: `${account.code} — ${account.nameAr ?? account.name ?? ''}`,

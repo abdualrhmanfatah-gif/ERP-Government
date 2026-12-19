@@ -77,6 +77,7 @@ public class ApplicationDbContextInitialiser
             // idempotent and only inserts missing rows.
             await SeedSecurityDataAsync();
             await MergeDocumentAttachmentRequirementsAsync();
+            await LinkBankAccountGlAccountsAsync();
 
             if (await _context.Users.AnyAsync())
             {
@@ -427,10 +428,38 @@ public class ApplicationDbContextInitialiser
     {
         if (!_context.BankAccounts.Any())
         {
-            var bankAccounts = BankAccountSeedData.GetBankAccounts();
-            _context.BankAccounts.AddRange(bankAccounts);
+            _context.BankAccounts.AddRange(BankAccountSeedData.GetBankAccounts());
             await _context.SaveChangesAsync();
         }
+
+        await LinkBankAccountGlAccountsAsync();
+    }
+
+    /// <summary>
+    /// Idempotent link of bank accounts to their GL accounts, so balances can be
+    /// computed live from JournalEntryLines (DEP-026). Runs on every startup so
+    /// existing databases get the link without a reset.
+    /// </summary>
+    private async Task LinkBankAccountGlAccountsAsync()
+    {
+        var unlinked = await _context.BankAccounts
+            .Where(b => b.GlAccountId == null)
+            .ToListAsync();
+
+        foreach (var bankAccount in unlinked)
+        {
+            var code = BankAccountSeedData.GetGlAccountCode(bankAccount.AccountNumber);
+            if (code is null)
+                continue;
+
+            bankAccount.GlAccountId = await _context.Accounts
+                .Where(a => a.Code == code)
+                .Select(a => (int?)a.Id)
+                .FirstOrDefaultAsync();
+        }
+
+        if (unlinked.Count > 0)
+            await _context.SaveChangesAsync();
     }
 
     private async Task SeedPartiesDataAsync()
@@ -887,11 +916,11 @@ public class ApplicationDbContextInitialiser
             return;
         }
 
-        if (_context.JournalEntries.Any(e => e.EntryType == MoveEntryType.Opening))
-            return;
-
         foreach (var bp in JournalEntrySeedData.All)
         {
+            if (await _context.JournalEntries.AnyAsync(e => e.EntryNumber == bp.EntryNumber))
+                continue;
+
             var fiscalYear = await _context.FiscalYears
                 .FirstOrDefaultAsync(f => f.YearNumber == bp.FiscalYearNumber);
             if (fiscalYear is null) continue;
@@ -902,25 +931,44 @@ public class ApplicationDbContextInitialiser
                                        && bp.DocumentDate <= p.EndDate);
             if (period is null) continue;
 
-            var codeToAccountId = await _context.Accounts
-                .ToDictionaryAsync(a => a.Code, a => a.Id);
+            var accountsByCode = await _context.Accounts
+                .ToDictionaryAsync(a => a.Code);
+
+            foreach (var line in bp.Lines)
+            {
+                if (!accountsByCode.TryGetValue(line.AccountCode, out var account))
+                {
+                    throw new InvalidOperationException(
+                        $"Seed journal entry '{bp.EntryNumber}' references unknown account '{line.AccountCode}'.");
+                }
+
+                if (!account.IsPostable)
+                {
+                    throw new InvalidOperationException(
+                        $"Seed journal entry '{bp.EntryNumber}' references non-postable account '{line.AccountCode}'.");
+                }
+            }
 
             var baseCurrency = await _context.Currencies
                 .FirstOrDefaultAsync(c => c.IsBase && c.IsActive);
             var currencyId = baseCurrency?.Id ?? 1;
+            var journal = await _context.Journals
+                .FirstOrDefaultAsync(j => j.Code == bp.JournalCode);
+            if (journal is null) continue;
 
             var entry = new JournalEntry
             {
-                EntryNumber = $"OB-{bp.FiscalYearNumber}",
+                EntryNumber = bp.EntryNumber,
                 DocumentDate = bp.DocumentDate,
-                PostingDate = bp.DocumentDate,
-                EntryType = MoveEntryType.Opening,
+                EntryType = bp.EntryType,
                 EntryStatus = EntryStatus.Posted,
+                PostingDate = bp.DocumentDate,
+                PostedAt = DateTimeOffset.UtcNow,
+                JournalId = journal.Id,
                 PeriodId = period.Id,
                 FiscalYearId = fiscalYear.Id,
                 Narration = bp.Narration,
-                IsSystemGenerated = true,
-                PostedAt = DateTimeOffset.UtcNow
+                IsSystemGenerated = true
             };
 
             _context.JournalEntries.Add(entry);
@@ -929,14 +977,13 @@ public class ApplicationDbContextInitialiser
             var sequence = 0;
             foreach (var line in bp.Lines)
             {
-                if (!codeToAccountId.TryGetValue(line.AccountCode, out var accountId))
-                    continue;
+                var account = accountsByCode[line.AccountCode];
 
                 _context.JournalEntryLines.Add(new JournalEntryLine
                 {
                     JournalEntryId = entry.Id,
                     Sequence = ++sequence,
-                    AccountId = accountId,
+                    AccountId = account.Id,
                     Description = line.Description,
                     CurrencyId = currencyId,
                     ExchangeRate = 1,

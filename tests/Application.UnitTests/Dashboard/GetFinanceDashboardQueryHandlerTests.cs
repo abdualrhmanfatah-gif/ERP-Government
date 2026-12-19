@@ -136,7 +136,7 @@ public class GetFinanceDashboardQueryHandlerTests
     [Test]
     public async Task Handle_WithoutPermissions_HidesFinancialsActionsAlertsAndCharts()
     {
-        _context.BankAccounts.Add(ActiveBankAccount(1, 500m));
+        SeedBankAccountWithBalance(1, 500m);
         await _context.SaveChangesAsync();
 
         var result = await Handler().Handle(new GetFinanceDashboardQuery(), CancellationToken.None);
@@ -170,9 +170,8 @@ public class GetFinanceDashboardQueryHandlerTests
     public async Task Handle_CashBalance_SumsOnlyActiveBankAccounts()
     {
         Allow(PermissionCodes.BankAccountsView);
-        _context.BankAccounts.AddRange(
-            ActiveBankAccount(1, 500m),
-            ActiveBankAccount(2, 250m, isActive: false));
+        SeedBankAccountWithBalance(1, 500m);
+        SeedBankAccountWithBalance(2, 250m, isActive: false);
         await _context.SaveChangesAsync();
 
         var result = await Handler().Handle(new GetFinanceDashboardQuery(), CancellationToken.None);
@@ -186,7 +185,7 @@ public class GetFinanceDashboardQueryHandlerTests
     public async Task Handle_NoActiveBankAccounts_ReportsNotConfigured()
     {
         Allow(PermissionCodes.BankAccountsView);
-        _context.BankAccounts.Add(ActiveBankAccount(1, 500m, isActive: false));
+        SeedBankAccountWithBalance(1, 500m, isActive: false);
         await _context.SaveChangesAsync();
 
         var result = await Handler().Handle(new GetFinanceDashboardQuery(), CancellationToken.None);
@@ -508,7 +507,8 @@ public class GetFinanceDashboardQueryHandlerTests
     // ── Helpers ───────────────────────────────────────────────────────
 
     private GetFinanceDashboardQueryHandler Handler() =>
-        new(_context, _identity.Object, _user.Object, _sender.Object);
+        new(_context, _identity.Object, _user.Object, _sender.Object,
+            new ERP_Government.Application.Payments.Common.Services.BankAccountBalanceService(_context));
 
     private void Allow(string permission) => _permissions.Add(permission);
 
@@ -540,16 +540,54 @@ public class GetFinanceDashboardQueryHandlerTests
         });
     }
 
-    private static BankAccount ActiveBankAccount(int id, decimal balance, bool isActive = true) => new()
+    private void SeedBankAccountWithBalance(int id, decimal balance, bool isActive = true)
     {
-        Id = id,
-        Name = $"حساب {id}",
-        BankName = "البنك",
-        AccountNumber = $"ACC-{id}",
-        CurrencyId = 1,
-        CurrentBalance = balance,
-        IsActive = isActive,
-    };
+        var glAccountId = 900 + id;
+        _context.BankAccounts.Add(new BankAccount
+        {
+            Id = id,
+            Name = $"حساب {id}",
+            BankName = "البنك",
+            AccountNumber = $"ACC-{id}",
+            CurrencyId = 1,
+            GlAccountId = glAccountId,
+            IsActive = isActive,
+        });
+
+        var entryId = id * 1000;
+        _context.JournalEntries.Add(new JournalEntry
+        {
+            Id = entryId,
+            EntryNumber = $"JE-BANK-{id}",
+            DocumentDate = new DateOnly(2026, 1, 15),
+            EntryStatus = EntryStatus.Posted,
+            FiscalYearId = FiscalYearId,
+            PeriodId = 1,
+            Lines =
+            [
+                new JournalEntryLine
+                {
+                    Id = entryId + 1,
+                    JournalEntryId = entryId,
+                    Sequence = 1,
+                    AccountId = glAccountId,
+                    CurrencyId = 1,
+                    Debit = balance,
+                    Credit = 0m,
+                },
+                new JournalEntryLine
+                {
+                    Id = entryId + 2,
+                    JournalEntryId = entryId,
+                    Sequence = 2,
+                    AccountId = 2,
+                    CurrencyId = 1,
+                    Debit = 0m,
+                    Credit = balance,
+                },
+            ],
+        });
+    }
 
     private static ReceiptVoucher Voucher(
         int id,

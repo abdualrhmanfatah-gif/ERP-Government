@@ -116,6 +116,7 @@ app.Logger.LogInformation(
     "Startup diagnostic: authorization validation finished at {ElapsedMilliseconds}ms",
     startupStopwatch.ElapsedMilliseconds);
 
+app.MapFallback("/api/{**path}", () => Results.NotFound());
 app.MapFallbackToFile("index.html");
 
 app.Lifetime.ApplicationStarted.Register(() =>

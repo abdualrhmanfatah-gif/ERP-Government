@@ -7,6 +7,7 @@ import { notify } from '@/features/notifications/notify';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
+import { Combobox } from '@/components/ui/Combobox';
 
 export interface TemplateLineRow {
   id: number;
@@ -190,14 +191,13 @@ export function TemplateLinesSection({ templateId, lines }: Props) {
           <h4 className="text-sm font-bold text-[var(--color-on-surface)]">{editing.id ? 'تعديل سطر' : 'سطر جديد'}</h4>
           <div className="grid grid-cols-4 gap-4">
             <div className="col-span-2">
-              <Select
+              <Combobox
                 label="الحساب"
-                value={editing.accountId || ''}
-                onChange={(e) => setEditing({ ...editing, accountId: Number(e.target.value) })}
-                options={[
-                  { value: '', label: 'اختر الحساب...' },
-                  ...accounts.map((a) => ({ value: String(a.id), label: `${a.code} - ${a.name}` })),
-                ]}
+                value={editing.accountId ? String(editing.accountId) : ''}
+                onChange={(value) => setEditing({ ...editing, accountId: Number(value) || 0 })}
+                placeholder="اختر الحساب..."
+                searchPlaceholder="بحث برقم أو اسم الحساب..."
+                options={accounts.map((a) => ({ value: String(a.id), label: `${a.code} - ${a.name}` }))}
               />
             </div>
             <div>

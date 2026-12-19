@@ -17,13 +17,13 @@ public class DepositSlips : IEndpointGroup
         group.MapPost("/slip47", HandleCreateSlip47)
             .RequireAuthorization(PermissionCodes.DepositSlipsCreate)
             .Produces<Result<DepositSlip47Dto>>();
-        group.MapPost("/slip47/{id:int}/approve", HandleApproveSlip47)
+        group.MapPost("/slip47/{id:int}/approve", HandleApproveSlip47).WithName("DepositSlips_HandleApproveSlip47")
             .RequireAuthorization(PermissionCodes.DepositSlipsApprove)
             .Produces<Result>();
         group.MapPost("/slip48", HandleCreateSlip48)
             .RequireAuthorization(PermissionCodes.DepositSlipsCreate)
             .Produces<Result<DepositSlip48Dto>>();
-        group.MapPost("/slip48/{id:int}/approve", HandleApproveSlip48)
+        group.MapPost("/slip48/{id:int}/approve", HandleApproveSlip48).WithName("DepositSlips_HandleApproveSlip48")
             .RequireAuthorization(PermissionCodes.DepositSlipsApprove)
             .Produces<Result>();
     }

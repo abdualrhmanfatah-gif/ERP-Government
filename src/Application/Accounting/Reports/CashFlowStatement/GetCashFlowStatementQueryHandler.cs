@@ -14,8 +14,8 @@ public class GetCashFlowStatementQueryHandler(
     {
         try
         {
-            var startDate = DateOnly.TryParse(request.StartDate, out var s) ? s : DateOnly.FromDateTime(DateTime.Today.AddMonths(-1));
-            var endDate = DateOnly.TryParse(request.EndDate, out var e) ? e : DateOnly.FromDateTime(DateTime.Today);
+            var startDate = ReportDateParser.TryParse(request.StartDate, out var s) ? s : DateOnly.FromDateTime(DateTime.Today.AddMonths(-1));
+            var endDate = ReportDateParser.TryParse(request.EndDate, out var e) ? e : DateOnly.FromDateTime(DateTime.Today);
 
             // Get all posted JournalEntryLines in period with account groups
             var journalEntryLines = await context.JournalEntryLines
@@ -26,42 +26,58 @@ public class GetCashFlowStatementQueryHandler(
                           && ml.JournalEntry.DocumentDate >= startDate
                           && ml.JournalEntry.DocumentDate <= endDate)
                 .ToListAsync(cancellationToken);
+            journalEntryLines = journalEntryLines
+                .Where(line => !FiscalYearBalanceResolver.IsYearOpeningJournal(line.JournalEntry))
+                .ToList();
 
-            // Opening Cash: GL cash account balances as of startDate - 1 day
+            var accounts = await context.Accounts
+                .Include(account => account.AccountGroup)
+                .ToListAsync(cancellationToken);
+            var accountsById = accounts.ToDictionary(account => account.Id);
+            var displayAccountById = AccountDisplayLevel.MapToDisplayAccounts(
+                accounts.Select(account => new AccountDisplayNode(account.Id, account.ParentId)),
+                AccountDisplayLevel.Normalize(request.DisplayLevel));
+
+            // Cash accounts are the postable cashbox and current-bank leaves in chart group 18.
+            // Time deposits and uncleared checks require an explicit cash-equivalent policy.
+            var cashAccounts = accounts
+                .Where(account => account.IsActive
+                               && account.IsPostable
+                               && (account.Code.StartsWith("181", StringComparison.Ordinal)
+                                   || account.Code.StartsWith("1821", StringComparison.Ordinal)
+                                   || account.Code.StartsWith("1822", StringComparison.Ordinal)))
+                .ToList();
+            var cashAccountIds = cashAccounts.Select(account => account.Id).ToHashSet();
+
+            // Opening Cash: normalized cash account balances as of startDate - 1 day.
             var openingDate = startDate.AddDays(-1);
-            var cashAccounts = await context.Accounts
-                .Where(a => a.IsActive && (a.IsReconcilable || a.AccountGroup.Type == AccountGroupType.Asset))
-                .ToListAsync(cancellationToken);
-
-            var openingBalances = await context.JournalEntryLines
-                .Include(ml => ml.JournalEntry)
-                .Include(ml => ml.Account)
-                .Where(ml => ml.JournalEntry.EntryStatus == EntryStatus.Posted
-                          && ml.JournalEntry.DocumentDate <= openingDate
-                          && cashAccounts.Select(c => c.Id).Contains(ml.AccountId))
-                .ToListAsync(cancellationToken);
-
-            var openingCash = openingBalances.Sum(ml => ml.Debit - ml.Credit);
+            var openingBalances = await FiscalYearBalanceResolver.GetBalancesAsOfAsync(
+                context,
+                openingDate,
+                cancellationToken);
+            var openingCash = openingBalances
+                .Where(balance => cashAccountIds.Contains(balance.Key))
+                .Sum(balance => balance.Value);
 
             // Classify by account group type (cash accounts excluded — they are the statement's subject)
             var operating = BuildSection("الأنشطة التشغيلية", "Operating Activities",
-                journalEntryLines, CashFlowSectionType.Operating);
+                journalEntryLines, cashAccountIds, CashFlowSectionType.Operating, displayAccountById, accountsById);
             var investing = BuildSection("أنشطة الاستثمار", "Investing Activities",
-                journalEntryLines, CashFlowSectionType.Investing);
+                journalEntryLines, cashAccountIds, CashFlowSectionType.Investing, displayAccountById, accountsById);
             var financing = BuildSection("أنشطة التمويل", "Financing Activities",
-                journalEntryLines, CashFlowSectionType.Financing);
+                journalEntryLines, cashAccountIds, CashFlowSectionType.Financing, displayAccountById, accountsById);
 
             var netChange = operating.Total + investing.Total + financing.Total;
             var closingCash = openingCash + netChange;
 
             // Reconcile
-            var glCashBalance = await context.JournalEntryLines
-                .Include(ml => ml.JournalEntry)
-                .Include(ml => ml.Account)
-                .Where(ml => ml.JournalEntry.EntryStatus == EntryStatus.Posted
-                          && ml.JournalEntry.DocumentDate <= endDate
-                          && cashAccounts.Select(c => c.Id).Contains(ml.AccountId))
-                .SumAsync(ml => ml.Debit - ml.Credit, cancellationToken);
+            var endingBalances = await FiscalYearBalanceResolver.GetBalancesAsOfAsync(
+                context,
+                endDate,
+                cancellationToken);
+            var glCashBalance = endingBalances
+                .Where(balance => cashAccountIds.Contains(balance.Key))
+                .Sum(balance => balance.Value);
 
             var reconciled = Math.Abs(closingCash - glCashBalance) <= 0.0001m;
 
@@ -94,7 +110,10 @@ public class GetCashFlowStatementQueryHandler(
         string titleAr,
         string title,
         List<Domain.Accounting.Entities.JournalEntryLine> journalEntryLines,
-        CashFlowSectionType sectionType)
+        IReadOnlySet<int> cashAccountIds,
+        CashFlowSectionType sectionType,
+        IReadOnlyDictionary<int, int> displayAccountById,
+        IReadOnlyDictionary<int, Domain.Accounting.Entities.Account> accountsById)
     {
         IReadOnlyList<AccountGroupType> sectionTypes = sectionType switch
         {
@@ -105,18 +124,21 @@ public class GetCashFlowStatementQueryHandler(
         };
 
         var sectionLines = journalEntryLines
-            .Where(ml => !ml.Account.IsReconcilable
+            .Where(ml => !cashAccountIds.Contains(ml.AccountId)
+                      && !ml.Account.IsReconcilable
                       && sectionTypes.Contains(ml.Account.AccountGroup.Type))
             .ToList();
 
         var items = sectionLines
-            .GroupBy(ml => ml.Account.AccountGroup)
-            .OrderBy(g => g.Key.Code)
-            .Select(g => new CashFlowLineItem
+            .GroupBy(line => displayAccountById[line.AccountId])
+            .Select(group => new CashFlowLineItem
             {
-                Description = g.Key.Name,
-                Amount = g.Sum(ml => ml.Credit - ml.Debit),
+                AccountCode = accountsById[group.Key].Code,
+                AccountName = accountsById[group.Key].Name,
+                Description = accountsById[group.Key].Name,
+                Amount = group.Sum(line => line.Credit - line.Debit),
             })
+            .OrderBy(item => item.AccountCode)
             .ToList();
 
         return new CashFlowSection

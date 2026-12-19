@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Download, FileText, Scale } from 'lucide-react';
+import { Scale } from 'lucide-react';
 
 import { notify } from '@/features/notifications/notify';
+import { ReportExportActions } from '@/components/ReportExportActions';
+import { ReportAccountLevelSelect } from '@/components/ReportAccountLevelSelect';
+import { FilterBar } from '@/components/ui/FilterBar';
 import { buildExportUrl, downloadBlobExport } from '@/shared/utils/download';
 
 import {
@@ -15,7 +18,6 @@ import { balanceSheetFilterSchema } from '../shared/schemas';
 
 import {
   Alert,
-  Button,
   DataGrid,
   EmptyState,
   ErrorState,
@@ -115,15 +117,11 @@ type StatementTableRowPair = {
   liabilities: StatementTableRow;
 };
 
-const SUMMARY_MAX_ACCOUNT_LEVEL = 6;
-
-function buildStatementRows(group: BalanceSheetGroup | undefined, title: string, showDetails: boolean): StatementTableRow[] {
+function buildStatementRows(group: BalanceSheetGroup | undefined, title: string): StatementTableRow[] {
   if (!group) return [];
   const rows: StatementTableRow[] = [{ kind: 'section', name: title }];
   for (const section of group.sections ?? []) {
-    const lines = (section.lines ?? []).filter((line) =>
-      (line.balance ?? 0) !== 0 && (showDetails || (line.accountCode?.length ?? 0) <= SUMMARY_MAX_ACCOUNT_LEVEL)
-    );
+    const lines = (section.lines ?? []).filter((line) => (line.balance ?? 0) !== 0);
     if (!lines.length && !(section.total ?? 0)) continue;
     rows.push({
       kind: 'section',
@@ -139,14 +137,19 @@ function buildStatementRows(group: BalanceSheetGroup | undefined, title: string,
   return rows;
 }
 
-function StatementBalanceTable({ assets, liabilities, equity, totalLiabilitiesAndEquity, showDetails }: {
+function StatementBalanceTable({ assets, currentAssets, nonCurrentAssets, liabilities, equity, totalLiabilitiesAndEquity }: {
   assets?: BalanceSheetGroup;
+  currentAssets?: BalanceSheetGroup;
+  nonCurrentAssets?: BalanceSheetGroup;
   liabilities?: BalanceSheetGroup;
   equity?: BalanceSheetGroup;
   totalLiabilitiesAndEquity: number;
-  showDetails: boolean;
 }) {
-  const leftRows = buildStatementRows(assets, '\u0627\u0644\u0645\u0648\u062c\u0648\u062f\u0627\u062a', showDetails);
+  const leftRows = [
+    ...buildStatementRows(currentAssets, '\u0627\u0644\u0645\u0648\u062c\u0648\u062f\u0627\u062a \u0627\u0644\u0645\u062a\u062f\u0627\u0648\u0644\u0629'),
+    ...buildStatementRows(nonCurrentAssets, '\u0627\u0644\u0645\u0648\u062c\u0648\u062f\u0627\u062a \u063a\u064a\u0631 \u0627\u0644\u0645\u062a\u062f\u0627\u0648\u0644\u0629'),
+    { kind: 'total' as const, name: '\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0645\u0648\u062c\u0648\u062f\u0627\u062a', balance: assets?.total ?? 0 },
+  ];
   const rightSections = [...(liabilities?.sections ?? []), ...(equity?.sections ?? [])]
     .sort((first, second) =>
       (first.lines?.[0]?.accountCode ?? '').localeCompare(second.lines?.[0]?.accountCode ?? '')
@@ -154,7 +157,6 @@ function StatementBalanceTable({ assets, liabilities, equity, totalLiabilitiesAn
   const rightRows = buildStatementRows(
     { sections: rightSections, total: totalLiabilitiesAndEquity },
     'المطاليب وحقوق الملكية',
-    showDetails
   );
   const rowCount = Math.max(leftRows.length, rightRows.length);
   const emptyRow: StatementTableRow = { kind: 'line', name: '' };
@@ -192,7 +194,7 @@ export default function BalanceSheetReportPage() {
 
   const [filters, setFilters] = useState<Partial<FinancialStatementFilters>>({});
   const [exporting, setExporting] = useState(false);
-  const [detailLevel, setDetailLevel] = useState<'summary' | 'analytical'>('analytical');
+  const [displayLevel, setDisplayLevel] = useState(3);
 
   const defaultYear = useMemo(() => selectDefaultFiscalYear(fiscalYears), [fiscalYears]);
 
@@ -216,7 +218,7 @@ export default function BalanceSheetReportPage() {
     isLoading,
     isError,
     refetch,
-  } = useBalanceSheet(validFilters);
+  } = useBalanceSheet(validFilters, displayLevel);
 
   const report = reportData as DetailedBalanceSheet | undefined;
 
@@ -240,7 +242,7 @@ export default function BalanceSheetReportPage() {
         fiscalYearId: validFilters.fiscalYearId,
         fiscalPeriodId: validFilters.fiscalPeriodId,
         asOfDate: validFilters.asOfDate,
-        isAnalytical: detailLevel === 'analytical',
+        displayLevel,
       });
 
       await downloadBlobExport(url, `BalanceSheet-${validFilters.asOfDate}.${format}`);
@@ -263,31 +265,9 @@ export default function BalanceSheetReportPage() {
     <Page
       title="الميزانية العمومية"
       loading={yearsLoading || (isLoading && !report)}
-      actions={
-        <div className="flex flex-wrap items-center gap-2 print:hidden">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={!report || exporting}
-            onClick={() => handleExport('xlsx')}
-          >
-            <Download size={16} className="ms-1" />
-            Excel
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={!report || exporting}
-            onClick={() => handleExport('pdf')}
-          >
-            <FileText size={16} className="ms-1" />
-            PDF
-          </Button>
-        </div>
-      }
+      actions={<ReportExportActions disabled={!report || exporting} onExport={handleExport} />}
       toolbar={
-        <div className="flex flex-wrap items-end gap-3 print:hidden">
+        <FilterBar className="print:hidden">
           <div className="min-w-[200px]">
             <FilterSelect
               label="السنة المالية"
@@ -325,18 +305,8 @@ export default function BalanceSheetReportPage() {
               }
             />
           </div>
-          <div className="min-w-[180px]">
-            <FilterSelect
-              label={'\u0645\u0633\u062a\u0648\u0649 \u0627\u0644\u0639\u0631\u0636'}
-              value={detailLevel}
-              onChange={(value) => setDetailLevel(value === 'summary' ? 'summary' : 'analytical')}
-              options={[
-                { value: 'summary', label: '\u0625\u062c\u0645\u0627\u0644\u064a' },
-                { value: 'analytical', label: '\u062a\u062d\u0644\u064a\u0644\u064a' },
-              ]}
-            />
-          </div>
-        </div>
+          <ReportAccountLevelSelect value={displayLevel} onChange={setDisplayLevel} className="min-w-[180px]" />
+        </FilterBar>
       }
     >
       <div className="space-y-5">
@@ -355,10 +325,11 @@ export default function BalanceSheetReportPage() {
 
               <StatementBalanceTable
                 assets={report.assets}
+                currentAssets={report.currentAssets}
+                nonCurrentAssets={report.nonCurrentAssets}
                 liabilities={report.liabilities}
                 equity={report.equity}
                 totalLiabilitiesAndEquity={report.liabilitiesAndEquity ?? 0}
-                showDetails={detailLevel === 'analytical'}
               />
 
               <div className="flex justify-center pt-1">

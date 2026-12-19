@@ -45,7 +45,7 @@ section 11 exists only in the old list), and duplicates throw in
    policy; they can be added later by upsert once named.
 7. **Base group list extended and renamed:** added sections `14 15 16 17`
    (Asset), `24` (Liability), `33 34 36` (Expense); renamed `2` → المطلوبات,
-   `3` → المصروفات, `25/26/27` → «النقص في …», and cleaned template prefixes
+   `3` → المصروفات, `25/26/27` → « …», and cleaned template prefixes
    («مجموعة (n) …», «حـ/ 41ع …»).
 
 ## Consequences
@@ -58,7 +58,7 @@ section 11 exists only in the old list), and duplicates throw in
   normal balance (Credit). If statements ever require debit-normal contra
   accounts, add per-code exceptions — deliberately not now.
 - Group names for sections 14–17 / 25–27 keep the budget-template wording
-  («الزيادة في …» / «النقص في …»); renaming later is a seed-only edit.
+  (« …» / « …»); renaming later is a seed-only edit.
 
 ## Verification
 

@@ -20,6 +20,7 @@ export enum ClosingEntryStatus {
   Approved = 2,
   Posted = 3,
   Cancelled = 4,
+  Reversed = 5,
 }
 
 export enum ResetPolicy {
@@ -52,6 +53,7 @@ export const closingEntryStatusLabels: Record<ClosingEntryStatus, string> = {
   [ClosingEntryStatus.Approved]: 'معتمد',
   [ClosingEntryStatus.Posted]: 'مرحل',
   [ClosingEntryStatus.Cancelled]: 'ملغي',
+  [ClosingEntryStatus.Reversed]: 'معكوس',
 };
 
 export const resetPolicyLabels: Record<ResetPolicy, string> = {
@@ -163,6 +165,24 @@ export interface ClosingEntryDto {
   approvedById?: string;
   isActive: boolean;
   rowVersion: string;
+  proposal?: ClosingProposalDto;
+}
+
+export interface ClosingProposalLineDto {
+  accountId: number;
+  accountCode: string;
+  accountName: string;
+  debit: number;
+  credit: number;
+  isResult: boolean;
+}
+
+export interface ClosingProposalDto {
+  resultType: string;
+  totalRevenue: number;
+  totalExpense: number;
+  netResult: number;
+  lines: ClosingProposalLineDto[];
 }
 
 // ─── Command Types ───────────────────────────────────────────────────────────

@@ -29,10 +29,10 @@ public class ReceiptVouchers : IEndpointGroup
         group.MapPut("/{id:int}", HandleUpdate)
             .RequireAuthorization(PermissionCodes.ReceiptVouchersUpdate)
             .Produces<Result<ReceiptVoucherDto>>();
-        group.MapPost("/{id:int}/approve", HandleApprove)
+        group.MapPost("/{id:int}/approve", HandleApprove).WithName("ReceiptVouchers_HandleApprove")
             .RequireAuthorization(PermissionCodes.ReceiptVouchersApprove)
             .Produces<Result>();
-        group.MapPost("/{id:int}/cancel", HandleCancel)
+        group.MapPost("/{id:int}/cancel", HandleCancel).WithName("ReceiptVouchers_HandleCancel")
             .RequireAuthorization(PermissionCodes.ReceiptVouchersCancel)
             .Produces<Result>();
     }

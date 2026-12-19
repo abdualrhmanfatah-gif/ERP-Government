@@ -20,7 +20,6 @@ public class BankAccount : BaseAuditableEntity<int>
     public bool RequiresDualApproval { get; set; }
     public DateOnly? LastReconciliationDate { get; set; }
     public decimal? OpeningBalance { get; set; }
-    public decimal? CurrentBalance { get; set; }
     public bool IsActive { get; set; } = true;
     public byte[] RowVersion { get; set; } = [];
 }

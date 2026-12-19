@@ -6,6 +6,7 @@ import { DatePicker } from '@/components/ui/DatePicker';
 import { Input } from '@/components/ui/Input';
 import { Page } from '@/components/ui/Page';
 import { Select } from '@/components/ui/Select';
+import { Combobox } from '@/components/ui/Combobox';
 import { Textarea } from '@/components/ui/Textarea';
 import { getQueryErrorMessage } from '@/shared/api/query-error';
 import { ACCOUNT_CODES } from '@/shared/constants/accounts';
@@ -104,10 +105,12 @@ export function RegistrationCreatePage() {
               error={errors.sourceType}
               required
             />
-            <Select
+            <Combobox
               label="الحساب المقابل"
               value={form.counterAccountId}
-              onChange={(event) => set('counterAccountId', event.target.value)}
+              onChange={(value) => set('counterAccountId', value)}
+              placeholder="اختر الحساب..."
+              searchPlaceholder="بحث برقم أو اسم الحساب..."
               options={(accounts ?? []).map((account) => ({
                 value: String(account.id),
                 label: `${account.code} — ${account.nameAr ?? account.name ?? ''}`,

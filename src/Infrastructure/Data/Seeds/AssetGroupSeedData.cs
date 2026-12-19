@@ -45,19 +45,19 @@ public static class AssetGroupSeedData
         new Dictionary<string, AssetGroupAccountMapping>
         {
             ["AG-001-01"] = new AssetGroupAccountMapping("1121", "2311", "35111", "2812"),
-            ["AG-001-02"] = new AssetGroupAccountMapping("1122", "2311", "35111", "2812"),
-            ["AG-001-03"] = new AssetGroupAccountMapping("1122", "2311", "35111", "2812"),
-            ["AG-002-01"] = new AssetGroupAccountMapping("1151", "2314", "35114", "2812"),
+            ["AG-001-02"] = new AssetGroupAccountMapping("11240100001", "2311", "35111", "2812"),
+            ["AG-001-03"] = new AssetGroupAccountMapping("11240100001", "2311", "35111", "2812"),
+            ["AG-002-01"] = new AssetGroupAccountMapping("1152", "2314", "35114", "2812"),
             ["AG-002-02"] = new AssetGroupAccountMapping("1159", "2312", "35112", "2812"),
             ["AG-002-03"] = new AssetGroupAccountMapping("1131", "2312", "35112", "2812"),
-            ["AG-003-01"] = new AssetGroupAccountMapping("1141", "2313", "35113", "2812"),
-            ["AG-003-02"] = new AssetGroupAccountMapping("1141", "2313", "35113", "2812"),
-            ["AG-003-03"] = new AssetGroupAccountMapping("1141", "2313", "35113", "2812"),
+            ["AG-003-01"] = new AssetGroupAccountMapping("11411", "2313", "35113", "2812"),
+            ["AG-003-02"] = new AssetGroupAccountMapping("11411", "2313", "35113", "2812"),
+            ["AG-003-03"] = new AssetGroupAccountMapping("11411", "2313", "35113", "2812"),
             ["AG-004-01"] = new AssetGroupAccountMapping("1158", "2312", "35112", "2812"),
             ["AG-004-02"] = new AssetGroupAccountMapping("1158", "2312", "35112", "2812"),
             ["AG-004-03"] = new AssetGroupAccountMapping("1159", "2312", "35112", "2812"),
-            ["AG-005-01"] = new AssetGroupAccountMapping("1161", "2316", "35115", "2812"),
-            ["AG-005-02"] = new AssetGroupAccountMapping("1162", "2316", "35115", "2812"),
+            ["AG-005-01"] = new AssetGroupAccountMapping("1161", "2318", "3518", "2812"),
+            ["AG-005-02"] = new AssetGroupAccountMapping("1162", "2318", "3518", "2812"),
         };
 
     /// <summary>

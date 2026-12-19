@@ -4,11 +4,11 @@ import { usePermission } from '@/shared/hooks/usePermission';
 import { PERMISSIONS } from '@/shared/constants/permissions';
 import { Page, Button, Card, ConfirmDialog } from '@/components/ui';
 import { DataGrid } from '@/components/ui/DataGrid';
-import { ArrowRight, Unlock, Lock, CalendarPlus, FolderOpen, X } from 'lucide-react';
+import { ArrowRight, Unlock, Lock, CalendarPlus, FolderOpen } from 'lucide-react';
 import { notify } from '@/features/notifications/notify';
 import { FiscalYearStatusBadge } from '@/components/FinancialSettingsFiscalYearStatusBadge';
 import { PeriodLockIndicator } from '@/components/FinancialSettingsPeriodLockIndicator';
-import { useFiscalYearDetail, useOpenFiscalYear, useCloseFiscalYear } from '../../hooks/useFiscalYears';
+import { useFiscalYearDetail, useOpenFiscalYear } from '../../hooks/useFiscalYears';
 import { useFiscalPeriodsList, useBulkGeneratePeriods, useLockFiscalPeriod, useUnlockFiscalPeriod } from '../../hooks/useFiscalPeriods';
 
 export default function FiscalYearDetailPage() {
@@ -17,31 +17,23 @@ export default function FiscalYearDetailPage() {
   const fiscalYearId = Number(id);
 
   const canOpen = usePermission(PERMISSIONS.FiscalYears.Open);
-  const canClose = usePermission(PERMISSIONS.FiscalYears.Close);
+  const canGenerateClosing = usePermission(PERMISSIONS.ClosingEntries.Generate);
   const canLock = usePermission(PERMISSIONS.FiscalPeriods.Lock);
 
   const { data: fy, isLoading: fyLoading } = useFiscalYearDetail(fiscalYearId);
   const { data: periods = [], isLoading: periodsLoading } = useFiscalPeriodsList(fiscalYearId);
 
   const openMutation = useOpenFiscalYear();
-  const closeMutation = useCloseFiscalYear();
   const bulkGenerate = useBulkGeneratePeriods();
   const lockMutation = useLockFiscalPeriod();
   const unlockMutation = useUnlockFiscalPeriod();
 
-  const [confirmAction, setConfirmAction] = useState<'open' | 'close' | null>(null);
+  const [confirmAction, setConfirmAction] = useState<'open' | null>(null);
 
   function handleOpen() {
     openMutation.mutate(fiscalYearId, {
       onSuccess: () => { notify({ type: 'success', title: 'تم فتح السنة المالية' }); setConfirmAction(null); },
       onError: () => notify({ type: 'error', title: 'حدث خطأ أثناء الفتح' }),
-    });
-  }
-
-  function handleClose() {
-    closeMutation.mutate(fiscalYearId, {
-      onSuccess: () => { notify({ type: 'success', title: 'تم إغلاق السنة المالية' }); setConfirmAction(null); },
-      onError: () => notify({ type: 'error', title: 'حدث خطأ أثناء الإغلاق' }),
     });
   }
 
@@ -84,9 +76,9 @@ export default function FiscalYearDetailPage() {
                 فتح السنة
               </Button>
             )}
-            {fy.status === 'Open' && canClose && (
-              <Button variant="destructive" onClick={() => setConfirmAction('close')} icon={<X size={16} />} className="cursor-pointer">
-                إغلاق السنة
+            {fy.status === 'Open' && canGenerateClosing && (
+              <Button onClick={() => navigate(`/financial-settings/year-end-closing-wizard?fiscalYearId=${fy.id}`)} icon={<Lock size={16} />} className="cursor-pointer">
+                بدء إقفال السنة
               </Button>
             )}
           </>
@@ -171,10 +163,10 @@ export default function FiscalYearDetailPage() {
           <ConfirmDialog
             open={!!confirmAction}
             onClose={() => setConfirmAction(null)}
-            onConfirm={confirmAction === 'open' ? handleOpen : handleClose}
-            title={confirmAction === 'open' ? 'فتح السنة المالية' : 'إغلاق السنة المالية'}
-            message={confirmAction === 'open' ? 'هل أنت متأكد من فتح هذه السنة المالية؟' : 'هل أنت متأكد من إغلاق هذه السنة المالية؟'}
-            loading={openMutation.isPending || closeMutation.isPending}
+            onConfirm={handleOpen}
+            title="فتح السنة المالية"
+            message="هل أنت متأكد من فتح هذه السنة المالية؟"
+            loading={openMutation.isPending}
           />
         </>
       )}

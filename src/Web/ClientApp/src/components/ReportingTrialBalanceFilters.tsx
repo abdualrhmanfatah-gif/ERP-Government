@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { FilterBar } from '@/components/ui/FilterBar';
 import { FilterSelect } from '@/components/ui/FilterSelect';
 import type { FiscalYearDto, FiscalPeriodDto } from '@/web-api-client';
@@ -8,6 +9,7 @@ interface ReportingTrialBalanceFiltersProps {
   periods?: FiscalPeriodDto[];
   value: Partial<TrialBalanceFilters>;
   onChange: (filters: Partial<TrialBalanceFilters>) => void;
+  children?: ReactNode;
 }
 
 export function ReportingTrialBalanceFilters({
@@ -15,6 +17,7 @@ export function ReportingTrialBalanceFilters({
   periods,
   value,
   onChange,
+  children,
 }: ReportingTrialBalanceFiltersProps) {
   const yearOptions = (fiscalYears ?? []).map((fy) => ({
     value: String(fy.id),
@@ -47,6 +50,7 @@ export function ReportingTrialBalanceFilters({
         placeholder="الفترة"
         label="الفترة"
       />
+      {children}
     </FilterBar>
   );
 }

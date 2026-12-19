@@ -44,7 +44,7 @@ public class DisbursementRequests : IEndpointGroup
         group.MapPatch("/{id:int}/cancel", HandleCancel)
             .RequireAuthorization(PermissionCodes.DisbursementRequestsCancel)
             .Produces<Result>();
-        group.MapPost("/{id:int}/accrual-entry", HandleCreateAccrualEntry)
+        group.MapPost("/{id:int}/accrual-entry", HandleCreateAccrualEntry).WithName("DisbursementRequests_HandleCreateAccrualEntry")
             .RequireAuthorization(PermissionCodes.DisbursementRequestsCreateAccrual)
             .Produces<Result<int>>();
         group.MapGet("/{id:int}/accrual-entry", HandleGetAccrualEntry)

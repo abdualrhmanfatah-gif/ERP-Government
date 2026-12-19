@@ -37,7 +37,7 @@ public class RecurringEntries : IEndpointGroup
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization("Accounting.RecurringEntries.Resume");
 
-        groupBuilder.MapPost("/{id:int}/cancel", CancelRecurringEntry)
+        groupBuilder.MapPost("/{id:int}/cancel", CancelRecurringEntry).WithName("RecurringEntries_CancelRecurringEntry")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization("Accounting.RecurringEntries.Cancel");

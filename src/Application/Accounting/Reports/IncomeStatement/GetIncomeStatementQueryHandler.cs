@@ -14,8 +14,8 @@ public class GetIncomeStatementQueryHandler(
     {
         try
         {
-            var startDate = DateOnly.TryParse(request.StartDate, out var s) ? s : DateOnly.FromDateTime(DateTime.Today.AddMonths(-1));
-            var endDate = DateOnly.TryParse(request.EndDate, out var e) ? e : DateOnly.FromDateTime(DateTime.Today);
+            var startDate = ReportDateParser.TryParse(request.StartDate, out var s) ? s : DateOnly.FromDateTime(DateTime.Today.AddMonths(-1));
+            var endDate = ReportDateParser.TryParse(request.EndDate, out var e) ? e : DateOnly.FromDateTime(DateTime.Today);
 
             var revenueLines = await context.JournalEntryLines
                 .Include(ml => ml.JournalEntry)
@@ -37,8 +37,16 @@ public class GetIncomeStatementQueryHandler(
                           && ml.JournalEntry.DocumentDate <= endDate)
                 .ToListAsync(cancellationToken);
 
-            var revenue = BuildGroup(revenueLines, AccountGroupType.Revenue);
-            var expenses = BuildGroup(expenseLines, AccountGroupType.Expense);
+            var accounts = await context.Accounts
+                .Include(account => account.AccountGroup)
+                .ToListAsync(cancellationToken);
+            var accountsById = accounts.ToDictionary(account => account.Id);
+            var displayAccountById = AccountDisplayLevel.MapToDisplayAccounts(
+                accounts.Select(account => new AccountDisplayNode(account.Id, account.ParentId)),
+            AccountDisplayLevel.Normalize(request.DisplayLevel));
+
+            var revenue = BuildGroup(revenueLines, AccountGroupType.Revenue, displayAccountById, accountsById);
+            var expenses = BuildGroup(expenseLines, AccountGroupType.Expense, displayAccountById, accountsById);
 
             var result = new IncomeStatementDto
             {
@@ -63,35 +71,44 @@ public class GetIncomeStatementQueryHandler(
 
     private static IncomeStatementGroup BuildGroup(
         List<Domain.Accounting.Entities.JournalEntryLine> lines,
-        AccountGroupType groupType)
+        AccountGroupType groupType,
+        IReadOnlyDictionary<int, int> displayAccountById,
+        IReadOnlyDictionary<int, Domain.Accounting.Entities.Account> accountsById)
     {
-        var grouped = lines
-            .GroupBy(ml => ml.Account.AccountGroup)
+        var sections = lines
+            .GroupBy(line => displayAccountById[line.AccountId])
+            .Select(group => new
+            {
+                Account = accountsById[group.Key],
+                Debit = group.Sum(line => line.Debit),
+                Credit = group.Sum(line => line.Credit),
+            })
+            .GroupBy(account => account.Account.AccountGroup)
             .OrderBy(g => g.Key.Code)
             .Select(g => new ReportSection
             {
                 Title = g.Key.Name,
                 TitleEn = g.Key.Name,
-                Lines = g.Select(ml => new ReportLine
+                Lines = g.OrderBy(account => account.Account.Code).Select(account => new ReportLine
                 {
-                    AccountCode = ml.Account.Code,
-                    AccountName = ml.Account.Name,
-                    Debit = ml.Debit,
-                    Credit = ml.Credit,
+                    AccountCode = account.Account.Code,
+                    AccountName = account.Account.Name,
+                    Debit = account.Debit,
+                    Credit = account.Credit,
                     Balance = groupType == AccountGroupType.Revenue
-                        ? ml.Credit - ml.Debit
-                        : ml.Debit - ml.Credit,
+                        ? account.Credit - account.Debit
+                        : account.Debit - account.Credit,
                 }).ToList(),
-                Total = g.Sum(ml => groupType == AccountGroupType.Revenue
-                    ? ml.Credit - ml.Debit
-                    : ml.Debit - ml.Credit),
+                Total = g.Sum(account => groupType == AccountGroupType.Revenue
+                    ? account.Credit - account.Debit
+                    : account.Debit - account.Credit),
             })
             .ToList();
 
         return new IncomeStatementGroup
         {
-            Sections = grouped,
-            Total = grouped.Sum(s => s.Total),
+            Sections = sections,
+            Total = sections.Sum(s => s.Total),
         };
     }
 }

@@ -162,14 +162,14 @@
 
 ```
 Draft → Open (via POST /{id}/open)
-Open → HardClosed (via POST /{id}/close)
+Open → HardClosed (via posting the approved year-end closing entry)
 ```
 
 ### Closing Entry Lifecycle
 
 ```
 Draft → Approved (via POST /{id}/approve)
-Approved → Posted (auto-posted on approval)
+Approved → Posted (via POST /{id}/post)
 Posted → Reversed (via POST /{id}/reverse)
 ```
 

@@ -34,12 +34,12 @@ public class Currencies : IEndpointGroup
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.CurrenciesUpdate);
 
-        groupBuilder.MapPost("/{id:int}/activate", ActivateCurrency)
+        groupBuilder.MapPost("/{id:int}/activate", ActivateCurrency).WithName("Currencies_ActivateCurrency")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.CurrenciesActivate);
 
-        groupBuilder.MapPost("/{id:int}/deactivate", DeactivateCurrency)
+        groupBuilder.MapPost("/{id:int}/deactivate", DeactivateCurrency).WithName("Currencies_DeactivateCurrency")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.CurrenciesDeactivate);

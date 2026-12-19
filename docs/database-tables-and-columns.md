@@ -140,7 +140,7 @@
 
 | الجدول | الأعمدة |
 |---|---|
-| BankAccounts | Id, AccountNumber, BankName, BranchCode, BranchName, Created, CreatedBy, CurrencyId, CurrentBalance, FundId, GlAccountId, Iban, IsActive, IsDefault, LastModified, LastModifiedBy, LastReconciliationDate, MaxDailyLimit, MaxTransactionLimit, Name, OpeningBalance, RequiresDualApproval, RowVersion, SwiftCode |
+| BankAccounts | Id, AccountNumber, BankName, BranchCode, BranchName, Created, CreatedBy, CurrencyId, FundId, GlAccountId, Iban, IsActive, IsDefault, LastModified, LastModifiedBy, LastReconciliationDate, MaxDailyLimit, MaxTransactionLimit, Name, OpeningBalance, RequiresDualApproval, RowVersion, SwiftCode |
 | DisbursementRequests | Id, AccrualJournalEntryId, BeneficiaryName, Created, CreatedBy, CurrencyId, FinancialYearId, LastModified, LastModifiedBy, Notes, PaymentDate, Purpose, RequestDate, RequestNumber, RequestedAmount, RequestedById, RequestedByName, RowVersion, Status |
 | PaymentOrderDeductions | Id, AccountId, Amount, Created, CreatedBy, DeductionCode, DeductionPercent, DeductionType, Description, IsMandatory, IsTaxDeduction, LastModified, LastModifiedBy, LineNumber, PaymentOrderId, ReferenceNumber, RowVersion, TaxAuthorityId |
 | PaymentOrders | Id, AccountId, AccrualJournalEntryId, AmountGross, BankAccountId, BeneficiaryAccountNumber, BeneficiaryBankName, BeneficiaryName, BudgetClassificationId, BudgetItemAllocationId, CostCenterId, Created, CreatedBy, CurrencyId, DeductionAmount, DisbursementRequestId, DueDate, EncumbranceId, EncumbranceLineId, ExchangeRate, FiscalYearId, FundId, JournalEntryId, LastModified, LastModifiedBy, Notes, PaidAt, PaymentMethod, PaymentOrderDate, PaymentOrderNumber, PaymentOrderType, PurchaseOrderId, RowVersion, Status, TreasurySentAt |

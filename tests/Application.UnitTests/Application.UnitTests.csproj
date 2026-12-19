@@ -14,6 +14,10 @@
         <Compile Remove="Budgeting\**\*.cs" />
         <!-- B1-F0.5: new Encumbrances list query tests compile cleanly; re-include this file only. -->
         <Compile Include="Budgeting\GetEncumbrancesListQueryTests.cs" />
+        <!-- M8–M12: new closing-cycle tests compile cleanly; re-include this folder only. -->
+        <Compile Include="FinancialSettings\ClosingEntries\**\*.cs" />
+        <!-- M13: next-year opening entry tests compile cleanly; re-include this folder only. -->
+        <Compile Include="FinancialSettings\OpeningEntries\**\*.cs" />
     </ItemGroup>
 
     <ItemGroup>

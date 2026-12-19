@@ -72,7 +72,7 @@ export function useSubmitPaymentOrder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (cmd: { id: number; fundId: number; budgetItemAllocationId: number; accountId?: number; rowVersion: string }) =>
-      client.submitPOST(cmd.id, new SubmitPaymentOrderCommand({
+      client.paymentOrders_SubmitPaymentOrder(cmd.id, new SubmitPaymentOrderCommand({
         id: cmd.id,
         fundId: cmd.fundId,
         budgetItemAllocationId: cmd.budgetItemAllocationId,
@@ -90,7 +90,7 @@ export function useApprovePaymentOrder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (cmd: { id: number; rowVersion: string }) =>
-      client.approvePOST9(cmd.id, new ApprovePaymentOrderCommand({ id: cmd.id, rowVersion: cmd.rowVersion })),
+      client.paymentOrders_ApprovePaymentOrder(cmd.id, new ApprovePaymentOrderCommand({ id: cmd.id, rowVersion: cmd.rowVersion })),
     onSuccess: (_data, variables) => {
       qc.invalidateQueries({ queryKey: ['payment-orders'] });
       qc.invalidateQueries({ queryKey: ['payment-orders', variables.id] });
@@ -102,7 +102,7 @@ export function useRejectPaymentOrder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (cmd: { id: number; rejectionReason: string; rowVersion: string }) =>
-      client.rejectPOST3(cmd.id, new RejectPaymentOrderCommand({ id: cmd.id, rejectionReason: cmd.rejectionReason, rowVersion: cmd.rowVersion })),
+      client.paymentOrders_RejectPaymentOrder(cmd.id, new RejectPaymentOrderCommand({ id: cmd.id, rejectionReason: cmd.rejectionReason, rowVersion: cmd.rowVersion })),
     onSuccess: (_data, variables) => {
       qc.invalidateQueries({ queryKey: ['payment-orders'] });
       qc.invalidateQueries({ queryKey: ['payment-orders', variables.id] });
@@ -114,7 +114,7 @@ export function useCancelPaymentOrder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (cmd: { id: number; cancellationReason: string; rowVersion: string }) =>
-      client.cancelPOST5(cmd.id, new CancelPaymentOrderCommand({ id: cmd.id, cancellationReason: cmd.cancellationReason, rowVersion: cmd.rowVersion })),
+      client.paymentOrders_CancelPaymentOrder(cmd.id, new CancelPaymentOrderCommand({ id: cmd.id, cancellationReason: cmd.cancellationReason, rowVersion: cmd.rowVersion })),
     onSuccess: (_data, variables) => {
       qc.invalidateQueries({ queryKey: ['payment-orders'] });
       qc.invalidateQueries({ queryKey: ['payment-orders', variables.id] });

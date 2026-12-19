@@ -34,7 +34,7 @@ public class Users : IEndpointGroup
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.UsersUpdate);
 
-        groupBuilder.MapPost("/{id:int}/deactivate", DeactivateUser)
+        groupBuilder.MapPost("/{id:int}/deactivate", DeactivateUser).WithName("Users_DeactivateUser")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.UsersDeactivate);
@@ -79,7 +79,7 @@ public class Users : IEndpointGroup
             .Produces<List<UserPermissionDto>>()
             .RequireAuthorization(PermissionCodes.UsersView);
 
-        groupBuilder.MapPost("/{id:int}/permissions", AssignUserPermission)
+        groupBuilder.MapPost("/{id:int}/permissions", AssignUserPermission).WithName("Users_AssignUserPermission")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.UsersManageRoles);

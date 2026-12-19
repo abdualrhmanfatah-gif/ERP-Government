@@ -45,7 +45,7 @@ public class PaymentOrderPdfExporter
                 });
                 page.ContentFromRightToLeft();
                 page.DefaultTextStyle(style => style
-                    .FontFamily("Calibri")
+                    .FontFamily("Arial")
                     .FontSize(BaseFontSize)
                     .FontColor(Colors.Black));
 

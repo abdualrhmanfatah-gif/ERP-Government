@@ -18,7 +18,9 @@ public class BankAccountDto
     public decimal? MaxTransactionLimit { get; init; }
     public bool RequiresDualApproval { get; init; }
     public DateOnly? LastReconciliationDate { get; init; }
-    public decimal? OpeningBalance { get; init; }
-    public decimal? CurrentBalance { get; init; }
+    /// <summary>Computed live from posted Opening entries in JournalEntryLines.</summary>
+    public decimal? OpeningBalance { get; set; }
+    /// <summary>Computed live from JournalEntryLines; not a stored column.</summary>
+    public decimal? CurrentBalance { get; set; }
     public bool IsActive { get; init; }
 }

@@ -106,7 +106,7 @@ Shared application layer components used across all user stories.
 
 - [X] T059 [US5] Create GoodsReceiptNote command handler: src/Application/Procurement/Commands/GoodsReceiptNotes/CreateGRN/CreateGRNCommand.cs — linked to PO, generate GRN-{D6}, copy OrderedQuantity from PO lines, create lines with PurchaseOrderDetailId
 - [X] T060 [US5] Create ConfirmGRN command handler: src/Application/Procurement/Commands/GoodsReceiptNotes/ConfirmGRN/ConfirmGRNCommand.cs — Draft→Confirmed, validate ReceivedQuantity ≤ RemainingQuantity, create StockTransaction for AcceptedQuantity, update PO line ReceivedQuantity/RemainingQuantity, liquidate encumbrance proportionally, transition PO status
-  > **تصحيح (2026-09-20)**: لم يكن منفَّذًا فعليًا عند التعليم (لا فحص زائد، لا StockTransaction، لا تحرير التزام، والاحتساب بالمستلم). أُغلق النقص في `specs/062-goods-receipt-note` و`DEP-031`.
+  > **تصحيح (2026-09-20)**: لم يكن منفَّذًا فعليًا عند التعليم (لا فحص زائد، لا StockTransaction، لا تحرير التزام، والاحتساب بالمستلم). أُغلق  `specs/062-goods-receipt-note` و`DEP-031`.
 - [X] T061 [US5] Create RejectGRN command handler: src/Application/Procurement/Commands/GoodsReceiptNotes/RejectGRN/RejectGRNCommand.cs — Draft→Rejected
 - [X] T062 [US5] Create GetGRNs query: src/Application/Procurement/Queries/GoodsReceiptNotes/GetGRNs/GetGRNsQuery.cs — list with filters
 - [X] T063 [US5] Create GetGRNById query: src/Application/Procurement/Queries/GoodsReceiptNotes/GetGRNById/GetGRNByIdQuery.cs — detail with lines

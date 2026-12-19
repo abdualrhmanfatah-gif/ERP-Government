@@ -8,10 +8,11 @@ interface FilterBarProps {
   label?: string;
   onClear?: () => void;
   hasFilters?: boolean;
+  showLabel?: boolean;
   className?: string;
 }
 
-export function FilterBar({ children, label = 'البحث والتصفية', onClear, hasFilters, className }: FilterBarProps) {
+export function FilterBar({ children, label = 'البحث والتصفية', onClear, hasFilters, showLabel = true, className }: FilterBarProps) {
   const groupId = useId();
 
   return (
@@ -23,10 +24,12 @@ export function FilterBar({ children, label = 'البحث والتصفية', onC
         className
       )}
     >
-      <div className="flex items-center gap-1.5 text-[var(--color-on-surface-variant)]">
-        <Filter size={14} aria-hidden="true" />
-        <span className="text-xs font-medium">{label}</span>
-      </div>
+      {showLabel && (
+        <div className="flex items-center gap-1.5 text-[var(--color-on-surface-variant)]">
+          <Filter size={14} aria-hidden="true" />
+          <span className="text-xs font-medium">{label}</span>
+        </div>
+      )}
 
       <div className="contents" role="group" aria-labelledby={`${groupId}-label`}>
         {children}

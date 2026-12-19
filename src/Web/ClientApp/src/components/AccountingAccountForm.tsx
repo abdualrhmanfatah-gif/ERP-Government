@@ -7,6 +7,7 @@ import { handleApiError } from '@/shared/api/result-to-ui';
 import { Input } from '@/components/ui/Input';
 import { Grid, GridItem } from '@/components/ui/Grid';
 import { Select } from '@/components/ui/Select';
+import { Combobox } from '@/components/ui/Combobox';
 import { Switch } from '@/components/ui/Switch';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
@@ -65,6 +66,7 @@ export function AccountForm({
 
   const isPostable = watch('isPostable');
   const isReconcilable = watch('isReconcilable');
+  const parentId = watch('parentId');
 
   const handleFormSubmit = async (data: AccountFormData) => {
     setSubmitting(true);
@@ -113,9 +115,13 @@ export function AccountForm({
             options={accountGroups.map((g) => ({ value: String(g.id), label: `${g.code} — ${g.name}` }))}
             error={errors.accountGroupId?.message}
           />
-          <Select
+          <input type="hidden" {...register('parentId')} />
+          <Combobox
             label="الحساب الأب"
-            {...register('parentId')}
+            value={parentId ? String(parentId) : ''}
+            onChange={(value) => setValue('parentId', value ? Number(value) : null, { shouldDirty: true, shouldValidate: true })}
+            placeholder="— بدون —"
+            searchPlaceholder="بحث برقم أو اسم الحساب..."
             options={[
               { value: '', label: '— بدون —' },
               ...parentAccounts.map((a) => ({ value: String(a.id), label: `${a.code} - ${a.name}` })),

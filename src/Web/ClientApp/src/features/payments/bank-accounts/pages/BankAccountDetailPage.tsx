@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useBankAccountDetail, useActivateBankAccount, useDeactivateBankAccount } from '../hooks/useBankAccounts';
 import { bankAccountStatusLabels } from '../shared/types';
-import { Page, Button, Card, ConfirmDialog, MoneyDisplay, Badge } from '@/components/ui';
+import { Page, Button, ConfirmDialog, MoneyDisplay, Badge, StatusBadge, DetailSection, Grid } from '@/components/ui';
+import { DetailField } from '@/components/DetailField';
 
 export default function BankAccountDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -34,62 +35,58 @@ export default function BankAccountDetailPage() {
   if (!account) return <Page title="لم يتم العثور على الحساب البنكي" />;
 
   const isActive = account.isActive ?? false;
+  const pending = activateMutation.isPending || deactivateMutation.isPending;
 
   return (
-    <Page title={`حساب بنكي — ${account.name}`}>
-      <div className="space-y-6">
-        <div className="flex gap-3 items-center">
-          <Badge variant={isActive ? 'success' : 'default'}>
+    <Page
+      title={`حساب بنكي — ${account.name}`}
+      description={
+        <span className="flex flex-wrap items-center gap-2">
+          <StatusBadge variant={isActive ? 'active' : 'inactive'}>
             {isActive ? bankAccountStatusLabels.active : bankAccountStatusLabels.inactive}
-          </Badge>
+          </StatusBadge>
           {account.isDefault && <Badge variant="primary">افتراضي</Badge>}
-        </div>
+        </span>
+      }
+      actions={
+        <Button
+          variant={isActive ? 'destructive' : 'primary'}
+          size="sm"
+          onClick={() => setShowConfirm(true)}
+          disabled={pending}
+          loading={pending}
+        >
+          {isActive ? 'تعطيل' : 'تنشيط'}
+        </Button>
+      }
+    >
+      <Grid columns={{ base: 1, xl: 2 }} gap="md" align="start">
+        <DetailSection title="البيانات الأساسية">
+          <DetailField label="الاسم" value={account.name} />
+          <DetailField label="البنك" value={account.bankName} />
+          <DetailField label="رقم الحساب" value={account.accountNumber ? <span dir="ltr" className="font-mono">{account.accountNumber}</span> : undefined} />
+          <DetailField label="IBAN" value={account.iban ? <span dir="ltr" className="font-mono">{account.iban}</span> : undefined} />
+        </DetailSection>
 
-        <Card>
-          <h2 className="text-sm font-semibold mb-4">البيانات الأساسية</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-            <div><span className="text-[var(--color-on-surface-variant)]">الاسم:</span> {account.name}</div>
-            <div><span className="text-[var(--color-on-surface-variant)]">البنك:</span> {account.bankName}</div>
-            <div><span className="text-[var(--color-on-surface-variant)]">رقم الحساب:</span> <span className="font-mono">{account.accountNumber}</span></div>
-            <div><span className="text-[var(--color-on-surface-variant)]">IBAN:</span> <span className="font-mono">{account.iban ?? '—'}</span></div>
-          </div>
-        </Card>
+        <DetailSection title="الفرع">
+          <DetailField label="اسم الفرع" value={account.branchName} />
+          <DetailField label="كود الفرع" value={account.branchCode ? <span dir="ltr" className="font-mono">{account.branchCode}</span> : undefined} />
+          <DetailField label="SWIFT" value={account.swiftCode ? <span dir="ltr" className="font-mono">{account.swiftCode}</span> : undefined} />
+        </DetailSection>
 
-        <Card>
-          <h2 className="text-sm font-semibold mb-4">الفرع</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-            <div><span className="text-[var(--color-on-surface-variant)]">اسم الفرع:</span> {account.branchName ?? '—'}</div>
-            <div><span className="text-[var(--color-on-surface-variant)]">كود الفرع:</span> <span className="font-mono">{account.branchCode ?? '—'}</span></div>
-            <div><span className="text-[var(--color-on-surface-variant)]">SWIFT:</span> <span className="font-mono">{account.swiftCode ?? '—'}</span></div>
-          </div>
-        </Card>
+        <DetailSection title="البيانات المالية">
+          <DetailField label="العملة" value={account.currencyId} />
+          <DetailField label="الرصيد الحالي" value={<MoneyDisplay value={account.currentBalance ?? 0} />} />
+          <DetailField label="الرصيد الافتتاحي" value={<MoneyDisplay value={account.openingBalance ?? 0} />} />
+        </DetailSection>
 
-        <Card>
-          <h2 className="text-sm font-semibold mb-4">البيانات المالية</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-            <div><span className="text-[var(--color-on-surface-variant)]">العملة:</span> {account.currencyId}</div>
-            <div><span className="text-[var(--color-on-surface-variant)]">الرصيد الحالي:</span> <MoneyDisplay value={account.currentBalance ?? 0} /></div>
-            <div><span className="text-[var(--color-on-surface-variant)]">الرصيد الافتتاحي:</span> <MoneyDisplay value={account.openingBalance ?? 0} /></div>
-          </div>
-        </Card>
-
-        <Card>
-          <h2 className="text-sm font-semibold mb-4">ضوابط</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-            <div><span className="text-[var(--color-on-surface-variant)]">الحد اليومي:</span> <MoneyDisplay value={account.maxDailyLimit ?? 0} /></div>
-            <div><span className="text-[var(--color-on-surface-variant)]">حد المعاملة:</span> <MoneyDisplay value={account.maxTransactionLimit ?? 0} /></div>
-            <div><span className="text-[var(--color-on-surface-variant)]">تتطلب موافقة مزدوجة:</span> {account.requiresDualApproval ? 'نعم' : 'لا'}</div>
-            <div><span className="text-[var(--color-on-surface-variant)]">آخر تسوية:</span> {account.lastReconciliationDate ? new Date(account.lastReconciliationDate).toLocaleDateString('ar-YE') : '—'}</div>
-          </div>
-        </Card>
-
-        <Card>
-          <h2 className="text-sm font-semibold mb-4">إجراءات</h2>
-          <Button variant={isActive ? 'destructive' : 'default'} size="sm" onClick={() => setShowConfirm(true)} disabled={activateMutation.isPending || deactivateMutation.isPending} loading={activateMutation.isPending || deactivateMutation.isPending}>
-            {isActive ? 'تعطيل' : 'تنشيط'}
-          </Button>
-        </Card>
-      </div>
+        <DetailSection title="ضوابط">
+          <DetailField label="الحد اليومي" value={<MoneyDisplay value={account.maxDailyLimit ?? 0} />} />
+          <DetailField label="حد المعاملة" value={<MoneyDisplay value={account.maxTransactionLimit ?? 0} />} />
+          <DetailField label="تتطلب موافقة مزدوجة" value={account.requiresDualApproval ? 'نعم' : 'لا'} />
+          <DetailField label="آخر تسوية" value={account.lastReconciliationDate ? new Date(account.lastReconciliationDate).toLocaleDateString('ar-YE') : undefined} />
+        </DetailSection>
+      </Grid>
 
       <ConfirmDialog
         open={showConfirm}
@@ -99,7 +96,7 @@ export default function BankAccountDetailPage() {
         message={isActive ? 'هل أنت متأكد من تعطيل هذا الحساب البنكي؟ لا يمكن استخدامه في المعاملات الجديدة بعد التعطيل.' : 'هل أنت متأكد من تنشيط هذا الحساب البنكي؟'}
         confirmLabel="تأكيد"
         destructive={isActive}
-        loading={activateMutation.isPending || deactivateMutation.isPending}
+        loading={pending}
       />
     </Page>
   );

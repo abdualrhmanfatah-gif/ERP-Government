@@ -6,6 +6,7 @@ import { DatePicker } from '@/components/ui/DatePicker';
 import { Input } from '@/components/ui/Input';
 import { Page } from '@/components/ui/Page';
 import { Select } from '@/components/ui/Select';
+import { Combobox } from '@/components/ui/Combobox';
 import { Textarea } from '@/components/ui/Textarea';
 import { usePermission } from '@/shared/hooks/usePermission';
 import { getQueryErrorMessage } from '@/shared/api/query-error';
@@ -128,17 +129,16 @@ function CostAdditionEditCard({
               error={required(form.currencyId) ? 'العملة مطلوبة' : errors.currencyId}
               required
             />
-            <Select
+            <Combobox
               label="الحساب المقابل (دائن)"
               value={form.counterAccountId}
-              onChange={(event) => set('counterAccountId', event.target.value)}
-              options={[
-                { value: '', label: 'اختر الحساب' },
-                ...(accounts ?? []).map((account) => ({
+              onChange={(value) => set('counterAccountId', value)}
+              placeholder="اختر الحساب"
+              searchPlaceholder="بحث برقم أو اسم الحساب..."
+              options={(accounts ?? []).map((account) => ({
                   value: String(account.id),
                   label: `${account.code} — ${account.name}`,
-                })),
-              ]}
+              }))}
               error={
                 required(form.counterAccountId) ? 'الحساب المقابل مطلوب' : errors.counterAccountId
               }

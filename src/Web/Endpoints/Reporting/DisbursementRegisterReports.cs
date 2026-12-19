@@ -62,7 +62,7 @@ public class DisbursementRegisterReports : IEndpointGroup
 
         var reportResult = result.ToReportResult(currencyCode);
 
-        await exporter.ExportExcelAsync(reportResult, "Disbursement Register", stream);
+        await exporter.ExportExcelAsync(reportResult, "سجل الصرف", stream);
         stream.Position = 0;
 
         var extension = format?.ToLower() == "pdf" ? "pdf" : "xlsx";

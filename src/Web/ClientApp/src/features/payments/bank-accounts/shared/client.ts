@@ -8,6 +8,6 @@ export const bankAccountsClient = {
   getById: (id: number) => client.bankAccountsGET(id),
   create: (cmd: unknown) => client.bankAccountsPOST(cmd as never),
   update: (id: number, cmd: unknown) => client.bankAccountsPUT(id, cmd as never),
-  activate: (id: number, cmd: unknown) => client.activatePOST3(id, cmd as never),
-  deactivate: (id: number, cmd: unknown) => client.deactivatePOST5(id, cmd as never),
+  activate: (id: number, cmd: unknown) => client.bankAccounts_ActivateBankAccount(id, cmd as never),
+  deactivate: (id: number, cmd: unknown) => client.bankAccounts_DeactivateBankAccount(id, cmd as never),
 };

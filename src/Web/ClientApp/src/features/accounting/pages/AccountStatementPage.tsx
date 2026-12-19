@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Page, Card, DataGrid, EmptyState, ErrorState, MoneyDisplay, Select } from '@/components/ui';
+import { notify } from '@/features/notifications/notify';
+import { ApiError } from '@/shared/api';
+import { ReportExportActions } from '@/components/ReportExportActions';
+import { Page, Card, DataGrid, EmptyState, ErrorState, MoneyDisplay, Select, Combobox, FilterBar } from '@/components/ui';
 import type { DataGridColumn } from '@/components/ui/DataGrid';
 import type { LedgerMovementLineDto } from '@/web-api-client';
 import { useAccountDetail } from '../hooks/useAccountDetail';
@@ -10,6 +13,7 @@ import {
   useLedgerMovement,
   useTrialBalanceFiscalYears,
 } from '@/features/reporting/trial-balance-report/hooks/useTrialBalanceReport';
+import { downloadLedgerMovementExport } from '@/features/reporting/trial-balance-report/shared/client';
 
 export function AccountStatementPage() {
   const { id } = useParams<{ id: string }>();
@@ -28,6 +32,7 @@ export function AccountStatementPage() {
   const { data: fiscalYears, isLoading: yearsLoading } = useTrialBalanceFiscalYears();
   const defaultFiscalYear = useMemo(() => selectDefaultFiscalYear(fiscalYears), [fiscalYears]);
   const [fiscalYearId, setFiscalYearId] = useState<number | null>(null);
+  const [displayLevel, setDisplayLevel] = useState(3);
 
   useEffect(() => {
     if (fiscalYearId === null && defaultFiscalYear?.id) {
@@ -40,7 +45,7 @@ export function AccountStatementPage() {
     isLoading: movementLoading,
     isError: movementError,
     refetch,
-  } = useLedgerMovement(accountId, fiscalYearId);
+  } = useLedgerMovement(accountId, fiscalYearId, displayLevel);
 
   const columns: DataGridColumn<LedgerMovementLineDto>[] = [
     {
@@ -60,6 +65,25 @@ export function AccountStatementPage() {
   const totals = movement?.totals;
   const openingBalance = (totals?.finalBalance ?? 0) - (totals?.totalDebits ?? 0) + (totals?.totalCredits ?? 0);
 
+  const [exporting, setExporting] = useState(false);
+
+  async function handleExport(format: 'xlsx' | 'pdf') {
+    if (!accountId || !fiscalYearId) return;
+    setExporting(true);
+    try {
+      await downloadLedgerMovementExport({ accountId, fiscalYearId, displayLevel }, format);
+      notify({ type: 'success', title: 'تم تصدير كشف الحساب بنجاح' });
+    } catch (error) {
+      notify({
+        type: 'error',
+        title: 'تعذر تصدير كشف الحساب',
+        message: error instanceof ApiError ? error.message : 'حدث خطأ غير متوقع أثناء التصدير.',
+      });
+    } finally {
+      setExporting(false);
+    }
+  }
+
   return (
     <Page
       title="كشف حساب تفصيلي"
@@ -68,30 +92,58 @@ export function AccountStatementPage() {
       loading={accountLoading || yearsLoading || (!routeAccountId && accountsLoading) || (movementLoading && !movement)}
       error={accountError ? 'تعذر تحميل بيانات الحساب' : undefined}
       onRetry={() => navigate('/accounting/accounts')}
+      actions={
+        <ReportExportActions
+          disabled={!accountId || !fiscalYearId || !movement || exporting}
+          onExport={handleExport}
+        />
+      }
       toolbar={(
-        <div className="flex flex-col sm:flex-row gap-3 max-w-2xl">
-          {routeAccountId === null && (
-            <Select
-              label="الحساب"
-              value={selectedAccountId ? String(selectedAccountId) : ''}
-              onChange={(event) => setSelectedAccountId(event.target.value ? Number(event.target.value) : null)}
-              options={[{ value: '', label: 'اختر الحساب' }, ...accounts.map((item) => ({
+        <FilterBar showLabel={false} className="w-full max-w-4xl">
+          <div className="w-full sm:w-[300px]">
+            <Combobox
+              ariaLabel="الحساب"
+              value={accountId ? String(accountId) : ''}
+              onChange={(value) => setSelectedAccountId(value ? Number(value) : null)}
+              placeholder="اختر الحساب"
+              searchPlaceholder="بحث برقم أو اسم الحساب..."
+              options={(
+                routeAccountId !== null && account
+                  ? [account]
+                  : accounts
+              ).map((item) => ({
                 value: String(item.id),
                 label: `${item.code} — ${item.name}`,
-              }))]}
-              loading={accountsLoading}
+              }))}
+              loading={accountsLoading || accountLoading}
+              disabled={routeAccountId !== null}
+              className="w-full"
             />
-          )}
-          <Select
-            label="السنة المالية"
-            value={fiscalYearId ? String(fiscalYearId) : ''}
-            onChange={(event) => setFiscalYearId(event.target.value ? Number(event.target.value) : null)}
-            options={[{ value: '', label: 'اختر السنة المالية' }, ...(fiscalYears ?? []).map((year) => ({
-              value: String(year.id ?? ''),
-              label: year.name ?? String(year.yearNumber),
-            }))]}
-          />
-        </div>
+          </div>
+          <div className="w-full sm:w-[200px]">
+            <Select
+              aria-label="السنة المالية"
+              value={fiscalYearId ? String(fiscalYearId) : ''}
+              onChange={(event) => setFiscalYearId(event.target.value ? Number(event.target.value) : null)}
+              options={[{ value: '', label: 'اختر السنة المالية' }, ...(fiscalYears ?? []).map((year) => ({
+                value: String(year.id ?? ''),
+                label: year.name ?? String(year.yearNumber),
+              }))]}
+            />
+          </div>
+          <div className="w-full sm:w-[200px]">
+            <Select
+              aria-label="مستوى الحسابات"
+              value={String(displayLevel)}
+              onChange={(event) => setDisplayLevel(Number(event.target.value))}
+              options={[
+                { value: '1', label: 'المستوى الأول' },
+                { value: '2', label: 'المستوى الثاني' },
+                { value: '3', label: 'المستوى الثالث' },
+              ]}
+            />
+          </div>
+        </FilterBar>
       )}
     >
       {accountsError && routeAccountId === null ? (

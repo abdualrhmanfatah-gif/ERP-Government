@@ -5,11 +5,11 @@ import { StatusBadge } from '@/components/AccountingStatusBadge';
 import { DataGrid, type DataGridColumn } from '@/components/ui/DataGrid';
 import type { JournalEntryDto } from '@/web-api-client';
 import { Button, Card, Input, Badge, Page } from '@/components/ui';
-import { Download, FileText } from 'lucide-react';
+import { FileType, Table2 } from 'lucide-react';
 import { notify } from '@/features/notifications/notify';
 import { statusFilters, entryTypeLabels } from '../shared/types';
 import { downloadBlobExport, buildExportUrl } from '@/shared/utils/download';
-import { formatDate } from '@/shared/utils/formatters';
+import { formatDate, toDateInput } from '@/shared/utils/formatters';
 
 export function JournalEntriesListPage() {
   const navigate = useNavigate();
@@ -31,7 +31,9 @@ export function JournalEntriesListPage() {
         format,
         entryId: entry.id,
       });
-      await downloadBlobExport(url, `JournalEntry-${entry.entryNumber ?? entry.id}.${format}`);
+      const entryNumber = entry.entryNumber ?? String(entry.id);
+      const documentDate = toDateInput(entry.documentDate) || 'undated';
+      await downloadBlobExport(url, `JournalEntry-${entryNumber}-${documentDate}.${format}`);
       notify({ type: 'success', title: 'تم تصدير القيد بنجاح' });
     } catch {
       notify({ type: 'error', title: 'فشل تصدير القيد' });
@@ -114,10 +116,10 @@ export function JournalEntriesListPage() {
       cell: (row) => (
         <div className="flex gap-1 justify-center">
           <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); handleExportEntry(row, 'xlsx'); }}>
-            <Download size={14} />
+            <Table2 size={14} className="text-[var(--color-success)]" />
           </Button>
           <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); handleExportEntry(row, 'pdf'); }}>
-            <FileText size={14} />
+            <FileType size={14} className="text-[var(--color-error)]" />
           </Button>
         </div>
       ),
@@ -130,15 +132,15 @@ export function JournalEntriesListPage() {
       description="إدارة ومراجعة قيود اليومية المحاسبية"
       actions={
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" disabled={exportingAll} onClick={() => handleExportAll('xlsx')}>
-            <Download size={16} className="ms-1" />
+          <Button variant="secondary" size="default" disabled={exportingAll} onClick={() => handleExportAll('xlsx')}>
+            <Table2 size={16} className="ms-1" />
             تصدير الكل Excel
           </Button>
-          <Button variant="outline" size="sm" disabled={exportingAll} onClick={() => handleExportAll('pdf')}>
-            <FileText size={16} className="ms-1" />
+          <Button variant="secondary" size="default" disabled={exportingAll} onClick={() => handleExportAll('pdf')}>
+            <FileType size={16} className="ms-1" />
             تصدير الكل PDF
           </Button>
-          <Button variant="primary" onClick={() => navigate('/accounting/journal-entries/create')}>+ قيد جديد</Button>
+          <Button variant="primary" size="default" onClick={() => navigate('/accounting/journal-entries/create')}>+ قيد جديد</Button>
         </div>
       }
       loading={isLoading}

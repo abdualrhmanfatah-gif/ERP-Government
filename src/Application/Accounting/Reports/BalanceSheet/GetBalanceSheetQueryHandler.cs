@@ -14,7 +14,7 @@ public class GetBalanceSheetQueryHandler(
     {
         try
         {
-            var asOfDate = DateOnly.TryParse(request.AsOfDate, out var parsed)
+            var asOfDate = ReportDateParser.TryParse(request.AsOfDate, out var parsed)
                 ? parsed
                 : DateOnly.FromDateTime(DateTime.Today);
 
@@ -36,17 +36,10 @@ public class GetBalanceSheetQueryHandler(
                 .Select(x => x.Code)
                 .FirstOrDefaultAsync(cancellationToken) ?? "YER";
 
-            var postedBalances = await context.JournalEntryLines
-                .Where(x => x.JournalEntry.EntryStatus == EntryStatus.Posted
-                         && x.JournalEntry.DocumentDate <= asOfDate)
-                .GroupBy(x => x.AccountId)
-                .Select(g => new
-                {
-                    AccountId = g.Key,
-                    Debit = g.Sum(x => x.Debit),
-                    Credit = g.Sum(x => x.Credit),
-                })
-                .ToListAsync(cancellationToken);
+            var resolvedBalances = await FiscalYearBalanceResolver.GetBalancesAsOfAsync(
+                context,
+                asOfDate,
+                cancellationToken);
 
             var accountRows = await context.Accounts
                 .Select(x => new BalanceSheetAccount
@@ -56,75 +49,86 @@ public class GetBalanceSheetQueryHandler(
                     IsPostable = x.IsPostable,
                     AccountCode = x.Code,
                     AccountName = x.Name,
-                    AccountGroupCode = x.AccountGroup.Code,
-                    AccountGroupName = x.AccountGroup.Name,
                     AccountGroupParentCode = x.AccountGroup.Parent != null ? x.AccountGroup.Parent.Code : x.AccountGroup.Code,
                     AccountGroupParentName = x.AccountGroup.Parent != null ? x.AccountGroup.Parent.Name : x.AccountGroup.Name,
                     AccountGroupType = x.AccountGroup.Type,
                 })
                 .ToListAsync(cancellationToken);
 
-            var postedBalanceByAccount = postedBalances.ToDictionary(x => x.AccountId);
             var directBalances = accountRows.ToDictionary(
                 x => x.AccountId,
-                x => postedBalanceByAccount.TryGetValue(x.AccountId, out var balance)
-                    ? (Debit: balance.Debit, Credit: balance.Credit)
+                x => resolvedBalances.TryGetValue(x.AccountId, out var balance)
+                    ? (Debit: Math.Max(balance, 0m), Credit: Math.Max(-balance, 0m))
                     : (Debit: 0m, Credit: 0m));
-            var rolledUpBalances = new Dictionary<int, (decimal Debit, decimal Credit)>(directBalances);
-            var parentIds = accountRows.ToDictionary(x => x.AccountId, x => x.ParentId);
+            var displayAccountById = AccountDisplayLevel.MapToDisplayAccounts(
+                accountRows.Select(account => new AccountDisplayNode(account.AccountId, account.ParentId)),
+                AccountDisplayLevel.Normalize(request.DisplayLevel));
 
-            foreach (var account in accountRows)
-            {
-                var directBalance = directBalances[account.AccountId];
-                var parentId = account.ParentId;
-                while (parentId is int currentParentId && rolledUpBalances.TryGetValue(currentParentId, out var parentBalance))
-                {
-                    rolledUpBalances[currentParentId] = (
-                        parentBalance.Debit + directBalance.Debit,
-                        parentBalance.Credit + directBalance.Credit);
-                    parentId = parentIds[currentParentId];
-                }
-            }
-
+            // Aggregate each direct posted balance into exactly one display account. A rolled-up
+            // parent and a deeper leaf must never both be selected, otherwise the same balance is
+            // counted twice when the requested display level intersects an uneven account tree.
             var balances = accountRows
-                .Select(account =>
+                .GroupBy(account => displayAccountById[account.AccountId])
+                .Select(group =>
                 {
-                    var balance = rolledUpBalances[account.AccountId];
+                    var displayAccount = group.First(account => account.AccountId == group.Key);
+                    var debit = group.Sum(account => directBalances[account.AccountId].Debit);
+                    var credit = group.Sum(account => directBalances[account.AccountId].Credit);
+
                     return new BalanceSheetRow
                     {
-                        AccountCode = account.AccountCode,
-                        AccountName = account.AccountName,
-                        AccountGroupCode = account.AccountGroupCode,
-                        AccountGroupName = account.AccountGroupName,
-                        AccountGroupParentCode = account.AccountGroupParentCode,
-                        AccountGroupParentName = account.AccountGroupParentName,
-                        AccountGroupType = account.AccountGroupType,
-                        IsPostable = account.IsPostable,
-                        Debit = balance.Debit,
-                        Credit = balance.Credit,
+                        AccountId = displayAccount.AccountId,
+                        AccountCode = displayAccount.AccountCode,
+                        AccountName = displayAccount.AccountName,
+                        AccountGroupParentCode = displayAccount.AccountGroupParentCode,
+                        AccountGroupParentName = displayAccount.AccountGroupParentName,
+                        AccountGroupType = displayAccount.AccountGroupType,
+                        IsPostable = displayAccount.IsPostable,
+                        Debit = debit,
+                        Credit = credit,
                     };
                 })
+                .Where(account => account.Debit != 0 || account.Credit != 0)
                 .ToList();
 
-            var assets = BuildGroup(balances, AccountGroupType.Asset);
-            var currentAssets = BuildCategorizedGroup(balances, CurrentAssetCategories, GetAssetCategory);
-            var nonCurrentAssets = BuildCategorizedGroup(balances, NonCurrentAssetCategories, GetAssetCategory);
-            var fixedAssets = BuildCategorizedGroup(
-                balances,
-                NonCurrentAssetCategories.Where(x => x.Key == BalanceSheetCategoryKeys.PropertyPlantEquipment).ToArray(),
-                GetAssetCategory);
+            // Presentation classification is deliberately independent from the account-group
+            // type: the chart stores accumulated depreciation under group 23 (equity), while
+            // the statement presents it as a contra asset. Likewise, provisions under 23 are
+            // liabilities in the statement.
+            var assets = BuildGroup(balances, IsAssetPresentation);
+            var currentAssets = BuildGroup(balances, row =>
+                IsAssetPresentation(row) && IsCurrentAssetGroup(row.AccountGroupParentCode));
+            var nonCurrentAssets = BuildGroup(balances, row =>
+                IsAssetPresentation(row) && !IsCurrentAssetGroup(row.AccountGroupParentCode));
+            var fixedAssets = BuildGroup(balances, row =>
+                IsAssetPresentation(row)
+                && (row.AccountGroupParentCode == "11" || IsContraAsset(row)));
 
-            var liabilities = BuildGroup(balances, AccountGroupType.Liability);
-            var currentLiabilities = BuildCategorizedGroup(balances, CurrentLiabilityCategories, GetLiabilityCategory);
-            var nonCurrentLiabilities = BuildCategorizedGroup(balances, NonCurrentLiabilityCategories, GetLiabilityCategory);
-            var equityBase = BuildGroup(balances, AccountGroupType.Equity);
+            var liabilities = BuildGroup(balances, IsLiabilityPresentation);
+            var currentLiabilities = BuildGroup(balances, row =>
+                IsLiabilityPresentation(row) && row.AccountGroupParentCode != "24");
+            var nonCurrentLiabilities = BuildGroup(balances, row =>
+                IsLiabilityPresentation(row) && row.AccountGroupParentCode == "24");
+            var equityBase = BuildGroup(balances, IsEquityPresentation);
 
-            var netIncome = balances
-                .Where(x => x.IsPostable && x.AccountGroupType == AccountGroupType.Revenue)
-                .Sum(x => x.Credit - x.Debit)
-                - balances
-                .Where(x => x.IsPostable && x.AccountGroupType == AccountGroupType.Expense)
-                .Sum(x => x.Debit - x.Credit);
+            // Net income is computed from direct posted-line balances (once per line), by account type.
+            // Not from rolled-up/display rows (would double-count parent+child). Not filtered by
+            // IsPostable so a posted line on a non-postable account is still reflected; preventing
+            // such postings is enforced separately (see validation gap noted in diagnosis).
+            var netIncome = accountRows
+                .Where(x => x.AccountGroupType == AccountGroupType.Revenue)
+                .Sum(x =>
+                {
+                    var b = directBalances[x.AccountId];
+                    return b.Credit - b.Debit;
+                })
+                - accountRows
+                .Where(x => x.AccountGroupType == AccountGroupType.Expense)
+                .Sum(x =>
+                {
+                    var b = directBalances[x.AccountId];
+                    return b.Debit - b.Credit;
+                });
 
             var equitySections = new List<ReportSection>(equityBase.Sections);
             if (netIncome != 0)
@@ -182,10 +186,10 @@ public class GetBalanceSheetQueryHandler(
 
     private static BalanceSheetGroup BuildGroup(
         IReadOnlyCollection<BalanceSheetRow> rows,
-        AccountGroupType type)
+        Func<BalanceSheetRow, bool> include)
     {
         var sections = rows
-            .Where(x => x.AccountGroupType == type)
+            .Where(include)
             .GroupBy(x => new { AccountGroupCode = x.AccountGroupParentCode, AccountGroupName = x.AccountGroupParentName })
             .OrderBy(g => g.Key.AccountGroupCode)
             .Select(g => new ReportSection
@@ -194,10 +198,11 @@ public class GetBalanceSheetQueryHandler(
                 TitleEn = g.Key.AccountGroupName,
                 Lines = g
                     .Where(x => BalanceFor(x) != 0)
-                    .OrderBy(x => x.AccountCode)
+                    .OrderBy(x => x.AccountCode.Length)
+                    .ThenBy(x => x.AccountCode, StringComparer.Ordinal)
                     .Select(ToReportLine)
                     .ToList(),
-                Total = g.Where(x => x.IsPostable).Sum(BalanceFor),
+                Total = g.Sum(BalanceFor),
             })
             .ToList();
 
@@ -205,46 +210,6 @@ public class GetBalanceSheetQueryHandler(
         {
             Sections = sections,
             Total = sections.Sum(s => s.Total),
-        };
-    }
-
-    private static BalanceSheetGroup BuildCategorizedGroup(
-        IReadOnlyCollection<BalanceSheetRow> balances,
-        IReadOnlyCollection<BalanceSheetCategory> categories,
-        Func<BalanceSheetRow, string> categorySelector)
-    {
-        var categoryKeys = categories.Select(x => x.Key).ToHashSet(StringComparer.Ordinal);
-        var rows = balances
-            .Where(row => categoryKeys.Contains(categorySelector(row)))
-            .ToList();
-
-        var groupedRows = rows
-            .GroupBy(categorySelector)
-            .ToDictionary(g => g.Key, g => g.OrderBy(x => x.AccountCode).ToList(), StringComparer.Ordinal);
-
-        var sections = categories
-            .Select(category =>
-            {
-                var lines = groupedRows.TryGetValue(category.Key, out var categoryRows)
-                    ? categoryRows.Where(x => BalanceFor(x) != 0).Select(ToReportLine).ToList()
-                    : [];
-
-                return new ReportSection
-                {
-                    Title = category.Title,
-                    TitleEn = category.TitleEn,
-                    Lines = lines,
-                    Total = groupedRows.TryGetValue(category.Key, out var totals)
-                        ? totals.Where(x => x.IsPostable).Sum(BalanceFor)
-                        : 0,
-                };
-            })
-            .ToList();
-
-        return new BalanceSheetGroup
-        {
-            Sections = sections,
-            Total = sections.Sum(x => x.Total),
         };
     }
 
@@ -259,186 +224,34 @@ public class GetBalanceSheetQueryHandler(
         };
 
     private static decimal BalanceFor(BalanceSheetRow row) =>
-        row.AccountGroupType == AccountGroupType.Asset
+        IsContraAsset(row)
+            ? row.Debit - row.Credit
+            : row.AccountGroupType == AccountGroupType.Asset
             ? row.Debit - row.Credit
             : row.Credit - row.Debit;
 
-    private static string GetAssetCategory(BalanceSheetRow row)
-    {
-        var code = row.AccountCode;
-        var groupCode = row.AccountGroupCode;
-        var name = row.AccountName;
+    private static bool IsContraAsset(BalanceSheetRow row) =>
+        row.AccountCode.StartsWith("231", StringComparison.Ordinal);
 
-        if (row.AccountGroupType != AccountGroupType.Asset)
-        {
-            return string.Empty;
-        }
+    private static bool IsAssetPresentation(BalanceSheetRow row) =>
+        row.AccountGroupType == AccountGroupType.Asset || IsContraAsset(row);
 
-        if (HasAny(name, "ضريبة مؤجلة", "ضريبي مؤجل", "Deferred tax"))
-        {
-            return BalanceSheetCategoryKeys.DeferredTaxAssets;
-        }
+    private static bool IsLiabilityPresentation(BalanceSheetRow row) =>
+        row.AccountGroupType == AccountGroupType.Liability
+        || (row.AccountCode.StartsWith("23", StringComparison.Ordinal) && !IsContraAsset(row));
 
-        if (HasAny(name, "غير ملموس", "برمج", "رخص", "Intangible"))
-        {
-            return BalanceSheetCategoryKeys.IntangibleAssets;
-        }
+    private static bool IsEquityPresentation(BalanceSheetRow row) =>
+        row.AccountGroupType == AccountGroupType.Equity
+        && !row.AccountCode.StartsWith("23", StringComparison.Ordinal);
 
-        if (StartsWithAny(code, "181", "182") || StartsWithAny(groupCode, "18"))
-        {
-            return BalanceSheetCategoryKeys.CashAndCashEquivalents;
-        }
-
-        if (HasAny(name, "ذمم مدينة", "مدينون", "مستحق", "Receivable"))
-        {
-            return BalanceSheetCategoryKeys.Receivables;
-        }
-
-        if (HasAny(name, "مخزون", "Inventory"))
-        {
-            return BalanceSheetCategoryKeys.Inventory;
-        }
-
-        if (HasAny(name, "مدفوع مقدم", "مصروفات مقدمة", "Prepaid"))
-        {
-            return BalanceSheetCategoryKeys.PrepaidExpenses;
-        }
-
-        if (StartsWithAny(groupCode, "13"))
-        {
-            return HasAny(name, "قصير", "متداول", "Short")
-                ? BalanceSheetCategoryKeys.ShortTermInvestments
-                : BalanceSheetCategoryKeys.LongTermInvestments;
-        }
-
-        if (StartsWithAny(groupCode, "11") && HasAny(name, "استثمارية", "استثماري", "Investment property"))
-        {
-            return BalanceSheetCategoryKeys.InvestmentProperty;
-        }
-
-        if (StartsWithAny(groupCode, "11"))
-        {
-            return BalanceSheetCategoryKeys.PropertyPlantEquipment;
-        }
-
-        if (StartsWithAny(groupCode, "12"))
-        {
-            return BalanceSheetCategoryKeys.OtherNonCurrentAssets;
-        }
-
-        return BalanceSheetCategoryKeys.OtherCurrentAssets;
-    }
-
-    private static string GetLiabilityCategory(BalanceSheetRow row)
-    {
-        var code = row.AccountCode;
-        var groupCode = row.AccountGroupCode;
-        var name = row.AccountName;
-
-        if (row.AccountGroupType != AccountGroupType.Liability)
-        {
-            return string.Empty;
-        }
-
-        if (HasAny(name, "ضريبة مؤجلة", "ضريبي مؤجل", "Deferred tax"))
-        {
-            return BalanceSheetCategoryKeys.DeferredTaxLiabilities;
-        }
-
-        if (HasAny(name, "طويل", "Long-term", "Long term"))
-        {
-            return HasAny(name, "قرض", "اقتراض", "Borrow")
-                ? BalanceSheetCategoryKeys.LongTermBorrowings
-                : BalanceSheetCategoryKeys.LongTermFinancialLiabilities;
-        }
-
-        if (HasAny(name, "نهاية الخدمة", "حقوق العاملين", "منافع الموظفين", "Employee benefit"))
-        {
-            return BalanceSheetCategoryKeys.EmployeeBenefitLiabilities;
-        }
-
-        if (StartsWithAny(code, "251", "253", "254") || StartsWithAny(groupCode, "25"))
-        {
-            if (HasAny(name, "ضريبة", "ضرائب", "Tax"))
-            {
-                return BalanceSheetCategoryKeys.CurrentTaxLiabilities;
-            }
-
-            return BalanceSheetCategoryKeys.Payables;
-        }
-
-        if (StartsWithAny(code, "272"))
-        {
-            return BalanceSheetCategoryKeys.AccruedExpenses;
-        }
-
-        if (HasAny(name, "قرض", "اقتراض", "Borrow"))
-        {
-            return BalanceSheetCategoryKeys.ShortTermBorrowings;
-        }
-
-        if (HasAny(name, "مخصص", "Provision"))
-        {
-            return BalanceSheetCategoryKeys.ShortTermProvisions;
-        }
-
-        return BalanceSheetCategoryKeys.OtherCurrentLiabilities;
-    }
-
-    private static bool StartsWithAny(string value, params string[] prefixes) =>
-        prefixes.Any(prefix => value.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
-
-    private static bool HasAny(string value, params string[] fragments) =>
-        fragments.Any(fragment => value.Contains(fragment, StringComparison.OrdinalIgnoreCase));
-
-    private static readonly BalanceSheetCategory[] CurrentAssetCategories =
-    [
-        new(BalanceSheetCategoryKeys.CashAndCashEquivalents, "النقد وما في حكمه", "Cash and cash equivalents"),
-        new(BalanceSheetCategoryKeys.Receivables, "الحسابات المدينة / الذمم المدينة", "Trade and other receivables"),
-        new(BalanceSheetCategoryKeys.Inventory, "المخزون", "Inventories"),
-        new(BalanceSheetCategoryKeys.PrepaidExpenses, "المصروفات المدفوعة مقدما", "Prepaid expenses"),
-        new(BalanceSheetCategoryKeys.ShortTermInvestments, "الاستثمارات قصيرة الأجل", "Short-term investments"),
-        new(BalanceSheetCategoryKeys.OtherCurrentAssets, "أصول أخرى متداولة", "Other current assets"),
-    ];
-
-    private static readonly BalanceSheetCategory[] NonCurrentAssetCategories =
-    [
-        new(BalanceSheetCategoryKeys.PropertyPlantEquipment, "الممتلكات والآلات والمعدات", "Property, plant and equipment"),
-        new(BalanceSheetCategoryKeys.InvestmentProperty, "العقارات الاستثمارية", "Investment property"),
-        new(BalanceSheetCategoryKeys.IntangibleAssets, "الأصول غير الملموسة", "Intangible assets"),
-        new(BalanceSheetCategoryKeys.LongTermInvestments, "الاستثمارات طويلة الأجل", "Long-term investments"),
-        new(BalanceSheetCategoryKeys.FinancialAssets, "الأصول المالية", "Financial assets"),
-        new(BalanceSheetCategoryKeys.DeferredTaxAssets, "الأصول الضريبية المؤجلة", "Deferred tax assets"),
-        new(BalanceSheetCategoryKeys.OtherNonCurrentAssets, "أصول أخرى غير متداولة", "Other non-current assets"),
-    ];
-
-    private static readonly BalanceSheetCategory[] CurrentLiabilityCategories =
-    [
-        new(BalanceSheetCategoryKeys.Payables, "الحسابات الدائنة / الذمم الدائنة", "Trade and other payables"),
-        new(BalanceSheetCategoryKeys.AccruedExpenses, "المصروفات المستحقة", "Accrued expenses"),
-        new(BalanceSheetCategoryKeys.ShortTermBorrowings, "القروض قصيرة الأجل", "Short-term borrowings"),
-        new(BalanceSheetCategoryKeys.CurrentPortionLongTermBorrowings, "الجزء المتداول من القروض طويلة الأجل", "Current portion of long-term borrowings"),
-        new(BalanceSheetCategoryKeys.CurrentTaxLiabilities, "الضرائب المستحقة", "Current tax liabilities"),
-        new(BalanceSheetCategoryKeys.ShortTermProvisions, "المخصصات قصيرة الأجل", "Short-term provisions"),
-        new(BalanceSheetCategoryKeys.OtherCurrentLiabilities, "خصوم أخرى متداولة", "Other current liabilities"),
-    ];
-
-    private static readonly BalanceSheetCategory[] NonCurrentLiabilityCategories =
-    [
-        new(BalanceSheetCategoryKeys.LongTermBorrowings, "القروض طويلة الأجل", "Long-term borrowings"),
-        new(BalanceSheetCategoryKeys.LongTermFinancialLiabilities, "الالتزامات المالية طويلة الأجل", "Long-term financial liabilities"),
-        new(BalanceSheetCategoryKeys.EmployeeBenefitLiabilities, "مخصصات نهاية الخدمة أو منافع الموظفين", "Employee benefit liabilities"),
-        new(BalanceSheetCategoryKeys.DeferredTaxLiabilities, "الالتزامات الضريبية المؤجلة", "Deferred tax liabilities"),
-        new(BalanceSheetCategoryKeys.LongTermProvisions, "مخصصات طويلة الأجل", "Long-term provisions"),
-        new(BalanceSheetCategoryKeys.OtherNonCurrentLiabilities, "خصوم أخرى غير متداولة", "Other non-current liabilities"),
-    ];
+    private static bool IsCurrentAssetGroup(string accountGroupCode) =>
+        accountGroupCode is "14" or "15" or "16" or "17" or "18";
 
     private sealed class BalanceSheetRow
     {
+        public int AccountId { get; init; }
         public string AccountCode { get; init; } = string.Empty;
         public string AccountName { get; init; } = string.Empty;
-        public string AccountGroupCode { get; init; } = string.Empty;
-        public string AccountGroupName { get; init; } = string.Empty;
         public string AccountGroupParentCode { get; init; } = string.Empty;
         public string AccountGroupParentName { get; init; } = string.Empty;
         public AccountGroupType AccountGroupType { get; init; }
@@ -454,42 +267,8 @@ public class GetBalanceSheetQueryHandler(
         public bool IsPostable { get; init; }
         public string AccountCode { get; init; } = string.Empty;
         public string AccountName { get; init; } = string.Empty;
-        public string AccountGroupCode { get; init; } = string.Empty;
-        public string AccountGroupName { get; init; } = string.Empty;
         public string AccountGroupParentCode { get; init; } = string.Empty;
         public string AccountGroupParentName { get; init; } = string.Empty;
         public AccountGroupType AccountGroupType { get; init; }
-    }
-
-    private sealed record BalanceSheetCategory(string Key, string Title, string TitleEn);
-
-    private static class BalanceSheetCategoryKeys
-    {
-        public const string CashAndCashEquivalents = "current-assets.cash";
-        public const string Receivables = "current-assets.receivables";
-        public const string Inventory = "current-assets.inventory";
-        public const string PrepaidExpenses = "current-assets.prepaid";
-        public const string ShortTermInvestments = "current-assets.short-term-investments";
-        public const string OtherCurrentAssets = "current-assets.other";
-        public const string PropertyPlantEquipment = "non-current-assets.ppe";
-        public const string InvestmentProperty = "non-current-assets.investment-property";
-        public const string IntangibleAssets = "non-current-assets.intangible";
-        public const string LongTermInvestments = "non-current-assets.long-term-investments";
-        public const string FinancialAssets = "non-current-assets.financial-assets";
-        public const string DeferredTaxAssets = "non-current-assets.deferred-tax";
-        public const string OtherNonCurrentAssets = "non-current-assets.other";
-        public const string Payables = "current-liabilities.payables";
-        public const string AccruedExpenses = "current-liabilities.accrued-expenses";
-        public const string ShortTermBorrowings = "current-liabilities.short-term-borrowings";
-        public const string CurrentPortionLongTermBorrowings = "current-liabilities.current-portion-long-term-borrowings";
-        public const string CurrentTaxLiabilities = "current-liabilities.current-tax";
-        public const string ShortTermProvisions = "current-liabilities.short-term-provisions";
-        public const string OtherCurrentLiabilities = "current-liabilities.other";
-        public const string LongTermBorrowings = "non-current-liabilities.long-term-borrowings";
-        public const string LongTermFinancialLiabilities = "non-current-liabilities.financial-liabilities";
-        public const string EmployeeBenefitLiabilities = "non-current-liabilities.employee-benefits";
-        public const string DeferredTaxLiabilities = "non-current-liabilities.deferred-tax";
-        public const string LongTermProvisions = "non-current-liabilities.long-term-provisions";
-        public const string OtherNonCurrentLiabilities = "non-current-liabilities.other";
     }
 }

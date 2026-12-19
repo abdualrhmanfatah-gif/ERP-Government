@@ -48,3 +48,15 @@ export function useReverseClosingEntry() {
     onError: handleLifecycleError,
   });
 }
+
+export function usePostClosingEntry() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => closingEntriesClient.post(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: financialSettingsKeys.closingEntries.all });
+      qc.invalidateQueries({ queryKey: financialSettingsKeys.fiscalYears.all });
+    },
+    onError: handleLifecycleError,
+  });
+}

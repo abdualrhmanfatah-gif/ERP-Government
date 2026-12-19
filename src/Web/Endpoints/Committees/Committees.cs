@@ -34,12 +34,12 @@ public class Committees : IEndpointGroup
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.CommitteesUpdate);
 
-        groupBuilder.MapPost("/{id:int}/activate", ActivateCommittee)
+        groupBuilder.MapPost("/{id:int}/activate", ActivateCommittee).WithName("Committees_ActivateCommittee")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.CommitteesActivate);
 
-        groupBuilder.MapPost("/{id:int}/deactivate", DeactivateCommittee)
+        groupBuilder.MapPost("/{id:int}/deactivate", DeactivateCommittee).WithName("Committees_DeactivateCommittee")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.CommitteesDeactivate);

@@ -152,6 +152,10 @@ export const fiscalYearsClient = {
     await fiscalYears.closePOST(id);
   },
 
+  async createNextYearOpeningEntry(id: number): Promise<number> {
+    return fiscalYears.openingEntry(id);
+  },
+
   async byDate(date: string): Promise<{ fiscalYearId: number; fiscalYearCode?: string; fiscalYearName?: string; fiscalPeriodId: number; fiscalPeriodName?: string }> {
     return (await fiscalYears.byDate(new Date(date))) as unknown as {
       fiscalYearId: number;
@@ -213,7 +217,7 @@ export const documentSequencesClient = {
   // Backend endpoint accepts the id only; rowVersion was never bound (kept in the
   // signature for API compatibility with existing hook consumers).
   async deactivate(id: number, _rowVersion: string): Promise<void> {
-    await documentSequences.deactivatePOST3(id);
+    await documentSequences.documentSequences_DeactivateDocumentSequence(id);
   },
 };
 
@@ -241,11 +245,11 @@ export const currenciesClient = {
   },
 
   async activate(data: ActivateDeactivateCommand): Promise<void> {
-    await currencies.activatePOST(data.id, asRequest(data));
+    await currencies.currencies_ActivateCurrency(data.id, asRequest(data));
   },
 
   async deactivate(data: ActivateDeactivateCommand): Promise<void> {
-    await currencies.deactivatePOST2(data.id, asRequest(data));
+    await currencies.currencies_DeactivateCurrency(data.id, asRequest(data));
   },
 };
 
@@ -286,11 +290,11 @@ export const exchangeRatesClient = {
   },
 
   async activate(data: ActivateDeactivateCommand): Promise<void> {
-    await exchangeRates.activatePOST2(data.id, asRequest(data));
+    await exchangeRates.exchangeRates_ActivateExchangeRate(data.id, asRequest(data));
   },
 
   async deactivate(data: ActivateDeactivateCommand): Promise<void> {
-    await exchangeRates.deactivatePOST4(data.id, asRequest(data));
+    await exchangeRates.exchangeRates_DeactivateExchangeRate(data.id, asRequest(data));
   },
 };
 
@@ -310,10 +314,14 @@ export const closingEntriesClient = {
   },
 
   async approve(id: number): Promise<void> {
-    await closingEntries.approvePOST(id);
+    await closingEntries.closingEntries_ApproveClosingEntry(id);
+  },
+
+  async post(id: number): Promise<number> {
+    return closingEntries.closingEntries_PostClosingEntry(id);
   },
 
   async reverse(id: number, data: ReverseClosingEntryCommand): Promise<number> {
-    return closingEntries.reversePOST(id, asRequest(data));
+    return closingEntries.closingEntries_ReverseClosingEntry(id, asRequest(data));
   },
 };

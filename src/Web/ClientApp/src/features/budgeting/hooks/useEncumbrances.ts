@@ -58,20 +58,20 @@ export function useCreateEncumbrance() {
 }
 
 export const useSubmitEncumbrance = () =>
-  useEncumbranceTransition((id, body) => client.submitPATCH3(id, body));
+  useEncumbranceTransition((id, body) => client.submit3(id, body));
 export const useApproveEncumbrance = () =>
-  useEncumbranceTransition((id, body) => client.approvePATCH3(id, body));
+  useEncumbranceTransition((id, body) => client.approve3(id, body));
 export const useActivateEncumbrance = () =>
-  useEncumbranceTransition((id, body) => client.activatePATCH2(id, body));
+  useEncumbranceTransition((id, body) => client.activate2(id, body));
 export const useCloseEncumbrance = () =>
   useEncumbranceTransition((id, body) => client.closePATCH2(id, body));
 export const useCancelEncumbrance = () =>
-  useEncumbranceTransition((id, body) => client.cancelPATCH3(id, body));
+  useEncumbranceTransition((id, body) => client.cancel3(id, body));
 export const useReverseEncumbrance = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, ...data }: Record<string, unknown> & { id: number }) =>
-      client.reversePATCH(id, new ReverseEncumbranceRequest(data)),
+      client.reverse(id, new ReverseEncumbranceRequest(data)),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['encumbrances'] });
     },

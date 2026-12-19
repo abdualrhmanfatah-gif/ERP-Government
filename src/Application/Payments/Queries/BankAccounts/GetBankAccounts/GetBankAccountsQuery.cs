@@ -1,5 +1,6 @@
 using ERP_Government.Application.Common.Security;
 using ERP_Government.Application.Payments.Common.DTOs;
+using ERP_Government.Application.Payments.Common.Services;
 
 namespace ERP_Government.Application.Payments.Queries.BankAccounts.GetBankAccounts;
 
@@ -11,7 +12,8 @@ public class GetBankAccountsQuery : IRequest<List<BankAccountDto>>
 }
 
 public class GetBankAccountsQueryHandler(
-    IApplicationDbContext context) : IRequestHandler<GetBankAccountsQuery, List<BankAccountDto>>
+    IApplicationDbContext context,
+    IBankAccountBalanceService balanceService) : IRequestHandler<GetBankAccountsQuery, List<BankAccountDto>>
 {
     public async Task<List<BankAccountDto>> Handle(
         GetBankAccountsQuery request,
@@ -25,7 +27,7 @@ public class GetBankAccountsQueryHandler(
         if (request.CurrencyId.HasValue)
             query = query.Where(x => x.CurrencyId == request.CurrencyId.Value);
 
-        return await query
+        var accounts = await query
             .Select(x => new BankAccountDto
             {
                 Id = x.Id,
@@ -44,10 +46,21 @@ public class GetBankAccountsQueryHandler(
                 MaxTransactionLimit = x.MaxTransactionLimit,
                 RequiresDualApproval = x.RequiresDualApproval,
                 LastReconciliationDate = x.LastReconciliationDate,
-                OpeningBalance = x.OpeningBalance,
-                CurrentBalance = x.CurrentBalance,
                 IsActive = x.IsActive
             })
             .ToListAsync(cancellationToken);
+
+        var balances = await balanceService.GetBalancesAsync(
+            accounts.Select(a => a.Id).ToList(), cancellationToken);
+        foreach (var account in accounts)
+        {
+            if (!balances.TryGetValue(account.Id, out var balance))
+                continue;
+
+            account.OpeningBalance = balance.Opening;
+            account.CurrentBalance = balance.Current;
+        }
+
+        return accounts;
     }
 }

@@ -70,7 +70,7 @@ Query joins: Appropriation → BudgetItem → Fund; groups by FundId, program/pr
 
 **Rationale**: The existing `FiscalYear` entity already has `IsClosed` and `ClosingJournalEntryId` fields. The lapse operation uses these existing fields plus the new `YearClosingRun` append-only log for detailed tracking.
 
-**Note**: The existing `FiscalYears.Close` permission is for period-level closing. The new `FinancialControl.LapseYear` is for the year-end lapse operation (different scope).
+**Note**: The retired `FiscalYears.Close` permission belonged to the old direct fiscal-year close operation. The `FinancialControl.LapseYear` permission is for the year-end lapse operation.
 
 ### R6: Payment Blocking Against Lapsed Items
 

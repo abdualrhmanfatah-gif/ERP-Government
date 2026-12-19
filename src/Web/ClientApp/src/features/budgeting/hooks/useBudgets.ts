@@ -59,14 +59,14 @@ export function useUpdateBudget() {
 }
 
 export const useSubmitBudget = () =>
-  useBudgetTransition((id, body) => client.submitPATCH(id, body));
+  useBudgetTransition((id, body) => client.submit(id, body));
 export const useApproveBudget = () =>
-  useBudgetTransition((id, body) => client.approvePATCH(id, body));
+  useBudgetTransition((id, body) => client.approve(id, body));
 export const useActivateBudget = () =>
-  useBudgetTransition((id, body) => client.activatePATCH(id, body));
+  useBudgetTransition((id, body) => client.activate(id, body));
 export const useSuspendBudget = () =>
   useBudgetTransition((id, body) => client.suspend(id, body));
 export const useCloseBudget = () =>
   useBudgetTransition((id, body) => client.closePATCH(id, body));
 export const useCancelBudget = () =>
-  useBudgetTransition((id, body) => client.cancelPATCH(id, body));
+  useBudgetTransition((id, body) => client.cancel(id, body));

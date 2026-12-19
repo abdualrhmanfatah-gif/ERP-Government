@@ -9,6 +9,7 @@ using ERP_Government.Application.Common.Interfaces;
 using ERP_Government.Application.Common.Services;
 using ERP_Government.Application.Budgeting.Common;
 using ERP_Government.Application.FinancialSettings.Common.Services;
+using ERP_Government.Application.Payments.Common.Services;
 using Microsoft.Extensions.Hosting;
 
 namespace Microsoft.Extensions.DependencyInjection;
@@ -36,6 +37,7 @@ public static class DependencyInjection
         builder.Services.AddScoped<IExchangeRateResolver, ExchangeRateResolver>();
         builder.Services.AddScoped<ICurrencyConversionService, CurrencyConversionService>();
         builder.Services.AddScoped<IBudgetAvailabilityService, BudgetAvailabilityService>();
+        builder.Services.AddScoped<IBankAccountBalanceService, BankAccountBalanceService>();
         builder.Services.AddScoped<ERP_Government.Application.Revenue.Common.Services.RevenueJournalEntryService>();
         builder.Services.AddScoped<IAssetValuationService, AssetValuationService>();
         builder.Services.AddScoped<IInitialSourceGuardService, InitialSourceGuardService>();

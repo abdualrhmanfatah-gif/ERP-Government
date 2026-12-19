@@ -2,7 +2,7 @@ import type { ReactNode, HTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
 type CardVariant = 'default' | 'flat' | 'outlined';
-type CardPadding = 'none' | 'sm' | 'md' | 'lg';
+type CardPadding = 'none' | 'sm' | 'compact' | 'md' | 'lg';
 
 interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   variant?: CardVariant;
@@ -21,6 +21,8 @@ const variantClasses: Record<CardVariant, string> = {
 const paddingClasses: Record<CardPadding, string> = {
   none: '',
   sm: 'p-3',
+  // Compact density (--density-compact-section-spacing) for detail/read-only cards.
+  compact: 'p-4',
   md: 'p-6',
   lg: 'p-8',
 };

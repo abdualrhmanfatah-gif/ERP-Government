@@ -46,7 +46,7 @@ public class PurchaseOrders : IEndpointGroup
         group.MapPatch("/{id:int}/close", HandleClose)
             .RequireAuthorization(PermissionCodes.PurchaseOrdersClose)
             .Produces<Result>();
-        group.MapPost("/{id:int}/accrual-entry", HandleCreateAccrualEntry)
+        group.MapPost("/{id:int}/accrual-entry", HandleCreateAccrualEntry).WithName("PurchaseOrders_HandleCreateAccrualEntry")
             .RequireAuthorization(PermissionCodes.PurchaseOrdersCreateAccrual)
             .Produces<int>();
     }

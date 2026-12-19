@@ -93,11 +93,11 @@ export const disbursementRequestsClient = {
   },
 
   async submit(id: number): Promise<void> {
-    await client.submitPATCH8(id);
+    await client.submit8(id);
   },
 
   async approve(id: number, cmd: { approvedAmount?: number; reason?: string; rowVersion: string }): Promise<void> {
-    await client.approvePATCH6(id, new ApproveDisbursementRequestRequest({
+    await client.approve6(id, new ApproveDisbursementRequestRequest({
       approvedAmount: cmd.approvedAmount,
       reason: cmd.reason,
       rowVersion: cmd.rowVersion,
@@ -105,14 +105,14 @@ export const disbursementRequestsClient = {
   },
 
   async reject(id: number, cmd: { reason: string; rowVersion: string }): Promise<void> {
-    await client.rejectPATCH5(id, new RejectDisbursementRequestRequest({
+    await client.reject5(id, new RejectDisbursementRequestRequest({
       reason: cmd.reason,
       rowVersion: cmd.rowVersion,
     }));
   },
 
   async cancel(id: number, cmd: { reason: string; rowVersion: string }): Promise<void> {
-    await client.cancelPATCH7(id, new CancelDisbursementRequestRequest({
+    await client.cancel7(id, new CancelDisbursementRequestRequest({
       reason: cmd.reason,
       rowVersion: cmd.rowVersion,
     }));
@@ -126,7 +126,7 @@ export const disbursementRequestsClient = {
     costCenterId?: number;
     narration?: string;
   }): Promise<number> {
-    const result = await client.accrualEntryPOST(id, new CreateAccrualEntryRequest({
+    const result = await client.disbursementRequests_HandleCreateAccrualEntry(id, new CreateAccrualEntryRequest({
       expenseAccountId: cmd.expenseAccountId,
       liabilityAccountId: cmd.liabilityAccountId,
       amount: cmd.amount,
@@ -140,7 +140,7 @@ export const disbursementRequestsClient = {
   // Preserves the existing contract: no accrual entry yet is a null result, not an error.
   async getAccrualEntry(id: number): Promise<AccrualEntryDto | null> {
     try {
-      return await client.accrualEntryGET(id);
+      return await client.accrualEntry(id);
     } catch (error) {
       if (normalizeError(error).status === 404) return null;
       throw error;

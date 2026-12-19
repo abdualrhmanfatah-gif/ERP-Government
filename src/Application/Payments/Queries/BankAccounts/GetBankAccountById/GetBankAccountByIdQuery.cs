@@ -2,6 +2,7 @@ using ERP_Government.Application.Common.Errors;
 using ERP_Government.Application.Common.Models;
 using ERP_Government.Application.Common.Security;
 using ERP_Government.Application.Payments.Common.DTOs;
+using ERP_Government.Application.Payments.Common.Services;
 
 namespace ERP_Government.Application.Payments.Queries.BankAccounts.GetBankAccountById;
 
@@ -12,7 +13,8 @@ public class GetBankAccountByIdQuery : IRequest<Result<BankAccountDto>>
 }
 
 public class GetBankAccountByIdQueryHandler(
-    IApplicationDbContext context) : IRequestHandler<GetBankAccountByIdQuery, Result<BankAccountDto>>
+    IApplicationDbContext context,
+    IBankAccountBalanceService balanceService) : IRequestHandler<GetBankAccountByIdQuery, Result<BankAccountDto>>
 {
     public async Task<Result<BankAccountDto>> Handle(
         GetBankAccountByIdQuery request,
@@ -38,14 +40,19 @@ public class GetBankAccountByIdQueryHandler(
                 MaxTransactionLimit = x.MaxTransactionLimit,
                 RequiresDualApproval = x.RequiresDualApproval,
                 LastReconciliationDate = x.LastReconciliationDate,
-                OpeningBalance = x.OpeningBalance,
-                CurrentBalance = x.CurrentBalance,
                 IsActive = x.IsActive
             })
             .FirstOrDefaultAsync(cancellationToken);
 
         if (dto is null)
             return Result<BankAccountDto>.Failure(ErrorCodes.Payments.BankAccountNotFound, ErrorCategory.NotFound, $"Bank account with ID {request.Id} not found.");
+
+        var balances = await balanceService.GetBalancesAsync([request.Id], cancellationToken);
+        if (balances.TryGetValue(dto.Id, out var balance))
+        {
+            dto.OpeningBalance = balance.Opening;
+            dto.CurrentBalance = balance.Current;
+        }
 
         return Result<BankAccountDto>.Success(dto);
     }

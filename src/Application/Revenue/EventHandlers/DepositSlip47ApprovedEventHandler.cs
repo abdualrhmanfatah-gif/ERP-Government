@@ -10,14 +10,14 @@ public class DepositSlip47ApprovedEventHandler(RevenueJournalEntryService journa
     public async Task Handle(DepositSlip47ApprovedEvent notification, CancellationToken cancellationToken)
     {
         var bankAccountId = await journalService.GetOrCreateSystemAccountAsync(
-            "110102",
-            "حساب البنك / الخزينة المركزية",
+            "18211",
+            "البنك المركزي - حساب صندوق التقاعد",
             NormalBalanceType.Debit,
             cancellationToken);
 
         var cashierAccountId = await journalService.GetOrCreateSystemAccountAsync(
             "1812",
-            "نقدية لدى أمين الصندوق",
+            "صناديق الفروع والمكاتب",
             NormalBalanceType.Debit,
             cancellationToken);
 
@@ -30,6 +30,9 @@ public class DepositSlip47ApprovedEventHandler(RevenueJournalEntryService journa
         await journalService.CreateSystemJournalEntryAsync(
             $"نقل النقدية من عهدة أمين الصندوق إلى البنك بموجب حافظة التوريد 47 #{notification.SlipNumber}",
             lines,
-            cancellationToken);
+            cancellationToken,
+            sourceType: "DepositSlip47",
+            sourceId: notification.SourceEntityId,
+            sourceOperation: "Create");
     }
 }

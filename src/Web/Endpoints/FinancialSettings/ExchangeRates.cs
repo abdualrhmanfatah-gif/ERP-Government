@@ -1,4 +1,4 @@
-﻿using ERP_Government.Application.FinancialSettings.Common.DTOs;
+using ERP_Government.Application.FinancialSettings.Common.DTOs;
 using ERP_Government.Application.FinancialSettings.Commands.ExchangeRates;
 using ERP_Government.Application.FinancialSettings.Queries.ExchangeRates;
 using ERP_Government.Application.Common.Security;
@@ -35,12 +35,12 @@ public class ExchangeRates : IEndpointGroup
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.ExchangeRatesUpdate);
 
-        groupBuilder.MapPost("/{id:int}/activate", ActivateExchangeRate)
+        groupBuilder.MapPost("/{id:int}/activate", ActivateExchangeRate).WithName("ExchangeRates_ActivateExchangeRate")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.ExchangeRatesActivate);
 
-        groupBuilder.MapPost("/{id:int}/deactivate", DeactivateExchangeRate)
+        groupBuilder.MapPost("/{id:int}/deactivate", DeactivateExchangeRate).WithName("ExchangeRates_DeactivateExchangeRate")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.ExchangeRatesDeactivate);

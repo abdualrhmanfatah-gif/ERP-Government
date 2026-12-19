@@ -27,16 +27,20 @@ public class AccountingChartSeedTests
 
 
     [Test]
-    public void Hierarchy_EveryChildHasParentOneDigitShorter()
+    public void Hierarchy_EveryChildStartsWithExistingParent()
     {
         var chart = Chart();
         var codes = chart.Select(account => account.Code).ToHashSet(StringComparer.Ordinal);
 
         foreach (var account in chart.Where(account => account.Level > 3))
         {
-            var parentCode = account.Code[..^1];
+            var parentCode = AccountSeedData.GetParentCode(account.Code);
+            parentCode.ShouldNotBeNull();
+
             codes.ShouldContain(parentCode,
                 $"Account '{account.Code}' has no parent '{parentCode}' in the chart");
+            account.Code.StartsWith(parentCode, StringComparison.Ordinal).ShouldBeTrue(
+                $"Account '{account.Code}' must start with parent '{parentCode}'");
         }
     }
 
@@ -58,7 +62,7 @@ public class AccountingChartSeedTests
         var chart = Chart();
         var parentCodes = chart
             .Where(account => account.Level > 3)
-            .Select(account => account.Code[..^1])
+            .Select(account => AccountSeedData.GetParentCode(account.Code)!)
             .ToHashSet(StringComparer.Ordinal);
 
         foreach (var account in chart)

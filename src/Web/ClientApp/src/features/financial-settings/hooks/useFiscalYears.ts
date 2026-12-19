@@ -45,10 +45,10 @@ export function useOpenFiscalYear() {
   });
 }
 
-export function useCloseFiscalYear() {
+export function useCreateNextYearOpeningEntry() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => fiscalYearsClient.close(id),
+    mutationFn: (sourceFiscalYearId: number) => fiscalYearsClient.createNextYearOpeningEntry(sourceFiscalYearId),
     onSuccess: () => qc.invalidateQueries({ queryKey: financialSettingsKeys.fiscalYears.all }),
     onError: handleLifecycleError,
   });

@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import {
-  ReportsClient,
   FiscalYearsClient,
   FiscalPeriodsClient,
   type BalanceSheetDto,
@@ -13,55 +12,70 @@ import { reportingKeys } from '@/shared/api/query-keys';
 import type { FinancialStatementFilters, GeneralLedgerFilters } from '../shared/types';
 import { apiFetchFn } from '@/shared/api/http';
 
-const reportsClient = new ReportsClient("", apiFetchFn);
 const fiscalYearsClient = new FiscalYearsClient("", apiFetchFn);
 const fiscalPeriodsClient = new FiscalPeriodsClient("", apiFetchFn);
 
-export function useBalanceSheet(filters: FinancialStatementFilters | null) {
+export function useBalanceSheet(filters: FinancialStatementFilters | null, displayLevel: number) {
   return useQuery({
-    queryKey: reportingKeys.balanceSheet(filters),
+    queryKey: [...reportingKeys.balanceSheet(filters), displayLevel],
     queryFn: (): Promise<BalanceSheetDto> =>
       api.get<BalanceSheetDto>('/api/Reports/balance-sheet', {
         params: {
           AsOfDate: filters!.asOfDate,
           FiscalPeriodId: filters!.fiscalPeriodId,
+          DisplayLevel: displayLevel,
         },
       }),
     enabled: filters !== null,
   });
 }
 
-export function useIncomeStatement(filters: FinancialStatementFilters | null) {
+export function useIncomeStatement(filters: FinancialStatementFilters | null, displayLevel: number) {
   return useQuery({
-    queryKey: reportingKeys.incomeStatement(filters),
+    queryKey: [...reportingKeys.incomeStatement(filters), displayLevel],
     queryFn: (): Promise<IncomeStatementDto> =>
-      reportsClient.incomeStatement(filters!.startDate, filters!.endDate),
+      api.get<IncomeStatementDto>('/api/Reports/income-statement', {
+        params: {
+          StartDate: filters!.startDate,
+          EndDate: filters!.endDate,
+          DisplayLevel: displayLevel,
+        },
+      }),
     enabled: filters !== null,
   });
 }
 
-export function useCashFlowStatement(filters: FinancialStatementFilters | null) {
+export function useCashFlowStatement(filters: FinancialStatementFilters | null, displayLevel: number) {
   return useQuery({
-    queryKey: reportingKeys.cashFlowStatement(filters),
+    queryKey: [...reportingKeys.cashFlowStatement(filters), displayLevel],
     queryFn: (): Promise<CashFlowStatementDto> =>
-      reportsClient.cashFlow(filters!.startDate, filters!.endDate),
+      api.get<CashFlowStatementDto>('/api/Reports/cash-flow', {
+        params: {
+          StartDate: filters!.startDate,
+          EndDate: filters!.endDate,
+          DisplayLevel: displayLevel,
+        },
+      }),
     enabled: filters !== null,
   });
 }
 
-export function useGeneralLedger(filters: GeneralLedgerFilters | null) {
+export function useGeneralLedger(filters: GeneralLedgerFilters | null, displayLevel: number) {
   return useQuery({
-    queryKey: reportingKeys.generalLedger(filters),
+    queryKey: [...reportingKeys.generalLedger(filters), displayLevel],
     queryFn: (): Promise<GeneralLedgerDto> =>
-      reportsClient.generalLedger(
-        filters!.accountId,
-        filters!.accountCode,
-        filters!.fiscalPeriodId,
-        filters!.startDate,
-        filters!.endDate,
-        filters!.page,
-        filters!.pageSize,
-      ),
+      api.get<GeneralLedgerDto>('/api/Reports/general-ledger', {
+        params: {
+          AccountId: filters!.accountId,
+          AccountCode: filters!.accountCode,
+          FiscalPeriodId: filters!.fiscalPeriodId,
+          StartDate: filters!.startDate,
+          EndDate: filters!.endDate,
+          Page: filters!.page,
+          PageSize: filters!.pageSize,
+          DisplayLevel: displayLevel,
+        },
+      }),
     enabled: filters !== null,
   });
 }

@@ -39,7 +39,7 @@ public class Templates : IEndpointGroup
             .Produces<List<JournalEntryTemplateLineDto>>()
             .RequireAuthorization(PermissionCodes.TemplatesRead);
 
-        groupBuilder.MapPost("/{id:int}/lines", CreateTemplateLine)
+        groupBuilder.MapPost("/{id:int}/lines", CreateTemplateLine).WithName("Templates_CreateTemplateLine")
             .Produces(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.TemplatesUpdate);

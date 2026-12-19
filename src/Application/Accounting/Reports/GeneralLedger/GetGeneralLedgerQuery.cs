@@ -1,4 +1,5 @@
 using ERP_Government.Application.Common.Security;
+using ERP_Government.Application.Accounting.Reports.Common;
 
 namespace ERP_Government.Application.Accounting.Reports.GeneralLedger;
 
@@ -18,4 +19,6 @@ public class GetGeneralLedgerQuery : IRequest<GeneralLedgerDto>
     public int? Page { get; init; }
 
     public int? PageSize { get; init; }
+
+    public int? DisplayLevel { get; init; }
 }

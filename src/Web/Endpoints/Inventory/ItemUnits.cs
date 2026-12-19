@@ -15,7 +15,7 @@ public class ItemUnits : IEndpointGroup
         group.MapGet("/items/{itemId:int}/units", HandleGetByItemId)
             .RequireAuthorization(PermissionCodes.ItemsView)
             .Produces<IReadOnlyList<ItemUnitResponse>>();
-        group.MapPost("/items/{itemId:int}/units", HandleCreate)
+        group.MapPost("/items/{itemId:int}/units", HandleCreate).WithName("ItemUnits_HandleCreate")
             .RequireAuthorization(PermissionCodes.ItemsUpdate)
             .Produces<int>();
         group.MapPut("/items/{itemId:int}/units/{id:int}", HandleUpdate)

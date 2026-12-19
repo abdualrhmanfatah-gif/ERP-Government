@@ -89,6 +89,7 @@ import ExchangeRatesListPage from '../features/financial-settings/exchange-rates
 import ExchangeRateCreatePage from '../features/financial-settings/exchange-rates/pages/ExchangeRateCreatePage';
 import ClosingEntriesListPage from '../features/financial-settings/closing-entries/pages/ClosingEntriesListPage';
 import ClosingEntryDetailPage from '../features/financial-settings/closing-entries/pages/ClosingEntryDetailPage';
+import YearEndClosingWizardPage from '../features/financial-settings/closing-entries/pages/YearEndClosingWizardPage';
 
 import ItemsListPage from '../features/inventory/items/pages/ItemsListPage';
 import ItemCreatePage from '../features/inventory/items/pages/ItemCreatePage';
@@ -1020,6 +1021,12 @@ export const AppRoutes: RouteConfig[] = [
     protected: true,
   },
   {
+    path: '/financial-settings/year-end-closing-wizard',
+    element: <YearEndClosingWizardPage />,
+    label: 'معالج الإقفال السنوي',
+    protected: true,
+  },
+  {
     path: '/financial-settings/closing-entries/:id',
     element: <ClosingEntryDetailPage />,
     label: 'تفاصيل قيد الإغلاق',
@@ -1176,9 +1183,9 @@ export const AppRoutes: RouteConfig[] = [
   {
     path: '/reporting/financial-statements/cash-flow',
     element: <CashFlowStatementReportPage />,
-    label: 'قائمة التدفقات النقدية',
+    label: 'تقرير العمليات الجارية',
     protected: true,
-    requiredPermission: 'Accounting.Reports.CashFlow',
+    requiredPermission: 'Accounting.Reports.IncomeStatement',
   },
   {
     path: '/reporting/financial-statements/general-ledger',

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Download, FileText } from 'lucide-react';
 import { notify } from '@/features/notifications/notify';
+import { ReportExportActions } from '@/components/ReportExportActions';
+import { ReportAccountLevelSelect } from '@/components/ReportAccountLevelSelect';
 import { downloadBlobExport, buildExportUrl } from '@/shared/utils/download';
 import {
   useIncomeStatement,
@@ -11,12 +12,105 @@ import {
   type FinancialStatementFilters,
 } from '../shared/types';
 import { incomeStatementFilterSchema } from '../shared/schemas';
-import { FilterSelect, FilterDate, Page, MoneyDisplay, EmptyState, ErrorState, Button } from '@/components/ui';
+import { FilterSelect, FilterDate, Page, MoneyDisplay, EmptyState, ErrorState, DataGrid, FilterBar } from '@/components/ui';
+import type { DataGridColumn } from '@/components/ui/DataGrid';
+
+type IncomeStatementLine = {
+  accountCode?: string;
+  accountName?: string;
+  balance?: number;
+};
+
+type IncomeStatementSection = {
+  title?: string;
+  lines?: IncomeStatementLine[];
+  total?: number;
+};
+
+type IncomeStatementGroup = {
+  sections?: IncomeStatementSection[];
+  total?: number;
+};
+
+type StatementRow = {
+  kind: 'section' | 'line' | 'subtotal' | 'total';
+  name: string;
+  accountCode?: string;
+  balance?: number;
+};
+
+type StatementRowPair = {
+  id: number;
+  revenue: StatementRow;
+  expenses: StatementRow;
+};
+
+function buildStatementRows(group: IncomeStatementGroup | undefined, title: string): StatementRow[] {
+  if (!group) return [];
+
+  const rows: StatementRow[] = [{ kind: 'section', name: title }];
+  for (const section of group.sections ?? []) {
+    const lines = (section.lines ?? []).filter((line) => (line.balance ?? 0) !== 0);
+    if (!lines.length && !(section.total ?? 0)) continue;
+
+    rows.push({ kind: 'section', name: section.title ?? 'غير مصنف', accountCode: lines[0]?.accountCode?.slice(0, 2) });
+    for (const line of lines) {
+      rows.push({ kind: 'line', name: line.accountName ?? '—', accountCode: line.accountCode, balance: line.balance ?? 0 });
+    }
+    rows.push({ kind: 'subtotal', name: 'إجمالي المجموعة', balance: section.total ?? 0 });
+  }
+  rows.push({ kind: 'total', name: `إجمالي ${title}`, balance: group.total ?? 0 });
+  return rows;
+}
+
+function IncomeStatementTable({ revenue, expenses }: { revenue?: IncomeStatementGroup; expenses?: IncomeStatementGroup }) {
+  const revenueRows = buildStatementRows(revenue, 'الإيرادات');
+  const expenseRows = buildStatementRows(expenses, 'المصروفات');
+  const rowCount = Math.max(revenueRows.length, expenseRows.length);
+  const emptyRow: StatementRow = { kind: 'line', name: '' };
+  const rows = Array.from({ length: rowCount }, (_, index) => ({
+    id: index,
+    revenue: revenueRows[index] ?? emptyRow,
+    expenses: expenseRows[index] ?? emptyRow,
+  }));
+
+  function highlight(row: StatementRow) {
+    if (row.kind === 'section') return 'bg-surface-container-low font-semibold';
+    if (row.kind === 'subtotal') return 'bg-surface-container font-semibold';
+    if (row.kind === 'total') return 'bg-surface-container-high font-bold';
+    return '';
+  }
+
+  function indent(row: StatementRow) {
+    return row.kind === 'line'
+      ? ['ps-0', 'ps-4', 'ps-8', 'ps-12'][Math.min(Math.max((row.accountCode?.length ?? 3) - 3, 0), 3)]
+      : '';
+  }
+
+  const columns: DataGridColumn<StatementRowPair>[] = [
+    { id: 'revenue-name', header: 'الإيرادات', cellClassName: (row) => highlight(row.revenue), cell: (row) => <span className={indent(row.revenue)}>{row.revenue.name}</span> },
+    { id: 'revenue-code', header: 'رقم الحساب', align: 'center', cellClassName: (row) => highlight(row.revenue), cell: (row) => <span dir="ltr" className="font-mono">{row.revenue.accountCode ?? ''}</span> },
+    { id: 'revenue-balance', header: 'الرصيد', align: 'right', cellClassName: (row) => highlight(row.revenue), cell: (row) => row.revenue.balance === undefined ? null : <MoneyDisplay value={row.revenue.balance} /> },
+    { id: 'expenses-name', header: 'المصروفات', cellClassName: (row) => highlight(row.expenses), cell: (row) => <span className={indent(row.expenses)}>{row.expenses.name}</span> },
+    { id: 'expenses-code', header: 'رقم الحساب', align: 'center', cellClassName: (row) => highlight(row.expenses), cell: (row) => <span dir="ltr" className="font-mono">{row.expenses.accountCode ?? ''}</span> },
+    { id: 'expenses-balance', header: 'الرصيد', align: 'right', cellClassName: (row) => highlight(row.expenses), cell: (row) => row.expenses.balance === undefined ? null : <MoneyDisplay value={row.expenses.balance} /> },
+  ];
+
+  return <DataGrid columns={columns} data={rows} rowKey={(row) => row.id} striped={false} emptyMessage="لا توجد بيانات لقائمة الدخل" />;
+}
+
+function toDateInput(value: unknown) {
+  if (!value) return '';
+  return value instanceof Date
+    ? value.toISOString().slice(0, 10)
+    : String(value).slice(0, 10);
+}
 
 export default function IncomeStatementReportPage() {
   const { data: fiscalYears, isLoading: yearsLoading } = useFinancialStatementFiscalYears();
 
   const [filters, setFilters] = useState<Partial<FinancialStatementFilters>>({});
+  const [displayLevel, setDisplayLevel] = useState(3);
   const defaultYear = useMemo(
     () => selectDefaultFiscalYear(fiscalYears),
     [fiscalYears],
@@ -24,20 +118,19 @@ export default function IncomeStatementReportPage() {
 
   useEffect(() => {
     if (defaultYear?.id && filters.fiscalYearId === undefined) {
-      const today = new Date().toISOString().slice(0, 10);
       setFilters((f) => ({
         ...f,
         fiscalYearId: defaultYear.id!,
-        startDate: f.startDate ?? today,
-        endDate: f.endDate ?? today,
+        startDate: f.startDate ?? toDateInput(defaultYear.startDate),
+        endDate: f.endDate ?? toDateInput(defaultYear.endDate),
       }));
     }
-  }, [defaultYear?.id, filters.fiscalYearId, filters.startDate, filters.endDate]);
+  }, [defaultYear, filters.fiscalYearId]);
 
   const parsed = incomeStatementFilterSchema.safeParse(filters);
   const validFilters = parsed.success ? (parsed.data as FinancialStatementFilters) : null;
 
-  const { data: report, isLoading, isError, refetch } = useIncomeStatement(validFilters);
+  const { data: report, isLoading, isError, refetch } = useIncomeStatement(validFilters, displayLevel);
 
   const [exporting, setExporting] = useState(false);
 
@@ -48,6 +141,7 @@ export default function IncomeStatementReportPage() {
         format,
         startDate: report?.startDate ? new Date(report.startDate).toISOString().slice(0, 10) : undefined,
         endDate: report?.endDate ? new Date(report.endDate).toISOString().slice(0, 10) : undefined,
+        displayLevel,
       });
       await downloadBlobExport(url, `IncomeStatement-${new Date().toISOString().slice(0, 10)}.${format}`);
       notify({ type: 'success', title: 'تم تصدير قائمة الدخل بنجاح' });
@@ -58,80 +152,44 @@ export default function IncomeStatementReportPage() {
     }
   }
 
-  function renderGroup(label: string, group?: { sections?: Array<{ title?: string; lines?: Array<{ accountCode?: string; accountName?: string; balance?: number }>; total?: number }>; total?: number }) {
-    if (!group) return null;
-    return (
-      <div className="mb-6">
-        <h3 className="mb-2 text-lg font-bold">{label}</h3>
-        {group.sections?.map((section, si) => (
-          <div key={si} className="mb-3">
-            <h4 className="text-muted-foreground mb-1 text-sm font-semibold">{section.title}</h4>
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b">
-                  <th className="py-1 text-start">رقم الحساب</th>
-                  <th className="py-1 text-start">اسم الحساب</th>
-                  <th className="py-1 text-end">المبلغ</th>
-                </tr>
-              </thead>
-              <tbody>
-                {section.lines?.map((line, li) => (
-                  <tr key={li} className="border-b">
-                    <td className="py-1 font-mono text-sm" dir="ltr">{line.accountCode ?? '—'}</td>
-                    <td className="py-1 text-sm">{line.accountName ?? '—'}</td>
-                    <td className="py-1 text-end"><MoneyDisplay value={line.balance ?? 0} /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <div className="text-muted-foreground mt-1 text-end text-sm font-bold">
-              الإجمالي: <MoneyDisplay value={section.total ?? 0} />
-            </div>
-          </div>
-        ))}
-        <div className="border-t pt-2 text-end text-sm font-bold">
-          {label}: <MoneyDisplay value={group.total ?? 0} />
-        </div>
-      </div>
-    );
-  }
-
   return (
     <Page
       title="قائمة الدخل"
       loading={yearsLoading || (isLoading && !report)}
-      actions={
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" disabled={!report || exporting} onClick={() => handleExport('xlsx')}>
-            <Download size={16} className="ms-1" />
-            تصدير Excel
-          </Button>
-          <Button variant="outline" size="sm" disabled={!report || exporting} onClick={() => handleExport('pdf')}>
-            <FileText size={16} className="ms-1" />
-            تصدير PDF
-          </Button>
-        </div>
-      }
+      actions={<ReportExportActions disabled={!report || exporting} onExport={handleExport} />}
       toolbar={
-        <div className="flex gap-2 items-center flex-wrap">
+        <FilterBar className="print:hidden">
           <FilterSelect
+            className="min-w-[200px]"
             value={filters.fiscalYearId ? String(filters.fiscalYearId) : ''}
-            onChange={(v) => setFilters((f) => ({ ...f, fiscalYearId: v ? Number(v) : undefined }))}
+            onChange={(v) => {
+              const fiscalYearId = v ? Number(v) : undefined;
+              const selectedYear = fiscalYears?.find((year) => year.id === fiscalYearId);
+              setFilters((f) => ({
+                ...f,
+                fiscalYearId,
+                startDate: selectedYear ? toDateInput(selectedYear.startDate) : f.startDate,
+                endDate: selectedYear ? toDateInput(selectedYear.endDate) : f.endDate,
+              }));
+            }}
             options={(fiscalYears ?? []).map((fy) => ({ value: String(fy.id), label: fy.name ?? String(fy.yearNumber) }))}
             placeholder="السنة المالية"
             label="السنة المالية"
           />
           <FilterDate
+            className="min-w-[200px]"
             label="من تاريخ"
             value={filters.startDate ?? ''}
             onChange={(v) => setFilters((f) => ({ ...f, startDate: v || undefined }))}
           />
           <FilterDate
+            className="min-w-[200px]"
             label="إلى تاريخ"
             value={filters.endDate ?? ''}
             onChange={(v) => setFilters((f) => ({ ...f, endDate: v || undefined }))}
           />
-        </div>
+          <ReportAccountLevelSelect value={displayLevel} onChange={setDisplayLevel} className="min-w-[180px]" />
+        </FilterBar>
       }
     >
       {isError ? (
@@ -140,10 +198,15 @@ export default function IncomeStatementReportPage() {
         <EmptyState message="لا توجد بيانات للفترة المحددة" />
       ) : (
         <>
-          {renderGroup('الإيرادات', report.revenue as Parameters<typeof renderGroup>[1])}
-          {renderGroup('المصروفات', report.expenses as Parameters<typeof renderGroup>[1])}
-          <div className="mt-4 border-t pt-3 text-end text-sm font-bold">
-            صافي الدخل: <MoneyDisplay value={report.netIncome ?? 0} />
+          <div className="space-y-4">
+            <IncomeStatementTable
+              revenue={report.revenue as IncomeStatementGroup}
+              expenses={report.expenses as IncomeStatementGroup}
+            />
+            <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--color-outline-variant)] bg-surface-container-low px-5 py-4">
+              <h2 className="text-headline-sm">{(report.netIncome ?? 0) >= 0 ? 'صافي الفائض' : 'صافي العجز'}</h2>
+              <MoneyDisplay value={report.netIncome ?? 0} />
+            </section>
           </div>
         </>
       )}

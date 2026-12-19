@@ -33,7 +33,7 @@ public class Assets : IEndpointGroup
         group.MapPut("/{id:int}", HandleUpdate)
             .RequireAuthorization(PermissionCodes.AssetsUpdate)
             .Produces<Result>();
-        group.MapPost("/{id:int}/deactivate", HandleDeactivate)
+        group.MapPost("/{id:int}/deactivate", HandleDeactivate).WithName("Assets_HandleDeactivate")
             .RequireAuthorization(PermissionCodes.AssetsUpdate)
             .Produces<Result>();
     }

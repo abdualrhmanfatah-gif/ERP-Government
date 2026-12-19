@@ -4,6 +4,7 @@ import { usePermission } from '@/shared/hooks/usePermission';
 import { BUDGET_PERMISSIONS } from '@/shared/constants/permissions';
 import { Page, Button, Switch, FilterBar, FilterSearch, FilterSelect, Dialog, ConfirmDialog, Badge, Input, Select, Textarea } from '@/components/ui';
 import { DataGrid, type DataGridColumn } from '@/components/ui/DataGrid';
+import { Combobox } from '@/components/ui/Combobox';
 import { Plus, Pencil, Eye } from 'lucide-react';
 import { notify } from '@/features/notifications/notify';
 import { fundTypeLabels, fundCategoryLabels, FundType, FundCategory } from '../../shared/types';
@@ -36,6 +37,8 @@ export default function FundsListPage() {
   const [isActiveFilter, setIsActiveFilter] = useState<string>('');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<FundDto | null>(null);
+  const [fundAccountId, setFundAccountId] = useState('');
+  const [fundAccountError, setFundAccountError] = useState('');
   const [confirmToggle, setConfirmToggle] = useState<FundDto | null>(null);
 
   const { data: items = [], isLoading } = useFundsList();
@@ -68,11 +71,15 @@ export default function FundsListPage() {
 
   function handleCreate() {
     setEditItem(null);
+    setFundAccountId('');
+    setFundAccountError('');
     setDialogOpen(true);
   }
 
   function handleEdit(item: FundDto) {
     setEditItem(item);
+    setFundAccountId(String(item.fundAccountId));
+    setFundAccountError('');
     setDialogOpen(true);
   }
 
@@ -96,13 +103,17 @@ export default function FundsListPage() {
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!fundAccountId) {
+      setFundAccountError('حساب الصندوق مطلوب');
+      return;
+    }
     const form = new FormData(e.currentTarget);
     const data = {
       fundNumber: form.get('fundNumber') as string,
       fundName: form.get('fundName') as string,
       fundType: form.get('fundType') as FundType,
       fundCategory: form.get('fundCategory') as FundCategory,
-      fundAccountId: Number(form.get('fundAccountId')),
+      fundAccountId: Number(fundAccountId),
       description: (form.get('description') as string) || undefined,
     };
 
@@ -193,17 +204,17 @@ export default function FundsListPage() {
             <Select id="fundType" name="fundType" required defaultValue={String(editItem?.fundType ?? '')} label="النوع" options={Object.entries(fundTypeLabels).map(([value, label]) => ({ value, label }))} />
             <Select id="fundCategory" name="fundCategory" required defaultValue={String(editItem?.fundCategory ?? '')} label="الفئة" options={Object.entries(fundCategoryLabels).map(([value, label]) => ({ value, label }))} />
           </div>
-          <Select
-            id="fundAccountId"
-            name="fundAccountId"
-            required
-            defaultValue={String(editItem?.fundAccountId ?? '')}
+          <input type="hidden" name="fundAccountId" value={fundAccountId} />
+          <Combobox
             label="حساب الصندوق"
             loading={accountsLoading}
-            options={[
-              { value: '', label: 'اختر حساب الصندوق...' },
-              ...accounts.map((account) => ({ value: String(account.id), label: `${account.code} — ${account.name}` })),
-            ]}
+            value={fundAccountId}
+            onChange={(value) => { setFundAccountId(value); setFundAccountError(''); }}
+            placeholder="اختر حساب الصندوق..."
+            searchPlaceholder="بحث برقم أو اسم الحساب..."
+            error={fundAccountError}
+            required
+            options={accounts.map((account) => ({ value: String(account.id), label: `${account.code} — ${account.name}` }))}
           />
           <Textarea id="description" name="description" rows={3} defaultValue={editItem?.description} label="الوصف" />
         </form>

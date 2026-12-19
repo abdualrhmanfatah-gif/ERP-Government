@@ -10,14 +10,14 @@ public class DepositSlip48ApprovedEventHandler(RevenueJournalEntryService journa
     public async Task Handle(DepositSlip48ApprovedEvent notification, CancellationToken cancellationToken)
     {
         var checksUnderCollectionAccId = await journalService.GetOrCreateSystemAccountAsync(
-            "110202",
-            "شيكات تحت التحصيل",
+            "1832",
+            "شيكات مرسلة للتحصيل",
             NormalBalanceType.Debit,
             cancellationToken);
 
         var checksPendingDepositAccId = await journalService.GetOrCreateSystemAccountAsync(
-            "110201",
-            "شيكات برسم الإيداع",
+            "1831",
+            "شيكات واردة",
             NormalBalanceType.Debit,
             cancellationToken);
 
@@ -30,6 +30,9 @@ public class DepositSlip48ApprovedEventHandler(RevenueJournalEntryService journa
         await journalService.CreateSystemJournalEntryAsync(
             $"إثبات إرسال الشيكات للبنك للمقاصة والتحصيل بموجب حافظة 48 #{notification.SlipNumber}",
             lines,
-            cancellationToken);
+            cancellationToken,
+            sourceType: "DepositSlip48",
+            sourceId: notification.SourceEntityId,
+            sourceOperation: "Create");
     }
 }

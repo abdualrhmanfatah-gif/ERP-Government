@@ -1,5 +1,6 @@
 using ERP_Government.Application.FinancialSettings.Common.DTOs;
 using ERP_Government.Application.FinancialSettings.Commands.FiscalYears;
+using ERP_Government.Application.FinancialSettings.Commands.OpeningEntries;
 using ERP_Government.Application.FinancialSettings.Queries.FiscalYears;
 using ERP_Government.Application.Common.Security;
 using MediatR;
@@ -35,10 +36,10 @@ public class FiscalYears : IEndpointGroup
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.FiscalYearsOpen);
 
-        groupBuilder.MapPost("/{id:int}/close", CloseFiscalYear)
-            .Produces(StatusCodes.Status204NoContent)
+        groupBuilder.MapPost("/{id:int}/opening-entry", CreateNextYearOpeningEntry)
+            .Produces<int>()
             .Produces(StatusCodes.Status400BadRequest)
-            .RequireAuthorization(PermissionCodes.FiscalYearsClose);
+            .RequireAuthorization(PermissionCodes.FiscalYearsOpen);
 
         groupBuilder.MapGet("/by-date", GetFiscalYearPeriodByDate)
             .Produces<GetFiscalYearPeriodByDateResult?>()
@@ -103,15 +104,15 @@ public class FiscalYears : IEndpointGroup
         return Results.NoContent();
     }
 
-    [EndpointSummary("Close an open fiscal year")]
-    public static async Task<IResult> CloseFiscalYear(
+    [EndpointSummary("Create next-year opening entry from the closed year's permanent balances")]
+    public static async Task<IResult> CreateNextYearOpeningEntry(
         [FromServices] ISender sender,
         int id)
     {
-        var result = await sender.Send(new CloseFiscalYearCommand { Id = id });
+        var result = await sender.Send(new CreateNextYearOpeningCommand { SourceFiscalYearId = id });
         if (!result.Succeeded)
             return result.ToProblemDetails();
-        return Results.NoContent();
+        return Results.Ok(result.Value);
     }
 
     [EndpointSummary("Get fiscal year and period by date")]

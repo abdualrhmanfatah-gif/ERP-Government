@@ -72,7 +72,6 @@ public class CreateBankAccountCommandHandler(
             MaxTransactionLimit = request.MaxTransactionLimit,
             RequiresDualApproval = request.RequiresDualApproval,
             OpeningBalance = request.OpeningBalance,
-            CurrentBalance = request.OpeningBalance,
             IsActive = true
         };
 

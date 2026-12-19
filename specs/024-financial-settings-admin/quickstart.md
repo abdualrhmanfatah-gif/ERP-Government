@@ -25,7 +25,8 @@
 9. Try creating another year overlapping 2026 → click Open
 10. **Expected**: Error message showing overlap with existing open year
 11. Lock a period → posting hints are blocked for that period
-12. Click "Close Year" → status changes to HardClosed
+12. Start the year-end closing workflow → generate a draft, review the proposal, approve, and post
+13. Post the approved closing entry → the linked journal entry is posted and the fiscal year becomes HardClosed
 
 ### V2: Document Sequences (US2)
 

@@ -26,7 +26,7 @@ export default function CollectionOrderDetailPage() {
   const order = orders.find((o) => o.id === orderId);
 
   const approveMutation = useMutation({
-    mutationFn: (cmd: ApproveCollectionOrderCommand) => client.approvePOST4(orderId, cmd),
+    mutationFn: (cmd: ApproveCollectionOrderCommand) => client.collectionOrders_HandleApprove(orderId, cmd),
     onSuccess: () => {
       notify({ type: 'success', title: 'تم اعتماد أمر التحصيل بنجاح' });
       queryClient.invalidateQueries({ queryKey: ['collection-orders'] });

@@ -11,7 +11,7 @@ public class CashReceiptApprovedEventHandler(RevenueJournalEntryService journalS
     {
         var cashierAccountId = await journalService.GetOrCreateSystemAccountAsync(
             "1812",
-            "نقدية لدى أمين الصندوق",
+            "صناديق الفروع والمكاتب",
             NormalBalanceType.Debit,
             cancellationToken);
 
@@ -28,6 +28,9 @@ public class CashReceiptApprovedEventHandler(RevenueJournalEntryService journalS
         await journalService.CreateSystemJournalEntryAsync(
             $"إثبات الإيراد النقدي بموجب سند القبض #{notification.VoucherNumber} — {notification.ReceivedFrom}",
             lines,
-            cancellationToken);
+            cancellationToken,
+            sourceType: "ReceiptVoucher",
+            sourceId: notification.SourceEntityId,
+            sourceOperation: "Create");
     }
 }

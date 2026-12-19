@@ -34,7 +34,7 @@ public class BankStatements : IEndpointGroup
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.BankStatementsCreate);
 
-        groupBuilder.MapPost("/{id:int}/cancel", CancelBankStatement)
+        groupBuilder.MapPost("/{id:int}/cancel", CancelBankStatement).WithName("BankStatements_CancelBankStatement")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.BankStatementsCreate);
@@ -43,7 +43,7 @@ public class BankStatements : IEndpointGroup
             .Produces<List<BankStatementLineDto>>()
             .RequireAuthorization(PermissionCodes.BankStatementsView);
 
-        groupBuilder.MapPost("/{id:int}/lines", CreateBankStatementLine)
+        groupBuilder.MapPost("/{id:int}/lines", CreateBankStatementLine).WithName("BankStatements_CreateBankStatementLine")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.BankStatementsCreate);

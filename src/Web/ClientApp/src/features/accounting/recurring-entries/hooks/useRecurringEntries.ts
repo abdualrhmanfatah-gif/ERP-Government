@@ -75,7 +75,7 @@ export function useCancelRecurringEntry() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, data }: { id: number; data: CancelRecurringEntryCommand }) =>
-      recurringEntriesClient.cancelPOST7(id, data),
+      recurringEntriesClient.recurringEntries_CancelRecurringEntry(id, data),
     onSuccess: (_result, variables) => {
       queryClient.invalidateQueries({ queryKey: recurringEntryKeys.detail(variables.id) });
       queryClient.invalidateQueries({ queryKey: recurringEntryKeys.lists() });

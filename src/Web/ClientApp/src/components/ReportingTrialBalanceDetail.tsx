@@ -8,15 +8,17 @@ import { useLedgerMovement } from '@/features/reporting/trial-balance-report/hoo
 interface ReportingTrialBalanceDetailProps {
   accountId: number | null;
   fiscalYearId: number;
+  displayLevel: number;
   onClose: () => void;
 }
 
 export function ReportingTrialBalanceDetail({
   accountId,
   fiscalYearId,
+  displayLevel,
   onClose,
 }: ReportingTrialBalanceDetailProps) {
-  const { data: movement, isLoading, isError, refetch } = useLedgerMovement(accountId, fiscalYearId);
+  const { data: movement, isLoading, isError, refetch } = useLedgerMovement(accountId, fiscalYearId, displayLevel);
 
   if (accountId === null) return null;
 

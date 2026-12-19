@@ -62,7 +62,7 @@ public class PdfReportExporter : IReportExporter
                     }
                 });
                 page.ContentFromRightToLeft();
-                page.DefaultTextStyle(style => style.FontFamily("Calibri").FontSize(10));
+                page.DefaultTextStyle(style => style.FontFamily("Arial").FontSize(10));
 
                 page.Header().Element(header => OfficialPdfTemplate.ComposeOfficialHeader(
                     header,
@@ -241,7 +241,9 @@ public class PdfReportExporter : IReportExporter
 
             var totalDebit = section.Lines.Sum(l => l.Debit);
             var totalCredit = section.Lines.Sum(l => l.Credit);
-            var totalBalance = section.Lines.Sum(l => l.Balance);
+            var totalBalance = section.Lines.Count == 0
+                ? section.Total
+                : section.Lines.Sum(l => l.Balance);
 
             table.Footer(footer =>
             {

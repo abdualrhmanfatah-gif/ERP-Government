@@ -23,7 +23,6 @@ export const PERMISSIONS = {
     Create: 'FiscalYears.Create',
     Update: 'FiscalYears.Update',
     Open: 'FiscalYears.Open',
-    Close: 'FiscalYears.Close',
   },
   FiscalPeriods: {
     View: 'FiscalPeriods.View',
@@ -42,6 +41,7 @@ export const PERMISSIONS = {
     View: 'ClosingEntries.View',
     Generate: 'ClosingEntries.Generate',
     Approve: 'ClosingEntries.Approve',
+    Post: 'ClosingEntries.Post',
     Reverse: 'ClosingEntries.Reverse',
   },
   Accounting: {

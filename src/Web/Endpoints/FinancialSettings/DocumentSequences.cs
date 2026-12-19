@@ -32,7 +32,7 @@ public class DocumentSequences : IEndpointGroup
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.DocumentSequencesUpdate);
 
-        groupBuilder.MapPost("/{id:int}/deactivate", DeactivateDocumentSequence)
+        groupBuilder.MapPost("/{id:int}/deactivate", DeactivateDocumentSequence).WithName("DocumentSequences_DeactivateDocumentSequence")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.DocumentSequencesDeactivate);

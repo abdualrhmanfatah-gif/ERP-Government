@@ -11,6 +11,8 @@ public record LedgerMovementDto
 
 public record LedgerMovementLineDto
 {
+    public string AccountCode { get; init; } = string.Empty;
+    public string AccountName { get; init; } = string.Empty;
     public int JournalEntryId { get; init; }
     public string EntryNumber { get; init; } = string.Empty;
     public DateOnly EntryDate { get; init; }

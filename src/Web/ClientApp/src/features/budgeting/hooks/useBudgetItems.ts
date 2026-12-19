@@ -26,7 +26,7 @@ export function useCreateBudgetItem() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ budgetId, ...data }: Record<string, unknown> & { budgetId: number }) =>
-      client.itemsPOST(budgetId, new CreateBudgetItemRequest({ budgetId, ...data })),
+      client.budgets_CreateBudgetItem(budgetId, new CreateBudgetItemRequest({ budgetId, ...data })),
     onSuccess: () => invalidateItems(qc),
   });
 }

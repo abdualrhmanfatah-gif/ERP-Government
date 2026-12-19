@@ -46,7 +46,22 @@ export async function downloadBlobExport(url: string, filename?: string): Promis
     } catch {
       body = text;
     }
-    throw new ApiError(response.status, text || response.statusText || `HTTP ${response.status}`, body);
+    const problem = typeof body === 'object' && body !== null
+      ? body as Record<string, unknown>
+      : undefined;
+    const problemMessage = [problem?.detail, problem?.message, problem?.title]
+      .find((value): value is string => typeof value === 'string' && value.trim().length > 0);
+    const plainTextMessage = typeof body === 'string' && body.trim() && !/<\s*(!doctype|html|head|body)\b/i.test(body)
+      ? body.trim()
+      : undefined;
+    const message = problemMessage ?? plainTextMessage ?? `فشل التصدير من الخادم (رمز ${response.status}).`;
+    throw new ApiError(response.status, message, body);
+  }
+
+  const contentType = response.headers.get('content-type');
+  const extension = extensionFromContentType(contentType);
+  if (extension === 'bin') {
+    throw new ApiError(response.status, 'استجابة التصدير ليست ملفًا صالحًا.');
   }
 
   const blob = await response.blob();
@@ -54,7 +69,6 @@ export async function downloadBlobExport(url: string, filename?: string): Promis
     throw new ApiError(response.status, 'الملف المستلم فارغ. يرجى المحاولة لاحقاً.');
   }
 
-  const extension = extensionFromContentType(response.headers.get('content-type'));
   const fromHeader = filenameFromContentDisposition(response.headers.get('content-disposition'));
   const base = fromHeader ?? filename ?? `export-${new Date().toISOString().slice(0, 10)}`;
   const resolved = ensureExtension(base, extension);

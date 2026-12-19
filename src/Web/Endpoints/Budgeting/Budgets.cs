@@ -79,7 +79,7 @@ public class Budgets : IEndpointGroup
             .Produces<List<BudgetItemDto>>()
             .RequireAuthorization(PermissionCodes.BudgetItemsView);
 
-        groupBuilder.MapPost("/{id:int}/items", CreateBudgetItem)
+        groupBuilder.MapPost("/{id:int}/items", CreateBudgetItem).WithName("Budgets_CreateBudgetItem")
             .Produces<int>(StatusCodes.Status201Created)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.BudgetItemsCreate);

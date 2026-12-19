@@ -73,7 +73,8 @@ public record DashboardMetricDto(decimal? Value, DashboardDataState State)
 
 // ─── Financial KPIs ─────────────────────────────────────────────────
 // Metric definitions:
-// - CashBalance: sum of active bank accounts' CurrentBalance (point in time).
+// - CashBalance: sum of active bank accounts' live balances (opening balance +
+//   net posted JournalEntryLines of their GL accounts; point in time).
 // - RevenueCollected: approved receipt voucher lines with VoucherDate between
 //   the fiscal year start and the selected period end (year-to-date).
 // - Appropriated/Encumbered/Paid/Available/ExecutionPercent: budget execution

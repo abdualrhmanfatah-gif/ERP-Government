@@ -17,7 +17,7 @@ All actions require authorization. Permission codes from `PermissionCodes.cs`:
 |--------|------|--------|--------|----------|------------|------|-------|------|----------|---------|---------|
 | Currencies | CurrenciesView | CurrenciesCreate | CurrenciesUpdate | CurrenciesActivate | CurrenciesDeactivate | — | — | — | — | — | — |
 | ExchangeRates | ExchangeRatesView | ExchangeRatesCreate | ExchangeRatesUpdate | ExchangeRatesActivate | ExchangeRatesDeactivate | — | — | — | — | — | — |
-| FiscalYears | FiscalYearsView | FiscalYearsCreate | FiscalYearsUpdate | — | — | FiscalYearsOpen | FiscalYearsClose | — | — | — | — |
+| FiscalYears | FiscalYearsView | FiscalYearsCreate | FiscalYearsUpdate | — | — | FiscalYearsOpen | — | — | — | — | — |
 | FiscalPeriods | FiscalPeriodsView | FiscalPeriodsCreate | FiscalPeriodsCreate | — | — | — | — | FiscalPeriodsLock | — | — | — |
 | DocumentSequences | DocumentSequencesView | DocumentSequencesCreate | DocumentSequencesCreate | — | — | — | — | — | — | — | — |
 | ClosingEntries | ClosingEntriesView | — | — | — | — | — | — | — | ClosingEntriesGenerate | ClosingEntriesApprove | ClosingEntriesReverse |
@@ -55,7 +55,6 @@ All actions require authorization. Permission codes from `PermissionCodes.cs`:
 | POST | `/api/FiscalYears` | `CreateFiscalYearCommand` | 204 | FiscalYearsCreate |
 | PUT | `/api/FiscalYears/{id}` | `UpdateFiscalYearCommand` | 204 | FiscalYearsUpdate |
 | POST | `/api/FiscalYears/{id}/open` | — (no body) | 204 | FiscalYearsOpen |
-| POST | `/api/FiscalYears/{id}/close` | — (no body) | 204 | FiscalYearsClose |
 | GET | `/api/FiscalYears/by-date` | `?date=` (DateTime) | `GetFiscalYearPeriodByDateResult?` | FiscalYearsView |
 
 ## Fiscal Periods

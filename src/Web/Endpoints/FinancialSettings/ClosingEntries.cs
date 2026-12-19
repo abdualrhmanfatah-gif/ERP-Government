@@ -26,12 +26,17 @@ public class ClosingEntries : IEndpointGroup
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.ClosingEntriesGenerate);
 
-        groupBuilder.MapPost("/{id:int}/approve", ApproveClosingEntry)
+        groupBuilder.MapPost("/{id:int}/approve", ApproveClosingEntry).WithName("ClosingEntries_ApproveClosingEntry")
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.ClosingEntriesApprove);
 
-        groupBuilder.MapPost("/{id:int}/reverse", ReverseClosingEntry)
+        groupBuilder.MapPost("/{id:int}/post", PostClosingEntry).WithName("ClosingEntries_PostClosingEntry")
+            .Produces<int>()
+            .Produces(StatusCodes.Status400BadRequest)
+            .RequireAuthorization(PermissionCodes.ClosingEntriesPost);
+
+        groupBuilder.MapPost("/{id:int}/reverse", ReverseClosingEntry).WithName("ClosingEntries_ReverseClosingEntry")
             .Produces<int>()
             .Produces(StatusCodes.Status400BadRequest)
             .RequireAuthorization(PermissionCodes.ClosingEntriesReverse);
@@ -74,6 +79,17 @@ public class ClosingEntries : IEndpointGroup
         if (!result.Succeeded)
             return result.ToProblemDetails();
         return Results.NoContent();
+    }
+
+    [EndpointSummary("Post approved closing entry (creates the closing journal entry)")]
+    public static async Task<IResult> PostClosingEntry(
+        [FromServices] ISender sender,
+        int id)
+    {
+        var result = await sender.Send(new PostClosingEntryCommand { Id = id });
+        if (!result.Succeeded)
+            return result.ToProblemDetails();
+        return Results.Ok(result.Value);
     }
 
     [EndpointSummary("Reverse closing entry")]

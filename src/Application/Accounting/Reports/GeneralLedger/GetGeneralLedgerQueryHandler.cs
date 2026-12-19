@@ -14,8 +14,8 @@ public class GetGeneralLedgerQueryHandler(
     {
         try
         {
-            var startDate = DateOnly.TryParse(request.StartDate, out var s) ? s : (DateOnly?)null;
-            var endDate = DateOnly.TryParse(request.EndDate, out var e) ? e : (DateOnly?)null;
+            var startDate = ReportDateParser.TryParse(request.StartDate, out var s) ? s : (DateOnly?)null;
+            var endDate = ReportDateParser.TryParse(request.EndDate, out var e) ? e : (DateOnly?)null;
 
             // If FiscalPeriodId is provided, resolve its date range
             if (request.FiscalPeriodId.HasValue && (!startDate.HasValue || !endDate.HasValue))
@@ -46,8 +46,6 @@ public class GetGeneralLedgerQueryHandler(
             if (endDate.HasValue)
                 query = query.Where(ml => ml.JournalEntry.DocumentDate <= endDate.Value);
 
-            var totalCount = await query.CountAsync(cancellationToken);
-
             var page = request.Page ?? 1;
             var pageSize = request.PageSize ?? 500;
 
@@ -56,32 +54,94 @@ public class GetGeneralLedgerQueryHandler(
                 .ThenBy(ml => ml.JournalEntry.EntryNumber)
                 .ThenBy(ml => ml.Sequence)
                 .ToListAsync(cancellationToken);
+            var movementLines = allLines
+                .Where(line => !FiscalYearBalanceResolver.IsYearOpeningJournal(line.JournalEntry))
+                .ToList();
 
-            // Compute running balance per account from all filtered lines
+            var accounts = await context.Accounts
+                .ToListAsync(cancellationToken);
+            var accountsById = accounts.ToDictionary(account => account.Id);
+            var displayAccountById = AccountDisplayLevel.MapToDisplayAccounts(
+                accounts.Select(account => new AccountDisplayNode(account.Id, account.ParentId)),
+                AccountDisplayLevel.Normalize(request.DisplayLevel));
+
             var runningBalances = new Dictionary<int, decimal>();
-            foreach (var line in allLines)
+            var reportLines = new List<GeneralLedgerLine>(movementLines.Count + accounts.Count);
+            if (startDate.HasValue)
             {
-                if (!runningBalances.ContainsKey(line.AccountId))
-                    runningBalances[line.AccountId] = 0;
-                runningBalances[line.AccountId] += line.Debit - line.Credit;
+                var openingBalances = await FiscalYearBalanceResolver.GetBalancesAsOfAsync(
+                    context,
+                    startDate.Value.AddDays(-1),
+                    cancellationToken);
+                var openingByDisplayAccount = new Dictionary<int, decimal>();
+                foreach (var (accountId, balance) in openingBalances)
+                {
+                    if (request.AccountId.HasValue && accountId != request.AccountId.Value)
+                    {
+                        continue;
+                    }
+
+                    if (!string.IsNullOrEmpty(request.AccountCode)
+                        && accountsById[accountId].Code != request.AccountCode)
+                    {
+                        continue;
+                    }
+
+                    var displayAccountId = displayAccountById[accountId];
+                    openingByDisplayAccount.TryGetValue(displayAccountId, out var existingBalance);
+                    openingByDisplayAccount[displayAccountId] = existingBalance + balance;
+                }
+
+                foreach (var (displayAccountId, balance) in openingByDisplayAccount)
+                {
+                    if (balance == 0m)
+                    {
+                        continue;
+                    }
+
+                    runningBalances[displayAccountId] = balance;
+                    var displayAccount = accountsById[displayAccountId];
+                    reportLines.Add(new GeneralLedgerLine
+                    {
+                        DocumentDate = startDate.Value.AddDays(-1),
+                        EntryNumber = OpeningBalanceEntryNumber,
+                        Narration = "الرصيد السابق للفترة",
+                        AccountCode = displayAccount.Code,
+                        AccountName = displayAccount.Name,
+                        Debit = Math.Max(balance, 0m),
+                        Credit = Math.Max(-balance, 0m),
+                        RunningBalance = balance,
+                    });
+                }
             }
 
+            foreach (var line in movementLines)
+            {
+                var displayAccountId = displayAccountById[line.AccountId];
+                runningBalances.TryGetValue(displayAccountId, out var runningBalance);
+                runningBalance += line.Debit - line.Credit;
+                runningBalances[displayAccountId] = runningBalance;
+                var displayAccount = accountsById[displayAccountId];
+                reportLines.Add(new GeneralLedgerLine
+                {
+                    DocumentDate = line.JournalEntry.DocumentDate,
+                    EntryNumber = line.JournalEntry.EntryNumber,
+                    Reference = line.JournalEntry.Ref ?? string.Empty,
+                    Narration = line.JournalEntry.Narration ?? string.Empty,
+                    AccountCode = displayAccount.Code,
+                    AccountName = displayAccount.Name,
+                    Debit = line.Debit,
+                    Credit = line.Credit,
+                    RunningBalance = runningBalance,
+                });
+            }
+
+            var totalCount = reportLines.Count;
+
             // Apply pagination
-            var pagedLines = allLines
+            var pagedLines = reportLines
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
-                .Select(ml => new GeneralLedgerLine
-                {
-                    DocumentDate = ml.JournalEntry.DocumentDate,
-                    EntryNumber = ml.JournalEntry.EntryNumber,
-                    Reference = ml.JournalEntry.Ref ?? string.Empty,
-                    Narration = ml.JournalEntry.Narration ?? string.Empty,
-                    AccountCode = ml.Account.Code,
-                    AccountName = ml.Account.Name,
-                    Debit = ml.Debit,
-                    Credit = ml.Credit,
-                    RunningBalance = runningBalances[ml.AccountId],
-                })
                 .ToList();
 
             var result = new GeneralLedgerDto
@@ -93,8 +153,12 @@ public class GetGeneralLedgerQueryHandler(
                 Lines = pagedLines,
                 Totals = new GeneralLedgerTotals
                 {
-                    Debit = pagedLines.Sum(l => l.Debit),
-                    Credit = pagedLines.Sum(l => l.Credit),
+                    Debit = pagedLines
+                        .Where(line => line.EntryNumber != OpeningBalanceEntryNumber)
+                        .Sum(line => line.Debit),
+                    Credit = pagedLines
+                        .Where(line => line.EntryNumber != OpeningBalanceEntryNumber)
+                        .Sum(line => line.Credit),
                 },
                 GeneratedAt = DateTimeOffset.UtcNow,
             };
@@ -108,4 +172,6 @@ public class GetGeneralLedgerQueryHandler(
             throw;
         }
     }
+
+    private const string OpeningBalanceEntryNumber = "OPENING BALANCE";
 }

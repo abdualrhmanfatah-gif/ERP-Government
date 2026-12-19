@@ -20,7 +20,7 @@ public class Units : IEndpointGroup
         group.MapGet("/{id:int}", HandleGetById)
             .RequireAuthorization(PermissionCodes.UnitsView)
             .Produces<UnitResponse?>();
-        group.MapPost("/", HandleCreate)
+        group.MapPost("/", HandleCreate).WithName("Units_HandleCreate")
             .RequireAuthorization(PermissionCodes.UnitsCreate)
             .Produces<int>();
         group.MapPut("/{id:int}", HandleUpdate)

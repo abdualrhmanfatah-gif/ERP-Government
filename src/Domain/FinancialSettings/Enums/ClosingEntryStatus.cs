@@ -6,5 +6,6 @@ public enum ClosingEntryStatus
     PendingApproval = 1,
     Approved = 2,
     Posted = 3,
-    Cancelled = 4
+    Cancelled = 4,
+    Reversed = 5
 }

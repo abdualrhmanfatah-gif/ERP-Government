@@ -10,20 +10,20 @@ public class CheckClearedEventHandler(RevenueJournalEntryService journalService)
     public async Task Handle(CheckClearedEvent notification, CancellationToken cancellationToken)
     {
         var bankAccountId = await journalService.GetOrCreateSystemAccountAsync(
-            "110102",
-            "حساب البنك / الخزينة المركزية",
+            "18211",
+            "البنك المركزي - حساب صندوق التقاعد",
             NormalBalanceType.Debit,
             cancellationToken);
 
         var checksUnderCollectionAccId = await journalService.GetOrCreateSystemAccountAsync(
-            "110202",
-            "شيكات تحت التحصيل",
+            "1832",
+            "شيكات مرسلة للتحصيل",
             NormalBalanceType.Debit,
             cancellationToken);
 
         var pendingCheckReceiptsAccId = await journalService.GetOrCreateSystemAccountAsync(
-            "210901",
-            "متحصلات شيكات معلقة",
+            "2533",
+            "دائنين ذمم موقوفة",
             NormalBalanceType.Credit,
             cancellationToken);
 
@@ -37,7 +37,10 @@ public class CheckClearedEventHandler(RevenueJournalEntryService journalService)
         await journalService.CreateSystemJournalEntryAsync(
             $"إثبات دخول قيمة الشيك المصفى رقم #{notification.CheckNumber} إلى البنك",
             bankLines,
-            cancellationToken);
+            cancellationToken,
+            sourceType: "Check",
+            sourceId: notification.SourceEntityId,
+            sourceOperation: "ClearBank");
 
         // Entry 2: Recognize Revenue from Pending Receipts
         var revenueLines = new List<(int AccountId, decimal Debit, decimal Credit, string? Description)>
@@ -56,6 +59,9 @@ public class CheckClearedEventHandler(RevenueJournalEntryService journalService)
         await journalService.CreateSystemJournalEntryAsync(
             $"الاعتراف الفعلي بالإيراد عند تصفية الشيك رقم #{notification.CheckNumber}",
             revenueLines,
-            cancellationToken);
+            cancellationToken,
+            sourceType: "Check",
+            sourceId: notification.SourceEntityId,
+            sourceOperation: "ClearRevenue");
     }
 }

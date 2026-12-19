@@ -11,6 +11,7 @@ export { Combobox } from './Combobox';
 export { ConfirmDialog } from './ConfirmDialog';
 export { DataGrid } from './DataGrid';
 export { DatePicker } from './DatePicker';
+export { DetailSection } from './DetailSection';
 export { Dialog, type DialogSize } from './Dialog';
 export { EmptyState } from './EmptyState';
 export { ErrorState } from './ErrorState';

@@ -10,14 +10,14 @@ public class CheckReceiptApprovedEventHandler(RevenueJournalEntryService journal
     public async Task Handle(CheckReceiptApprovedEvent notification, CancellationToken cancellationToken)
     {
         var checksPendingDepositAccId = await journalService.GetOrCreateSystemAccountAsync(
-            "110201",
-            "شيكات برسم الإيداع",
+            "1831",
+            "شيكات واردة",
             NormalBalanceType.Debit,
             cancellationToken);
 
         var pendingCheckReceiptsAccId = await journalService.GetOrCreateSystemAccountAsync(
-            "210901",
-            "متحصلات شيكات معلقة",
+            "2533",
+            "دائنين ذمم موقوفة",
             NormalBalanceType.Credit,
             cancellationToken);
 
@@ -30,6 +30,9 @@ public class CheckReceiptApprovedEventHandler(RevenueJournalEntryService journal
         await journalService.CreateSystemJournalEntryAsync(
             $"القيد الوسيط لإثبات الشيكات المستلمة بموجب سند القبض #{notification.VoucherNumber} — {notification.ReceivedFrom}",
             lines,
-            cancellationToken);
+            cancellationToken,
+            sourceType: "ReceiptVoucher",
+            sourceId: notification.SourceEntityId,
+            sourceOperation: "Create");
     }
 }

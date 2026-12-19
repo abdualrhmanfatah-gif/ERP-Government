@@ -1,3 +1,4 @@
+using ERP_Government.Application.Accounting.Reports.Common;
 using ERP_Government.Application.Common.Errors;
 using ERP_Government.Application.Common.Interfaces;
 using ERP_Government.Application.Common.Models;
@@ -49,7 +50,7 @@ public class GetFundMovementQueryHandler(IApplicationDbContext context)
         }
 
         var movement = await LedgerMovementReader.ReadAsync(
-            context, fundAccountId.Value, fiscalYearId.Value, cancellationToken);
+            context, fundAccountId.Value, fiscalYearId.Value, AccountDisplayLevel.Default, cancellationToken);
 
         return Result<LedgerMovementDto>.Success(movement);
     }
