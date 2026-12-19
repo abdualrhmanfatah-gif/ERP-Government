@@ -44,5 +44,18 @@ public class ItemCategoryConfiguration : IEntityTypeConfiguration<ItemCategory>
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(e => e.ParentItemCategoryId);
+
+        builder.HasOne(e => e.ExpenseAccount)
+            .WithMany()
+            .HasForeignKey(e => e.ExpenseAccountId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(e => e.InventoryAccount)
+            .WithMany()
+            .HasForeignKey(e => e.InventoryAccountId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(e => e.ExpenseAccountId);
+        builder.HasIndex(e => e.InventoryAccountId);
     }
 }

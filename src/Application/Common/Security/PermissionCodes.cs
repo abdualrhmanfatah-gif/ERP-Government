@@ -438,6 +438,11 @@ public static class PermissionCodes
 
     public const string StockTransactionsView = "StockTransactions.View";
 
+    public const string StockIssuesView = "StockIssues.View";
+    public const string StockIssuesCreate = "StockIssues.Create";
+    public const string StockIssuesPost = "StockIssues.Post";
+    public const string StockIssuesReverse = "StockIssues.Reverse";
+
     // ─── Banking ──────────────────────────────────────────────────────
     public const string BankStatementsView = "BankStatements.View";
     public const string BankStatementsCreate = "BankStatements.Create";

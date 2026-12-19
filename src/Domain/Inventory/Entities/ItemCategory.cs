@@ -1,4 +1,5 @@
 using ERP_Government.Domain.Common;
+using ERP_Government.Domain.Accounting.Entities;
 
 namespace ERP_Government.Domain.Inventory.Entities;
 
@@ -14,6 +15,9 @@ public class ItemCategory : BaseAuditableEntity<int>
     public int? ExpenseAccountId { get; set; }
     public int? InventoryAccountId { get; set; }
     public int? TaxAccountId { get; set; }
+
+    public Account? ExpenseAccount { get; set; }
+    public Account? InventoryAccount { get; set; }
     public string? TaxClass { get; set; }
     public bool IsActive { get; set; } = true;
     public byte[] RowVersion { get; set; } = [];

@@ -158,6 +158,7 @@ public DbSet<AssetReceiptLine> AssetReceiptLines => Set<AssetReceiptLine>();
     public DbSet<StockTransaction> StockTransactions => Set<StockTransaction>();
     public DbSet<StockTake> StockTakes => Set<StockTake>();
     public DbSet<StockTakeDetail> StockTakeDetails => Set<StockTakeDetail>();
+    public DbSet<StockIssue> StockIssues => Set<StockIssue>();
 
     // Module 12: Banking
     public DbSet<BankStatement> BankStatements => Set<BankStatement>();

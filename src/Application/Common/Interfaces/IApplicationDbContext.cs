@@ -182,6 +182,7 @@ public interface IApplicationDbContext
     DbSet<StockTransaction> StockTransactions { get; }
     DbSet<StockTake> StockTakes { get; }
     DbSet<StockTakeDetail> StockTakeDetails { get; }
+    DbSet<StockIssue> StockIssues { get; }
 
     // Module 14: Banking
     DbSet<BankStatement> BankStatements { get; }
